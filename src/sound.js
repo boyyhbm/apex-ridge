@@ -1,5 +1,5 @@
-import { gear, revs } from './race.js'
-let ctx, master, motor, noise, rush, skid, hit, filter
+import { rpm as engineRPM } from './dynamics.js'
+let ctx, master, motor, noise, rush, skid, hit, filter, water, exhaust
 function gain(to, value = 0) {
   const node = ctx.createGain()
   node.gain.value = value
@@ -44,6 +44,8 @@ export function soundInit() {
     return g
   }
   rush = band(530, 0.7)
+  water = band(2370, 0.68)
+  exhaust = band(171, 1.3)
   skid = band(1800, 6)
   hit = band(110, 0.85)
 }
@@ -54,8 +56,8 @@ export function updateSound(prefs, race, input) {
   if (!ctx) return
   const now = ctx.currentTime,
     m = race.me,
-    rpm = revs(m.v),
-    gas = input.gas
+    rpm = engineRPM(m) / 8100,
+    gas = input.gas * (m.shift > 0 ? 0.14 : 1)
   const set = (p, v, t = 0.045) => p.setTargetAtTime(v, now, t)
   set(master.gain, prefs.sound ? prefs.volume : 0)
   motor.sources.forEach(({ src, ratio }) =>
@@ -63,7 +65,9 @@ export function updateSound(prefs, race, input) {
   )
   set(filter.frequency, 220 + rpm * 920 + gas * 430)
   set(motor.gain, 0.15 + 0.17 * gas + 0.08 * rpm)
-  set(rush.gain, m.v * 0.004)
+  set(rush.gain, m.v * 0.0035)
+  set(water.gain, m.wet * m.v * 0.0028)
+  set(exhaust.gain, gas * (0.17 + 0.12 * rpm) + m.shift * 4)
   set(skid.gain, m.slip * 0.72)
   set(hit.gain, race.impact * 2 + (Math.abs(m.x) > 6.4 ? m.v * 0.018 : 0), 0.012)
 }

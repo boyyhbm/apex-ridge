@@ -1,0 +1,126 @@
+import * as T from 'three'
+// The road follows a graded spline. Reflect around the tangent at the player,
+// relinquishing to the distant environment where the grade is no longer valid.
+export function pavement(assets) {
+  const target = new T.WebGLRenderTarget(1, 1, {
+    minFilter: T.LinearMipMapLinearFilter,
+    generateMipmaps: true,
+  })
+  const mirror = new T.PerspectiveCamera()
+  const uniforms = {
+    reflection: { value: target.texture },
+    projection: { value: new T.Matrix4() },
+    cracked: { value: assets.asphalt_02Diffuse },
+    mirrorOn: { value: 0 },
+  }
+  const road = new T.MeshStandardMaterial({
+    color: 0x9ba1a9,
+    map: assets.asphalt_trackDiffuse,
+    normalMap: assets.asphalt_tracknor_gl,
+    normalScale: new T.Vector2(0.47, 0.47),
+    roughness: 0.5,
+  })
+  road.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms)
+    shader.vertexShader =
+      'uniform mat4 projection; varying vec4 projected;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `
+   #include <project_vertex>
+   projected = projection * modelMatrix * vec4(transformed,1.);
+  `,
+      )
+    shader.fragmentShader =
+      `
+  uniform sampler2D reflection, cracked;
+  uniform float mirrorOn;
+  varying vec4 projected;
+  float hash21(vec2 p){
+   vec3 p3=fract(p.xyx*vec3(.1031,.103,.0973));
+   p3+=dot(p3,p3.yzx+33.33);
+   return fract((p3.x+p3.y)*p3.z);
+  }
+  float noise2d(vec2 p){
+   vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+   return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),
+              mix(hash21(i+vec2(0,1)),hash21(i+1.),f.x),f.y);
+  }
+  ` +
+      shader.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          `
+    #include <map_fragment>
+    vec2 uv0=vMapUv;
+    float dist=length(vViewPosition);
+    float aggregate=texture2D(map,uv0*3.23).g;
+    float grit=clamp(7.5*(aggregate-.126),-.48,.84);
+    float repairs=texture2D(cracked,uv0*.58+vec2(.13,.41)).g;
+    float worn=smoothstep(.15,.83,noise2d(uv0*vec2(1.7,.32)+1.));
+    float low=noise2d(uv0*vec2(3.2,1.3))*.53+noise2d(uv0*8.6)*.25+noise2d(uv0*21.2)*.12+noise2d(uv0*58.)*.10;
+    float x=(uv0.x-1.)*6.5;
+    float s=uv0.y*6.;
+    float water=clamp(.51+.28*sin(.245*s+x*1.43)+.19*sin(.565*s-x*1.65)+.13*sin(.092*s+2.6*x),0.,1.);
+    float wet=smoothstep(.39,.66,mix(low,water,.29)+.09*grit);
+    float runoff=abs(uv0.x-1.);
+    float lane= smoothstep(.72,.93,runoff);
+    float rubber=(1.-smoothstep(.017,.095,abs(abs(uv0.x-1.)-.13)))*(.23+.52*noise2d(uv0*vec2(66.,.48)));
+    vec3 surface=diffuseColor.rgb*(1.+grit)*mix(.89,1.11,noise2d(uv0*vec2(230.,.8)));
+    surface*=mix(1.,clamp(repairs*6.,.15,1.48),worn);
+    surface*= (1.-.28*wet)*(1.-.64*rubber)*(.84+.43*low);
+    diffuseColor.rgb=mix(surface,surface*vec3(1.23,1.12,.98),lane);
+   `,
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `
+    #include <roughnessmap_fragment>
+    roughnessFactor=clamp(.65-.31*wet+.25*grit+.08*lane,.21,.9);
+   `,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `
+    if(mirrorOn>0. && dist<72.) {
+     vec2 st=projected.xy/projected.w*.5+.5;
+     float jitter=texture2D(normalMap,uv0*2.6).r-.5;
+     st+=vec2(.015,.048)*(grit*.32+jitter)*mix(1.,.32,wet);
+     float level=clamp(2.35-1.6*wet+.032*dist,.5,4.);
+     vec3 reflectCol=textureLod(reflection,st,level).rgb;
+     float incidence=clamp(dot(normalize(vViewPosition),normalize(vNormal)),.0,1.);
+     float fres=pow(1.-incidence,4.);
+     float gloss=(.07+.409*wet)*(.18+.82*fres);
+     float weight=gloss*(1.-smoothstep(25.,72.,dist))*(1.-rubber*.56);
+     outgoingLight=mix(outgoingLight,reflectCol*.91,weight);
+    }
+    #include <opaque_fragment>
+   `,
+        )
+  }
+  function capture(renderer, scene, camera, f, q) {
+    uniforms.mirrorOn.value = q > 0 ? 1 : 0
+    if (!q) return
+    const w = Math.min(q === 2 ? 960 : 512, Math.floor(renderer.domElement.width * 0.61))
+    target.setSize(w, Math.max(1, Math.floor(w / camera.aspect)))
+    const up = f.right.clone().cross(f.dir).normalize()
+    const origin = camera.position.clone().sub(f.p).reflect(up).add(f.p)
+    mirror.position.copy(origin)
+    mirror.up.set(0, 1, 0).applyQuaternion(camera.quaternion).reflect(up)
+    mirror.lookAt(camera.getWorldDirection(new T.Vector3()).reflect(up).add(origin))
+    mirror.aspect = camera.aspect
+    mirror.fov = camera.fov
+    mirror.near = 0.1
+    mirror.far = 118
+    mirror.updateProjectionMatrix()
+    mirror.updateMatrixWorld()
+    uniforms.projection.value.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
+    // Layer 1 is reserved for surfaces which must not sample their own reflection.
+    renderer.shadowMap.autoUpdate = false
+    renderer.setRenderTarget(target)
+    renderer.render(scene, mirror)
+    renderer.setRenderTarget(null)
+    renderer.shadowMap.autoUpdate = true
+  }
+  return { road, capture }
+}

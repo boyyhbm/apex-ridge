@@ -13,7 +13,7 @@ for (const file of readdirSync('assets')) {
 const inline = html
   .replace(/<link[^>]*rel="preload"[^>]*>/, '')
   .replace(/<link[^>]*rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
-  .replace(/<script defer src="game.js"><\/script>/, '')
+  .replace(/<script defer src="game\.js(?:\?[^"]*)?"><\/script>/, '')
   .replace(/assets\/([\w.-]+)/g, (_, name) => assets[name])
 const textures = Object.fromEntries(
   Object.entries(assets).filter(([name]) => /\.(jpg|png)$/.test(name) && name !== 'cover.png'),

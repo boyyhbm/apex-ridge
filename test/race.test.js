@@ -24,7 +24,9 @@ test('a rear collision slows the trailing driver', () => {
   r.me.s = r.cars[1].s - 4.45
   r.me.x = r.cars[1].x
   r.step(1 / 120, throttle)
-  assert.ok(r.me.v < 1 && r.impact > 0)
+  assert.ok(r.me.v < 15 && r.impact > 0)
+  assert.ok(r.cars[1].v > r.me.v)
+  assert.ok(Math.abs(r.cars[1].v + r.me.v - 30) < 0.25)
 })
 for (const level of [0, 1, 2])
   test('timed two-lap race at difficulty ' + level, () => {
@@ -32,7 +34,7 @@ for (const level of [0, 1, 2])
       m = r.me
     assert.equal(r.position, 8)
     while (!r.finished && r.time < 300) {
-      const accelerate = limit(m.s, 14) > m.v
+      const accelerate = limit(m.s, 11.6) > m.v
       const steer = clamp((curvature(m.s + 6) * m.v ** 2 * 0.37 - m.x * 1.2 - m.dx * 0.4) / 20, -1, 1)
       r.step(1 / 120, { ...throttle, gas: +accelerate, brake: +!accelerate, steer })
     }
@@ -63,4 +65,55 @@ test('calibration supports inverted pedals on a second USB device and neutral on
   assert.deepEqual(wheel(mapping, read(-1, 1, 1)), { steer: 1, gas: 0, brake: 1 })
   assert.deepEqual(wheel(mapping, {}), { steer: 0, gas: 0, brake: 0 })
   assert.equal(identify(center, read(0.02, 1, -1)), null)
+})
+
+import { chassis, dynamics, suspension, film, rpm } from '../src/dynamics.js'
+function carAt(v, x = 0) {
+  return { ...chassis(), v, dx: 0, x, s: 0, ratio: v > 25 ? 2 : 1 }
+}
+test('braking transfers load forward, compresses the front suspension and respects tyre limits', () => {
+  const stop = (x) => {
+    const c = carAt(100 / 3.6, x)
+    for (let i = 0; i < 1200 && c.v > 0; i++) {
+      dynamics(c, 1 / 120, { ...throttle, gas: 0, brake: 1 }, 0, 0)
+      suspension(c, 1 / 120, 0)
+      if (i === 46) {
+        assert.ok(c.load > 0.5)
+        assert.ok(c.pitch < 0)
+      }
+      c.s += c.v / 120
+    }
+    assert.equal(c.v, 0)
+    return c.s
+  }
+  const asphalt = stop(0)
+  assert.ok(asphalt > 26 && asphalt < 36)
+  assert.ok(stop(8) > asphalt * 1.6)
+  assert.notEqual(film(2, 0.8), film(7, 0.8))
+})
+test('direct steering follows wheel lock rather than centring on the track', () => {
+  const c = carAt(22)
+  for (let i = 0; i < 65; i++)
+    dynamics(c, 1 / 120, { ...throttle, direct: true, analog: true, steer: 0.12, assist: false }, 0.01, 0)
+  assert.ok(Math.abs(c.delta - 0.12 * 0.535) < 0.001)
+  assert.ok(c.omega > 0 && c.ay > 0)
+})
+test('automatic gearbox and drag limit the speed on a long straight', () => {
+  const c = carAt(0)
+  for (let i = 0; i < 120 * 55; i++) {
+    dynamics(c, 1 / 120, throttle, 0, 0)
+    c.s += c.v / 120
+    assert.ok(Number.isFinite(rpm(c)))
+  }
+  assert.ok(c.v > 70 && c.v < 90)
+  assert.equal(c.ratio, 6)
+})
+test('surface moisture repeats at the same spot on later laps', () => {
+  const r = new Race(3, 0, 1)
+  r.me.s = 17
+  r.step(1 / 120, throttle)
+  const wet = r.me.wet
+  r.me.s = length + 17
+  r.step(1 / 120, throttle)
+  assert.ok(Math.abs(wet - r.me.wet) < 1e-10)
 })

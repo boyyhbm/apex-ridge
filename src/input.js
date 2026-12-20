@@ -32,7 +32,7 @@ export function wheel(mapping, values) {
   const read = (b) => normalized(b, values[b.key])
   const x = read(right) - read(left)
   return {
-    steer: (Math.sign(x) * Math.max(0, Math.abs(x) - 0.025)) / 0.975,
+    steer: (Math.sign(x) * Math.max(0, Math.abs(x) - 0.006)) / 0.994,
     gas: read(gas),
     brake: read(brake),
   }
@@ -43,9 +43,12 @@ export function input(prefs) {
   let gas = 0,
     brake = 0,
     steer = 0,
-    hand = false
+    hand = false,
+    direct = false
   if (prefs.wheel) {
-    ;({ gas, brake, steer } = wheel(prefs.wheel, snapshot(pads)))
+    const values = snapshot(pads)
+    direct = values[prefs.wheel.left.key] != null
+    ;({ gas, brake, steer } = wheel(prefs.wheel, values))
   } else {
     const pad = pads.find((p) => p.mapping === 'standard')
     if (pad) {
@@ -65,5 +68,6 @@ export function input(prefs) {
     brake: down('KeyS', 'ArrowDown') ? 1 : brake,
     hand: down('Space') || hand,
     assist: prefs.assist,
+    direct: direct && !dir && !prefs.assist,
   }
 }

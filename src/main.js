@@ -1,12 +1,13 @@
 import { icon } from './icons.js'
-import { Race, length, frame, gear, revs, limit } from './race.js'
+import { rpm } from './dynamics.js'
+import { Race, length, frame, limit } from './race.js'
 import { world, preload } from './world.js'
 const $ = (id) => document.getElementById(id)
 const prefs = {
   laps: 3,
   rivals: 5,
   level: 1,
-  quality: matchMedia('(pointer:coarse)').matches ? 0 : 1,
+  quality: -1,
   assist: true,
   cam: 0,
   volume: 0.55,
@@ -110,6 +111,7 @@ function settings(close) {
     row(
       'Графика',
       select('quality', [
+        [-1, 'Авто'],
         [0, 'Экономичная'],
         [1, 'Высокая'],
         [2, 'Ультра'],
@@ -361,11 +363,17 @@ const time = (s) => {
 }
 function hud() {
   const m = race.me
-  $('position').innerHTML = race.position + '<em> / ' + race.cars.length + '</em>'
-  $('lap').innerHTML = m.lap + '<em> / ' + race.laps + '</em>'
+  if ($('position').dataset.value !== race.position + '/' + race.cars.length) {
+    $('position').dataset.value = race.position + '/' + race.cars.length
+    $('position').innerHTML = race.position + '<em> / ' + race.cars.length + '</em>'
+  }
+  if ($('lap').dataset.value !== m.lap + '/' + race.laps) {
+    $('lap').dataset.value = m.lap + '/' + race.laps
+    $('lap').innerHTML = m.lap + '<em> / ' + race.laps + '</em>'
+  }
   $('speed').textContent = Math.round(m.v * 3.6)
-  $('gear').textContent = gear(m.v)
-  $('rev').style.setProperty('--rpm', 100 * revs(m.v) + '%')
+  $('gear').textContent = m.ratio
+  $('rev').style.setProperty('--rpm', Math.min(100, rpm(m) / 81) + '%')
   $('clock').textContent = time(race.time - race.lapStart)
   $('best').textContent = prefs.best ? 'Лучший  ' + time(prefs.best) : ''
   const count = remaining > 0 ? Math.ceil(remaining) : race.time < 0.77 ? 'СТАРТ' : ''
