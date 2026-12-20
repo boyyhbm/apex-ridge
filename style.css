@@ -97,7 +97,7 @@ svg {
   background:
     linear-gradient(90deg, rgba(5, 8, 12, 0.81), rgba(7, 9, 13, 0.44) 25%, transparent 55%),
     linear-gradient(0deg, #06090df7, rgba(6, 9, 13, 0.69) 10%, transparent 32%, transparent 75%, #06090d70),
-    url(assets/cover.png) 55% center/cover no-repeat;
+    var(--cover) 55% center/cover no-repeat;
   display: grid;
   grid-template-rows: clamp(86px, 13vh, 145px) 1fr var(--bar);
   padding: 0 var(--pad);
@@ -541,7 +541,7 @@ progress {
     background:
       linear-gradient(#080b10 17.8%, transparent 35%, transparent 52%, #080b10 75%),
       linear-gradient(90deg, #080b1099, transparent 70%),
-      url(assets/cover.png) 90% 49% / auto 64% no-repeat,
+      var(--cover) 90% 49% / auto 64% no-repeat,
       #101419;
     grid-template-rows: 10vh 1fr auto;
   }
@@ -754,4 +754,199 @@ progress {
   .brand {
     font-size: 19px;
   }
+}
+.inside #instruments {
+  display: none;
+}
+.inside #hint {
+  bottom: auto;
+  top: 24%;
+  font-size: clamp(10px, 1vw, 14px);
+}
+.inside #map {
+  width: clamp(92px, 12vw, 220px);
+}
+#menu {
+  --cover: url(assets/cover.png);
+}
+#menu[data-car='1'] {
+  --cover: url(assets/r8.png);
+}
+#menu[data-car='2'] {
+  --cover: url(assets/m4.png);
+}
+#garage {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+#garage .icon {
+  height: 39px;
+  width: 39px;
+  background: #0a0c1040;
+}
+#garage .icon:hover {
+  background: #ffffff33;
+}
+#garage .icon svg {
+  width: 17px;
+}
+#garage > div {
+  width: clamp(210px, 16.3vw, 330px);
+}
+#carName {
+  white-space: nowrap;
+  font-size: clamp(16px, 1.22vw, 22px);
+}
+#carClass {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+#carClass:before {
+  content: '';
+  display: block;
+  width: 17px;
+  height: 8px;
+  background: var(--swatch);
+  transform: skewX(-25deg);
+}
+@media (orientation: landscape) {
+  #options {
+    gap: 2.1vw;
+  }
+  .option:not(:first-child) {
+    padding-left: 2.1vw;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 1180px) {
+  #garage {
+    gap: 3px;
+  }
+  #garage .icon {
+    width: 30px;
+    height: 30px;
+  }
+  #garage > div {
+    width: 179px;
+  }
+  #carName {
+    font-size: 14px;
+  }
+  .option > svg {
+    display: none;
+  }
+  .value {
+    gap: 5px;
+    font-size: 14px;
+  }
+  #controls {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) and (max-width: 880px) {
+  #controls {
+    font-size: 0;
+    gap: 0;
+    padding: 0;
+    width: 38px;
+    height: 38px;
+  }
+  #garage > div {
+    width: 165px;
+  }
+  #carName {
+    font-size: 13px;
+  }
+}
+@media (orientation: landscape) and (max-width: 680px) {
+  #garage .caption {
+    display: none;
+  }
+  #garage > div {
+    width: 142px;
+  }
+  #garage .icon {
+    width: 24px;
+    height: 32px;
+    border: 0;
+  }
+  #carName {
+    white-space: normal;
+    font-size: 12px;
+  }
+  #controls {
+    height: 30px;
+    width: 30px;
+  }
+  .value,
+  .caption {
+    font-size: 10px;
+  }
+  #options {
+    gap: 1vw;
+  }
+  .option:not(:first-child) {
+    padding-left: 1vw;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #garage {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #garage .caption {
+    display: none;
+  }
+  #carName {
+    font-size: 16px;
+  }
+  #garage .icon {
+    width: 35px;
+    height: 35px;
+  }
+  footer {
+    gap: 1.55vh;
+    padding: 1.7vh 0;
+  }
+  main {
+    padding-bottom: 2vh;
+  }
+  #menu {
+    background-position:
+      center,
+      center,
+      89% 39%;
+  }
+}
+.intro #count.num {
+  top: 18%;
+  font-size: clamp(38px, 7vw, 100px);
+}
+.intro #map,
+.intro #instruments,
+.intro #hint,
+.intro #timer,
+.intro .board {
+  display: none;
+}
+#race.cinema {
+  cursor: grab;
+}
+#race.cinema:active {
+  cursor: grabbing;
+}
+#race.clean #hud {
+  visibility: hidden;
+}
+#panel .attribution {
+  font-size: 12px;
+  line-height: 1.55;
+}
+.attribution a {
+  color: inherit;
+  text-decoration: underline;
 }

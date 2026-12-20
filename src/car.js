@@ -1,6 +1,31 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+let perforation
+function grille() {
+  if (perforation) return perforation
+  perforation = texture(
+    (g, w, h) => {
+      g.fillStyle = '#484a51'
+      g.fillRect(0, 0, w, h)
+      g.fillStyle = '#08090a'
+      for (let y = -1; y < 24; y++)
+        for (let x = -1; x < 49; x++) {
+          g.beginPath()
+          for (let i = 0; i < 6; i++)
+            g.lineTo(
+              (x + (y % 2) * 0.5) * 12 + 6.01 * Math.sin((i * Math.PI) / 3),
+              y * 10.4 + 6.01 * Math.cos((i * Math.PI) / 3),
+            )
+          g.fill()
+        }
+    },
+    576,
+    249,
+  )
+  return perforation
+}
 const V = T.Vector3
 export function texture(draw, w = 512, h = 128) {
   const c = document.createElement('canvas')
@@ -28,7 +53,42 @@ export function haze(x, y = 1) {
     128,
   )
 }
-export function car(color, hero) {
+const fleet = new Map()
+const label = (id, full) => ['ar-91', 'ar-28', 'ar-46'][id] + (full ? '' : '-lod') + '.glb'
+export async function vehicleAssets() {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+  await Promise.all(
+    [0, 1, 2].flatMap((id) =>
+      [true, false].map(async (full) => {
+        const file = label(id, full)
+        const { scene } = await loader.loadAsync(window.apexAssets?.[file] || 'assets/' + file)
+        scene.updateMatrixWorld(true)
+        const parts = new Map()
+        scene.traverse((m) => {
+          if (!m.isMesh) return
+          const g = m.geometry
+          // Decode the glTF quantization transform once, sharing geometry across all entrants.
+          const decoded = new T.BufferGeometry()
+          for (const k of ['position', 'normal']) {
+            const a = g.getAttribute(k)
+            const values = new Float32Array(a.count * 3)
+            for (let i = 0; i < a.count; i++) {
+              values[i * 3] = a.getX(i)
+              values[i * 3 + 1] = a.getY(i)
+              values[i * 3 + 2] = a.getZ(i)
+            }
+            decoded.setAttribute(k, new T.BufferAttribute(values, 3))
+          }
+          decoded.setIndex(g.index)
+          decoded.applyMatrix4(m.matrixWorld)
+          parts.set(m.name, decoded)
+        })
+        fleet.set(file, parts)
+      }),
+    ),
+  )
+}
+export function car(color, hero, id = 0) {
   const group = new T.Group(),
     body = new T.Group()
   group.add(body)
@@ -36,468 +96,292 @@ export function car(color, hero) {
     new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide })
   const paint = new T.MeshPhysicalMaterial({
     color,
-    metalness: hero ? 0.69 : 0.53,
-    roughness: 0.245,
-    clearcoat: 1,
-    clearcoatRoughness: 0.082,
+    metalness: 0.61,
+    roughness: 0.201,
+    clearcoat: 0.87,
+    clearcoatRoughness: 0.078,
     side: T.DoubleSide,
   })
-  const glass = standard(0x101822, 0.82, 0.062)
-  const black = standard(0x0c0e12, 0.24, 0.31)
-  const rubber = standard(0x09090b, 0, 0.79)
-  const metal = standard(0x818589, 0.84, 0.21)
-  const dark = standard(0x25272a, 0.61, 0.27)
-  const red = standard(0x770304, 0.3, 0.22)
-  const led = new T.MeshBasicMaterial({ color: 0xff2314, toneMapped: false })
-  const lamp = new T.MeshBasicMaterial({ color: 0xfffaf3 })
-  const pieces = new Map()
-  const wheels = []
-  const carbon = standard(0x17181c, 0.43, 0.33)
-  const inset = standard(0x060609, 0.14, 0.7)
-  const brakeLED = new T.MeshBasicMaterial({ color: 0x660407 })
-  const grille = standard(0x36363d, 0.43, 0.46)
-  grille.map = texture((ctx, w, h) => {
-    ctx.fillStyle = '#48484d'
-    ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = '#030305'
-    for (let j = 0; j < 20; j++)
-      for (let i = -1; i < 45; i++) {
-        ctx.beginPath()
-        for (let k = 0; k < 6; k++) {
-          const a = (k * Math.PI) / 3
-          ctx.lineTo(i * 12 + Math.cos(a) * 5.5 + (j % 2) * 6, j * 10 + Math.sin(a) * 5.5)
-        }
-        ctx.fill()
-      }
-  })
-  function add(m, geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
-    if (geo.index) geo = geo.toNonIndexed()
-    if (!m.map) geo.deleteAttribute('uv')
-    geo.rotateX(rx)
-    geo.rotateY(ry)
-    geo.rotateZ(rz)
-    geo.translate(x, y, z)
-    if (!pieces.has(m)) pieces.set(m, [])
-    pieces.get(m).push(geo)
-  }
-  function box(m, x, y, z, w, h, d, r = 0, ...rot) {
-    add(m, r ? new RoundedBoxGeometry(w, h, d, hero ? 2 : 1, r) : new T.BoxGeometry(w, h, d), x, y, z, ...rot)
-  }
-  function pipe(m, r, pts) {
-    add(m, new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new V(...p))), hero ? 24 : 12, r, 6))
-  }
-  // Longitudinal stations: bumper, shoulder, centre hood/deck, half width.
-  const stations = [
-    [-2.32, 0.42, 0.43, 0.71],
-    [-2.27, 0.5, 0.48, 0.89],
-    [-2.14, 0.62, 0.54, 0.974],
-    [-1.88, 0.75, 0.615, 1.005],
-    [-1.46, 0.858, 0.69, 1.028],
-    [-1.22, 0.846, 0.725, 1.008],
-    [-0.96, 0.795, 0.752, 0.976],
-    [-0.64, 0.77, 0.764, 0.95],
-    [0, 0.802, 0.79, 0.946],
-    [0.58, 0.85, 0.82, 0.989],
-    [0.98, 0.917, 0.867, 1.048],
-    [1.36, 0.94, 0.892, 1.064],
-    [1.71, 0.922, 0.88, 1.052],
-    [2.04, 0.869, 0.883, 1.013],
-    [2.19, 0.816, 0.857, 0.948],
-    [2.23, 0.794, 0.835, 0.86],
-  ]
-  // Tensor-product spline patches keep the painted highlights continuous between stations.
-  function surface(m, grid) {
-    const smooth = (line, n) =>
-      new T.CatmullRomCurve3(
-        line.map((p) => new V(...p)),
-        false,
-        'catmullrom',
-        0.4,
-      )
-        .getPoints((line.length - 1) * n)
-        .map((p) => p.toArray())
-    const across = grid.map((row) => smooth(row, hero ? 4 : 2))
-    const columns = across[0].map((_, i) =>
-      smooth(
-        across.map((row) => row[i]),
-        hero ? 3 : 2,
-      ),
-    )
-    grid = columns[0].map((_, i) => columns.map((col) => col[i]))
-    const pos = [],
-      idx = [],
-      n = grid[0].length
-    grid.forEach((row, i) =>
-      row.forEach((p, j) => {
-        pos.push(...p)
-        const a = i * n + j
-        if (i && j) idx.push(a - n - 1, a - 1, a, a - n - 1, a, a - n)
-      }),
-    )
-    const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-    g.setIndex(idx)
-    g.computeVertexNormals()
-    add(m, g)
-  }
-  const mirror = (row) => [
-    ...row
-      .slice(1)
-      .reverse()
-      .map(([x, y, z]) => [-x, y, z]),
-    ...row,
-  ]
-  surface(
+  const glass = standard(0x080e19, 0.94, 0.085),
+    carbon = standard(0x202126, 0.53, 0.264),
+    black = standard(0x090b0e, 0.17, 0.46),
+    rubber = standard(0x17181c, 0.04, 0.62),
+    metal = standard(0x7e8184, 0.88, 0.255),
+    dark = standard(0x4b4d51, 0.57, 0.33),
+    inset = standard(0x030304, 0.045, 0.93)
+  const led = new T.MeshBasicMaterial({ color: new T.Color(5.7, 0.045, 0.009) })
+  const brakeLED = new T.MeshBasicMaterial({ color: new T.Color(1.55, 0.006, 0.003) })
+  const lamp = new T.MeshBasicMaterial({ color: new T.Color(3.2, 3.54, 4) })
+  const red = standard(0x5c0104, 0.36, 0.19)
+  red.emissive.setHex(0x520000)
+  const lens = standard(0x526576, 0.72, 0.07)
+  lens.transparent = true
+  lens.depthWrite = false
+  lens.opacity = 0.315
+  const mats = {
     paint,
-    stations.map(([z, h, c, w]) =>
-      mirror([
-        [0, c, z],
-        [w * 0.48, c - 0.007, z],
-        [w * 0.68, c + 0.01, z],
-        [w * 0.82, h - 0.021, z],
-        [w * 0.914, h, z],
-        [w * 0.976, h - 0.036, z],
-        [w, h - 0.105, z],
-        [w * 0.997, 0.553, z],
-        [w * 0.972, 0.477, z],
-        [w * 0.958, 0.235, z],
-        [w * 0.92, 0.17, z],
-      ]),
-    ),
-  )
-  // Curved roof and wraparound glazing
-  const cabin = [
-    [-1.1, 0.739, 0.76, 0.778],
-    [-0.85, 0.88, 0.764, 0.761],
-    [-0.49, 1.104, 0.777, 0.704],
-    [-0.23, 1.233, 0.789, 0.68],
-    [-0.12, 1.267, 0.793, 0.664],
-    [0.18, 1.306, 0.81, 0.657],
-    [0.48, 1.293, 0.83, 0.66],
-    [0.67, 1.26, 0.842, 0.671],
-    [0.9, 1.19, 0.865, 0.695],
-    [1.23, 1.065, 0.889, 0.717],
-    [1.56, 0.95, 0.894, 0.704],
-    [1.83, 0.87, 0.875, 0.67],
-  ]
-  const roof = cabin.map(([z, h, b, w]) =>
-    mirror([
-      [0, h, z],
-      [w * 0.62, h - 0.012, z],
-      [w * 0.91, h - 0.041, z],
-      [w, h - 0.075, z],
-    ]),
-  )
-  surface(glass, roof.slice(0, 5))
-  surface(paint, roof.slice(4, 8))
-  surface(glass, roof.slice(7))
-  for (const s of [-1, 1]) {
-    const side = cabin.map(([z, h, b, w]) => [
-      [s * w, h - 0.075, z],
-      [s * (w + 0.034), h - 0.102, z],
-      [s * 0.843, b - 0.02, z],
-      [s * 0.844, b - 0.069, z],
-    ])
-    surface(glass, side.slice(0, 9))
-    surface(paint, side.slice(8))
-    pipe(
-      paint,
-      0.036,
-      side.map((a) => a[0]),
-    )
-    pipe(
-      black,
-      0.019,
-      side.slice(0, 9).map((a) => a[2]),
-    )
-    pipe(black, 0.031, side[6].slice(0, 3))
-    pipe(paint, 0.024, [
-      [0.83 * s, 0.75, -0.56],
-      [0.994 * s, 0.855, -0.62],
-      [1.08 * s, 0.884, -0.61],
-    ])
-    box(black, 1.083 * s, 0.892, -0.62, 0.24, 0.113, 0.156, 0.051, 0, -s * 0.2)
-    box(metal, 1.09 * s, 0.899, -0.545, 0.19, 0.068, 0.018, 0.009, 0, -s * 0.2)
-    box(black, s * 0.967, 0.142, 0, 0.144, 0.097, 3.54, 0.032)
-    box(black, s * 0.94, 0.675, 0.314, 0.03, 0.044, 0.21, 0.012)
-    for (const z of [-1.415, 1.399]) {
-      const x = (z > 0 ? 1.06 : 1.021) * s
-      const pivot = new T.Group(),
-        rotor = new T.Group()
-      pivot.position.set(x + s * 0.018, 0.376, z)
-      pivot.add(rotor)
-      group.add(pivot)
-      wheels.push({ pivot, rotor, z, s })
-      // Tread, wheel rim and spokes spin around the hub. Calipers stay with the carrier.
-      const tyre = new T.Mesh(new T.CylinderGeometry(0.376, 0.376, 0.3, hero ? 48 : 26), rubber)
-      tyre.rotation.z = Math.PI / 2
-      tyre.position.x = -s * 0.136
-      rotor.add(tyre)
-      const spokes = []
-      const ring = (r, t, offset) => {
-        const geo = new T.TorusGeometry(r, t, 6, hero ? 48 : 24)
-        geo.rotateY(Math.PI / 2)
-        geo.translate(offset * s, 0, 0)
-        spokes.push(geo.toNonIndexed())
-      }
-      ring(0.284, 0.018, 0.02)
-      ring(0.062, 0.014, 0.028)
-      for (let j = 0; j < 10; j++)
-        for (const branch of [-1, 1]) {
-          const a = (2 * Math.PI * j) / 10 + branch * 0.085
-          const part = new T.BoxGeometry(0.035, 0.236, 0.014)
-          part.rotateX(a + branch * 0.11)
-          part.translate(0.028 * s, 0.164 * Math.cos(a), 0.164 * Math.sin(a))
-          spokes.push(part.toNonIndexed())
-        }
-      const rim = new T.Mesh(mergeGeometries(spokes), dark)
-      rotor.add(rim)
-      function hub(radius, depth, offset, mat) {
-        const obj = new T.Mesh(new T.CylinderGeometry(radius, radius, depth, 32), mat)
-        obj.rotation.z = Math.PI / 2
-        obj.position.x = s * offset
-        rotor.add(obj)
-      }
-      hub(0.24, 0.018, 0.019, metal)
-      hub(0.044, 0.018, 0.054, red)
-      const caliper = new T.Mesh(new T.BoxGeometry(0.034, 0.174, 0.071), red)
-      caliper.position.set(s * 0.025, 0, 0.172)
-      pivot.add(caliper)
-      for (const obj of rotor.children) obj.receiveShadow = true
-      pipe(
-        black,
-        0.031,
-        Array.from({ length: 19 }, (_, j) => {
-          const a = (j / 18) * 4.06 - 0.46
-          return [x, 0.376 + 0.389 * Math.sin(a), z + 0.393 * Math.cos(a)]
-        }),
-      )
-      pipe(
-        paint,
-        0.019,
-        Array.from({ length: 15 }, (_, j) => {
-          const a = (j / 14) * 3.75 - 0.3
-          return [x, 0.376 + 0.405 * Math.sin(a), z + 0.408 * Math.cos(a)]
-        }),
-      )
-    }
-    for (let i = 0; i < 5; i++) {
-      const z = -1.42 - 0.048 * i
-      box(black, 0.419 * s, 0.696 - 0.009 * i, z, 0.3, 0.016, 0.038, 0.006, 0, 0.035 * s)
-      box(black, 0.883 * s, 0.864 - 0.006 * i, z, 0.126, 0.017, 0.024, 0.004)
-    }
-    box(glass, 0.722 * s, 0.565, -2.093, 0.34, 0.088, 0.174, 0.058, 0.24, 0.23 * s)
-    box(lamp, 0.722 * s, 0.573, -2.178, 0.319, 0.033, 0.066, 0.015, 0.24, 0.23 * s)
-    box(black, 0.721 * s, 0.31, -2.258, 0.337, 0.207, 0.128, 0.045, 0, s * 0.14)
-    box(inset, s * 0.845, 0.46, 2.211, 0.113, 0.296, 0.073, 0.035, -0.09, 0.38 * s, -s * 0.235)
-    for (let j = 0; j < 4; j++)
-      box(
-        carbon,
-        (0.821 + j * 0.012) * s,
-        0.395 + 0.046 * j,
-        2.244 - 0.004 * j,
-        0.092,
-        0.012,
-        0.042,
-        0.005,
-        -0.32,
-        0.37 * s,
-        -s * 0.06,
-      )
-    box(black, 0.655 * s, 0.352, 2.279, 0.305, 0.066, 0.059, 0.025, 0, s * 0.175)
-    box(grille, 0.629 * s, 0.257, 2.299, 0.368, 0.109, 0.024, 0.01, 0, s * 0.157)
-    pipe(black, 0.005, [
-      [0.942 * s, 0.649, 2.152],
-      [0.978 * s, 0.686, 2.071],
-      [1.025 * s, 0.712, 1.825],
-      [1.06 * s, 0.79, 1.41],
-    ])
-    for (let j = 0; j < 5; j++)
-      box(black, 0.914 * s, 0.855 + j * 0.012, 1.82 - 0.066 * j, 0.145, 0.022, 0.035, 0.01, 0, s * 0.15)
-    // Door shut line and shaped side intake.
-    pipe(black, 0.004, [
-      [0.952 * s, 0.742, -0.79],
-      [0.962 * s, 0.558, -0.76],
-      [0.931 * s, 0.245, -0.71],
-      [0.927 * s, 0.224, 0.461],
-      [0.976 * s, 0.511, 0.686],
-      [0.995 * s, 0.815, 0.784],
-    ])
-    box(black, 0.982 * s, 0.441, 0.755, 0.041, 0.309, 0.164, 0.02, -0.26, 0.1 * s)
-
-    box(red, 0.646 * s, 0.365, 2.301, 0.277, 0.022, 0.025, 0.017, 0, s * 0.096)
-    // Swan-neck wing mounts and end plates
-    box(black, 0.581 * s, 1.044, 2.006, 0.045, 0.44, 0.135, 0.014, 0.29)
-    box(dark, 0.581 * s, 1.05, 1.89, 0.033, 0.42, 0.053, 0, 0.75)
-    box(black, 1.078 * s, 1.21, 2.08, 0.038, 0.224, 0.474, 0.018, 0.1)
-    box(inset, s * 0.122, 0.237, 2.29, 0.251, 0.223, 0.118, 0.049)
-    for (let j = 0; j < 3; j++)
-      add(
-        metal,
-        new T.CylinderGeometry(0.011, 0.011, 0.023, 8),
-        s * 0.598,
-        1.175 - j * 0.127,
-        2.056 - j * 0.035,
-        0,
-        0,
-        Math.PI / 2,
-      )
-    for (const [m, r, z] of [
-      [dark, 0.089, 2.315],
-      [metal, 0.085, 2.323],
-      [inset, 0.077, 2.324],
-    ])
-      add(m, new T.CylinderGeometry(r, r, 0.152, 24), s * 0.098, 0.237, z, Math.PI / 2)
-  }
-  surface(carbon, [
-    [
-      [-1.08, 1.254, 1.88],
-      [-0.6, 1.249, 1.88],
-      [0, 1.235, 1.89],
-      [0.6, 1.249, 1.88],
-      [1.08, 1.254, 1.88],
-    ],
-    [
-      [-1.08, 1.273, 1.924],
-      [-0.6, 1.263, 1.934],
-      [0, 1.248, 1.96],
-      [0.6, 1.263, 1.934],
-      [1.08, 1.273, 1.924],
-    ],
-    [
-      [-1.08, 1.253, 2.126],
-      [-0.6, 1.24, 2.131],
-      [0, 1.216, 2.15],
-      [0.6, 1.24, 2.131],
-      [1.08, 1.253, 2.126],
-    ],
-    [
-      [-1.08, 1.286, 2.266],
-      [-0.6, 1.273, 2.261],
-      [0, 1.252, 2.27],
-      [0.6, 1.273, 2.261],
-      [1.08, 1.286, 2.266],
-    ],
-  ])
-  pipe(black, 0.014, [
-    [-1.08, 1.286, 2.266],
-    [-0.6, 1.273, 2.261],
-    [0, 1.252, 2.27],
-    [0.6, 1.273, 2.261],
-    [1.08, 1.286, 2.266],
-  ])
-  pipe(black, 0.013, [
-    [-1.08, 1.254, 1.88],
-    [0, 1.235, 1.89],
-    [1.08, 1.254, 1.88],
-  ])
-  box(black, 0, 0.284, -2.29, 1.019, 0.233, 0.133, 0.05)
-  box(black, 0, 0.132, -2.179, 1.966, 0.069, 0.439, 0.032)
-  // Tapered haunches, recessed registration panel and diffuser.
-  surface(
-    paint,
-    [
-      [0.87, 2.188, 0, 0.91],
-      [0.84, 2.237, 0, 0.965],
-      [0.782, 2.231, 0.012, 0.982],
-      [0.69, 2.223, 0.012, 0.985],
-      [0.661, 2.251, 0.006, 0.996],
-      [0.633, 2.284, 0.003, 1.003],
-      [0.581, 2.298, 0.066, 1.005],
-      [0.466, 2.301, 0.072, 0.999],
-      [0.436, 2.306, 0.016, 0.995],
-      [0.388, 2.306, 0.004, 0.985],
-      [0.338, 2.274, 0, 0.967],
-      [0.296, 2.227, 0.012, 0.94],
-    ].map(([h, z, depth, w]) =>
-      mirror([
-        [0, h + 0.012, z - depth],
-        [0.25, h + 0.012, z - depth],
-        [0.306, h + 0.008, z - depth * 0.74],
-        [0.356, h + 0.006, z - depth * 0.09],
-        [0.46, h + 0.003, z - 0.003],
-        [0.72, h - 0.008, z - 0.028],
-        [0.815, h - 0.019, z - 0.071],
-        [w * 0.935, h - 0.034, z - 0.112],
-        [w * 0.987, h - 0.05, z - 0.19],
-        [w, h - 0.057, 2.015],
-      ]),
-    ),
-  )
-  surface(
+    glass,
     carbon,
-    [
-      [0.341, 2.27],
-      [0.31, 2.314],
-      [0.147, 2.306],
-      [0.096, 2.354],
-    ].map(([h, z]) =>
-      mirror([
-        [0, h + 0.045, z],
-        [0.225, h + 0.037, z],
-        [0.36, h - 0.006, z],
-        [0.743, h - 0.012, z - 0.046],
-        [0.921, h - 0.013, z - 0.121],
-        [0.96, h + 0.015, 2.016],
-      ]),
-    ),
-  )
-  for (let i = -5; i <= 5; i++)
-    if (Math.abs(i) > 1) box(black, i * 0.171, 0.15, 2.212, 0.016, 0.154, 0.37, 0.006, -0.19)
-  box(black, 0, 0.518, 2.223, 0.546, 0.156, 0.036, 0.014)
-  const plate = new T.MeshBasicMaterial({
-    map: texture((g, w, h) => {
-      g.fillStyle = '#14161b'
-      g.fillRect(0, 0, w, h)
-      g.fillStyle = 'white'
-      g.font = '800 italic 72px sans-serif'
-      g.textAlign = 'center'
-      g.fillText('APEX  GT', 256, 91)
-    }),
-  })
-  add(plate, new T.PlaneGeometry(0.506, 0.124), 0, 0.518, 2.245)
-  const strip = (y, z) => [
-    [-0.967, y - 0.025, z - 0.118],
-    [-0.914, y - 0.017, z - 0.029],
-    [-0.71, y, z],
-    [0, y + 0.013, z + 0.018],
-    [0.71, y, z],
-    [0.914, y - 0.017, z - 0.029],
-    [0.967, y - 0.025, z - 0.118],
-  ]
-  pipe(black, 0.06, strip(0.741, 2.215))
-  pipe(black, 0.004, strip(0.662, 2.253))
-  for (const s of [-1, 1]) {
-    pipe(red, 0.028, [
-      [s * 0.612, 0.721, 2.262],
-      [s * 0.827, 0.702, 2.244],
-      [s * 0.957, 0.71, 2.16],
-    ])
-    for (let i = 0; i < 11; i++)
-      box(
-        brakeLED,
-        s * (0.634 + i * 0.024),
-        0.713 - i * 0.001,
-        2.287 - i * i * 0.000236,
-        0.012,
-        0.024,
-        0.012,
-        0,
-        0,
-        s * 0.18,
-        -s * 0.48,
+    black,
+    tyre: rubber,
+    steel: metal,
+    rim: dark,
+    red,
+    lens,
+    brake: brakeLED,
+    caliper: standard(0xed2411, 0.47, 0.29),
+    chrome: standard(0xb8babf, 0.947, 0.135),
+    lamp,
+    hook: standard(0xde2411, 0.36, 0.24),
+  }
+  for (const material of [paint, glass, carbon, metal, dark]) {
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+        float peak=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
+        outgoingLight/=1.+.204*max(0.,peak-1.6);
+        #include <opaque_fragment>
+      `,
       )
+    }
   }
-  pipe(red, 0.046, strip(0.74, 2.24))
-  pipe(led, 0.011, strip(0.751, 2.281))
-  for (let i = 0; i < 5; i++) box(black, 0, 0.907 + i * 0.024, 1.682 - i * 0.063, 1.17, 0.029, 0.048, 0.01)
-  for (const [m, g] of pieces) {
-    const obj = new T.Mesh(mergeVertices(mergeGeometries(g)), m)
-    obj.castShadow = true
-    obj.receiveShadow = true
-    body.add(obj)
-    g.forEach((geo) => geo.dispose())
+  const parts = fleet.get(label(id, hero))
+  const wheels = []
+  function add(parent, geo, mat) {
+    const mesh = new T.Mesh(geo, mat)
+    mesh.receiveShadow = true
+    mesh.castShadow = mat !== lens && mat !== led && mat !== brakeLED && mat !== lamp
+    parent.add(mesh)
+    return mesh
   }
+  for (const [name, geo] of parts) if (!/[FR][LR]$/.test(name)) add(body, geo, mats[name])
+  for (const key of ['FL', 'FR', 'RL', 'RR']) {
+    const tyre = parts.get('tyre' + key)
+    tyre.computeBoundingBox()
+    const pivot = new T.Group(),
+      rotor = new T.Group()
+    tyre.boundingBox.getCenter(pivot.position)
+    const { x, y, z } = pivot.position
+    group.add(pivot)
+    pivot.add(rotor)
+    const trim = []
+    for (const name of ['tyre', 'rim', 'steel']) {
+      const geo = parts.get(name + key)
+      if (!geo) continue
+      const obj = add(rotor, geo, mats[name])
+      obj.position.copy(pivot.position).negate()
+      if (name !== 'tyre') trim.push(obj)
+    }
+    pivot.position.x += Math.sign(x) * [0.033, 0, 0.005][id]
+    wheels.push({ pivot, rotor, trim, x, y, z })
+  }
+  // Thin optical guides and trim are separate from the body so the stop lights can bloom on braking.
+  const partsByMaterial = new Map()
+  function part(mat, g) {
+    if (g.index) g = g.toNonIndexed()
+    if (!partsByMaterial.has(mat)) partsByMaterial.set(mat, [])
+    partsByMaterial.get(mat).push(g)
+  }
+  function box(mat, x, y, z, w, h, d, ax = 0, ay = 0, az = 0) {
+    const g = new T.BoxGeometry(w, h, d)
+    part(mat, g.rotateX(ax).rotateY(ay).rotateZ(az).translate(x, y, z))
+  }
+  function tube(mat, r, pts) {
+    part(mat, new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new V(...p))), hero ? 26 : 12, r, 6))
+  }
+  function outlet(x, y, z, r) {
+    const g = new T.TorusGeometry(r, 0.006, 6, 24)
+    part(metal, g.translate(x, y, z))
+    const pipe = new T.CylinderGeometry(r + 0.002, r + 0.009, 0.135, 24, 1, true)
+    part(dark, pipe.rotateX(Math.PI * 0.5).translate(x, y, z - 0.067))
+    part(inset, new T.CircleGeometry(r, 24).translate(x, y, z - 0.001))
+  }
+  const mesh = standard(0xb7b9bf, 0.45, 0.61)
+  mesh.map = grille()
+  function side(s) {
+    const line = (m, r, p) =>
+      tube(
+        m,
+        r,
+        p.map(([x, y, z]) => [x * s, y, z]),
+      )
+    if (id === 0) {
+      const optics = [
+        [0, 0.812, 2.14],
+        [0.195, 0.81, 2.135],
+        [0.402, 0.81, 2.103],
+        [0.517, 0.81, 2.068],
+        [0.611, 0.806, 2.021],
+        [0.717, 0.801, 1.936],
+        [0.779, 0.796, 1.862],
+        [0.836, 0.791, 1.798],
+      ]
+      line(led, 0.008, optics)
+      line(brakeLED, 0.006, [
+        [0.492, 0.773, 2.13],
+        [0.58, 0.77, 2.089],
+        [0.674, 0.771, 2.033],
+        [0.753, 0.775, 1.962],
+        [0.804, 0.778, 1.888],
+      ])
+      box(black, 0.692 * s, 0.317, 1.97, 0.242, 0.125, 0.095, 0.085, s * 0.49)
+      box(carbon, 0.849 * s, 0.166, 0.014, 0.145, 0.066, 1.999, 0, 0, 0.08 * s)
+      box(carbon, 0.852 * s, 0.144, 0.011, 0.169, 0.02, 1.91)
+      box(mesh, s * 0.626, 0.392, -2.163, 0.28, 0.192, 0.019, 0, -s * 0.44)
+      for (let j = 0; j < 3; j++)
+        box(black, s * 0.628, 0.329 + j * 0.061, -2.178, 0.282, 0.012, 0.03, -0.163, -s * 0.44)
+      outlet(0.509 * s, 0.366, 2.197, 0.06)
+      for (const dx of [-1, 1])
+        for (const dy of [-1, 1])
+          part(
+            lamp,
+            new T.SphereGeometry(0.017, 8, 6).translate(
+              (0.714 + dx * 0.045) * s,
+              0.742 + 0.041 * dy,
+              -1.935 + 0.043 * dy + 0.025 * dx,
+            ),
+          )
+    } else if (id === 1) {
+      line(led, 0.012, [
+        [0.412, 0.708, 2.013],
+        [0.47, 0.727, 1.979],
+        [0.632, 0.728, 1.91],
+        [0.762, 0.729, 1.859],
+        [0.822, 0.723, 1.84],
+        [0.845, 0.693, 1.83],
+        [0.827, 0.667, 1.854],
+        [0.734, 0.662, 1.896],
+        [0.563, 0.66, 1.957],
+        [0.501, 0.663, 1.985],
+      ])
+      line(brakeLED, 0.008, [
+        [0.48, 0.697, 1.983],
+        [0.606, 0.695, 1.935],
+        [0.78, 0.698, 1.87],
+      ])
+      box(mesh, s * 0.612, 0.517, 1.852, 0.435, 0.249, 0.019, 0, 0.289 * s)
+      box(carbon, s * 0.615, 0.237, 1.896, 0.388, 0.133, 0.178, 0.13, 0.243 * s)
+      box(inset, s * 0.539, 0.362, -2.08, 0.56, 0.27, 0.12, 0, -0.483 * s)
+      line(lamp, 0.009, [
+        [0.433, 0.448, -2.312],
+        [0.721, 0.46, -2.21],
+        [0.815, 0.49, -2.097],
+        [0.844, 0.536, -1.976],
+      ])
+      outlet(0.043 * s + 0.01, 0.503, 2.129, 0.036)
+    } else {
+      // Staggered L-shaped light guides follow the two-piece tail lenses.
+      line(led, 0.012, [
+        [0.39, 0.739, 2.37],
+        [0.458, 0.722, 2.369],
+        [0.567, 0.719, 2.353],
+        [0.657, 0.718, 2.32],
+        [0.738, 0.727, 2.278],
+        [0.775, 0.76, 2.246],
+        [0.793, 0.809, 2.218],
+        [0.832, 0.818, 2.151],
+      ])
+      line(brakeLED, 0.008, [
+        [0.455, 0.754, 2.36],
+        [0.57, 0.749, 2.341],
+        [0.698, 0.753, 2.31],
+        [0.744, 0.771, 2.278],
+      ])
+      box(mesh, s * 0.742, 0.353, 2.428, 0.184, 0.314, 0.031, 0, 0.072 * s)
+      for (let j = 0; j < 4; j++) box(carbon, 0.743 * s, 0.249 + 0.064 * j, 2.447, 0.163, 0.015, 0.059, 0.175)
+      box(black, s * 0.571, 0.225, 2.388, 0.418, 0.133, 0.149, 0.13, 0.156 * s)
+      box(carbon, s * 0.594, 0.127, 2.312, 0.42, 0.071, 0.294, -0.067, 0.151 * s)
+      outlet(s * 0.333, 0.203, 2.594, 0.057)
+      box(inset, s * 0.322, 0.474, -1.958, 0.632, 0.325, 0.159)
+      box(inset, s * 0.595, 0.268, -1.881, 0.327, 0.258, 0.33)
+      for (const x of [0.527, 0.677]) {
+        const z = x < 0.6 ? -2.077 : -1.977
+        line(lamp, 0.011, [
+          [x - 0.067, 0.574, z - 0.025],
+          [x - 0.048, 0.51, z - 0.061],
+          [x + 0.013, 0.489, z - 0.029],
+          [x + 0.062, 0.514, z + 0.021],
+          [x + 0.067, 0.561, z + 0.051],
+        ])
+      }
+      line(lamp, 0.007, [
+        [0.462, 0.578, -2.056],
+        [0.561, 0.595, -2.019],
+        [0.682, 0.626, -1.93],
+        [0.773, 0.654, -1.853],
+      ])
+    }
+  }
+  side(-1)
+  side(1)
+  if (id === 0) {
+    box(mesh, 0, 0.36, -2.239, 0.92, 0.19, 0.02)
+    box(carbon, 0, 0.167, -2.141, 1.624, 0.038, 0.337)
+    // Undertray follows the rear corners of the widebody.
+    const contour = [
+      [0, 0.147, 2.264],
+      [0.32, 0.153, 2.236],
+      [0.523, 0.146, 2.201],
+      [0.734, 0.148, 2.116],
+      [0.848, 0.163, 2.002],
+      [0.885, 0.174, 1.73],
+    ]
+    for (const s of [-1, 1]) {
+      let vertices = []
+      for (const [x, y, z] of contour) {
+        vertices.push(
+          s * x,
+          y - 0.038,
+          z - 0.264,
+          s * x,
+          y - 0.035,
+          z + 0.016,
+          s * x,
+          y,
+          z + 0.016,
+          s * x,
+          y + 0.013,
+          z - 0.024,
+          s * x,
+          y + 0.136,
+          z - 0.038,
+          s * x,
+          y + 0.224,
+          z - 0.122,
+        )
+      }
+      const idx = []
+      for (let i = 1; i < contour.length; i++)
+        for (let j = 1; j < 6; j++) {
+          const n = i * 6 + j
+          idx.push(n - 7, n - 6, n, n - 7, n, n - 1)
+        }
+      const geo = new T.BufferGeometry()
+      geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+      geo.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array((vertices.length / 3) * 2), 2))
+      geo.setIndex(idx)
+      geo.computeVertexNormals()
+      part(carbon, geo)
+    }
+    box(mesh, 0, 0.357, 2.163, 0.759, 0.104, 0.051)
+    box(black, 0, 0.103, 2.17, 1.01, 0.026, 0.188, -0.08)
+    for (const s of [-1, 1]) box(carbon, s * 0.958, 1.218, 2.104, 0.022, 0.189, 0.457, 0.167)
+  } else if (id === 1) {
+    box(inset, 0, 0.353, -2.303, 0.646, 0.396, 0.014)
+    box(inset, 0, 0.262, 1.883, 1.225, 0.25, 0.165)
+    box(mesh, 0, 0.291, 2.011, 0.777, 0.103, 0.015)
+    box(brakeLED, 0, 0.208, 2.088, 0.079, 0.049, 0.008)
+  } else {
+    box(carbon, 0, 0.214, 2.302, 1.126, 0.174, 0.339, -0.12)
+    box(mesh, 0, 0.246, 2.473, 0.519, 0.071, 0.027)
+    box(black, 0, 0.637, 2.364, 0.422, 0.106, 0.017)
+    box(brakeLED, 0, 0.193, 2.559, 0.081, 0.072, 0.014)
+    box(mesh, 0, 0.284, -2.036, 0.692, 0.149, 0.033)
+  }
+  if (!id || id === 2)
+    for (let k = -3; k <= 3; k++) box(black, k * 0.135, 0.157, id ? 2.425 : 2.145, 0.012, 0.157, 0.307, -0.15)
+  for (const [mat, geometries] of partsByMaterial) add(body, mergeGeometries(geometries), mat)
   const glowMat = new T.SpriteMaterial({
     map: haze(0.16, 0.55),
     blending: T.AdditiveBlending,
@@ -505,10 +389,10 @@ export function car(color, hero) {
     depthWrite: false,
     opacity: 0.43,
   })
-  for (const x of [-0.68, 0, 0.68]) {
+  for (const x of id ? [-0.68, 0.68] : [-0.68, 0, 0.68]) {
     const glow = new T.Sprite(glowMat)
-    glow.position.set(x, 0.748, 2.345)
-    glow.scale.set(1.37, 0.28, 1)
+    glow.position.set(x, [0.806, 0.695, 0.742][id], x === 0 ? 2.155 : [2.035, 1.973, 2.367][id])
+    glow.scale.set(id ? 0.65 : 0.755, 0.16, 1)
     body.add(glow)
   }
   const shadow = new T.Mesh(
@@ -525,19 +409,23 @@ export function car(color, hero) {
   shadow.position.y = 0.024
   group.add(shadow)
   group.update = (c, me) => {
-    led.color.setRGB(c.brake > 0.1 ? 14 : 5.7, 0.045, 0.009)
+    led.color.setRGB(c.brake > 0.1 ? 10 : 4.77, 0.045, 0.009)
     brakeLED.color.setRGB(c.brake > 0.1 ? 10 : 1.55, 0.006, 0.003)
-    wheels.forEach(({ pivot, rotor, z, s }) => {
-      pivot.visible = hero || Math.abs(c.s - me.s) < 48
+    const gap = Math.abs(c.s - me.s) % c.circuit
+    const distance = Math.min(gap, c.circuit - gap)
+    wheels.forEach(({ pivot, rotor, x, y, z, trim }) => {
+      // Retain tyre silhouettes in the distance without drawing subpixel brake hardware.
+      pivot.visible = hero || distance < 115
+      const detailed = hero || distance < 32
+      for (const part of trim) part.visible = detailed
       pivot.rotation.y = z < 0 ? -c.delta : 0
       rotor.rotation.x = c.wheelAngle
-      pivot.position.y =
-        0.376 + (Math.abs(c.x + s * 0.88) > 6.26 && Math.abs(c.x + s * 0.88) < 7.27 ? 0.049 : 0)
+      pivot.position.y = y + (Math.abs(c.x + x) > 6.26 && Math.abs(c.x + x) < 7.27 ? 0.049 : 0)
     })
-    glowMat.opacity = c.brake > 0.1 ? 0.95 : 0.33
+    glowMat.opacity = c.brake > 0.1 ? 0.78 : 0.187
     body.rotation.z = c.roll
     body.rotation.x = c.pitch
-    body.position.y = c.heave
+    body.position.y = c.heave - [0.034, 0.009, 0.012][id]
   }
   group.coat = [paint, glass, carbon]
   return group

@@ -1,0 +1,28 @@
+Apex Ridge • Vehicle model credits
+
+Porsche 911 C4S 2020 Aerokit
+JK3Dstudios (https://sketchfab.com/JK3Dstudio)
+https://sketchfab.com/3d-models/porsche-911-c4s-2020-aerokit-ee69c474a1cc4085944cde4cb7ae87db
+Adaptations in ar-91.glb and ar-91-lod.glb
+
+Audi R8 Lms
+Todor Malakchiev (https://sketchfab.com/todormalakchiev)
+https://sketchfab.com/3d-models/audi-r8-lms-18686ee8ea0b493da1ad006185ae5bc7
+Adaptations in ar-28.glb and ar-28-lod.glb
+
+Bmw M4 Bodykit
+GRIP420 • Spaehling • https://www.grip420.com/
+https://sketchfab.com/3d-models/bmw-m4-bodykit-a3b6fec76e614533b8156d9dc4b6fb4d
+Adaptations in ar-46.glb and ar-46-lod.glb
+
+All three source models and the adapted vehicle assets above are licensed under
+Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+The original files were obtained through the Allen Institute for AI Objaverse
+collection at https://huggingface.co/datasets/allenai/objaverse.
+
+Changes include removal of badges and original liveries, splitting and realigning
+wheel assemblies, retopology and simplification, renaming, resizing, adjustments
+to wings and bodywork, new materials, additional racing trim, lights, diffusers
+and Meshopt compression. The vehicles are unofficial interpretations.
+No endorsement by the artists or vehicle manufacturers is implied.

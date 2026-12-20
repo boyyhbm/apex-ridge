@@ -1,3 +1,4 @@
+import { models } from './models.js'
 import { chassis, dynamics, suspension } from './dynamics.js'
 import { CatmullRomCurve3, Vector3 } from 'three'
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi))
@@ -74,7 +75,8 @@ export function limit(s, grip = 11.6) {
   return v
 }
 export class Race {
-  constructor(laps, rivals, level) {
+  constructor(laps, rivals, level, model = 0) {
+    this.model = model
     this.laps = laps
     this.level = level
     this.cars = Array.from({ length: rivals + 1 }, (_, i) => {
@@ -89,6 +91,7 @@ export class Race {
         steer: 0,
         brake: 0,
         lap: 1,
+        model: i ? i % 3 : model,
         circuit: length,
         ...chassis(),
       }
@@ -158,23 +161,27 @@ export class Race {
           const back = dz > 0 ? a : b,
             front = dz > 0 ? b : a
           if (!a.i && back.v - front.v > 1) this.impact = 0.85
-          // Equal masses, low restitution. Exchange impulse even when lapping another car.
-          const impulse = 0.555 * Math.max(0, back.v - front.v)
-          back.v -= impulse
-          front.v += impulse
-          back.omega += clamp(impulse * dx * 0.027, -0.4, 0.4)
-          front.omega -= clamp(impulse * dx * 0.027, -0.4, 0.4)
+          // Low restitution, with spec-dependent impulse response even when lapping.
+          const massBack = models[back.model].mass,
+            massFront = models[front.model].mass
+          const impulse = (1.11 * Math.max(0, back.v - front.v)) / (massBack + massFront)
+          back.v -= impulse * massFront
+          front.v += impulse * massBack
+          back.omega += clamp(impulse * massFront * dx * 0.027, -0.4, 0.4)
+          front.omega -= clamp(impulse * massBack * dx * 0.027, -0.4, 0.4)
           back.s -= 4.5 - Math.abs(dz)
         } else {
           const push = (2.05 - Math.abs(dx)) * (dx < 0 ? -1 : 1) * 0.5
           a.x -= push
           b.x += push
           const normal = dx < 0 ? -1 : 1
-          const impulse = normal * 0.58 * Math.max(0, normal * (a.dx - b.dx))
-          a.dx -= impulse
-          b.dx += impulse
-          a.omega += impulse * dz * 0.028
-          b.omega -= impulse * dz * 0.028
+          const ma = models[a.model].mass,
+            mb = models[b.model].mass
+          const impulse = (normal * 1.16 * Math.max(0, normal * (a.dx - b.dx))) / (ma + mb)
+          a.dx -= impulse * mb
+          b.dx += impulse * ma
+          a.omega += impulse * mb * dz * 0.028
+          b.omega -= impulse * ma * dz * 0.028
           if (!a.i && Math.abs(push) > 0.025) this.impact = 0.5
         }
       }

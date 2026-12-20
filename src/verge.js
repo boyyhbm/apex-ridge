@@ -54,7 +54,7 @@ export function verge(scene, rock) {
   `,
       )
   }
-  const rockShape = new T.DodecahedronGeometry(1, 1)
+  const rockShape = new T.DodecahedronGeometry(1, 2)
   const p = rockShape.getAttribute('position')
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
@@ -67,7 +67,16 @@ export function verge(scene, rock) {
       z + 0.21 * Math.sin(x * 3 + y * 2.6),
     )
   }
+  // Retain broad fracture planes but soften their hard triangular edges.
+  const radial = rockShape.getAttribute('normal').clone()
   rockShape.computeVertexNormals()
+  const face = rockShape.getAttribute('normal')
+  const nrm = new T.Vector3(),
+    smooth = new T.Vector3()
+  for (let i = 0; i < face.count; i++) {
+    nrm.fromBufferAttribute(face, i).lerp(smooth.fromBufferAttribute(radial, i), 0.56).normalize()
+    face.setXYZ(i, nrm.x, nrm.y, nrm.z)
+  }
   const dummy = new T.Object3D(),
     groups = []
   for (let start = 0; start < length; start += 48) {
@@ -109,7 +118,7 @@ export function verge(scene, rock) {
     }
     blades.count = count
     blades.receiveShadow = true
-    blades.layers.set(1)
+    blades.layers.set(4) // Skip individual blades in the small rear-view monitor.
     hill.count = boulders
     hill.receiveShadow = true
     hill.castShadow = true

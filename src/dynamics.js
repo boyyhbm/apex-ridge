@@ -1,10 +1,6 @@
 // Planar single-track model. Distances in m, forces in N, positive yaw is right.
-const mass = 1380,
-  front = 1.53,
-  rear = 1.28,
-  base = front + rear,
-  inertia = 2180,
-  g = 9.81
+import { models } from './models.js'
+const g = 9.81
 const clip = (x, l, h) => Math.max(l, Math.min(h, x))
 const saturation = (x) => clip(x, 0, 1)
 // Macro-scale water film in track coordinates. Match pavement.js in metres.
@@ -61,6 +57,12 @@ function axle(alpha, load, mu, longitudinal, stiffness) {
 }
 export function dynamics(c, dt, u, bend, grade) {
   const { gas, brake, steer, hand, analog, assist } = u
+  const spec = models[c.model || 0],
+    mass = spec.mass,
+    base = spec.wheelbase,
+    rear = base * spec.frontLoad,
+    front = base - rear,
+    inertia = mass * base * base * 0.21
   c.steer += (steer - c.steer) * (1 - Math.exp(-dt * (analog ? 18 : steer ? 6 : 9)))
   c.brake = Math.max(brake, Number(hand))
   const speed = c.v,
@@ -80,7 +82,7 @@ export function dynamics(c, dt, u, bend, grade) {
   const damp = 0.207 + 0.14 * saturation(speed / 53)
   const muF = mu * (1 - damp * waterF),
     muR = mu * (1 - damp * waterR)
-  const lift = v2 * 1.82
+  const lift = v2 * spec.aero
   const transfer = (mass * clip(c.ax, -16, 11) * 0.41) / base
   const fz = (mass * g * rear) / base - transfer + lift * 0.43
   const rz = (mass * g * front) / base + transfer + lift * 0.57
@@ -96,7 +98,7 @@ export function dynamics(c, dt, u, bend, grade) {
     }
   }
   const torque = 494 - 135 * ((rpm(c) - 5200) / 4500) ** 2
-  const drive = ((gas * torque * ratios[c.ratio] * 3.89 * 0.935) / 0.362) * (c.shift ? 0.16 : 1)
+  const drive = ((gas * torque * spec.power * ratios[c.ratio] * 3.89 * 0.935) / 0.362) * (c.shift ? 0.16 : 1)
   const braking = mass * brake * 13.65
   const beta = Math.asin(clip(c.dx / Math.max(1, speed), -0.76, 0.76)) - c.heading
   const vy = speed * Math.sin(beta)
@@ -151,7 +153,7 @@ export function suspension(c, dt, bend) {
     c.wet = film(station(c), c.x)
     c.ay = c.v * c.v * bend
     c.ax = -c.brake * 10
-    c.delta = Math.atan(base * bend)
+    c.delta = Math.atan(models[c.model || 0].wheelbase * bend)
     c.heading = Math.atan2(c.dx, Math.max(3, c.v))
   }
   const curb = (x) => (Math.abs(x) > 6.26 && Math.abs(x) < 7.27 ? 0.053 + 0.016 * Math.sin(c.s * 6) : 0)

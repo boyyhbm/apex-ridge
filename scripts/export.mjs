@@ -1,12 +1,19 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 const html = readFileSync('index.html', 'utf8')
 const css = readFileSync('style.css', 'utf8')
-const js = readFileSync('game.js', 'utf8')
+const js = readFileSync('game.js', 'utf8').replace(
+  'licenses/cars.txt',
+  'https://boyyhbm.github.io/apex-ridge/licenses/cars.txt',
+)
 const assets = {}
 for (const file of readdirSync('assets')) {
-  const mime = { svg: 'image/svg+xml', woff2: 'font/woff2', jpg: 'image/jpeg', png: 'image/png' }[
-    file.split('.').pop()
-  ]
+  const mime = {
+    glb: 'model/gltf-binary',
+    svg: 'image/svg+xml',
+    woff2: 'font/woff2',
+    jpg: 'image/jpeg',
+    png: 'image/png',
+  }[file.split('.').pop()]
   const data = readFileSync('assets/' + file).toString('base64')
   assets[file] = 'data:' + mime + ';base64,' + data
 }
@@ -16,9 +23,11 @@ const inline = html
   .replace(/<script defer src="game\.js(?:\?[^"]*)?"><\/script>/, '')
   .replace(/assets\/([\w.-]+)/g, (_, name) => assets[name])
 const textures = Object.fromEntries(
-  Object.entries(assets).filter(([name]) => /\.(jpg|png)$/.test(name) && name !== 'cover.png'),
+  Object.entries(assets).filter(
+    ([name]) => /\.(jpg|png|glb)$/.test(name) && !['cover.png', 'r8.png', 'm4.png'].includes(name),
+  ),
 )
-const credits = ['inter', 'barlow-condensed', 'three']
+const credits = ['inter', 'barlow-condensed', 'three', 'meshoptimizer', 'cars']
   .map((file) => readFileSync('licenses/' + file + '.txt', 'utf8'))
   .join('\n')
 writeFileSync(

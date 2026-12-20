@@ -1,3 +1,4 @@
+import { models } from '../src/models.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Race, length, frame, clamp, curvature, limit } from '../src/race.js'
@@ -116,4 +117,41 @@ test('surface moisture repeats at the same spot on later laps', () => {
   r.me.s = length + 17
   r.step(1 / 120, throttle)
   assert.ok(Math.abs(wet - r.me.wet) < 1e-10)
+})
+
+test('Vehicle selection survives reset and changes weight balance, acceleration and steering', () => {
+  const values = models.map((spec, model) => {
+    const race = new Race(1, 7, 0, model)
+    assert.equal(race.me.model, model)
+    assert.deepEqual(
+      race.cars.slice(1).map((c) => c.model),
+      [1, 2, 0, 1, 2, 0, 1],
+    )
+    race.reset()
+    assert.equal(race.me.model, model)
+    const car = race.me
+    dynamics(car, 1 / 120, throttle, 0, 0)
+    assert.ok(Math.abs(car.load - spec.frontLoad) < 1e-6)
+    for (let i = 0; i < 500; i++) dynamics(car, 1 / 120, throttle, 0, 0)
+    const v = car.v
+    for (let i = 0; i < 50; i++) dynamics(car, 1 / 120, { ...throttle, steer: 0.35 }, 0, 0)
+    return { speed: v, turn: car.omega }
+  })
+  for (const key of ['speed', 'turn']) {
+    assert.ok(values.every((c) => Number.isFinite(c[key]) && c[key] > 0))
+    assert.equal(new Set(values.map((c) => c[key].toFixed(4))).size, 3)
+  }
+})
+
+test('heavier chassis receives the smaller velocity change in a rear impact', () => {
+  const race = new Race(1, 1, 1, 2)
+  const [rear, front] = race.cars
+  rear.s = front.s - 4.45
+  rear.x = front.x
+  rear.v = 30
+  race.step(0, throttle)
+  assert.ok(30 - rear.v < front.v)
+  const a = models[rear.model].mass,
+    b = models[front.model].mass
+  assert.ok(Math.abs((rear.v - 30) * a + front.v * b) < 0.00001)
 })

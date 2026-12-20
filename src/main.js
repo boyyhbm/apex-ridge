@@ -1,3 +1,4 @@
+import { models } from './models.js'
 import { icon } from './icons.js'
 import { rpm } from './dynamics.js'
 import { Race, length, frame, limit } from './race.js'
@@ -5,6 +6,7 @@ import { world, preload } from './world.js'
 const $ = (id) => document.getElementById(id)
 const prefs = {
   laps: 3,
+  model: 0,
   rivals: 5,
   level: 1,
   quality: -1,
@@ -23,6 +25,20 @@ function save() {
   } catch {}
 }
 document.querySelectorAll('[data-i]').forEach((n) => (n.innerHTML = icon(n.dataset.i)))
+function chooseCar(id) {
+  prefs.model = Number.isInteger(id) ? ((id % models.length) + models.length) % models.length : 0
+  const model = models[prefs.model]
+  $('menu').dataset.car = prefs.model
+  $('carName').textContent = model.name
+  $('carName').title =
+    model.drive + ' компоновка · ' + model.mass + ' кг · база ' + Math.round(model.wheelbase * 1000) + ' мм'
+  $('carClass').style.setProperty('--swatch', '#' + model.color.toString(16).padStart(6, '0'))
+  $('carClass').textContent = 'GT   /   0' + (prefs.model + 1) + ' из 03'
+  save()
+}
+$('prevCar').onclick = () => chooseCar(prefs.model - 1)
+$('nextCar').onclick = () => chooseCar(prefs.model + 1)
+chooseCar(prefs.model)
 $('length').textContent = (length / 1000).toFixed(2).replace('.', ',') + ' км'
 const select = (key, values) =>
   '<select id="' +
@@ -123,6 +139,8 @@ function settings(close) {
           [0, 'За машиной'],
           [1, 'Дальняя'],
           [2, 'От капота'],
+          [3, 'Из-за руля'],
+          [4, 'Кино'],
         ]),
       ) +
       row(
@@ -154,8 +172,11 @@ function controls(close) {
       row('Поворот', '<b>A / D &nbsp; или &nbsp; ← / →</b>') +
       row('Ручной тормоз', '<b>Пробел</b>') +
       row('Камера / на трассу', '<b>C / R</b>') +
+      row('Кино · вращение / зум', '<b>Мышь / колесо</b>') +
+      row('Скрыть приборы', '<b>H</b>') +
       row('Пауза', '<b>Esc / P</b>') +
       '<p>Геймпад — левый стик и курки RT / LT. На сенсорном экране используйте кнопки внизу.</p>' +
+      '<p class="attribution">3D-модели · JK3Dstudios, Todor Malakchiev, GRIP420 · <a target="_blank" rel="noopener" href="licenses/cars.txt">CC BY 4.0 и источники</a></p>' +
       button('calibrate', 'Настроить руль · MOZA R3', true) +
       (prefs.wheel ? button('forget', 'Сбросить привязку руля', true) : ''),
     close,
@@ -261,7 +282,8 @@ $('full').onclick = async () => {
 }
 document.onfullscreenchange = () => ($('full').innerHTML = icon(document.fullscreenElement ? 'exit' : 'full'))
 function camera() {
-  prefs.cam = (prefs.cam + 1) % 3
+  if (race) race.orbit = null
+  prefs.cam = (prefs.cam + 1) % 5
   save()
 }
 function pause() {
@@ -299,15 +321,48 @@ function exit() {
   $('race').hidden = true
   $('menu').hidden = false
 }
+let drag
+const orbit = () => (race.orbit ??= { angle: -0.578, height: 0.615, range: 5.73 })
+$('race').addEventListener('pointerdown', (e) => {
+  if (prefs.cam !== 4 || state !== 'race' || e.target.closest('button')) return
+  $('race').setPointerCapture(e.pointerId)
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ...orbit() }
+})
+$('race').addEventListener('pointermove', (e) => {
+  if (!drag || drag.id !== e.pointerId || prefs.cam !== 4 || state !== 'race') return
+  const rig = orbit()
+  rig.angle = drag.angle - (e.clientX - drag.x) * 0.006
+  rig.height = Math.min(3.9, Math.max(0.32, drag.height + (e.clientY - drag.y) * 0.006))
+})
+$('race').addEventListener('lostpointercapture', () => (drag = null))
+$('race').addEventListener(
+  'wheel',
+  (e) => {
+    if (prefs.cam !== 4 || state !== 'race') return
+    const rig = orbit()
+    rig.range = Math.min(8, Math.max(4.4, rig.range + e.deltaY * 0.004))
+  },
+  { passive: true },
+)
 $('camera').onclick = camera
 $('pause').onclick = pause
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return
+  if (
+    state === 'menu' &&
+    !modal.open &&
+    !e.target.closest('select') &&
+    ['ArrowLeft', 'ArrowRight'].includes(e.code)
+  ) {
+    chooseCar(prefs.model + (e.code === 'ArrowRight' ? 1 : -1))
+    return
+  }
   if (state === 'race') {
     e.preventDefault()
     keys.add(e.code)
     if (e.code === 'Escape' || e.code === 'KeyP') pause()
     if (e.code === 'KeyC') camera()
+    if (e.code === 'KeyH') $('race').classList.toggle('clean')
     if (e.code === 'KeyR' && remaining <= 0) race.reset()
   } else if (state === 'paused' && e.code === 'KeyP' && $('resume')) resume()
 })
@@ -362,6 +417,9 @@ const time = (s) => {
   return Math.floor(ms / 60000) + ':' + ((ms % 60000) / 1000).toFixed(3).padStart(6, '0')
 }
 function hud() {
+  $('race').classList.toggle('inside', prefs.cam === 3)
+  $('race').classList.toggle('intro', remaining > 0 && prefs.cam === 0 && innerWidth / innerHeight > 1.18)
+  $('race').classList.toggle('cinema', prefs.cam === 4)
   const m = race.me
   if ($('position').dataset.value !== race.position + '/' + race.cars.length) {
     $('position').dataset.value = race.position + '/' + race.cars.length
@@ -435,6 +493,7 @@ function loop(t) {
     }
   }
   updateSound(prefs, race, controls)
+  race.countdown = remaining
   draw(race, prefs.cam, prefs.quality, dt)
   hud()
   if (race.finished) finish()
@@ -456,12 +515,14 @@ async function start() {
       await loading
       draw = world($('view'))
     }
-    race = new Race(prefs.laps, prefs.rivals, prefs.level)
+    race = new Race(prefs.laps, prefs.rivals, prefs.level, prefs.model)
     accumulator = 0
     remaining = 3
     shown = null
     $('menu').hidden = true
     $('race').hidden = false
+    $('race').classList.remove('clean')
+    race.countdown = remaining
     draw(race, prefs.cam, prefs.quality, 0)
     hud()
     resume()

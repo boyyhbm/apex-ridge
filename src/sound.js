@@ -60,13 +60,18 @@ export function updateSound(prefs, race, input) {
     gas = input.gas * (m.shift > 0 ? 0.14 : 1)
   const set = (p, v, t = 0.045) => p.setTargetAtTime(v, now, t)
   set(master.gain, prefs.sound ? prefs.volume : 0)
-  motor.sources.forEach(({ src, ratio }) =>
-    set(src.frequency, (34 + rpm * 196 + gas * 15 + Math.sin(now * 29) * 2) * ratio),
-  )
-  set(filter.frequency, 220 + rpm * 920 + gas * 430)
+  // Four-stroke combustion pulses. The low bank harmonic sits below the firing order.
+  const firing = (engineRPM(m) / 120) * (race.model === 1 ? 10 : 6)
+  const cabin = prefs.cam === 3 ? 0.73 : 1
+  const rasp = [1, 1.22, 0.84][race.model]
+  motor.sources.forEach(({ src, ratio }, i) => {
+    const harmonic = i === 2 && race.model === 2 ? 1.503 : ratio
+    set(src.frequency, (firing * 0.5 + Math.sin(now * 29) * 0.59) * harmonic)
+  })
+  set(filter.frequency, (255 + rpm * 1320 + gas * 460) * cabin * rasp)
   set(motor.gain, 0.15 + 0.17 * gas + 0.08 * rpm)
-  set(rush.gain, m.v * 0.0035)
-  set(water.gain, m.wet * m.v * 0.0028)
+  set(rush.gain, m.v * 0.0035 * cabin)
+  set(water.gain, m.wet * m.v * 0.0028 * cabin)
   set(exhaust.gain, gas * (0.17 + 0.12 * rpm) + m.shift * 4)
   set(skid.gain, m.slip * 0.72)
   set(hit.gain, race.impact * 2 + (Math.abs(m.x) > 6.4 ? m.v * 0.018 : 0), 0.012)

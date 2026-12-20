@@ -1,35 +1,41 @@
+import { models } from './models.js'
+import { cockpit } from './interior.js'
 import { atmosphere, reflections } from './light.js'
 import { verge } from './verge.js'
 import { pavement } from './pavement.js'
 import * as T from 'three'
 import { length, frame, curvature, clamp, wrap } from './race.js'
 import { speedPass, skidMarks } from './effects.js'
-import { car, texture, haze } from './car.js'
+import { car, texture, haze, vehicleAssets } from './car.js'
 const V = T.Vector3,
   PI = Math.PI
 const load = new T.TextureLoader()
 const assets = {}
 export async function preload() {
-  await Promise.all(
-    [
-      'tree.png',
-      'alps.png',
-      'asphalt_trackDiffuse.jpg',
-      'asphalt_tracknor_gl.jpg',
-      'grass_groundDiffuse.jpg',
-      'gravel_ground_01Diffuse.jpg',
-      'rock_face_04Diffuse.jpg',
-      'rock_face_04nor_gl.jpg',
-      'asphalt_02Diffuse.jpg',
-    ].map(async (file) => {
-      const t = await load.loadAsync(window.apexAssets?.[file] || 'assets/' + file)
-      t.colorSpace =
-        file.startsWith('asphalt_track') || file.includes('nor_gl') ? T.NoColorSpace : T.SRGBColorSpace
-      t.wrapS = t.wrapT = T.RepeatWrapping
-      t.anisotropy = file.startsWith('asphalt_track') || file.includes('nor_gl') ? 8 : 4
-      assets[file.split('.')[0]] = t
-    }),
-  )
+  await Promise.all([
+    vehicleAssets(),
+    Promise.all(
+      [
+        'tree.png',
+        'sunset.jpg',
+        'alps.png',
+        'asphalt_trackDiffuse.jpg',
+        'asphalt_tracknor_gl.jpg',
+        'grass_groundDiffuse.jpg',
+        'gravel_ground_01Diffuse.jpg',
+        'rock_face_04Diffuse.jpg',
+        'rock_face_04nor_gl.jpg',
+        'asphalt_02Diffuse.jpg',
+      ].map(async (file) => {
+        const t = await load.loadAsync(window.apexAssets?.[file] || 'assets/' + file)
+        t.colorSpace =
+          file.startsWith('asphalt_track') || file.includes('nor_gl') ? T.NoColorSpace : T.SRGBColorSpace
+        t.wrapS = t.wrapT = T.RepeatWrapping
+        t.anisotropy = file.startsWith('asphalt_track') || file.includes('nor_gl') ? 8 : 4
+        assets[file.split('.')[0]] = t
+      }),
+    ),
+  ])
 }
 function terrain(scene) {
   let seed = 105
@@ -39,7 +45,7 @@ function terrain(scene) {
   }
   const basic = (color, props = {}) => new T.MeshBasicMaterial({ color, ...props, side: T.DoubleSide })
   const std = (color, props = {}) => new T.MeshStandardMaterial({ color, side: T.DoubleSide, ...props })
-  const { road, capture } = pavement(assets)
+  const { road, capture, contacts } = pavement(assets)
   const grass = std(0xbfc990, { map: assets.grass_groundDiffuse })
   const gravel = std(0x958977, { map: assets.gravel_ground_01Diffuse })
   const rock = std(0x9cacc1, {
@@ -48,8 +54,53 @@ function terrain(scene) {
     normalScale: new T.Vector2(1.15, 1.15),
     roughness: 0.94,
   })
+  // World-space projections blend rock strata continuously across adjacent stones.
+  rock.onBeforeCompile = (shader) => {
+    shader.uniforms.moss = { value: assets.grass_groundDiffuse }
+    shader.vertexShader =
+      'varying vec3 ridgePos,ridgeNormal;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `
+      #include <project_vertex>
+      vec4 stonePosition=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+       stonePosition=instanceMatrix*stonePosition;
+      #endif
+      ridgePos=(modelMatrix*stonePosition).xyz;
+      ridgeNormal=inverseTransformDirection(transformedNormal,viewMatrix);
+    `,
+      )
+    shader.fragmentShader =
+      'varying vec3 ridgePos,ridgeNormal;uniform sampler2D moss;\n' +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+      vec3 weights=pow(abs(normalize(ridgeNormal)),vec3(3.));
+      weights/=max(dot(weights,vec3(1.)),.001);
+      vec3 stone=ridgePos*vec3(.147,.219,.147);
+      stone.y+=.047*sin(stone.x*3.+stone.z);
+      vec3 granite=texture2D(map,stone.zy).rgb*weights.x
+        +texture2D(map,stone.xz).rgb*weights.y+texture2D(map,stone.xy).rgb*weights.z;
+      float fissure=texture2D(map,stone.xy*3.1+stone.z*.64).g;
+      vec3 growth=texture2D(moss,ridgePos.xz*.163).rgb;
+      float ledge=smoothstep(.19,.89,ridgeNormal.y+.5*(fissure-.27));
+      diffuseColor.rgb*=mix(granite*(.74+1.23*fissure),growth*vec3(.9,1.,.57),ledge*.76);
+    `,
+      )
+  }
   const foliage = verge(scene, rock)
   const turf = std(0x9dad55, { map: assets.grass_groundDiffuse, roughness: 0.96 })
+  turf.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
+     #include <map_fragment>
+     float detail=texture2D(map,vMapUv*3.87).g;
+     diffuseColor.rgb*=mix(.62,1.14,smoothstep(.0,.13,vMapUv.x))*(1.-.73*smoothstep(.54,1.,vMapUv.x))*(.8+1.47*detail);
+    `,
+    )
+  }
   const white = std(0xe9e6d9),
     red = std(0xde1714),
     barrier = std(0xc0c1c6, { metalness: 0.64, roughness: 0.38 }),
@@ -497,7 +548,7 @@ function terrain(scene) {
       paint(white, -2.36 - i * 7, x, 2.75, 0.14)
       for (const b of [-1, 1]) paint(white, -2.93 - i * 7, x + b * 1.31, 0.13, 1.2)
     }
-  return { capture, foliage }
+  return { capture, foliage, contacts }
 }
 export function world(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
@@ -509,23 +560,53 @@ export function world(canvas) {
   scene.fog = new T.FogExp2(0x8c8f99, 0.0055)
   assets.alps.mapping = T.EquirectangularReflectionMapping
   scene.environment = assets.alps
-  scene.environmentIntensity = 1.24
+  scene.environmentIntensity = 1.04
 
-  const sun = new T.DirectionalLight(0xffd6a1, 4.15)
-  scene.add(sun, sun.target, new T.HemisphereLight(0xc0d5ff, 0x776a6d, 0.92))
+  const sun = new T.DirectionalLight(0xffd3a0, 4.87)
+  scene.add(sun, sun.target, new T.HemisphereLight(0xbcd6ff, 0x816e68, 0.84))
   sun.castShadow = true
-  Object.assign(sun.shadow.camera, { left: -48, right: 48, bottom: -48, top: 48, near: 1, far: 240 })
+  Object.assign(sun.shadow.camera, { left: -59, right: 59, bottom: -42, top: 42, near: 1, far: 260 })
   sun.shadow.mapSize.set(2048, 2048)
-  sun.shadow.bias = -0.00038
-  sun.shadow.normalBias = 0.027
-  const sunDir = new V(0.46, 0.325, -0.86).normalize()
-  const { capture, foliage } = terrain(scene)
+  sun.shadow.bias = -0.000165
+  sun.shadow.normalBias = 0.022
+  const sunDir = new V(0.519, 0.253, -0.855).normalize()
+  const shadowRight = new V().crossVectors(new V(0, 1, 0), sunDir).normalize()
+  const shadowUp = new V().crossVectors(sunDir, shadowRight)
+  function lightAt(f) {
+    const focus = sun.target.position.copy(f.p).addScaledVector(f.dir, 32)
+    // Keep shadow texels fixed in world space while following the driver.
+    for (const axis of [shadowRight, shadowUp]) {
+      const cell = (axis === shadowRight ? 118 : 84) / sun.shadow.mapSize.x
+      const d = axis.dot(focus)
+      focus.addScaledVector(axis, Math.round(d / cell) * cell - d)
+    }
+    sun.position.copy(focus).addScaledVector(sunDir, 128)
+  }
+  const { capture, foliage, contacts } = terrain(scene)
   camera.layers.enable(1)
-  const cars = [0xe1e5ed, 0xd80916, 0x005de6, 0xff9504, 0x292a31, 0x1bb194, 0xe9ff00, 0x9322d6].map((c, i) =>
-    car(c, i === 0),
-  )
-  scene.add(...cars)
-  const coat = reflections(renderer, scene, cars[0])
+  camera.layers.enable(4)
+  const interior = cockpit(scene, camera)
+  const heroes = new Map()
+  const cars = [
+    null,
+    ...[0xdd2114, 0x005de6, 0xff9504, 0x343741, 0x1bb194, 0xe9ff00, 0x9322d6].map((c, i) =>
+      car(c, false, (i + 1) % models.length),
+    ),
+  ]
+  scene.add(...cars.slice(1))
+  let coat
+  function selectVehicle(id) {
+    if (cars[0]) scene.remove(cars[0])
+    if (!heroes.has(id)) {
+      const hero = car(models[id].color, true, id)
+      hero.model = id
+      heroes.set(id, { hero, reflect: reflections(renderer, scene, hero) })
+    }
+    const selected = heroes.get(id)
+    cars[0] = selected.hero
+    coat = selected.reflect
+    scene.add(cars[0])
+  }
   const flares = []
   for (const [size, color, opacity] of [
     [85, 0xff8832, 0.22],
@@ -546,8 +627,8 @@ export function world(canvas) {
     scene.add(obj)
     flares.push(obj)
   }
-  const sunPos = new V(0.519, 0.22, -0.855).normalize()
-  atmosphere(scene, assets.alps, sunPos)
+  const sunPos = sunDir
+  atmosphere(scene, assets.alps, sunPos, assets.rock_face_04Diffuse, assets.sunset)
   const smoke = new T.InstancedMesh(
     new T.PlaneGeometry(),
     new T.MeshBasicMaterial({ map: haze(0.08, 0.63), transparent: true, opacity: 0.29, depthWrite: false }),
@@ -605,6 +686,7 @@ export function world(canvas) {
       q = auto
     }
     if (q !== quality || width !== innerWidth || screenH !== innerHeight) resize(q)
+    if (cars[0]?.model !== (race.model || 0)) selectVehicle(race.model || 0)
     const me = race.me,
       f = frame(me.s)
     cars.forEach((g, i) => {
@@ -612,13 +694,13 @@ export function world(canvas) {
       g.visible = !!c && Math.abs(wrap(c.s - me.s + length / 2, length) - length / 2) < (q ? 210 : 110)
       if (!g.visible) return
       const a = frame(c.s)
-      g.position.copy(a.at(c.x, 0.026))
+      g.position.copy(a.at(c.x, 0.008))
       g.rotation.order = 'YXZ'
       g.rotation.set(Math.asin(a.dir.y), a.yaw - c.heading, 0)
       g.update(c, me)
     })
-    const behind = cam === 2 ? -0.74 : cam === 1 ? 10 : 7.72
-    const height = cam === 2 ? 1.156 : cam === 1 ? 4.6 : 2.29
+    const behind = cam === 2 ? -0.74 : cam === 1 ? 10 : 6.89
+    const height = cam === 2 ? 1.156 : cam === 1 ? 4.6 : 1.94
     const origin = f.at(me.x, height).addScaledVector(f.dir, -behind)
     const aim = frame(me.s + (cam === 2 ? 24 : 15)).at(me.x * 0.87, cam === 2 ? 0.62 : 1.04)
     if (cam !== 2) {
@@ -636,13 +718,56 @@ export function world(canvas) {
       camera.position.y += shake
       aim.copy(camera.position).add(new V(0, -0.8 + me.pitch * 19, -24).applyQuaternion(chassis.quaternion))
     }
+    if (cam === 3) {
+      const car = cars[0]
+      camera.position.copy(
+        new V(-0.334, 1.083 + me.heave, 0.28).applyQuaternion(car.quaternion).add(car.position),
+      )
+      camera.position.y += shake * 0.58
+      aim
+        .copy(camera.position)
+        .add(
+          new V(Math.max(-0.25, Math.min(0.25, me.omega * 0.35)), -1.03 + me.pitch * 12, -20).applyQuaternion(
+            car.quaternion,
+          ),
+        )
+    }
+    // Low tracking shot during the countdown. The fifth view keeps the camera
+    // on a driver-controlled orbit around the car during the lap.
+    const intro =
+      cam === 0 && camera.aspect > 1.18 ? T.MathUtils.smoothstep(race.countdown || 0, 0.25, 2.75) : 0
+    const cinema = cam === 4 ? 1 : intro
+    if (cinema > 0) {
+      const orbit = race.orbit
+      const angle = cam === 4 ? (orbit?.angle ?? -0.578) : -0.613 * intro
+      const range = cam === 4 ? (orbit?.range ?? 5.73) : T.MathUtils.lerp(behind, 5.485, intro)
+      const elev = cam === 4 ? (orbit?.height ?? 0.615) : T.MathUtils.lerp(height, 0.61, intro)
+      const chassis = cars[0]
+      const rig = (x, y, z) => new V(x, y, z).applyQuaternion(chassis.quaternion).add(chassis.position)
+      const distance = range * Math.max(1, 1.24 / camera.aspect)
+      const from = rig(distance * Math.sin(angle), elev, distance * Math.cos(angle))
+      const outside = from.clone().sub(f.p).dot(f.right)
+      from.addScaledVector(f.right, clamp(outside, -8.99, 8.99) - outside)
+      // Rise over the barrier rather than passing inside the body at the edge of the road.
+      const clearance = from.distanceTo(chassis.position)
+      if (clearance < 4.2) from.y += 4.2 - clearance
+      camera.position.lerp(from, cinema)
+      const view = rig(0, 0.81, 0.192)
+      const focus = aim.distanceTo(camera.position)
+      view.sub(camera.position).setLength(focus).add(camera.position)
+      aim.lerp(view, cinema)
+    }
     camera.lookAt(aim)
     camera.rotateZ(me.roll * (cam === 2 ? 0.8 : -0.48) + shake * 0.21)
     camera.fov = (cam === 2 ? 61 : 51) + Math.min(me.v * 0.18, 13) + (camera.aspect < 1 ? 14 : 0)
+    if (cam === 3) {
+      camera.rotateZ(me.roll * 1.1)
+      camera.fov = 61 + Math.min(me.v * 0.05, 3)
+    }
+    if (cinema) camera.fov = T.MathUtils.lerp(camera.fov, 35.6, cinema)
     camera.updateProjectionMatrix()
-    sun.target.position.copy(f.p).addScaledVector(f.dir, 25)
-    sun.position.copy(sun.target.position).addScaledVector(sunDir, 110)
-    flares.forEach((o) => o.position.copy(origin).addScaledVector(sunPos, 350))
+    lightAt(f)
+    flares.forEach((o) => o.position.copy(camera.position).addScaledVector(sunPos, 350))
     const dust = Math.abs(me.x) > 6.5
     if (race.time < previous) particles.length = 0
     if ((dust || me.slip > 0.4 || me.brake > 0.88) && me.v > 7 && dt > 0) {
@@ -653,7 +778,13 @@ export function world(canvas) {
     // Fine road spray from the wheel contact patches of the drivers ahead.
     if (q > 0 && dt > 0) {
       for (const c of race.cars) {
-        if (!c.i || c.v < 18 || Math.abs(c.s - me.s) > 48 || Math.random() > c.wet * 0.65) continue
+        if (
+          !c.i ||
+          c.v < 18 ||
+          Math.abs(wrap(c.s - me.s + length / 2, length) - length / 2) > 48 ||
+          Math.random() > c.wet * 0.65
+        )
+          continue
         const a = frame(c.s - 2.28)
         const p = a.at(c.x + (Math.random() > 0.5 ? 0.88 : -0.88), 0.12)
         particles.unshift({ p, age: 0, spray: true })
@@ -681,9 +812,12 @@ export function world(canvas) {
     if (smoke.instanceColor) smoke.instanceColor.needsUpdate = true
     foliage(me.s, race.time, q)
     tracks(race)
-    coat(q)
+    contacts(race.cars)
+    if (cam === 3) cars[0].visible = false
+    interior(renderer, race, cars[0], cam === 3, q)
+    coat(cam === 3 ? 0 : q)
     capture(renderer, scene, camera, f, q)
-    if (q > 0 && blur) blur(scene, camera, me.v, q, sunPos, race.time)
+    if (q > 0 && blur) blur(scene, camera, me.v * (1 - cinema * 0.68), q, sunPos, race.time, cam === 3)
     else renderer.render(scene, camera)
   }
   return draw

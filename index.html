@@ -7,8 +7,8 @@
     <title>Apex Ridge — Alpine Ring</title>
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" href="assets/cover.png" as="image" />
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="game.js?v=2"></script>
+    <link rel="stylesheet" href="style.css?v=4" />
+    <script defer src="game.js?v=4"></script>
   </head>
   <body>
     <div id="menu">
@@ -44,6 +44,14 @@
         </button>
       </main>
       <footer>
+        <section id="garage" aria-label="Выбор автомобиля">
+          <button class="icon" id="prevCar" aria-label="Предыдущая машина" data-i="left"></button>
+          <div aria-live="polite">
+            <div class="caption" id="carClass"></div>
+            <strong id="carName"></strong>
+          </div>
+          <button class="icon" id="nextCar" aria-label="Следующая машина" data-i="right"></button>
+        </section>
         <div id="options"></div>
         <button id="controls"><span data-i="wheel"></span>Управление</button>
       </footer>

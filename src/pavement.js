@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { length, wrap } from './race.js'
 // The road follows a graded spline. Reflect around the tangent at the player,
 // relinquishing to the distant environment where the grade is no longer valid.
 export function pavement(assets) {
@@ -12,12 +13,15 @@ export function pavement(assets) {
     projection: { value: new T.Matrix4() },
     cracked: { value: assets.asphalt_02Diffuse },
     mirrorOn: { value: 0 },
+    vehicles: { value: Array.from({ length: 8 }, () => new T.Vector4()) },
+    carCount: { value: 0 },
+    circuit: { value: length },
   }
   const road = new T.MeshStandardMaterial({
     color: 0x9ba1a9,
     map: assets.asphalt_trackDiffuse,
     normalMap: assets.asphalt_tracknor_gl,
-    normalScale: new T.Vector2(0.47, 0.47),
+    normalScale: new T.Vector2(0.61, 0.61),
     roughness: 0.5,
   })
   road.onBeforeCompile = (shader) => {
@@ -34,7 +38,9 @@ export function pavement(assets) {
     shader.fragmentShader =
       `
   uniform sampler2D reflection, cracked;
-  uniform float mirrorOn;
+  uniform float mirrorOn,circuit;
+  uniform int carCount;
+  uniform vec4 vehicles[8];
   varying vec4 projected;
   float hash21(vec2 p){
    vec3 p3=fract(p.xyx*vec3(.1031,.103,.0973));
@@ -55,6 +61,9 @@ export function pavement(assets) {
     vec2 uv0=vMapUv;
     float dist=length(vViewPosition);
     float aggregate=texture2D(map,uv0*3.23).g;
+    float stone=texture2D(cracked,uv0*vec2(4.62,2.56)).r;
+    float coarse=texture2D(cracked,uv0*vec2(1.52,1.02)).g;
+    float sparkle=clamp(7.5*(stone-.152),-.52,1.)*(1.-smoothstep(4.,28.,dist));
     float grit=clamp(7.5*(aggregate-.126),-.48,.84);
     float repairs=texture2D(cracked,uv0*.58+vec2(.13,.41)).g;
     float worn=smoothstep(.15,.83,noise2d(uv0*vec2(1.7,.32)+1.));
@@ -62,12 +71,18 @@ export function pavement(assets) {
     float x=(uv0.x-1.)*6.5;
     float s=uv0.y*6.;
     float water=clamp(.51+.28*sin(.245*s+x*1.43)+.19*sin(.565*s-x*1.65)+.13*sin(.092*s+2.6*x),0.,1.);
-    float wet=smoothstep(.39,.66,mix(low,water,.29)+.09*grit);
+    float depthMask=mix(low,water,.44)+.073*grit;
+    float wet=smoothstep(.36,.636,depthMask);
+    float pool=smoothstep(.555,.617,depthMask-.085*grit);
+    float marbling=texture2D(cracked,uv0*vec2(2.87,.45)).r;
+    float edgeDeposit=smoothstep(.75,.99,abs(x/6.5))*smoothstep(.064,.285,marbling);
     float runoff=abs(uv0.x-1.);
     float lane= smoothstep(.72,.93,runoff);
     float rubber=(1.-smoothstep(.017,.095,abs(abs(uv0.x-1.)-.13)))*(.23+.52*noise2d(uv0*vec2(66.,.48)));
     vec3 surface=diffuseColor.rgb*(1.+grit)*mix(.89,1.11,noise2d(uv0*vec2(230.,.8)));
     surface*=mix(1.,clamp(repairs*6.,.15,1.48),worn);
+    surface*=clamp(.467+3.1*coarse,.35,1.38)*(1.+sparkle*.44);
+    surface*=mix(.91,1.14,smoothstep(.085,.295,marbling))*(1.-edgeDeposit*.54);
     surface*= (1.-.28*wet)*(1.-.64*rubber)*(.84+.43*low);
     diffuseColor.rgb=mix(surface,surface*vec3(1.23,1.12,.98),lane);
    `,
@@ -76,7 +91,17 @@ export function pavement(assets) {
           '#include <roughnessmap_fragment>',
           `
     #include <roughnessmap_fragment>
-    roughnessFactor=clamp(.65-.31*wet+.25*grit+.08*lane,.21,.9);
+    roughnessFactor=clamp(.69-.34*wet+.22*grit+.08*lane-.137*pool,.185,.91);
+   `,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `
+    #include <normal_fragment_maps>
+    // Finer exposed aggregate, a flatter specular lobe under standing water.
+    vec2 fine=texture2D(normalMap,uv0*4.31).xy-.5;
+    normal=normalize(normal+vec3(fine*.179,0.)*(1.-wet));
+    normal=normalize(mix(normal,nonPerturbedNormal,.69*pool));
    `,
         )
         .replace(
@@ -84,15 +109,42 @@ export function pavement(assets) {
           `
     if(mirrorOn>0. && dist<72.) {
      vec2 st=projected.xy/projected.w*.5+.5;
-     float jitter=texture2D(normalMap,uv0*2.6).r-.5;
-     st+=vec2(.015,.048)*(grit*.32+jitter)*mix(1.,.32,wet);
-     float level=clamp(2.35-1.6*wet+.032*dist,.5,4.);
+     float ripple=noise2d(vec2(x*3.4,s*23.))-.5;
+     float jitter=texture2D(normalMap,uv0*2.6).r-.5+.187*ripple;
+     st+=vec2(.028,.081)*(grit*.36+jitter)*mix(1.,.275,pool);
+     float level=clamp(2.62-1.28*wet-1.08*pool+.038*dist,.5,4.);
      vec3 reflectCol=textureLod(reflection,st,level).rgb;
      float incidence=clamp(dot(normalize(vViewPosition),normalize(vNormal)),.0,1.);
      float fres=pow(1.-incidence,4.);
-     float gloss=(.07+.409*wet)*(.18+.82*fres);
+     float gloss=(.064+.274*wet+.132*pool)*(.196+.804*fres);
      float weight=gloss*(1.-smoothstep(25.,72.,dist))*(1.-rubber*.56);
      outgoingLight=mix(outgoingLight,reflectCol*.91,weight);
+    }
+    // Aggregate flecks catch grazing light through the shallow water film.
+    outgoingLight*=1.+sparkle*(.361-.21*pool);
+    outgoingLight+=vec3(.082,.055,.039)*max(0.,sparkle)*wet;
+    // A soft luminance shoulder preserves the sun's reflection without blowing out the racing line.
+    float brightest=max(max(outgoingLight.r,outgoingLight.g),outgoingLight.b);
+    outgoingLight/=1.+.267*max(0.,brightest-1.42);
+    // Contact darkening under each car and a short, wet reflection of its stop lamps.
+    if(dist<56.){
+      for(int i=0;i<8;i++){
+        if(i>=carCount)break;
+        vec4 pad=vehicles[i];
+        float longitudinal=mod(s-pad.y+.5*circuit,circuit)-.5*circuit;
+        if(abs(longitudinal)>8.)continue;
+        float a=cos(pad.z),b=sin(pad.z);
+        vec2 local=mat2(a,b,-b,a)*vec2(x-pad.x,longitudinal);
+        float contact=length(max(abs(local)-vec2(.77,1.84),0.));
+        float pressure=length((abs(local)-vec2(.895,1.335))*vec2(1.,.68));
+        outgoingLight*=(.33+.67*smoothstep(.0,.69,contact))*(.2+.8*smoothstep(.04,.31,pressure));
+        float tail=-local.y-2.23;
+        if(tail>0. && tail<5.){
+          float dx=abs(local.x)-.674+.164*grit;
+          float streak=exp(-dx*dx/(.024+.036*tail)-tail*.912);
+          outgoingLight+=vec3(.69,.021,.006)*streak*wet*(.183+.88*pad.w)*clamp(.68+2.6*grit,.052,1.);
+        }
+      }
     }
     #include <opaque_fragment>
    `,
@@ -122,5 +174,13 @@ export function pavement(assets) {
     renderer.setRenderTarget(null)
     renderer.shadowMap.autoUpdate = true
   }
-  return { road, capture }
+  function contacts(cars) {
+    // Rear camera has its own projection. Disable forward reflections during its pass.
+    uniforms.mirrorOn.value = 0
+    uniforms.carCount.value = cars.length
+    cars.forEach((car, i) =>
+      uniforms.vehicles.value[i].set(car.x, wrap(car.s, length), car.heading, car.brake),
+    )
+  }
+  return { road, capture, contacts }
 }
