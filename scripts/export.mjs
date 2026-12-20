@@ -1,0 +1,37 @@
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
+const html = readFileSync('index.html', 'utf8')
+const css = readFileSync('style.css', 'utf8')
+const js = readFileSync('game.js', 'utf8')
+const assets = {}
+for (const file of readdirSync('assets')) {
+  const mime = { svg: 'image/svg+xml', woff2: 'font/woff2', jpg: 'image/jpeg', png: 'image/png' }[
+    file.split('.').pop()
+  ]
+  const data = readFileSync('assets/' + file).toString('base64')
+  assets[file] = 'data:' + mime + ';base64,' + data
+}
+const inline = html
+  .replace(/<link[^>]*rel="preload"[^>]*>/, '')
+  .replace(/<link[^>]*rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
+  .replace(/<script defer src="game.js"><\/script>/, '')
+  .replace(/assets\/([\w.-]+)/g, (_, name) => assets[name])
+const textures = Object.fromEntries(
+  Object.entries(assets).filter(([name]) => /\.(jpg|png)$/.test(name) && name !== 'cover.png'),
+)
+const credits = ['inter', 'barlow-condensed', 'three']
+  .map((file) => readFileSync('licenses/' + file + '.txt', 'utf8'))
+  .join('\n')
+writeFileSync(
+  process.argv[2] || 'Apex-Ridge.html',
+  inline.replace(
+    '</body>',
+    () =>
+      '<script>window.apexAssets=' +
+      JSON.stringify(textures) +
+      ';\n' +
+      js +
+      '<\/script>\n<!--\n' +
+      credits +
+      '\n-->\n</body>',
+  ),
+)

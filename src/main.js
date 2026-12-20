@@ -1,0 +1,473 @@
+import { icon } from './icons.js'
+import { Race, length, frame, gear, revs, limit } from './race.js'
+import { world, preload } from './world.js'
+const $ = (id) => document.getElementById(id)
+const prefs = {
+  laps: 3,
+  rivals: 5,
+  level: 1,
+  quality: matchMedia('(pointer:coarse)').matches ? 0 : 1,
+  assist: true,
+  cam: 0,
+  volume: 0.55,
+  sound: true,
+  best: 0,
+}
+try {
+  Object.assign(prefs, JSON.parse(localStorage.apex || '{}'))
+} catch {}
+function save() {
+  try {
+    localStorage.apex = JSON.stringify(prefs)
+  } catch {}
+}
+document.querySelectorAll('[data-i]').forEach((n) => (n.innerHTML = icon(n.dataset.i)))
+$('length').textContent = (length / 1000).toFixed(2).replace('.', ',') + ' км'
+const select = (key, values) =>
+  '<select id="' +
+  key +
+  '">' +
+  values
+    .map(
+      ([id, n]) =>
+        '<option value="' + id + '" ' + (prefs[key] === id ? 'selected' : '') + '>' + n + '</option>',
+    )
+    .join('') +
+  '</select>'
+for (const [key, name, symbol, values] of [
+  ['laps', 'Круги', 'flag', [1, 2, 3, 5, 10].map((i) => [i, i])],
+  ['rivals', 'Соперники', 'cars', Array.from({ length: 8 }, (_, i) => [i, i])],
+  [
+    'level',
+    'Сложность',
+    'level',
+    [
+      [0, 'Лёгкая'],
+      [1, 'Средняя'],
+      [2, 'Высокая'],
+    ],
+  ],
+]) {
+  const label = document.createElement('label')
+  label.className = 'option'
+  label.innerHTML =
+    icon(symbol) +
+    '<div><div class="caption">' +
+    name +
+    '</div><div class="value"><span></span>' +
+    icon('down') +
+    '</div></div>' +
+    select(key, values)
+  $('options').append(label)
+  $(key).onchange = () => {
+    prefs[key] = +$(key).value
+    save()
+    label.querySelector('span').textContent = $(key).selectedOptions[0].text
+  }
+  $(key).onchange()
+}
+import { keys, input, devices, snapshot, wheel, identify } from './input.js'
+import { soundInit, silence, updateSound, beep } from './sound.js'
+let ticket,
+  state = 'menu',
+  race,
+  draw,
+  loading,
+  previous,
+  remaining,
+  accumulator,
+  shown,
+  monitor
+const modal = $('modal'),
+  panel = $('panel')
+let dismiss
+function dialog(title, content, close = () => modal.close()) {
+  clearInterval(monitor)
+  dismiss = close
+  panel.innerHTML =
+    '<div class="title">' +
+    title +
+    '<button class="icon" aria-label="Закрыть" id="close">' +
+    icon('close') +
+    '</button></div>' +
+    content
+  $('close').onclick = close
+  if (!modal.open) modal.showModal()
+}
+modal.oncancel = (e) => {
+  e.preventDefault()
+  dismiss()
+}
+modal.onclose = () => {
+  clearInterval(monitor)
+}
+const row = (a, b) => '<div class="row"><span>' + a + '</span>' + b + '</div>'
+const button = (id, text, secondary = false) =>
+  '<button class="' + (secondary ? 'secondary' : 'primary') + '" id="' + id + '">' + text + '</button>'
+function settings(close) {
+  dialog(
+    'Настройки',
+    row(
+      'Графика',
+      select('quality', [
+        [0, 'Экономичная'],
+        [1, 'Высокая'],
+        [2, 'Ультра'],
+      ]),
+    ) +
+      row(
+        'Камера',
+        select('cam', [
+          [0, 'За машиной'],
+          [1, 'Дальняя'],
+          [2, 'От капота'],
+        ]),
+      ) +
+      row(
+        'Помощь в поворотах',
+        '<input type="checkbox" id="assist" ' + (prefs.assist ? 'checked' : '') + '>',
+      ) +
+      row(
+        'Громкость',
+        '<input type="range" min="0" max="1" step=".05" id="volume" value="' + prefs.volume + '">',
+      ) +
+      button('done', 'Готово'),
+    close,
+  )
+  for (const k of ['quality', 'cam', 'assist', 'volume'])
+    $(k).oninput = () => {
+      prefs[k] = k === 'assist' ? $(k).checked : +$(k).value
+      if (k === 'volume') prefs.sound = !!prefs.volume
+      refreshSound()
+      save()
+    }
+  $('done').onclick = dismiss
+}
+$('settings').onclick = () => settings()
+function controls(close) {
+  const back = () => controls(close)
+  dialog(
+    'Управление',
+    row('Газ / тормоз', '<b>W / S &nbsp; или &nbsp; ↑ / ↓</b>') +
+      row('Поворот', '<b>A / D &nbsp; или &nbsp; ← / →</b>') +
+      row('Ручной тормоз', '<b>Пробел</b>') +
+      row('Камера / на трассу', '<b>C / R</b>') +
+      row('Пауза', '<b>Esc / P</b>') +
+      '<p>Геймпад — левый стик и курки RT / LT. На сенсорном экране используйте кнопки внизу.</p>' +
+      button('calibrate', 'Настроить руль · MOZA R3', true) +
+      (prefs.wheel ? button('forget', 'Сбросить привязку руля', true) : ''),
+    close,
+  )
+  $('calibrate').onclick = () => calibrate(back)
+  if ($('forget'))
+    $('forget').onclick = () => {
+      delete prefs.wheel
+      save()
+      back()
+    }
+}
+$('controls').onclick = () => controls()
+function calibrate(back) {
+  const stages = [
+    'Поставьте руль по центру. Полностью отпустите обе педали.',
+    'Поверните руль до левого упора и удерживайте.',
+    'Поверните руль до правого упора и удерживайте.',
+    'Верните руль в центр. Полностью нажмите только газ и удерживайте.',
+    'Отпустите газ. Полностью нажмите только тормоз и удерживайте.',
+    'Проверьте движения руля и педалей на индикаторах.',
+  ]
+  let step = 0,
+    rest,
+    mapping = {}
+  dialog(
+    'Руль и педали',
+    '<p id="devices"></p><p id="step"></p><div id="levels"></div><p id="error" style="color:#ff998b"></p>' +
+      button('next', 'Далее') +
+      button('again', 'Сначала', true) +
+      '<p>Подключите руль по USB, запустите MOZA Pit House и нажмите кнопку на руле. Нужна поддержка Gamepad API в браузере. Силовая отдача недоступна.</p>',
+    back,
+  )
+  function render() {
+    $('error').textContent = ''
+    $('step').textContent = stages[step]
+    $('next').textContent = step === 5 ? 'Сохранить' : step === 0 ? 'Запомнить центр' : 'Запомнить положение'
+    $('levels').innerHTML =
+      step === 5
+        ? ['Руль', 'Газ', 'Тормоз']
+            .map((n, i) => row(n, '<progress id="progress' + i + '" max="1"></progress>'))
+            .join('')
+        : ''
+  }
+  function poll() {
+    const pads = devices()
+    $('devices').textContent = pads.map((p) => p.id).join(' · ') || 'Браузер пока не обнаружил контроллер.'
+    $('next').disabled = !pads.length
+    if (step === 5) {
+      const { steer, gas, brake } = wheel(mapping, snapshot(pads))
+      ;[(steer + 1) / 2, gas, brake].forEach((v, i) => ($('progress' + i).value = v))
+    }
+  }
+  $('again').onclick = () => {
+    step = 0
+    mapping = {}
+    render()
+  }
+  $('next').onclick = () => {
+    const vals = snapshot(devices())
+    if (step === 0) rest = vals
+    else if (step === 5) {
+      prefs.wheel = mapping
+      save()
+      back()
+      return
+    } else {
+      const binding = identify(rest, vals, step >= 3 ? [mapping.left.key] : [])
+      const conflict = (a, b) => a.key === b.key && (a.max - a.rest) * (b.max - b.rest) > 0
+      if (
+        !binding ||
+        (step === 2 && (mapping.left.key !== binding.key || conflict(mapping.left, binding))) ||
+        (step === 4 && conflict(mapping.gas, binding))
+      ) {
+        $('error').textContent = 'Не удалось отличить движение оси. Проверьте положение и повторите.'
+        return
+      }
+      mapping[['', 'left', 'right', 'gas', 'brake'][step]] = binding
+    }
+    step++
+    render()
+    poll()
+  }
+  render()
+  poll()
+  monitor = setInterval(poll, 75)
+}
+function refreshSound() {
+  $('sound').innerHTML = icon(prefs.sound ? 'volume' : 'mute')
+  $('sound').setAttribute('aria-pressed', String(prefs.sound))
+}
+refreshSound()
+$('sound').onclick = () => {
+  prefs.sound = !prefs.sound
+  if (!prefs.volume) prefs.volume = 0.55
+  refreshSound()
+  save()
+}
+if (!document.fullscreenEnabled) $('full').hidden = true
+$('full').onclick = async () => {
+  if (document.fullscreenElement) await document.exitFullscreen()
+  else await document.documentElement.requestFullscreen()
+}
+document.onfullscreenchange = () => ($('full').innerHTML = icon(document.fullscreenElement ? 'exit' : 'full'))
+function camera() {
+  prefs.cam = (prefs.cam + 1) % 3
+  save()
+}
+function pause() {
+  if (state !== 'race' && state !== 'paused') return
+  cancelAnimationFrame(ticket)
+  state = 'paused'
+  keys.clear()
+  silence()
+  dialog(
+    'Пауза',
+    button('resume', 'Продолжить') +
+      button('restart', 'Заново', true) +
+      button('change', 'Настройки', true) +
+      button('bind', 'Управление', true) +
+      button('exit', 'Главное меню', true),
+    resume,
+  )
+  $('resume').onclick = resume
+  $('change').onclick = () => settings(pause)
+  $('bind').onclick = () => controls(pause)
+  $('restart').onclick = start
+  $('exit').onclick = exit
+}
+function resume() {
+  modal.close()
+  state = 'race'
+  previous = performance.now()
+  ticket = requestAnimationFrame(loop)
+}
+function exit() {
+  modal.close()
+  keys.clear()
+  silence()
+  state = 'menu'
+  $('race').hidden = true
+  $('menu').hidden = false
+}
+$('camera').onclick = camera
+$('pause').onclick = pause
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) return
+  if (state === 'race') {
+    e.preventDefault()
+    keys.add(e.code)
+    if (e.code === 'Escape' || e.code === 'KeyP') pause()
+    if (e.code === 'KeyC') camera()
+    if (e.code === 'KeyR' && remaining <= 0) race.reset()
+  } else if (state === 'paused' && e.code === 'KeyP' && $('resume')) resume()
+})
+window.addEventListener('keyup', (e) => keys.delete(e.code))
+window.addEventListener('blur', () => {
+  keys.clear()
+  if (state === 'race') pause()
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state === 'race') pause()
+})
+window.addEventListener('gamepaddisconnected', () => {
+  if (state === 'race') pause()
+})
+for (const el of document.querySelectorAll('[data-key]')) {
+  el.onpointerdown = (e) => {
+    el.setPointerCapture(e.pointerId)
+    keys.add(el.dataset.key)
+  }
+  el.onpointercancel = el.onlostpointercapture = el.onpointerup = () => keys.delete(el.dataset.key)
+  el.oncontextmenu = (e) => e.preventDefault()
+}
+const map = $('map').getContext('2d')
+const route = new Path2D()
+function coords(s) {
+  const p = frame(s).p
+  return [123 + p.x * 0.357, 163 + p.z * 0.357]
+}
+for (let s = 0; s < length; s += 5) route.lineTo(...coords(s))
+route.closePath()
+function minimap() {
+  map.clearRect(0, 0, 510, 360)
+  map.lineWidth = 19
+  map.strokeStyle = '#0007'
+  map.stroke(route)
+  map.lineWidth = 10
+  map.strokeStyle = '#ffffffda'
+  map.stroke(route)
+  for (let i = race.cars.length - 1; i >= 0; i--) {
+    const c = race.cars[i]
+    map.beginPath()
+    map.arc(...coords(c.s), i ? 8 : 13, 0, Math.PI * 2)
+    map.fillStyle = i ? 'white' : '#ff392d'
+    map.fill()
+    map.strokeStyle = i ? '#000' : 'white'
+    map.lineWidth = 3
+    map.stroke()
+  }
+}
+const time = (s) => {
+  const ms = Math.round(s * 1000)
+  return Math.floor(ms / 60000) + ':' + ((ms % 60000) / 1000).toFixed(3).padStart(6, '0')
+}
+function hud() {
+  const m = race.me
+  $('position').innerHTML = race.position + '<em> / ' + race.cars.length + '</em>'
+  $('lap').innerHTML = m.lap + '<em> / ' + race.laps + '</em>'
+  $('speed').textContent = Math.round(m.v * 3.6)
+  $('gear').textContent = gear(m.v)
+  $('rev').style.setProperty('--rpm', 100 * revs(m.v) + '%')
+  $('clock').textContent = time(race.time - race.lapStart)
+  $('best').textContent = prefs.best ? 'Лучший  ' + time(prefs.best) : ''
+  const count = remaining > 0 ? Math.ceil(remaining) : race.time < 0.77 ? 'СТАРТ' : ''
+  if (count !== shown) {
+    shown = count
+    $('count').classList.toggle('num', typeof count === 'number')
+    $('count').textContent = count
+    if (count) beep(remaining > 0 ? 450 : 910)
+  }
+  const recommended = limit(m.s)
+  $('hint').textContent =
+    remaining > 0 || (m.v < 2 && !prefs.wheel)
+      ? matchMedia('(pointer:coarse)').matches
+        ? 'Удерживайте газ'
+        : prefs.wheel
+          ? 'Нажмите на газ'
+          : 'W / ↑ — газ     ·     A D / ← → — руль     ·     S / ↓ — тормоз'
+      : Math.abs(m.x) > 6.4
+        ? 'Обочина · R — на трассу'
+        : m.v > recommended + 2
+          ? 'Тормозите · ' + Math.round(recommended * 3.6) + ' км/ч'
+          : race.splits.length && race.time - race.lapStart < 3
+            ? 'Круг за ' + time(race.splits.at(-1))
+            : ''
+  minimap()
+}
+function finish() {
+  state = 'finish'
+  silence()
+  keys.clear()
+  dialog(
+    race.position === 1 && race.cars.length > 1 ? 'Победа!' : 'Финиш',
+    row('Место', '<b>' + race.position + ' из ' + race.cars.length + '</b>') +
+      row('Время гонки', '<b>' + time(race.lapStart) + '</b>') +
+      race.splits.map((v, i) => row('Круг ' + (i + 1), '<b>' + time(v) + '</b>')).join('') +
+      button('restart', 'Ещё заезд') +
+      button('exit', 'Главное меню', true),
+    exit,
+  )
+  $('restart').onclick = start
+  $('exit').onclick = exit
+}
+function loop(t) {
+  if (state !== 'race') return
+  const dt = Math.max(0, Math.min((t - previous) / 1000, 0.12))
+  previous = t
+  const controls = input(prefs)
+  if (remaining > 0) remaining -= dt
+  else {
+    accumulator += dt
+    while (accumulator >= 1 / 120) {
+      const lap = race.splits.length
+      race.step(1 / 120, controls)
+      if (race.splits.length > lap) {
+        prefs.best = Math.min(prefs.best || Infinity, race.splits.at(-1))
+        save()
+      }
+      accumulator -= 1 / 120
+    }
+  }
+  updateSound(prefs, race, controls)
+  draw(race, prefs.cam, prefs.quality, dt)
+  hud()
+  if (race.finished) finish()
+  else ticket = requestAnimationFrame(loop)
+}
+async function start() {
+  if (state === 'loading') return
+  modal.close()
+  keys.clear()
+  soundInit()
+  state = 'loading'
+  const btn = $('start'),
+    html = btn.innerHTML
+  btn.disabled = true
+  btn.textContent = 'Загрузка трассы…'
+  try {
+    if (!draw) {
+      loading ??= Promise.all([preload(), document.fonts.ready])
+      await loading
+      draw = world($('view'))
+    }
+    race = new Race(prefs.laps, prefs.rivals, prefs.level)
+    accumulator = 0
+    remaining = 3
+    shown = null
+    $('menu').hidden = true
+    $('race').hidden = false
+    draw(race, prefs.cam, prefs.quality, 0)
+    hud()
+    resume()
+  } catch (e) {
+    console.error(e)
+    loading = null
+    exit()
+    dialog(
+      'Ошибка загрузки',
+      '<p>Проверьте соединение и поддержку WebGL 2. Включите аппаратное ускорение в браузере и повторите запуск.</p>',
+    )
+  } finally {
+    btn.innerHTML = html
+    btn.disabled = false
+  }
+}
+$('start').onclick = start

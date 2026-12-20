@@ -1,0 +1,25 @@
+{
+  "name": "apex-ridge",
+  "version": "1.0.0",
+  "description": "3D racing game on an Alpine circuit",
+  "scripts": {
+    "test": "node --test",
+    "build": "esbuild src/main.js --bundle --minify --outfile=game.js",
+    "export": "node scripts/export.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boyyhbm/apex-ridge.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/boyyhbm/apex-ridge/issues"
+  },
+  "homepage": "https://github.com/boyyhbm/apex-ridge#readme",
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
