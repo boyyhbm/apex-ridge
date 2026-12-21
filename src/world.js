@@ -1,3 +1,5 @@
+import { createLine } from './line.js'
+import { kerbProfile } from './ride.js'
 import { broadcast } from './broadcast.js'
 import { garages } from './garages.js'
 import { apron as pitApron, station } from './pit.js'
@@ -21,6 +23,14 @@ export async function preload() {
     vehicleAssets(),
     Promise.all(
       [
+        'aerial_asphalt_01_Diffuse.jpg',
+        'aerial_asphalt_01_Rough.jpg',
+        'concrete_wall_008_Diffuse.jpg',
+        'concrete_wall_008_nor_gl.jpg',
+        'fabric_leather_01_Diffuse.jpg',
+        'fabric_leather_01_Rough.jpg',
+        'fabric_leather_01_nor_gl.jpg',
+        'scuba_suede_Rough.jpg',
         'tree.png',
         'canopy.png',
         'sapling.png',
@@ -49,9 +59,15 @@ export async function preload() {
           window.apexAssets?.[file] || 'assets/' + file + (file.startsWith('asphalt_track') ? '?v=6' : ''),
         )
         t.colorSpace =
-          file.startsWith('asphalt_track') || file.includes('nor_gl') ? T.NoColorSpace : T.SRGBColorSpace
+          file.startsWith('asphalt_track') || file.includes('_Rough') || file.includes('nor_gl')
+            ? T.NoColorSpace
+            : T.SRGBColorSpace
         t.wrapS = t.wrapT = T.RepeatWrapping
-        t.anisotropy = file.startsWith('asphalt_track') ? 16 : file.includes('nor_gl') ? 8 : 4
+        t.anisotropy = file.includes('asphalt')
+          ? 16
+          : file.includes('_Rough') || file.includes('nor_gl')
+            ? 8
+            : 4
         assets[file.split('.')[0]] = t
       }),
     ),
@@ -226,15 +242,7 @@ function terrain(scene) {
    `,
       )
   }
-  const marks = texture((g, w, h) => {
-    for (let i = 0; i < 900; i++) {
-      const x = ((random() + random()) / 2) * 155
-      g.fillStyle = 'rgba(18,15,14,' + random() * 0.033 + ')'
-      g.fillRect(x, 0, 4, h)
-      g.fillRect(x + 350, 0, 4, h)
-    }
-  })
-  const rubber = basic(0x111823, { map: marks, opacity: 0.58, transparent: true, depthWrite: false })
+  const groove = createLine()
   const board = texture((g, w, h) => {
     g.fillStyle = '#13171e'
     g.fillRect(0, 0, w, h)
@@ -294,7 +302,10 @@ function terrain(scene) {
       ),
     }),
   )
-  const flag = basic(0xffffff, {
+  const wind = { value: 0 }
+  const cloth = new T.PlaneGeometry(1, 1, 16, 24)
+  const flag = new T.MeshLambertMaterial({
+    side: T.DoubleSide,
     map: texture(
       (g, w, h) => {
         g.fillStyle = '#e92118'
@@ -319,6 +330,35 @@ function terrain(scene) {
       320,
     ),
   })
+  // Vary the breeze between flagpoles. Fasten the leading vertical edge,
+  // roll the fabric on the free end, and rotate its normal with the folds.
+  flag.onBeforeCompile = (shader) => {
+    shader.uniforms.wind = wind
+    shader.vertexShader =
+      'uniform float wind;\n' +
+      shader.vertexShader
+        .replace(
+          '#include <beginnormal_vertex>',
+          `
+      #include <beginnormal_vertex>
+      float freeEnd=1.-uv.x;
+      float gust=wind*3.86+mod(instanceMatrix[3].x,8.);
+      float phase=freeEnd*9.-gust+1.6*uv.y;
+      float ripple=freeEnd*21.-gust*1.41+4.4*uv.y;
+      float fold=.205*sin(phase)+.053*sin(ripple);
+      objectNormal=normalize(vec3(fold+freeEnd*(1.845*cos(phase)+1.113*cos(ripple)),-.25*freeEnd*cos(phase),1.));
+    `,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `
+      #include <begin_vertex>
+      transformed.z+=freeEnd*fold;
+      transformed.x+=.145*freeEnd*freeEnd;
+      transformed.y+=freeEnd*(.016*sin(phase)-.022);
+    `,
+        )
+  }
   const tree = new T.MeshLambertMaterial({
     map: assets.tree,
     side: T.DoubleSide,
@@ -374,17 +414,17 @@ function terrain(scene) {
     plane = new T.PlaneGeometry()
   const transform = new T.Object3D()
   let batches = new Map()
-  function item(key, mat, pos, scale, yaw, flat = false, light = 1, pitch = 0) {
+  function item(key, mat, pos, scale, yaw, flat = false, light = 1, pitch = 0, roll = 0) {
     if (!batches.has(key)) batches.set(key, { mat, flat, items: [] })
     transform.position.copy(pos)
     transform.scale.set(...scale)
-    transform.rotation.set(pitch, yaw, 0, 'YXZ')
+    transform.rotation.set(pitch, yaw, roll, 'YXZ')
     transform.updateMatrix()
     batches.get(key).items.push([transform.matrix.clone(), light])
   }
   function emit() {
     for (const [key, { mat, flat, items }] of batches) {
-      const mesh = new T.InstancedMesh(flat ? plane : unit, mat, items.length)
+      const mesh = new T.InstancedMesh(mat === flag ? cloth : flat ? plane : unit, mat, items.length)
       items.forEach(([m, v], i) => {
         mesh.setMatrixAt(i, m)
         mesh.setColorAt(i, new T.Color(v, v, v))
@@ -453,6 +493,7 @@ function terrain(scene) {
   for (let start = 0; start < n; start += 80) {
     const end = Math.min(n, start + 80)
     function ribbon(mat, profile, repeat = 5, across = 1, casts = false) {
+      const wear = []
       const pos = [],
         uv = [],
         inds = []
@@ -478,6 +519,16 @@ function terrain(scene) {
             m = row.length
           pos.push(p.x, p.y, p.z)
           uv.push((i / (m - 1)) * across, s / repeat)
+          if (mat === road) {
+            // Carry the lateral position of the driven line into the material,
+            // with extra rubber on the approach to a tight corner.
+            const k = Math.max(
+              Math.abs(curvature(s)),
+              Math.abs(curvature(s + 38)),
+              Math.abs(curvature(s + 74)),
+            )
+            wear.push(groove.offset(s), Math.min(1, k * 39))
+          }
           const inPit =
             x > 6.2 &&
             row[0][0] > 6.2 &&
@@ -490,11 +541,12 @@ function terrain(scene) {
       const geo = new T.BufferGeometry()
       geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
       geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+      if (wear.length) geo.setAttribute('groove', new T.Float32BufferAttribute(wear, 2))
       geo.setIndex(inds)
       geo.computeVertexNormals()
       const mesh = new T.Mesh(geo, mat)
       mesh.receiveShadow = true
-      if ([road, rubber, white, curb, grass, gravel, turf].includes(mat)) mesh.layers.set(1)
+      if ([road, white, curb, grass, gravel, turf].includes(mat)) mesh.layers.set(1)
       mesh.castShadow = casts
       scene.add(mesh)
     }
@@ -507,13 +559,6 @@ function terrain(scene) {
       6,
       2,
     )
-    ribbon(rubber, (s) => {
-      const x = clamp(154 * (curvature(s - 11) + curvature(s + 11)), -3.7, 3.7)
-      return [
-        [x - 1.24, 0.009],
-        [x + 1.24, 0.009],
-      ]
-    })
     for (const side of [-1, 1]) {
       const edge = (mat, row, ...rest) =>
         ribbon(
@@ -525,16 +570,7 @@ function terrain(scene) {
         [6.02, 0.015],
         [6.18, 0.015],
       ])
-      edge(
-        curb,
-        [
-          [6.28, 0.018],
-          [6.48, 0.065],
-          [7.13, 0.09],
-          [7.29, 0],
-        ],
-        6.5,
-      )
+      edge(curb, kerbProfile, 6.5)
       edge(
         gravel,
         [
@@ -696,17 +732,41 @@ function terrain(scene) {
             g.fillStyle = ['#a62d21', '#303746', '#111922', '#e2c296', '#495c84', '#dad6ce', '#9f743e'][
               Math.floor(random() * 7)
             ]
+            const shirt = g.fillStyle
+            const stripe = g.createLinearGradient(x - 27, 0, x + 27, 0)
+            stripe.addColorStop(0, '#1c1c23')
+            stripe.addColorStop(0.24, shirt)
+            stripe.addColorStop(0.8, shirt)
+            stripe.addColorStop(1, '#13151a')
+            g.fillStyle = stripe
             g.beginPath()
-            g.ellipse(x, y + 63, 29, 39, 0, 0, PI * 2)
+            g.roundRect(x - 25, y + 27, 50, 73, [15, 15, 4, 4])
             g.fill()
+            g.fillStyle = '#0c101772'
+            g.fillRect(x - 14, y + 64, 29, 25)
+            for (const sign of [-1, 1]) {
+              const elbow = x + sign * 24
+              g.strokeStyle = shirt
+              g.lineCap = 'round'
+              g.lineWidth = 12
+              g.beginPath()
+              g.moveTo(x + sign * 16, y + 35)
+              g.lineTo(elbow, y + 59)
+              g.lineTo(x + sign * 11, y + 68)
+              g.stroke()
+            }
             g.fillStyle = 'hsl(21 39% ' + (29 + random() * 45) + '%)'
             g.beginPath()
-            g.ellipse(x, y + 13, 13, 16, 0, 0, PI * 2)
+            g.ellipse(x, y + 13, 11, 15, 0, 0, PI * 2)
             g.fill()
             g.fillStyle = random() > 0.28 ? '#231d18' : '#c42e1e'
             g.beginPath()
-            g.ellipse(x, y + 4, 15, 10, 0, 0, PI * 2)
+            g.ellipse(x, y + 4, 13, 9, 0, 0, PI * 2)
             g.fill()
+            g.fillStyle = '#1f181a90'
+            g.fillRect(x - 11, y + 11, 21, 5)
+            g.fillStyle = '#10091469'
+            g.fillRect(x - 25, y + 62, 51, 48)
           }
         },
         1024,
@@ -730,7 +790,11 @@ function terrain(scene) {
       )
     }
     const seats = std(spa ? 0x9b2327 : italy ? 0x295a89 : 0x1e365a)
-    const concrete = std(0x838182, { roughness: 0.89 })
+    const concrete = std(0xf4f3f0, {
+      map: assets.concrete_wall_008_Diffuse,
+      normalMap: assets.concrete_wall_008_nor_gl,
+      roughness: 0.89,
+    })
     const siding = std(0xcfd1d7, { metalness: 0.4, roughness: 0.48 })
     for (const [center, side, total] of blocks) {
       for (let j = 0; j < total; j++) {
@@ -753,12 +817,39 @@ function terrain(scene) {
             [7.43, 1.14, 1],
             f.yaw - side * PI * 0.5,
             true,
-            0.68 + random() * 0.26,
+            (0.82 + random() * 0.41) * (1 - 0.042 * row),
           )
         }
         part('pillar', siding, 9.1, 5.26, 0.36, 10.6, 0.33)
         part('support', siding, 1.6, 6, 0.13, 7.9, 0.18)
-        part('roofBeam', black, 3.8, 9.96, 12.9, 0.4, 0.24)
+        // A truss spans each bay. The end gables and handrails remain
+        // visible along the track's tangent as the car passes the stand.
+        part('beam', black, 3.8, 9.52, 12.9, 0.091, 0.14)
+        part('beam', black, 3.8, 10.17, 12.9, 0.12, 0.15)
+        const brace = (x, y, w, h, angle, z = 0) =>
+          item(
+            'brace',
+            siding,
+            f.at(side * (base + x), y).addScaledVector(f.dir, z),
+            [w, h, 0.075],
+            f.yaw,
+            false,
+            0.73,
+            Math.asin(f.dir.y),
+            side * angle,
+          )
+        for (let i = 0; i < 16; i++) brace(-2.24 + i * 0.8, 9.84, 1.053, 0.066, i % 2 ? 0.675 : -0.675)
+        for (const y of [2.67, 3.03, 3.39]) part('balcony', siding, -0.47, y, 0.058, 0.056)
+        for (let k = -4; k <= 4; k += 2) brace(-0.47, 2.77, 0.066, 1.31, 0, k)
+        for (const x of [-1.52, 1.72, 5.2, 8.48]) part('roofSpine', siding, x, 10.1, 0.145, 0.273)
+        if (!j || j === total - 1) {
+          const z = j ? 3.96 : -3.96
+          brace(4.18, 5.956, 10.58, 0.075, 0.544, z)
+          brace(4.18, 5.58, 10.58, 0.059, 0.544, z)
+          for (let k = 0; k < 12; k++) brace(k * 0.76, 2.81 + k * 0.46, 0.062, 1.24, 0, z)
+          brace(4.18, 2.96, 9.14, 0.28, 0.544, z)
+          brace(4.18, 1.91, 9.14, 0.17, 0, z)
+        }
         part('canopy', siding, 4.4, 10.32, 14.4, 0.16)
         part('fascia', red, -2.61, 10.16, 0.22, 0.46)
       }
@@ -825,7 +916,15 @@ function terrain(scene) {
       paint(white, -2.36 - i * 7, x, 2.75, 0.14)
       for (const b of [-1, 1]) paint(white, -2.93 - i * 7, x + b * 1.31, 0.13, 1.2)
     }
-  return { capture, foliage, contacts, pitUpdate }
+  return {
+    capture,
+    foliage(s, time, q) {
+      wind.value = time
+      foliage(s, time, q)
+    },
+    contacts,
+    pitUpdate,
+  }
 }
 export function world(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
@@ -899,13 +998,13 @@ export function world(canvas) {
   const cars = [
     null,
     ...[0xdd2114, 0x005de6, 0xff9504, 0x343741, 0x1bb194, 0xe9ff00, 0x9322d6].map((c, i) =>
-      car(c, false, (i + 1) % models.length),
+      car(c, false, (i + 1) % models.length, [9, 17, 29, 32, 55, 77, 83][i]),
     ),
   ]
   scene.add(...cars.slice(1))
   const coat = reflections(renderer, scene, cars)
   function selectVehicle(id) {
-    if (cars[0]) scene.remove(cars[0])
+    if (cars[0]) scene.remove(cars[0], cars[0].driverSkin)
     if (!heroes.has(id)) {
       const hero = car(models[id].color, true, id)
       hero.model = id
@@ -913,7 +1012,7 @@ export function world(canvas) {
     }
     const selected = heroes.get(id)
     cars[0] = selected
-    scene.add(cars[0])
+    scene.add(cars[0], cars[0].driverSkin)
   }
   const flares = []
   for (const [size, color, opacity] of [
@@ -1101,7 +1200,11 @@ export function world(canvas) {
     if (driver) {
       const car = cars[0]
       camera.position.copy(
-        new V(-0.334 - driver.lateral, 1.103 + driver.heave, 0.285 + driver.longitudinal)
+        new V(
+          -0.334 - driver.lateral,
+          [1.106, 1.055, 1.105][me.model] + driver.heave,
+          0.285 + driver.longitudinal,
+        )
           .applyQuaternion(car.quaternion)
           .add(car.position),
       )
@@ -1191,8 +1294,8 @@ export function world(canvas) {
     renderGuide(race, cam)
     pitUpdate(race)
     contacts(race.cars, race.wet)
-    if (cam === 3) cars[0].visible = false
     coat(q)
+    cars[0].showNose(cam === 3)
     interior(renderer, race, cars[0], driver, q, dt)
     capture(renderer, scene, camera, f, q, cockpitStep)
     if (q > 0 && blur)

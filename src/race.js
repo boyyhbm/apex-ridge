@@ -1,3 +1,4 @@
+import { resetCorner } from './ride.js'
 import { PitLane, PIT, station, apron, laneWall } from './pit.js'
 import { createLine } from './line.js'
 import { models } from './models.js'
@@ -308,6 +309,7 @@ export class Race {
     const { wheels, damage, fuel, grime, coolant, distance, damageEnabled } = m
     Object.assign(m, chassis(), { wheels, damage, fuel, grime, coolant, distance, damageEnabled })
     for (const w of wheels) {
+      resetCorner(w)
       w.angle = w.rotation = w.slip = w.slipRatio = w.rimSpeed = w.spin = w.fx = w.fy = w.utilization = 0
     }
     this.impact = 0
@@ -371,7 +373,8 @@ export class Race {
       } else {
         const grade = frame(c.s).dir.y
         const pedals = this.pit.controls(c, at, bend, grade, dt, controls)
-        dynamics(c, dt, pedals, bend, grade)
+        const verticalCurve = (frame(c.s + 9).dir.y - frame(c.s - 9).dir.y) / 18
+        dynamics(c, dt, pedals, bend, grade, verticalCurve)
       }
       suspension(c, dt, bend)
       c.x += dt * c.dx

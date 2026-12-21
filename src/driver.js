@@ -26,6 +26,7 @@ export function interpolator(sim) {
       })
       sim.me.wheels.forEach((w, i) => {
         const dst = Object.assign(rims[i], w)
+        dst.hub = blend(oldRims[i].hub, w.hub, fraction)
         dst.angle = blend(oldRims[i].angle, w.angle, fraction)
         dst.rotation = oldRims[i].rotation + angle(w.rotation - oldRims[i].rotation) * fraction
       })

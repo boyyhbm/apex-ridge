@@ -55,13 +55,13 @@ export function createLine() {
     const damage = c.damageEnabled ? c.damage : null
     const grip = tyres * (1 - 0.24 * (damage?.suspension || 0))
     const aero = spec.aero * (1 - 0.55 * Math.max(damage?.nose || 0, damage?.tail || 0))
-    const power = spec.power * (1 - 0.68 * (damage?.engine || 0))
+    const power = (spec.maximumKW / 390) * (1 - 0.68 * (damage?.engine || 0))
     let squared = 82 ** 2
     // Propagate braking constraints backwards, then power limits forwards.
     for (let j = 2 * n - 1; j >= 0; j--) {
       const i = j % n,
         { dist, k, grade, water } = samples[i]
-      const mu = grip * (1.16 - (c.surfaceWet ? 0.37 * water : 0))
+      const mu = grip * spec.friction * 0.84 * (1 - (c.surfaceWet ? 0.405 * water : 0))
       const turn = (9.81 * mu) / Math.max(0.0001, k - (mu * aero) / spec.mass)
       squared = Math.min(82 ** 2, turn, squared + 2 * dist * (7.6 * mu * brakes + 9.81 * grade))
       speed[i] = Math.max(4, squared)

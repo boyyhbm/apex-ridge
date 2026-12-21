@@ -109,7 +109,7 @@ export function shadeVertices(geo, mat) {
       new T.BufferAttribute(new Uint8Array(geo.attributes.position.count * 3).fill(255), 3, true),
     )
 }
-export function car(color, hero, id = 0) {
+export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
   const group = new T.Group(),
     body = new T.Group()
   group.add(body)
@@ -184,7 +184,7 @@ export function car(color, hero, id = 0) {
   for (const mat of [paint, glass, carbon, black, led, brakeLED, red, lamp, lens]) {
     const before = mat.onBeforeCompile
     const painted = mat === paint || mat === carbon
-    mat.customProgramCacheKey = () => (painted ? 'damaged-paint' : 'damaged-trim')
+    mat.customProgramCacheKey = () => (mat === glass ? 'glass' : painted ? 'damaged-paint' : 'damaged-trim')
     mat.onBeforeCompile = (shader) => {
       before.call(mat, shader)
       shader.uniforms.crush = crush
@@ -195,6 +195,27 @@ export function car(color, hero, id = 0) {
           '#include <begin_vertex>',
           deformation + '\nwearMask=vec4(position,zone*max(endHit,sideHit));',
         )
+      if (mat === glass) {
+        // Laminated rear glass. Heater wires run across the car in local
+        // coordinates. Integrate their coverage once they get subpixel.
+        shader.fragmentShader =
+          'varying vec4 wearMask;\n' +
+          shader.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `
+          vec3 pane=wearMask.xyz;
+          float span=smoothstep(.72,1.19,pane.z)*(1.-smoothstep(.495,.613,abs(pane.x)));
+          float row=(pane.y-.26*pane.z)*42.;
+          float pitch=max(fwidth(row),.007);
+          float wire=(1.-smoothstep(.01,.017+.54*pitch,abs(fract(row)-.5)))*min(1.,.04/pitch);
+          float facingGlass=clamp(dot(normalize(vViewPosition),normal),0.,1.);
+          float transmission=span*smoothstep(.05,.65,facingGlass);
+          outgoingLight*=.92-.55*transmission;
+          outgoingLight+=vec3(.066,.041,.013)*wire*span;
+          #include <opaque_fragment>
+        `,
+          )
+      }
       if (!painted) return
       shader.fragmentShader =
         'varying vec4 wearMask; uniform float dirtLevel;\n' +
@@ -474,6 +495,47 @@ export function car(color, hero, id = 0) {
   if (!id || id === 2)
     for (let k = -3; k <= 3; k++) box(black, k * 0.135, 0.157, id ? 2.425 : 2.145, 0.012, 0.157, 0.307, -0.15)
   for (const [mat, geometries] of partsByMaterial) add(body, mergeGeometries(geometries), mat)
+  // Scrutineering plate, fixed to the rear recess. The backing and numbers
+  // use the same deformation as the bumper when the rear is damaged.
+  const plate = standard(0xffffff, 0.16, 0.46)
+  plate.onBeforeCompile = (shader) => {
+    shader.uniforms.crush = crush
+    shader.vertexShader =
+      'uniform vec4 crush;\n' + shader.vertexShader.replace('#include <begin_vertex>', deformation)
+  }
+  plate.map = texture(
+    (g, w, h) => {
+      g.fillStyle = '#111318'
+      g.fillRect(0, 0, w, h)
+      g.fillStyle = '#e9e9df'
+      g.fillRect(8, 8, 105, h - 16)
+      g.fillStyle = '#d63214'
+      g.fillRect(8, 8, 105, 22)
+      g.fillStyle = '#15171d'
+      g.font = 'italic 900 68px sans-serif'
+      g.fillText('GT', 11, 103, 92)
+      g.fillStyle = '#e4e6df'
+      g.font = 'italic 900 118px sans-serif'
+      g.textAlign = 'center'
+      g.fillText(String(number).padStart(2, '0'), w * 0.61, 107)
+      for (const x of [133, w - 18])
+        for (const y of [17, h - 17]) {
+          g.fillStyle = '#878582'
+          g.beginPath()
+          g.arc(x, y, 5, 0, Math.PI * 2)
+          g.fill()
+        }
+    },
+    384,
+    128,
+  )
+  const [width, height, y, z, tilt] = [
+    [0.36, 0.129, 0.604, 2.205, 0],
+    [0.314, 0.094, 0.613, 2.065, 0.243],
+    [0.392, 0.099, 0.637, 2.379, 0],
+  ][id]
+  const tag = add(body, new T.PlaneGeometry(width, height).rotateX(-tilt).translate(0, y, z), plate)
+  tag.castShadow = false
   const glowMat = new T.SpriteMaterial({
     map: haze(0.16, 0.55),
     blending: T.AdditiveBlending,
@@ -532,6 +594,7 @@ export function car(color, hero, id = 0) {
       near = close
       for (const { mesh, base, high } of detail) mesh.geometry = near ? high : base
     }
+    tag.visible = hero || distance < 48
     wheels.forEach(({ pivot, rotor, x, y, z, trim }, i) => {
       // Retain tyre silhouettes in the distance without drawing subpixel brake hardware.
       pivot.visible = hero || distance < 115
@@ -541,12 +604,67 @@ export function car(color, hero, id = 0) {
       rotor.rotation.x = hero ? c.wheels[i].rotation : c.wheelAngle
       pivot.rotation.z = hero && c.damageEnabled ? Math.sign(x) * damage.suspension * 0.057 : 0
       pivot.position.y =
-        y + (c.apron && c.x + x > 0 ? 0 : Math.abs(c.x + x) > 6.26 && Math.abs(c.x + x) < 7.27 ? 0.049 : 0)
+        y +
+        (hero
+          ? c.wheels[i].hub
+          : c.apron && c.x + x > 0
+            ? 0
+            : Math.abs(c.x + x) > 6.26 && Math.abs(c.x + x) < 7.27
+              ? 0.049
+              : 0)
     })
     glowMat.opacity = c.brake > 0.1 ? 0.78 : 0.187
     body.rotation.z = c.roll
     body.rotation.x = c.pitch
     body.position.y = c.heave - [0.034, 0.009, 0.012][id]
+  }
+  if (hero) {
+    // Reuse the actual front sheet metal, scuttle and vents from this car.
+    // The cockpit pass must exclude the exterior glass and roof. Share the
+    // vertex buffers, paint, crush uniforms and reflection probe.
+    const nose = new T.Group()
+    const cut = [-0.89, -1.055, -0.85][id]
+    for (const key of ['paint', 'carbon', 'black', 'steel']) {
+      const orig = full.get(key)
+      if (!orig) continue
+      const { position: p } = orig.attributes
+      const ids = []
+      const index = orig.index?.array
+      for (let j = 0; j < (index?.length ?? p.count); j += 3) {
+        const a = index ? index[j] : j,
+          b = index ? index[j + 1] : j + 1,
+          c = index ? index[j + 2] : j + 2
+        // The R8's exterior wiper is part of its carbon mesh. The cabin
+        // already includes the arm and blade at the base of its own pane.
+        if (id === 1 && key === 'carbon' && Math.max(p.getY(a), p.getY(b), p.getY(c)) > 0.788) continue
+        if (
+          Math.max(p.getZ(a), p.getZ(b), p.getZ(c)) < cut &&
+          Math.max(p.getY(a), p.getY(b), p.getY(c)) > 0.59
+        )
+          ids.push(a, b, c)
+      }
+      if (!ids.length) continue
+      const geo = new T.BufferGeometry()
+      for (const [name, attr] of Object.entries(orig.attributes)) geo.setAttribute(name, attr)
+      geo.setIndex(ids)
+      const mesh = new T.Mesh(geo, mats[key])
+      mesh.layers.set(3)
+      mesh.receiveShadow = true
+      nose.add(mesh)
+    }
+    const driverSkin = new T.Group()
+    driverSkin.add(nose)
+    driverSkin.visible = false
+    group.driverSkin = driverSkin
+    group.showNose = (inside) => {
+      driverSkin.visible = inside
+      group.visible = !inside
+      if (!inside) return
+      driverSkin.position.copy(group.position)
+      driverSkin.quaternion.copy(group.quaternion)
+      nose.position.copy(body.position)
+      nose.quaternion.copy(body.quaternion)
+    }
   }
   group.coat = [paint, glass, carbon]
   return group

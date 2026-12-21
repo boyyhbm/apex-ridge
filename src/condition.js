@@ -1,3 +1,4 @@
+import { resetCorner } from './ride.js'
 // Temperatures in °C, volumes in litres and damage / wear as fractions.
 // Kept separate from pose so that recovering a car never repairs it.
 const unit = (x) => Math.min(1, Math.max(0, x))
@@ -7,21 +8,21 @@ export function condition() {
     fuel: 66,
     coolant: 83,
     distance: 0,
-    wheels: Array.from({ length: 4 }, () => ({
-      temp: 74,
-      wear: 0,
-      brakeTemp: 175,
-      load: 0,
-      fx: 0,
-      fy: 0,
-      slip: 0,
-      angle: 0,
-      rotation: 0,
-      utilization: 0,
-      rimSpeed: 0,
-      spin: 0,
-      slipRatio: 0,
-    })),
+    wheels: Array.from({ length: 4 }, () =>
+      resetCorner({
+        temp: 74,
+        wear: 0,
+        brakeTemp: 175,
+        fx: 0,
+        fy: 0,
+        slip: 0,
+        angle: 0,
+        rotation: 0,
+        utilization: 0,
+        rimSpeed: 0,
+        slipRatio: 0,
+      }),
+    ),
     damage: { nose: 0, tail: 0, left: 0, right: 0, engine: 0, suspension: 0 },
     damageEnabled: true,
     grime: 0,

@@ -40,6 +40,12 @@ const headers = [
   'damage_right_pct',
   'damage_engine_pct',
   'damage_suspension_pct',
+  'vertical_load_g',
+  ...['fl', 'fr', 'rl', 'rr'].flatMap((id) =>
+    ['travel_mm', 'damper_m_s', 'road_mm', 'fx_n', 'fy_n', 'abs_pressure_pct', 'tc_torque_pct'].map(
+      (field) => id + '_' + field,
+    ),
+  ),
 ]
 const deg = 180 / Math.PI
 const pct = (n) => Math.round(n * 100)
@@ -78,6 +84,16 @@ export function sample(race) {
       w.slipRatio * 100,
     ]),
     ...zones.map((k) => (c.damageEnabled ? 100 * c.damage[k] : 0)),
+    c.verticalG,
+    ...c.wheels.flatMap((w) => [
+      1000 * w.compression,
+      w.damper,
+      1000 * w.road,
+      w.fx,
+      w.fy,
+      w.absScale * 100,
+      w.traction * 100,
+    ]),
   ]
 }
 export function csv(rows) {

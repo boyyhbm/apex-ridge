@@ -42,3 +42,9 @@ https://polyhaven.com/a/leather_white
 
 The cockpit adaptation also changes the hand pose and grip. The full-detail
 vehicles, wheel and gloves contain baked ambient occlusion in vertex colours.
+
+Fabric Leather 01 and the additional Scuba Suede roughness map, Poly Haven (CC0)
+https://polyhaven.com/a/fabric_leather_01
+https://polyhaven.com/a/scuba_suede
+The in-car view reuses the visible front panels of each adapted car.
+The race number plates and glass heater traces were added for this version.

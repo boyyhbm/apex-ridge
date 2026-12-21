@@ -1,3 +1,5 @@
+import { ride } from './ride.js'
+import { tyre } from './tyre.js'
 import { condition, gripFactor, brakeFactor, heatWheel, service } from './condition.js'
 // Planar four-wheel model. Distances in m, forces in N, positive yaw is right.
 import { models } from './models.js'
@@ -19,6 +21,7 @@ export function chassis() {
   return {
     ...condition(),
     pressure: 0,
+    verticalG: 1,
     gas: 0,
     driveSpin: 0,
     backward: false,
@@ -45,13 +48,15 @@ export function chassis() {
     ratio: 1,
   }
 }
-const ratios = [0, 3.16, 2.1, 1.58, 1.26, 1.04, 0.89]
+function gearing(c, gear = c.ratio) {
+  const spec = models[c.model || 0]
+  return spec.ratios[gear] * spec.finalDrive
+}
 const wheelRadius = 0.362
 export const rpm = (c) =>
   Math.max(
     1050,
-    (Math.abs((c.bodySpeed ?? c.v) + c.driveSpin) * ratios[c.ratio] * 3.89 * 60) /
-      (2 * Math.PI * wheelRadius),
+    (Math.abs((c.bodySpeed ?? c.v) + c.driveSpin) * gearing(c) * 60) / (2 * Math.PI * wheelRadius),
   )
 function spring(c, key, target, hz, damping, dt) {
   const rate = key + 'V',
@@ -73,12 +78,12 @@ export function changeGear(c, direction) {
   if (
     next < 1 ||
     next > 6 ||
-    (Math.abs((c.bodySpeed ?? c.v) + c.driveSpin) * ratios[next] * 3.89 * 60) / (2 * Math.PI * wheelRadius) >
+    (Math.abs((c.bodySpeed ?? c.v) + c.driveSpin) * gearing(c, next) * 60) / (2 * Math.PI * wheelRadius) >
       8180
   )
     return false
   c.ratio = next
-  c.shift = models[c.model].shiftTime
+  c.shift = models[c.model || 0].shiftTime
   return true
 }
 function drivetrain(c, spec, dt, throttle, reverse, manual) {
@@ -95,11 +100,15 @@ function drivetrain(c, spec, dt, throttle, reverse, manual) {
   }
   const rev = rpm(c)
   const torque = spec.torque * (1 - 0.28 * ((rev - spec.peak) / 4500) ** 2)
-  const ratio = ratios[c.ratio] * 3.89
+  const ratio = gearing(c)
   const health =
     1 - (c.damageEnabled ? c.damage.engine * 0.68 : 0) - 0.16 * saturation((c.coolant - 110) / 20)
   const cut = rev > 8180 || c.fuel <= 0 || (reverse && c.v > 11) ? 0 : c.shift ? 0.1 : 1
-  const power = throttle * Math.max(0, torque) * spec.power * health * cut
+  const power =
+    throttle *
+    Math.min(Math.max(0, torque) * spec.power, (spec.maximumKW * 30000) / (Math.PI * rev)) *
+    health *
+    cut
   const drag = (1 - throttle) * (0.0038 * rev + 6) * saturation((c.bodySpeed - 3) / 6)
   c.power = (power * rev * Math.PI) / 30
   return ((power * (reverse ? -1 : 1) - drag) * ratio * 0.935) / wheelRadius
@@ -139,7 +148,7 @@ function steering(c, dt, u, spec, bend) {
 
 // Four contact patches. Velocities are projected onto each wheel's heading.
 // Longitudinal demand and lateral slip share the same friction ellipse.
-export function dynamics(c, dt, u, bend, grade) {
+export function dynamics(c, dt, u, bend, grade, verticalCurve = 0) {
   const spec = models[c.model || 0],
     base = spec.wheelbase,
     rear = base * spec.frontLoad,
@@ -165,15 +174,14 @@ export function dynamics(c, dt, u, bend, grade) {
   steering(c, dt, u, spec, bend)
   const drive = drivetrain(c, spec, dt, c.gas, c.reverse, u.manual)
   const downforce = v2 * spec.aero
-  const transfer = (mass * clip(c.ax, -16, 11) * spec.cg) / base
-  const frontLoad = mass * g * spec.frontLoad - transfer + downforce * 0.43 * (1 - 0.52 * (d?.nose || 0))
-  const rearLoad = mass * g * (1 - spec.frontLoad) + transfer + downforce * 0.57 * (1 - 0.64 * (d?.tail || 0))
-  c.load = frontLoad / (frontLoad + rearLoad)
-  const sideTransfer = (mass * clip(c.ay, -17, 17) * spec.cg) / spec.track
+  const frontAero = downforce * 0.43 * (1 - 0.52 * (d?.nose || 0))
+  const rearAero = downforce * 0.57 * (1 - 0.64 * (d?.tail || 0))
+  ride(c, spec, mass, dt, grade, verticalCurve, co, si, frontAero, rearAero)
   const trail = u.assist && !hand ? Math.sqrt(1 - 0.7 * saturation(Math.abs(c.ay) / 12) ** 2) : 1
-  const pedal = mass * c.pressure * 14.25 * trail
+  const pedal = mass * c.pressure * 17.95 * trail
   const dynamic = saturation((speed - 3) / 5)
   c.driveSpin = 0
+  let biasTorque = 0
   let forceX = 0,
     forceY = 0,
     moment = 0,
@@ -188,14 +196,12 @@ export function dynamics(c, dt, u, bend, grade) {
       side = i % 2 ? 1 : -1
     const z = isFront ? front : -rear,
       x = side * spec.track * 0.5
-    const roadX = c.x + x * co + z * si
+    const roadX = w.roadX
     const water = c.surfaceWet ? film(station(c, z * co - x * si), roadX) : 0
-    const dirt = c.apron && roadX > 0 ? 0 : saturation((Math.abs(roadX) - 6.48) * 1.6)
+    const curb = c.apron && roadX > 0 ? 0 : saturation((Math.abs(roadX) - 6.18) * 6)
+    const dirt = c.apron && roadX > 0 ? 0 : saturation((Math.abs(roadX) - 7.07) * 4.3)
     off += dirt * 0.25
     wet += water * 0.25
-    const load = isFront ? frontLoad : rearLoad
-    const lateralLoad = sideTransfer * (isFront ? spec.rollBalance : 1 - spec.rollBalance)
-    w.load = clip(0.5 * load - side * lateralLoad, load * 0.025, load * 0.975)
     const toe = d ? (d.left - d.right) * 0.013 * (isFront ? 1 : -0.33) : 0
     w.angle = (isFront ? Math.atan2(Math.tan(c.delta) * base, base - x * Math.tan(c.delta)) : 0) + toe
     const cos = Math.cos(w.angle),
@@ -207,97 +213,64 @@ export function dynamics(c, dt, u, bend, grade) {
     w.slip = Math.atan2(-cross, Math.max(6, Math.abs(rolling)))
     if (isFront) c.frontSlip += w.slip * 0.5
     else c.rearSlip += w.slip * 0.5
-    const loadScale = clip(1 - 0.095 * (w.load / (mass * g * 0.25) - 1), 0.83, 1.09)
+    const loadScale = clip(1 - 0.112 * (w.load / (mass * g * 0.25) - 1), 0.77, 1.11)
+    const hydro = saturation((speed - 31) / 33) * saturation((water - 0.65) / 0.35)
     const mu =
-      (1.49 - dirt * 1.04) * loadScale * gripFactor(w) * (1 - water * (0.21 + 0.145 * saturation(speed / 53)))
-    const capacity = w.load * mu * (1 - (d?.suspension || 0) * 0.24)
+      spec.friction *
+      (1 - dirt * 0.67 - curb * (1 - dirt) * (0.09 + water * 0.17)) *
+      loadScale *
+      gripFactor(w) *
+      (1 - water * (0.28 + 0.17 * saturation(speed / 53)) - 0.18 * hydro)
+    w.capacity = w.load * mu * (1 - (d?.suspension || 0) * 0.24)
+    w.dirt = dirt
     const split = isFront ? spec.frontDrive : 1 - spec.frontDrive
     const driveForce = 0.5 * drive * split
+    // Limited slip differential: equal and opposite bias, computed from the
+    // same pre-step axle velocities, bounded by the torque at that axle.
+    if (i % 2 === 0) {
+      const right = c.wheels[i + 1]
+      const maxBias = split > 0 ? (0.37 * Math.abs(driveForce) + 145) * spec.differential : 0
+      biasTorque = w.free || right.free ? 0 : clip((right.rimSpeed - w.rimSpeed) * 390, -maxBias, maxBias)
+    }
     const bias = isFront ? spec.brakeBias : 1 - spec.brakeBias
     const brake = 0.5 * pedal * bias * brakeFactor(w)
-    const lock = hand && !isFront
-    const brakeDir = clip(rolling / 1.35, -1, 1)
-    const cornering = (isFront ? 63000 : 73500) * (w.load / 3300) ** 0.68
-    const latDemand = Math.sin(1.52 * Math.atan((w.slip * cornering) / (1.52 * capacity)))
-    const absLimit = capacity * Math.sqrt(1 - 0.59 * latDemand ** 2) * 0.975
-    const tcLimit = capacity * Math.sqrt(1 - 0.78 * latDemand ** 2) * 0.97
-    const abs = u.abs !== false && !lock
-    const tc = u.tc !== false && !lock
-    const locked = (lock || (!abs && brake > capacity)) && Math.abs(rolling) > 1.4
-    const spinning = !tc && Math.abs(driveForce) > capacity
-    if (abs && brake > absLimit && speed > 3) c.absActive = true
-    if (tc && Math.abs(driveForce) > tcLimit) c.tcActive = true
-    const motive = tc ? clip(driveForce, -tcLimit, tcLimit) : driveForce
-    const braking = lock ? capacity : abs ? Math.min(brake, absLimit) : brake
-    const desired = motive - braking * brakeDir
-    const cap = capacity * (locked ? 0.79 : spinning ? 0.86 : 1)
-    w.fx = clip(desired, -cap * 0.99, cap * 0.99)
-    const available = Math.sqrt(Math.max(0, cap * cap - w.fx * w.fx))
-    w.fy = latDemand * available
-    if (locked) {
-      const velocity = Math.max(1, Math.hypot(rolling, cross))
-      w.fx = (-cap * rolling) / velocity
-      w.fy = (-cap * cross) / velocity
-    }
-    // With traction control, an axle is torque-limited by its less loaded
-    // wheel. ABS allows a small split across the axle on mixed surfaces.
-    if (i % 2 && !locked) {
-      const other = c.wheels[i - 1]
-      if (w.fx * other.fx > 0) {
-        const pulling = w.fx * rolling > 0
-        const cap =
-          Math.min(Math.abs(w.fx), Math.abs(other.fx)) + (pulling ? 0 : 96 + 650 * dirt + 650 * other.dirt)
-        if ((pulling && tc) || (!pulling && abs)) {
-          const change = clip(other.fx, -cap, cap) - other.fx
-          forceX += change * Math.cos(other.angle)
-          forceY += change * Math.sin(other.angle)
-          moment += change * (z * Math.sin(other.angle) + x * Math.cos(other.angle))
-          other.fx += change
-          other.utilization = Math.hypot(other.fx, other.fy) / other.capacity
-          w.fx = clip(w.fx, -cap, cap)
-        }
-      }
-    }
-    w.dirt = dirt
-    w.capacity = capacity
+    const cornering = (isFront ? 63500 : 74300) * (w.load / 3300) ** 0.68
+    const relaxation = (isFront ? 0.285 : 0.34) * (1 + 0.4 * water + 0.45 * w.wear)
+    w.relaxedSlip +=
+      (w.slip - w.relaxedSlip) * -Math.expm1((-dt * Math.max(5, Math.abs(rolling))) / relaxation)
+    const latDemand = Math.sin(
+      1.56 * Math.atan((w.relaxedSlip * cornering) / (1.56 * Math.max(w.capacity, 1))),
+    )
+    const wheelMass = (1.44 + split * (0.44 + 0.009 * gearing(c) ** 2)) / wheelRadius ** 2
+    tyre(
+      w,
+      dt,
+      driveForce - side * biasTorque,
+      brake,
+      hand && !isFront,
+      u.abs !== false,
+      u.tc !== false,
+      rolling,
+      cross,
+      latDemand,
+      wheelMass,
+      water,
+    )
+    c.absActive ||= w.abs
+    c.tcActive ||= w.tc
+    c.driveSpin += 0.5 * split * w.spin
     const fx = w.fx * cos - w.fy * sin,
       fy = w.fy * cos + w.fx * sin
     forceX += fx
     forceY += fy
     moment += fy * z - fx * x
-    w.utilization = Math.hypot(w.fx, w.fy) / capacity
-    // Below the traction limit invert the brush curve to estimate elastic
-    // tread slip. Beyond breakaway, integrate excess axle torque against
-    // the wheel and reflected driveline inertia until the tyre hooks up.
-    const elastic = 0.115 * (1 - Math.cbrt(1 - Math.abs(w.fx) / capacity)) * Math.sign(w.fx)
-    const inertiaWheel = 1.48 + split * (0.55 + 0.021 * ratios[c.ratio] ** 2 * 3.89 ** 2)
-    const gain = (dt * wheelRadius ** 2) / inertiaWheel
-    if (locked) w.spin = 0
-    else if (spinning && Math.sign(desired) === Math.sign(driveForce)) {
-      w.spin = clip(w.spin + gain * (desired - w.fx), -38, 38)
-    } else {
-      const recovery = gain * Math.max(0.1 * capacity, capacity - Math.abs(w.fx))
-      w.spin -= clip(w.spin, -recovery, recovery)
-    }
-    c.driveSpin += 0.5 * split * w.spin
-    const rotation = locked ? 0 : rolling + elastic * Math.abs(rolling) + w.spin
-    w.rimSpeed = rotation
-    w.slipRatio = (rotation - rolling) / Math.max(1.4, Math.abs(rolling))
-    w.rotation = (w.rotation - (rotation * dt) / wheelRadius) % (2 * Math.PI)
+    w.rotation = (w.rotation - (w.rimSpeed * dt) / wheelRadius) % (2 * Math.PI)
     slip = Math.max(
       slip,
-      locked || spinning
-        ? 1
-        : Math.max(saturation((Math.abs(w.slip) - 0.078) * 5), saturation(Math.abs(w.spin) / 5)),
+      saturation((Math.abs(w.slip) - 0.078) * 5),
+      saturation((Math.abs(w.slipRatio) - 0.102) * 3.2),
     )
-    heatWheel(
-      w,
-      dt,
-      speed,
-      Math.min(braking, capacity) * Math.abs(rotation),
-      Math.abs(cross * w.fy) + Math.abs((rolling - rotation) * w.fx),
-      water,
-    )
+    heatWheel(w, dt, speed, w.brakeWork, w.scrub, water)
   }
   c.wet = wet
   c.off = off
@@ -347,6 +320,7 @@ export function suspension(c, dt, bend) {
     c.delta = Math.atan(models[c.model || 0].wheelbase * bend)
     c.heading = Math.atan2(c.dx, Math.max(3, c.v))
   }
+  if (!c.i) return
   const curb = (x) =>
     c.apron && x > 0 ? 0 : Math.abs(x) > 6.26 && Math.abs(x) < 7.27 ? 0.053 + 0.016 * Math.sin(c.s * 6) : 0
   const l = curb(c.x - 0.9),

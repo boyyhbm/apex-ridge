@@ -56,3 +56,7 @@ from the tree models in Blender Cycles for use on the circuit.
 https://polyhaven.com/a/belfast_sunset_puresky
 https://polyhaven.com/a/jacaranda_tree
 https://polyhaven.com/a/tree_small_02
+
+Aerial Asphalt 01 and Concrete Wall 008, Poly Haven (CC0)
+https://polyhaven.com/a/aerial_asphalt_01
+https://polyhaven.com/a/concrete_wall_008

@@ -1,3 +1,4 @@
+import { shadeShader } from './cabin-shadows.js'
 import * as T from 'three'
 import { texture } from './car.js'
 
@@ -17,10 +18,11 @@ export function mirrorEye(camera, glassFrame, mirror) {
   mirror.updateMatrixWorld()
 }
 
-export function cabinLighting() {
+export function cabinLighting(shadows) {
   const local = { value: new T.Matrix4() },
     sun = { value: new T.Vector3() }
   function shade(shader) {
+    Object.assign(shader.uniforms, shadows.uniforms)
     shader.uniforms.cabinInverse = local
     shader.uniforms.cabinSun = sun
     shader.vertexShader =
@@ -31,6 +33,7 @@ export function cabinLighting() {
       cabinPoint = (cabinInverse * modelMatrix * vec4(transformed,1.)).xyz;`,
       )
     shader.fragmentShader =
+      shadeShader +
       'varying vec3 cabinPoint; uniform vec3 cabinSun;\n' +
       shader.fragmentShader
         .replace(
@@ -54,7 +57,7 @@ export function cabinLighting() {
       float woven=smoothstep(.076,.224,net.x)*smoothstep(.012,.14,net.y);
       float underNet=smoothstep(-.086,-.013,s.y)*(1.-smoothstep(.132,.195,s.y))*smoothstep(-.751,-.64,s.z);
       side*=cabinSun.x<0.?mix(1.,woven,underNet*.83):1.;
-      float sunlight=max(front,side*.94);
+      float sunlight=max(front,side*.94)*sunVisibility(pCab);
       float canopy=smoothstep(-.27,-.06,pCab.y);
       float fill=(.35+.29*canopy+.18*smoothstep(.42,.93,-pCab.z))*(1.-.44*smoothstep(.12,.29,pCab.y));
       reflectedLight.directDiffuse*=sunlight;
@@ -80,9 +83,10 @@ export function cabinLighting() {
   }
   return {
     shade,
-    update(matrix, worldSun) {
+    update(matrix, worldSun, renderer, q, dt) {
       local.value.copy(matrix).invert()
       sun.value.copy(worldSun).transformDirection(local.value)
+      shadows.update(renderer, q, dt, sun.value, local.value)
     },
   }
 }

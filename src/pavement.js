@@ -11,6 +11,8 @@ export function pavement(assets) {
   const uniforms = {
     reflection: { value: target.texture },
     projection: { value: new T.Matrix4() },
+    binder: { value: assets.aerial_asphalt_01_Diffuse },
+    abrasion: { value: assets.aerial_asphalt_01_Rough },
     cracked: { value: assets.asphalt_02Diffuse },
     moisture: { value: 0 },
     mirrorOn: { value: 0 },
@@ -29,17 +31,19 @@ export function pavement(assets) {
   road.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader =
-      'uniform mat4 projection; varying vec4 projected;\n' +
+      'attribute vec2 groove; varying vec2 racing; uniform mat4 projection; varying vec4 projected;\n' +
       shader.vertexShader.replace(
         '#include <project_vertex>',
         `
    #include <project_vertex>
+   racing=groove;
    projected = projection * modelMatrix * vec4(transformed,1.);
   `,
       )
     shader.fragmentShader =
       `
-  uniform sampler2D reflection, cracked;
+  uniform sampler2D reflection, cracked, binder, abrasion;
+  varying vec2 racing;
   uniform float mirrorOn,circuit,moisture;
   uniform int carCount;
   uniform vec4 vehicles[8];
@@ -80,11 +84,25 @@ export function pavement(assets) {
     float edgeDeposit=smoothstep(.75,.99,abs(x/6.5))*smoothstep(.064,.285,marbling);
     float runoff=abs(uv0.x-1.);
     float lane= smoothstep(.72,.93,runoff);
-    float rubber=(1.-smoothstep(.017,.095,abs(abs(uv0.x-1.)-.13)))*(.23+.52*noise2d(uv0*vec2(66.,.48)));
-    vec3 surface=diffuseColor.rgb*(1.+grit)*mix(.89,1.11,noise2d(uv0*vec2(230.,.8)));
-    surface*=mix(1.,clamp(repairs*6.,.15,1.48),worn);
-    surface*=clamp(.467+3.1*coarse,.35,1.38)*(1.+sparkle*.44);
+    // Two physical scales break up the repeating aggregate. Keep the
+    // albedo and roughness of each photographed patch registered.
+    vec2 patchUv=vec2(x,s)/15.4+vec2(.5,.31);
+    vec2 resurfaced=mat2(.97,-.243,.243,.97)*patchUv*.574;
+    float seamMask=smoothstep(.22,.74,noise2d(vec2(x*.29,s*.042)));
+    float mixPatch=.18+.59*seamMask;
+    float binderTone=mix(texture2D(binder,patchUv).g,texture2D(binder,resurfaced).g,mixPatch);
+    float abrasionRough=mix(texture2D(abrasion,patchUv).r,texture2D(abrasion,resurfaced).r,mixPatch);
+    float roadGrain=clamp(binderTone*7.37,.32,1.98);
+    float path=x-racing.x+.115*sin(s*.064)+.18*(low-.5);
+    float grooveWidth=abs(abs(path)-.815);
+    float streak=noise2d(vec2(path*14.3,s*.39));
+    float rubber=(1.-smoothstep(.068,.65,grooveWidth))*(.32+.34*racing.y)*(.35+.83*streak);
+    rubber+=(1.-smoothstep(.72,2.1,abs(path)))*(.17+.16*racing.y);
+    vec3 surface=diffuseColor.rgb*(1.+.8*grit)*mix(.91,1.11,noise2d(uv0*vec2(230.,.8)));
+    surface*=mix(1.,clamp(repairs*6.,.32,1.45),worn*.64);
+    surface*=clamp(.555+2.7*coarse,.43,1.32)*(1.+sparkle*.44);
     surface*=mix(.91,1.14,smoothstep(.085,.295,marbling))*(1.-edgeDeposit*.54);
+    surface*=mix(.26+.74*roadGrain,1.,smoothstep(42.,138.,dist));
     // Rubbery fragments accumulate near the track edge and small seams remain visible through standing water.
     vec2 marblePos=vec2(x*19.,s*26.);
     vec2 cell=floor(marblePos);
@@ -98,18 +116,7 @@ export function pavement(assets) {
     float ribbon=noise2d(vec2(x*1.52,s*.017));
     float ton=dot(surface,vec3(.23,.64,.13));
     vec3 dry=mix(vec3(ton),surface,.46)*vec3(1.25,1.245,1.21);
-    // Coarse, directional aggregate remains visible at grazing angles where
-    // the fine stone texture has already fallen into its final mip levels.
-    float patchTone=noise2d(vec2(x*.83,s*.158)+low*.44);
-    float tyrePhase=x+.052*noise2d(vec2(3.2*x,.14*s))+.15*sin(.082*s);
-    float darkBand=1.-smoothstep(.085,.445,abs(abs(tyrePhase)-1.04));
-    float rubberLoad=smoothstep(.34,.78,noise2d(vec2(x*.55,.026*s)));
-    float streak=noise2d(vec2(tyrePhase*12.,s*.43));
-    float grain=noise2d(vec2(x*19.,s*13.));
-    grain=mix(grain,.5,smoothstep(.036,.22,fwidth(s)));
-    dry*=1.+.18*(mill-.5)+.225*(ribbon-.5)+.27*(patchTone-.5)+.19*(grain-.5);
-    dry*=1.-(.05+.22*rubberLoad)*darkBand*(.35+streak);
-    dry*=1.-.115*noise2d(vec2(tyrePhase*6.7,s*.114))+.105*streak;
+    dry*=1.+.15*(mill-.5)+.185*(ribbon-.5)+.175*(streak-.5);
     surface=mix(dry,surface,moisture);
     diffuseColor.rgb=mix(surface,surface*vec3(1.23,1.12,.98),lane);
    `,
@@ -119,7 +126,7 @@ export function pavement(assets) {
           `
     #include <roughnessmap_fragment>
     float grainRough=roughnessFactor-.416;
-    roughnessFactor=clamp(.68+.145*(1.-moisture)-.322*wet+.22*grit+.08*lane-.113*pool+grainRough*1.13+pellet*.19,.195,.94);
+    roughnessFactor=clamp(.68+.155*(1.-moisture)-.322*wet+.17*grit+2.65*(abrasionRough-.775)-.083*rubber*(1.-wet)+.08*lane-.113*pool+grainRough*1.13+pellet*.19,.195,.94);
    `,
         )
         .replace(
@@ -150,6 +157,7 @@ export function pavement(assets) {
     }
     // Aggregate flecks catch grazing light through the shallow water film.
     outgoingLight*=1.+sparkle*(.361-.21*pool);
+    outgoingLight*=1.+(.16-.11*wet)*(roadGrain-1.)*(1.-smoothstep(38.,102.,dist));
     outgoingLight+=vec3(.082,.055,.039)*max(0.,sparkle)*wet;
     // A soft luminance shoulder preserves the sun's reflection without blowing out the racing line.
     float brightest=max(max(outgoingLight.r,outgoingLight.g),outgoingLight.b);

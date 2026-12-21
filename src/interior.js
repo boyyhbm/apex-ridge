@@ -1,3 +1,4 @@
+import { cabinShadows } from './cabin-shadows.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -48,45 +49,72 @@ export function cockpit(scene, camera, assets, sunDir) {
   camera.add(root)
   scene.add(camera)
   camera.layers.enable(3)
-  const light = cabinLighting()
+
   const matte = (color, metalness = 0, roughness = 0.69) =>
     new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide })
   const black = matte(0x16181c),
     rubber = matte(0x383a39, 0, 0.81),
     steel = matte(0x61646a, 0.8, 0.29)
   const anodized = matte(0x272b31, 0.64, 0.34),
-    carbon = matte(0x73767d, 0.37, 0.31)
+    carbon = new T.MeshPhysicalMaterial({
+      color: 0x606369,
+      metalness: 0.43,
+      roughness: 0.36,
+      clearcoat: 0.71,
+      clearcoatRoughness: 0.23,
+      side: T.DoubleSide,
+    })
   const accent = matte(0x79eecc, 0.21, 0.38)
   const red = matte(0xd12011, 0.18, 0.4)
-  const fleece = matte(0x67696b, 0, 0.98)
+  const fleece = matte(0x818487, 0, 1)
+  // Two-over-two carbon twill. The raised warp and weft run at right
+  // angles and their brightness changes along the exposed tow.
   const weave = texture(
     (g, w, h) => {
-      for (let y = 0; y < h; y += 4)
-        for (let x = 0; x < w; x += 4) {
-          const tilt = (x + y) % 16 < 8
-          const c = g.createLinearGradient(x, y, x + (tilt ? 0 : 4), y + (tilt ? 4 : 0))
-          c.addColorStop(0, '#444')
-          c.addColorStop(0.45, tilt ? '#ccc' : '#898989')
-          c.addColorStop(1, '#555')
-          g.fillStyle = c
-          g.fillRect(x, y, 4, 4)
+      const data = g.createImageData(w, h)
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const u = x / 16,
+            v = y / 16
+          const phase = (Math.floor(u) + Math.floor(v)) % 4
+          const warp = phase < 2
+          const across = (warp ? u : v) % 1
+          const along = ((phase % 2) + ((warp ? v : u) % 1)) * 0.5
+          const fibre = Math.cos(across * 19 * Math.PI + Math.sin(7 * along) * 0.32)
+          const height = Math.pow(Math.sin(Math.PI * across) * Math.sin(Math.PI * along), 0.34)
+          const val = 44 + (warp ? 148 : 84) * height + fibre * 15
+          const i = 4 * (y * w + x)
+          data.data.set([val, val, val, 255], i)
         }
+      g.putImageData(data, 0, 0)
     },
-    128,
-    128,
+    512,
+    512,
   )
   weave.wrapS = weave.wrapT = T.RepeatWrapping
-  weave.repeat.set(5, 3.4)
+  weave.repeat.set(3.2, 1.8)
   weave.anisotropy = 8
   carbon.map = weave
   carbon.bumpMap = weave
-  carbon.bumpScale = 0.0002
+  carbon.bumpScale = 0.00029
+  const leather = matte(0x655e5b, 0.02, 0.94)
+  leather.map = assets.fabric_leather_01_Diffuse
+  leather.normalMap = assets.fabric_leather_01_nor_gl
+  leather.roughnessMap = assets.fabric_leather_01_Rough
+  for (const map of [leather.map, leather.normalMap, leather.roughnessMap]) {
+    map.repeat.set(1.7, 0.66)
+    map.anisotropy = 8
+  }
+  leather.normalScale.set(0.73, 0.73)
   const fabric = assets.scuba_suedeDiffuse
-  fabric.repeat.set(3.1, 1.24)
+  fabric.repeat.set(1.65, 0.53)
   fleece.map = fabric
   fleece.normalMap = assets.scuba_suedenor_gl
   fleece.normalMap.repeat.copy(fabric.repeat)
-  fleece.normalScale.set(0.59, 0.59)
+  fleece.normalScale.set(1.36, 1.36)
+  fleece.roughnessMap = assets.scuba_suede_Rough
+  fleece.roughnessMap.repeat.copy(fabric.repeat)
+  fleece.map.anisotropy = 8
   rubber.normalMap = assets.leather_whitenor_gl
   rubber.normalMap.repeat.set(3.2, 2)
   rubber.normalScale.set(0.58, 0.58)
@@ -154,7 +182,7 @@ export function cockpit(scene, camera, assets, sunDir) {
     fleece,
     red,
   })
-  box(root, black, 0.33, 0.475, -0.573, 1.76, 0.29, 0.27, 0.034, -0.09)
+  box(root, leather, 0.33, 0.475, -0.573, 1.76, 0.29, 0.27, 0.034, -0.09)
   box(root, carbon, 0.23, 0.362, -0.657, 1.64, 0.132, 0.102, 0.016)
   pipe(root, anodized, 0.032, [
     [-0.55, -0.18, -0.984],
@@ -190,7 +218,7 @@ export function cockpit(scene, camera, assets, sunDir) {
     [0.5, 0.289, -0.61],
     [0.87, 0.29, -0.635],
   ])
-  box(root, black, -0.527, -0.268, -0.548, 0.118, 0.32, 1.24, 0.037)
+  box(root, leather, -0.527, -0.268, -0.548, 0.118, 0.32, 1.24, 0.037)
   pipe(root, anodized, 0.036, [
     [-0.532, -0.38, -0.16],
     [-0.523, -0.247, -0.551],
@@ -283,8 +311,16 @@ export function cockpit(scene, camera, assets, sunDir) {
   const display = new T.MeshBasicMaterial({ map: rearTarget.texture })
   rearTarget.texture.repeat.x = -1
   rearTarget.texture.offset.x = 1
-  // The door mirror samples the left flank of the same rear camera, behind
-  // the safety webbing. Crop in texture space to preserve its aspect ratio.
+  // Independent wide-angle left mirror at the door, looking past the
+  // rear quarter panel. Reuse the monitor crop on the low preset.
+  const sideTarget = new T.WebGLRenderTarget(296, 128)
+  const sideEye = new T.PerspectiveCamera(22, 296 / 128, 0.12, 118)
+  sideEye.layers.enable(1)
+  sideTarget.texture.repeat.x = -1
+  sideTarget.texture.offset.x = 1
+  const sideDisplay = new T.MeshBasicMaterial({ map: rearTarget.texture, color: 0xd9e4e9 })
+  const mount = new V()
+  let sideAge = 1
   const door = new T.Group()
   root.add(door)
   door.position.set(-0.771, -0.067, -0.926)
@@ -314,8 +350,18 @@ export function cockpit(scene, camera, assets, sunDir) {
   mirrorFace.quadraticCurveTo(-0.104, -0.045, -0.09, -0.045)
   const pane = new T.ShapeGeometry(mirrorFace)
   const uv = pane.attributes.uv
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.281 + uv.getX(i) * 2.65, 0.46 + uv.getY(i) * 9.02)
-  add(door, pane, new T.MeshBasicMaterial({ map: rearTarget.texture, color: 0xd9e4e9 }), 0, 0, 0.0215)
+  const flat = uv.clone()
+  function setMirror(wide) {
+    for (let i = 0; i < uv.count; i++) {
+      const x = flat.getX(i),
+        y = flat.getY(i)
+      uv.setXY(i, wide ? 0.5 + x / 0.208 : 0.281 + x * 2.65, wide ? 0.5 + y / 0.09 : 0.46 + y * 9.02)
+    }
+    uv.needsUpdate = true
+    sideDisplay.map = wide ? sideTarget.texture : rearTarget.texture
+  }
+  setMirror(false)
+  add(door, pane, sideDisplay, 0, 0, 0.0215)
   const monitor = new T.Group()
   root.add(monitor)
   box(monitor, black, 0.337, 0.223, -0.654, 0.281, 0.093, 0.028, 0.012)
@@ -344,7 +390,7 @@ export function cockpit(scene, camera, assets, sunDir) {
   steering.position.set(0, -0.185, -0.517)
   const controls = {
     twill: carbon,
-    grip: rubber,
+    grip: leather,
     black,
     grey: anodized,
     alu: steel,
@@ -462,11 +508,14 @@ export function cockpit(scene, camera, assets, sunDir) {
   cloth.repeat.set(0.84, 1.68)
   controls.gloves.normalMap = cloth
   controls.gloves.normalScale.set(0.85, 0.85)
-  controls.gloves.bumpMap = gloveMap
-  controls.gloves.bumpScale = 0.00057
+  const clothRough = assets.scuba_suede_Rough.clone()
+  clothRough.repeat.copy(cloth.repeat)
+  clothRough.needsUpdate = true
+  controls.gloves.roughnessMap = clothRough
   // Cuffs and sleeves flex away from the wheel towards the driver's elbows.
   // The sleeve extends inside the glove so the seam stays closed at full lock.
   const sleeves = matte(0x36383e, 0.03, 0.96)
+  sleeves.roughnessMap = clothRough
   sleeves.normalMap = cloth
   sleeves.normalScale.set(0.58, 0.58)
   const angle = { value: 0 }
@@ -566,6 +615,7 @@ export function cockpit(scene, camera, assets, sunDir) {
       parent.add(obj)
       geos.forEach((g) => g.dispose())
     }
+  const light = cabinLighting(cabinShadows(root, [sleeves, controls.gloves], angle))
   root.traverse((o) => {
     o.layers.set(3)
     if (!o.isMesh) return
@@ -582,6 +632,34 @@ export function cockpit(scene, camera, assets, sunDir) {
         o.layers.enable(5)
     }
   })
+  for (const mat of [fleece, leather]) {
+    mat.customProgramCacheKey = () => (mat === fleece ? 'dash-suede' : 'trim-leather')
+    mat.onBeforeCompile = (shader) => {
+      light.shade(shader)
+      // Preserve the scanned grain when dyeing each panel charcoal.
+      if (mat === fleece)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <roughnessmap_fragment>',
+          `
+        #include <roughnessmap_fragment>
+        roughnessFactor=clamp(roughnessFactor+.133,.74,1.);
+      `,
+        )
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        mat === fleece
+          ? `
+        float nap=texture2D(map,vMapUv).g;
+        float fiber=texture2D(map,vMapUv*3.1).g;
+        diffuseColor.rgb*=clamp(.068+2.35*(nap-.067)+.85*(fiber-.067),.022,.19);
+      `
+          : `
+        float skin=dot(texture2D(map,vMapUv).rgb,vec3(.24,.65,.11));
+        diffuseColor.rgb*=clamp(.124+1.6*(skin-.106),.047,.29);
+      `,
+      )
+    }
+  }
   const reflectGlass = windscreen(scene, camera, root)
   for (const mat of [sleeves, controls.gloves]) {
     const light = mat.onBeforeCompile
@@ -643,7 +721,7 @@ export function cockpit(scene, camera, assets, sunDir) {
   return (renderer, race, chassis, driver, q, dt) => {
     root.visible = !!driver
     if (!driver) {
-      rearAge = displayAge = 1
+      rearAge = sideAge = displayAge = 1
       return
     }
     const c = race.me,
@@ -652,7 +730,7 @@ export function cockpit(scene, camera, assets, sunDir) {
     if (previous !== id) {
       accent.color.setHex(m.accent)
       detail.paint.color.setHex(m.color)
-      rearAge = displayAge = 1
+      rearAge = sideAge = displayAge = 1
       previous = id
     }
     const screenH = Math.tan((camera.fov * pi) / 360)
@@ -661,8 +739,6 @@ export function cockpit(scene, camera, assets, sunDir) {
     hub.rotation.z = driver.steer
     arms.rotation.z = angle.value = driver.steer
     root.updateWorldMatrix(true, false)
-    light.update(root.matrixWorld, sunDir)
-    reflectGlass(renderer, q, dt, sunDir)
     rearAge += dt
     displayAge += dt
     monitor.position.x = Math.min(0, 0.605 * screenH * camera.aspect - 0.475)
@@ -671,6 +747,8 @@ export function cockpit(scene, camera, assets, sunDir) {
       monitor.position.y = 0.019
     } else monitor.position.y = 0
 
+    light.update(root.matrixWorld, sunDir, renderer, q, dt)
+    reflectGlass(renderer, q, dt, sunDir)
     if (!dt || displayAge >= 1 / 40) {
       displayAge = 0
       const val = rpm(c)
@@ -695,6 +773,26 @@ export function cockpit(scene, camera, assets, sunDir) {
         '#' + m.accent.toString(16).padStart(6, '0'),
       )
       readout.needsUpdate = true
+    }
+    if ((sideDisplay.map === sideTarget.texture) !== !!q) {
+      setMirror(!!q)
+      sideAge = 1
+    }
+    sideAge += dt
+    if (q > 0 && (!dt || sideAge >= 1 / (q === 2 ? 24 : 15))) {
+      sideAge = 0
+      mount.set(-1.128, 0.998 + c.heave, -0.435)
+      sideEye.position.copy(mount.applyQuaternion(chassis.quaternion).add(chassis.position))
+      sideEye.quaternion.copy(chassis.quaternion)
+      sideEye.rotateY(pi - 0.229)
+      sideEye.rotateX(-0.078)
+      renderer.shadowMap.autoUpdate = false
+      chassis.visible = true
+      renderer.setRenderTarget(sideTarget)
+      renderer.render(scene, sideEye)
+      renderer.setRenderTarget(null)
+      chassis.visible = false
+      renderer.shadowMap.autoUpdate = true
     }
     if (!dt || rearAge >= 1 / [12, 20, 30][q]) {
       rearAge = 0

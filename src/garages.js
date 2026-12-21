@@ -12,9 +12,19 @@ export function garages(scene, assets, item, emit, standard, white, black, red, 
     normalScale: new T.Vector2(0.47, 0.47),
     roughness: 0.89,
   })
-  const concrete = standard(0xa6a7a5, { normalMap: assets.painted_concretenor_gl, roughness: 0.86 })
+  const concrete = standard(0xffffff, {
+    map: assets.concrete_wall_008_Diffuse,
+    normalMap: assets.concrete_wall_008_nor_gl,
+    normalScale: new T.Vector2(2.1, 2.1),
+    roughness: 0.86,
+  })
   // Formwork seams, rust streaks, and road grime along the foot of the wall.
-  const facing = standard(0xa6a7a5, { normalMap: assets.painted_concretenor_gl, roughness: 0.82 })
+  const facing = standard(0xffffff, {
+    map: assets.concrete_wall_008_Diffuse,
+    normalMap: assets.concrete_wall_008_nor_gl,
+    normalScale: new T.Vector2(2.1, 2.1),
+    roughness: 0.82,
+  })
   facing.onBeforeCompile = (shader) => {
     shader.uniforms.pitting = { value: assets.asphalt_02Diffuse }
     shader.fragmentShader =
@@ -28,7 +38,8 @@ export function garages(scene, assets, item, emit, standard, white, black, red, 
     float stains=texture2D(pitting,wallUV*vec2(3.2,.23)).r;
     float pores=texture2D(pitting,wallUV*vec2(2.4,.74)).g;
     float bolts=length((fract(wallUV*vec2(2.,2.))-.5)*vec2(4.,1.));
-    diffuseColor.rgb*=.72+.57*clamp(stains+pores,.02,.7);
+    diffuseColor.rgb=max(vec3(.09),1.84*diffuseColor.rgb-vec3(.113,.091,.068));
+    diffuseColor.rgb*=.65+.98*clamp(stains+pores,.02,.7);
     diffuseColor.rgb*=.41+.59*smoothstep(.002,.006,seam);
     diffuseColor.rgb*=.43+.57*smoothstep(.025,.056,bolts);
     diffuseColor.rgb*=.34+.66*smoothstep(.02,.38,wallUV.y+.16*stains);

@@ -166,7 +166,7 @@ export function speedPass(renderer) {
     }
     rgb*=contact(depth,seed);
     vec3 small=diffusion(2.4),large=diffusion(5.3);
-    vec3 halo=.186*max(small-.94,0.)+.071*max(large-.67,0.);
+    vec3 halo=.111*max(small-1.08,0.)+.04*max(large-.91,0.);
     rgb+=halo*vec3(1.,.76,.52);
     rgb+=.013*large;
     vec2 focal=(coord-sunPos.xy)*vec2(pixel.y/pixel.x,1.);
@@ -184,24 +184,29 @@ export function speedPass(renderer) {
       }
       float visible=smoothstep(220.,355.,metres(sunPos.xy));
       float streak=exp(-abs(focal.y)*205.)*exp(-abs(focal.x)*4.7);
-      rgb+=vec3(1.,.51,.205)*sunFrame*air*glow*(haze*.037+visible*(.091+.56*streak));
+      rgb+=vec3(1.,.51,.205)*sunFrame*air*glow*(haze*.024+visible*(.07+.33*streak));
     }
-    rgb+=vec3(.114,.056,.024)*glow*(.09+.91*air);
+    rgb+=vec3(.085,.049,.021)*glow*(.09+.91*air);
     rgb*=1.035-amount*.104;
     if(inside>.5){
       // Meter the road and the sky above it in linear space. Bound the gain
       // so signs, brake lights and a dark dashboard cannot pump exposure.
       float level=clamp(log2(1./pixel.y)-2.4,4.,9.);
       vec3 meter=textureLod(source,vec2(.5,.546),level).rgb;
-      float gain=1.23-.225*smoothstep(.105,.5,dot(meter,vec3(.21,.72,.07)));
+      float gain=1.186-.274*smoothstep(.105,.5,dot(meter,vec3(.21,.72,.07)));
       float clear=smoothstep(1.34,2.72,depth);
       float radius=dot(coord-.5,coord-.5);
       // Gentle highlight diffusion and optical falloff near the corners.
-      vec3 scatter=.029*large+.062*max(small-.49,0.);
+      vec3 scatter=.021*large+.045*max(small-.67,0.);
       rgb+=vec3(.95,.91,.85)*scatter*mix(.36,1.,clear);
-      rgb*=gain*(1.-.49*radius)*mix(1.18,1.,clear);
-      rgb*=mix(vec3(1.035,1.,.971),vec3(1.045,1.015,.979),clear);
+      rgb*=gain*(1.-.49*radius)*mix(1.29,1.,clear);
+      rgb*=mix(vec3(1.035,1.,.971),vec3(1.008,1.,1.012),clear);
     }
+    // Roll the hottest portion of the sky into the response curve without
+    // flattening the sun disc, or pushing the tarmac into the white point.
+    float brightest=max(rgb.r,max(rgb.g,rgb.b));
+    float high=max(0.,brightest-1.08);
+    rgb*= (1.+.037*high)/(1.+.124*high);
     gl_FragColor=vec4(rgb,1.);
     #include <tonemapping_fragment>
     vec3 c=gl_FragColor.rgb;
