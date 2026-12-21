@@ -24,6 +24,7 @@ const prefs = {
   telemetry: false,
   cam: 3,
   surface: 0,
+  light: 1,
   grid: 0,
   volume: 0.55,
   sound: true,
@@ -169,11 +170,16 @@ function toggle([key, title, shortcut, detail]) {
 }
 const paintInstruments = instruments()
 let history, tape
+function updateLightLabel() {
+  $('dayPeriod').textContent = prefs.light === 1 ? 'Закат' : 'День'
+}
 function applyOptions() {
+  updateLightLabel()
   if (state !== 'paused' && state !== 'race' && state !== 'loading') return
   if (!race) return
   for (const car of race.cars) car.damageEnabled = prefs.damage
   race.setSurface(prefs.surface === 1)
+  race.sunset = prefs.light === 1
   if (prefs.line) {
     race.line = race.ideal
     race.line.update(race.me, race.time, true)
@@ -221,17 +227,24 @@ function settings(close) {
           [1, 'Из боксов'],
         ]),
       ) +
-      '</div>' +
+      row(
+        'Освещение',
+        select('light', [
+          [0, 'День'],
+          [1, 'Закат'],
+        ]),
+      ) +
       row(
         'Громкость',
         '<input aria-label="Громкость" type="range" min="0" max="1" step=".05" id="volume" value="' +
           prefs.volume +
           '">',
       ) +
+      '</div>' +
       button('done', 'Готово'),
     close,
   )
-  for (const key of ['quality', 'cam', 'surface', 'grid', 'volume', ...toggles.map(([k]) => k)]) {
+  for (const key of ['quality', 'cam', 'surface', 'light', 'grid', 'volume', ...toggles.map(([k]) => k)]) {
     const el = $(key)
     el.oninput = () => {
       prefs[key] = el.type === 'checkbox' ? el.checked : +el.value
@@ -691,6 +704,7 @@ function chooseTrack(id) {
   prefs.records ??= { alpine: prefs.best }
   prefs.track = track.id
   $('menu').dataset.track = track.id
+  updateLightLabel()
   $('trackTitle').innerHTML = {
     spa: 'SPA<span>FRANCORCHAMPS</span>',
     monza: 'MONZA',

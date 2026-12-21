@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { texture, cockpitParts } from './car.js'
+import { cabinLighting, windscreen } from './windscreen.js'
+import { fittings } from './fittings.js'
+import { texture, cockpitParts, shadeVertices } from './car.js'
 import { models } from './models.js'
 import { rpm } from './dynamics.js'
 const V = T.Vector3,
@@ -40,22 +42,23 @@ function dialFace(g, c, time, accent) {
 }
 // The driver rig is built at metre scale in camera coordinates. Interior meshes are
 // excluded from the road reflection, cubemap and rear-view passes.
-export function cockpit(scene, camera, assets) {
+export function cockpit(scene, camera, assets, sunDir) {
   const root = new T.Group(),
     hub = new T.Group()
   camera.add(root)
   scene.add(camera)
   camera.layers.enable(3)
+  const light = cabinLighting()
   const matte = (color, metalness = 0, roughness = 0.69) =>
     new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide })
-  const black = matte(0x0b0c0e),
-    rubber = matte(0x26282a, 0, 0.81),
+  const black = matte(0x16181c),
+    rubber = matte(0x383a39, 0, 0.81),
     steel = matte(0x61646a, 0.8, 0.29)
   const anodized = matte(0x272b31, 0.64, 0.34),
-    carbon = matte(0x52545a, 0.48, 0.41)
+    carbon = matte(0x73767d, 0.37, 0.31)
   const accent = matte(0x79eecc, 0.21, 0.38)
   const red = matte(0xd12011, 0.18, 0.4)
-  const fleece = matte(0x46484c, 0, 0.98)
+  const fleece = matte(0x67696b, 0, 0.98)
   const weave = texture(
     (g, w, h) => {
       for (let y = 0; y < h; y += 4)
@@ -73,16 +76,17 @@ export function cockpit(scene, camera, assets) {
     128,
   )
   weave.wrapS = weave.wrapT = T.RepeatWrapping
-  weave.repeat.set(3, 2)
+  weave.repeat.set(5, 3.4)
+  weave.anisotropy = 8
   carbon.map = weave
   carbon.bumpMap = weave
   carbon.bumpScale = 0.0002
   const fabric = assets.scuba_suedeDiffuse
-  fabric.repeat.set(6, 2)
+  fabric.repeat.set(3.1, 1.24)
   fleece.map = fabric
   fleece.normalMap = assets.scuba_suedenor_gl
   fleece.normalMap.repeat.copy(fabric.repeat)
-  fleece.normalScale.set(0.36, 0.36)
+  fleece.normalScale.set(0.59, 0.59)
   rubber.normalMap = assets.leather_whitenor_gl
   rubber.normalMap.repeat.set(3.2, 2)
   rubber.normalScale.set(0.58, 0.58)
@@ -134,8 +138,22 @@ export function cockpit(scene, camera, assets) {
     add(parent, new T.PlaneGeometry(w, h), mat, x, y, z, 0, angle)
   }
   // Windshield surround, safety cage, padded dash, adjustable vents and wiper.
-  box(root, fleece, 0.28, -0.27, -0.806, 1.76, 0.216, 0.56, 0.05, -0.055)
-  box(root, carbon, 0.28, -0.332, -0.581, 1.697, 0.195, 0.16, 0.03, 0.19)
+  const detail = fittings({
+    root,
+    box,
+    pipe,
+    add,
+    knob,
+    placard,
+    matte,
+    black,
+    steel,
+    rubber,
+    anodized,
+    carbon,
+    fleece,
+    red,
+  })
   box(root, black, 0.33, 0.475, -0.573, 1.76, 0.29, 0.27, 0.034, -0.09)
   box(root, carbon, 0.23, 0.362, -0.657, 1.64, 0.132, 0.102, 0.016)
   pipe(root, anodized, 0.032, [
@@ -182,81 +200,10 @@ export function cockpit(scene, camera, assets) {
     box(root, rubber, -0.521, -0.017 + j * 0.076, -0.329, 0.014, 0.025, 0.71, 0.003, 0.085)
   for (let j = 0; j < 6; j++)
     box(root, rubber, -0.521, 0.02, -0.12 - j * 0.113, 0.015, 0.279, 0.019, 0.002, -0.23)
-  pipe(root, black, 0.01, [
-    [-0.51, -0.153, -1.04],
-    [0.03, -0.126, -1.142],
-    [0.77, -0.155, -1.075],
-  ])
-  pipe(root, anodized, 0.006, [
-    [0.54, -0.163, -1.083],
-    [0.45, -0.098, -1.13],
-    [0.191, -0.097, -1.149],
-  ])
-  pipe(root, black, 0.006, [
-    [-0.165, -0.1, -1.117],
-    [0.18, -0.096, -1.16],
-    [0.475, -0.099, -1.116],
-  ])
-  box(root, black, 0.156, -0.097, -1.127, 0.075, 0.016, 0.027)
-  for (const x of [-0.375, 0.235, 0.758]) {
-    knob(root, anodized, x, -0.242, -0.505, 0.057, 0.037)
-    knob(root, black, x, -0.242, -0.485, 0.05, 0.01)
-    for (let i = -3; i <= 3; i++)
-      box(root, steel, x, -0.242 + i * 0.012, -0.477, 0.092 - Math.abs(i) * 0.01, 0.003, 0.011, 0.0007, 0.36)
-  }
-  box(root, black, 0.04, -0.232, -0.65, 0.416, 0.204, 0.155, 0.037)
-  box(root, fleece, 0.013, -0.167, -0.657, 0.378, 0.035, 0.231, 0.016)
-
-  // Light scattered by small particles, faint wiper arcs and a reflected
-  // demister grille at the bottom of the glass, in cabin coordinates.
-  const windshield = texture(
-    (g, w, h) => {
-      let seed = 317
-      const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-      g.fillStyle = 'rgba(170,202,221,.022)'
-      g.fillRect(0, 0, w, h)
-      for (let i = 0; i < 5000; i++) {
-        const radius = 0.32 + random() ** 6 * 1.35
-        const x = random() * w,
-          y = random() * h
-        const edge = Math.abs(x / w - 0.47) + Math.abs(y / h - 0.45)
-        g.fillStyle = 'rgba(255,235,202,' + random() ** 2 * (0.04 + edge * 0.35) + ')'
-        g.beginPath()
-        g.arc(x, y, radius, 0, 2 * pi)
-        g.fill()
-      }
-      for (let i = 0; i < 130; i++) {
-        g.strokeStyle = 'rgba(255,223,191,' + (0.008 + 0.037 * random() ** 4) + ')'
-        g.lineWidth = 0.6 + 2.6 * random()
-        g.beginPath()
-        g.arc(w * 0.68, h * 1.73, h * (0.78 + random() * 0.91), 3.7, 5.25)
-        g.stroke()
-      }
-      const reflection = g.createLinearGradient(0, h * 0.72, 0, h)
-      reflection.addColorStop(0, 'rgba(118,136,157,0)')
-      reflection.addColorStop(1, 'rgba(159,174,197,.16)')
-      g.fillStyle = reflection
-      g.fillRect(0, h * 0.72, w, h * 0.28)
-      for (const x of [w * 0.23, w * 0.56]) {
-        g.fillStyle = 'rgba(30,34,40,.11)'
-        for (let j = 0; j < 21; j++) g.fillRect(x + 10 * j, h * 0.93, 6, 32)
-      }
-    },
-    2048,
-    768,
-  )
-  const glass = new T.MeshBasicMaterial({
-    map: windshield,
-    transparent: true,
-    opacity: 0.46,
-    depthWrite: false,
-    side: T.DoubleSide,
-  })
-  add(root, new T.PlaneGeometry(1.81, 0.657), glass, 0.283, 0.073, -0.872, 0.715)
   // Carbon switch bank and guarded ignition.
   const consolePanel = new T.Group()
-  consolePanel.position.set(0.416, -0.279, -0.472)
-  consolePanel.rotation.set(-0.22, -0.44, 0)
+  consolePanel.position.set(0.401, -0.27, -0.502)
+  consolePanel.rotation.set(-0.18, -0.4, 0)
   root.add(consolePanel)
   box(consolePanel, carbon, 0, 0, 0, 0.285, 0.23, 0.04, 0.015)
   for (const i of [-1, 1])
@@ -287,19 +234,105 @@ export function cockpit(scene, camera, assets) {
     g.fillStyle = 'white'
     g.fillText('IGN      PUMP     FAN', 10, 49)
   })
+  placard(consolePanel, -0.085, 0.052, 0.048, 0.032, 0.019, (g, w, h) => {
+    g.font = '900 128px Arial'
+    g.fillStyle = 'white'
+    g.textAlign = 'center'
+    g.fillText('START', w * 0.5, h * 0.65)
+  })
+  for (const s of [-1, 1]) {
+    box(consolePanel, red, -0.013 + s * 0.016, 0.049, 0.045, 0.004, 0.046, 0.026, 0.002, -0.22)
+    knob(consolePanel, steel, -0.013 + s * 0.014, 0.067, 0.058, 0.002, 0.003)
+    box(consolePanel, steel, 0.036 + s * 0.016, 0.042, 0.034, 0.002, 0.041, 0.018, 0.001)
+  }
+  box(consolePanel, red, -0.013, 0.071, 0.047, 0.034, 0.006, 0.02, 0.002, -0.22)
+  for (const [i, x] of [-0.013, 0.036, 0.085].entries()) {
+    box(consolePanel, black, x, 0.044, 0.047, 0.02, 0.008, 0.003, 0.001, -0.22)
+    box(consolePanel, steel, x, 0.045, 0.049, 0.012, 0.0015, 0.001, 0.0004)
+    for (let j = -4; j <= 4; j++) {
+      const a = j * 0.54
+      box(
+        consolePanel,
+        steel,
+        x + Math.sin(a) * 0.024,
+        -0.046 + Math.cos(a) * 0.024,
+        0.024,
+        0.001,
+        0.004,
+        0.002,
+        0,
+        0,
+        0,
+        -a,
+      )
+    }
+  }
+  // Mark the pit speed on a strip of matte tape beside the isolator.
+  placard(consolePanel, -0.084, 0.093, 0.027, 0.063, 0.017, (g, w, h) => {
+    g.fillStyle = '#e2b63b'
+    g.fillRect(0, 0, w, h)
+    g.fillStyle = '#14191b'
+    g.font = '900 italic 113px Arial'
+    g.textAlign = 'center'
+    g.fillText('PIT  60', w * 0.49, h * 0.806)
+  })
   // Rear-facing video monitor, sampled from the track rather than a static image.
-  const rearTarget = new T.WebGLRenderTarget(384, 112)
-  const rear = new T.PerspectiveCamera(26, 384 / 112, 0.15, 158)
+  const rearTarget = new T.WebGLRenderTarget(512, 150)
+  const rear = new T.PerspectiveCamera(26, 512 / 150, 0.15, 158)
   rear.layers.enable(1)
   const display = new T.MeshBasicMaterial({ map: rearTarget.texture })
   rearTarget.texture.repeat.x = -1
   rearTarget.texture.offset.x = 1
+  // The door mirror samples the left flank of the same rear camera, behind
+  // the safety webbing. Crop in texture space to preserve its aspect ratio.
+  const door = new T.Group()
+  root.add(door)
+  door.position.set(-0.771, -0.067, -0.926)
+  door.rotation.set(0.013, 0.43, 0.018)
+  pipe(root, anodized, 0.013, [
+    [-0.55, -0.149, -0.883],
+    [-0.655, -0.113, -0.92],
+    [-0.752, -0.105, -0.942],
+  ])
+  pipe(root, black, 0.009, [
+    [-0.572, -0.164, -0.892],
+    [-0.631, -0.144, -0.909],
+    [-0.724, -0.113, -0.948],
+  ])
+  box(door, detail.paint, 0, 0, -0.045, 0.24, 0.122, 0.091, 0.042)
+  box(door, carbon, 0, 0, -0.006, 0.236, 0.117, 0.047, 0.021)
+  box(door, black, 0, 0, 0.007, 0.224, 0.108, 0.028, 0.013)
+  const mirrorFace = new T.Shape()
+  mirrorFace.moveTo(-0.09, -0.045)
+  mirrorFace.lineTo(0.091, -0.045)
+  mirrorFace.quadraticCurveTo(0.104, -0.044, 0.104, -0.033)
+  mirrorFace.lineTo(0.104, 0.032)
+  mirrorFace.quadraticCurveTo(0.102, 0.045, 0.086, 0.045)
+  mirrorFace.lineTo(-0.08, 0.045)
+  mirrorFace.quadraticCurveTo(-0.104, 0.044, -0.104, 0.024)
+  mirrorFace.lineTo(-0.104, -0.032)
+  mirrorFace.quadraticCurveTo(-0.104, -0.045, -0.09, -0.045)
+  const pane = new T.ShapeGeometry(mirrorFace)
+  const uv = pane.attributes.uv
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.281 + uv.getX(i) * 2.65, 0.46 + uv.getY(i) * 9.02)
+  add(door, pane, new T.MeshBasicMaterial({ map: rearTarget.texture, color: 0xd9e4e9 }), 0, 0, 0.0215)
   const monitor = new T.Group()
   root.add(monitor)
   box(monitor, black, 0.337, 0.223, -0.654, 0.281, 0.093, 0.028, 0.012)
   box(monitor, anodized, 0.337, 0.28, -0.666, 0.039, 0.045, 0.02)
   add(monitor, new T.PlaneGeometry(0.253, 0.074), display, 0.337, 0.223, -0.638)
   box(monitor, new T.MeshBasicMaterial({ color: 0x28d59a }), 0.47, 0.218, -0.637, 0.003, 0.006, 0.003)
+  for (const x of [0.206, 0.468]) {
+    for (const y of [0.189, 0.257]) {
+      knob(monitor, steel, x, y, -0.639, 0.0033, 0.003)
+      knob(monitor, black, x, y, -0.637, 0.0016, 0.002)
+    }
+  }
+  pipe(monitor, rubber, 0.005, [
+    [0.411, 0.251, -0.664],
+    [0.435, 0.283, -0.659],
+    [0.49, 0.304, -0.621],
+  ])
   // Rigid steering shaft, paddles, grips, centre plate and multi-function buttons.
   knob(root, black, 0, -0.224, -0.653, 0.061, 0.17)
   const steering = new T.Group()
@@ -308,7 +341,7 @@ export function cockpit(scene, camera, assets) {
   root.add(steering)
   // Vertex positions and normals from the compressed cockpit mesh are already
   // decoded at metre scale. The grip and fingers share one steering pivot.
-  steering.position.set(0, -0.183, -0.501)
+  steering.position.set(0, -0.185, -0.517)
   const controls = {
     twill: carbon,
     grip: rubber,
@@ -326,7 +359,7 @@ export function cockpit(scene, camera, assets) {
   const gloveMap = texture(
     (g, w, h) => {
       g.scale(w / 512, h / 1024)
-      g.fillStyle = '#b62317'
+      g.fillStyle = '#cb2714'
       g.fillRect(0, 0, 512, 1024)
       // Double-stitched reinforcement, piping, knuckle ribs and wrist straps.
       for (const [fill, stroke, width] of [
@@ -376,6 +409,38 @@ export function cockpit(scene, camera, assets) {
         g.fillRect(0, y, 512, 1)
       }
       g.strokeStyle = '#e14222'
+      // Thumb gusset and double stitched aramid cuff.
+      g.fillStyle = '#171d21'
+      g.fillRect(0, 765, 512, 259)
+      for (const y of [664, 683, 778, 795, 949, 966]) {
+        g.fillStyle = y < 710 ? '#a42219' : '#5f6267'
+        g.fillRect(0, y, 512, 4)
+        g.fillStyle = '#b8b5aa'
+        for (let x = 0; x < 512; x += 8) g.fillRect(x, y + 3, 4, 1.8)
+      }
+      for (let x = 0; x <= 512; x += 11) {
+        g.fillStyle = '#30343a'
+        g.fillRect(x, 805, 6, 137)
+      }
+      g.save()
+      g.translate(428, 492)
+      g.rotate(0.372)
+      for (let j = 0; j < 3; j++) {
+        g.fillStyle = j === 0 ? '#202025' : '#efefdf'
+        g.fillRect(-94, -39 + j * 21, 202, j === 0 ? 19 : 11)
+      }
+      g.restore()
+      for (const x of [435, 453, 486]) {
+        g.strokeStyle = x === 453 ? '#d7c6ae' : '#621712'
+        g.lineWidth = x === 453 ? 3 : 6
+        g.setLineDash(x === 453 ? [6, 4] : [])
+        g.beginPath()
+        g.moveTo(x - 25, 193)
+        g.bezierCurveTo(x - 10, 278, x + 23, 330, x - 9, 463)
+        g.stroke()
+      }
+      g.setLineDash([])
+      g.strokeStyle = '#eee5cc'
       g.lineWidth = 9
       g.beginPath()
       g.moveTo(270, 625)
@@ -390,23 +455,25 @@ export function cockpit(scene, camera, assets) {
     512,
     1024,
   )
-  controls.gloves = matte(0xe4e4e6, 0.015, 0.74)
+  controls.gloves = matte(0xf2f2f4, 0.015, 0.94)
   controls.gloves.map = gloveMap
   const cloth = assets.scuba_suedenor_gl.clone()
   cloth.needsUpdate = true
-  cloth.repeat.set(1.65, 3.3)
+  cloth.repeat.set(0.84, 1.68)
   controls.gloves.normalMap = cloth
-  controls.gloves.normalScale.set(0.42, 0.42)
+  controls.gloves.normalScale.set(0.85, 0.85)
+  controls.gloves.bumpMap = gloveMap
+  controls.gloves.bumpScale = 0.00057
   // Cuffs and sleeves flex away from the wheel towards the driver's elbows.
   // The sleeve extends inside the glove so the seam stays closed at full lock.
-  const sleeves = matte(0x1d1f24, 0.03, 0.87)
+  const sleeves = matte(0x36383e, 0.03, 0.96)
   sleeves.normalMap = cloth
   sleeves.normalScale.set(0.58, 0.58)
   const angle = { value: 0 }
   const arms = new T.Group()
   steering.add(arms)
   for (const side of [-1, 1]) {
-    const shape = new T.CylinderGeometry(0.075, 0.036, 0.272, 36, 32, false)
+    const shape = new T.CylinderGeometry(0.068, 0.028, 0.272, 36, 32, false)
     shape.rotateX(pi / 2)
     const v = shape.attributes.position
     for (let i = 0; i < v.count; i++) {
@@ -415,8 +482,8 @@ export function cockpit(scene, camera, assets) {
         z = v.getZ(i) + 0.24
       const t = (z - 0.104) / 0.272,
         u = Math.atan2(y, x)
-      const width = 1 + 0.075 * Math.sin(52 * t + 2 * Math.cos(u * 2)) + 0.042 * Math.sin(94 * t - 3 * u)
-      v.setXYZ(i, side * (0.205 + 0.059 * t) + x * width, -0.036 - 0.139 * t + y * width, z)
+      const width = 1 + 0.04 * Math.sin(52 * t + 2 * Math.cos(u * 2)) + 0.03 * Math.sin(94 * t - 3 * u)
+      v.setXYZ(i, side * (0.203 + 0.046 * t) + x * width * 0.84, -0.028 - 0.126 * t + y * width * 1.14, z)
     }
     shape.computeVertexNormals()
     arms.add(new T.Mesh(shape, sleeves))
@@ -439,6 +506,46 @@ export function cockpit(scene, camera, assets) {
       labels.forEach((v, i) => g.fillText(v, w / 2, 167 + i * 463))
     })
   }
+  // Driver thumb rests, aluminium selector hardware, legends and index marks.
+  for (const side of [-1, 1]) {
+    pipe(hub, rubber, 0.0125, [
+      [side * 0.145, 0.047, 0.015],
+      [side * 0.132, 0.034, 0.015],
+      [side * 0.121, 0.03, 0.013],
+      [side * 0.117, 0.015, 0.008],
+    ])
+    for (let j = 0; j < 3; j++) {
+      const x = side * (0.107 - 0.009 * j)
+      const y = 0.058 - j * 0.023
+      add(hub, new T.TorusGeometry(0.0065, 0.00088, 6, 24), steel, x, y, 0.0154)
+    }
+  }
+  for (const [i, label] of ['TC', 'MAP', 'ABS', 'MIX'].entries()) {
+    const x = (i - 1.5) * 0.043
+    for (let k = -4; k <= 4; k++) {
+      const a = k * 0.55
+      box(
+        hub,
+        k === 0 ? red : steel,
+        x + 0.017 * Math.sin(a),
+        -0.046 + 0.017 * Math.cos(a),
+        0.018,
+        0.0012,
+        0.0038,
+        0.001,
+        0,
+        0,
+        0,
+        -a,
+      )
+    }
+    placard(hub, x, -0.068, 0.011, 0.029, 0.008, (g, w, h) => {
+      g.fillStyle = '#e2e4e1'
+      g.font = '800 125px Arial'
+      g.textAlign = 'center'
+      g.fillText(label, w / 2, h * 0.85)
+    })
+  }
   const readout = texture(() => {}, 640, 400)
   readout.generateMipmaps = false
   readout.minFilter = T.LinearFilter
@@ -452,21 +559,6 @@ export function cockpit(scene, camera, assets) {
     knob(hub, black, (i - 6) * 0.0084, 0.068, 0.011, 0.0041, 0.003)
     knob(hub, mat, (i - 6) * 0.0084, 0.068, 0.0127, 0.0031, 0.002)
   }
-  // Seam where the dash cap rolls towards the passenger side.
-  pipe(root, rubber, 0.0023, [
-    [-0.48, -0.159, -0.571],
-    [-0.27, -0.157, -0.546],
-    [0.2, -0.157, -0.545],
-    [0.55, -0.155, -0.55],
-    [1, -0.158, -0.579],
-  ])
-  for (let i = 0; i < 110; i++) box(root, steel, -0.435 + i * 0.012, -0.158, -0.544, 0.007, 0.0008, 0.001, 0)
-  for (const s of [-1, 1]) {
-    const x = s < 0 ? -0.275 : 0.367
-    box(root, anodized, x, -0.147, -0.812, 0.204, 0.014, 0.078, 0.006)
-    for (let k = 0; k < 22; k++)
-      box(root, black, x - 0.093 + k * 0.0089, -0.139, -0.812, 0.005, 0.004, 0.069, 0.001)
-  }
   for (const [parent, batch] of parts)
     for (const [mat, geos] of batch) {
       const obj = new T.Mesh(mergeGeometries(geos), mat)
@@ -478,26 +570,49 @@ export function cockpit(scene, camera, assets) {
     o.layers.set(3)
     if (!o.isMesh) return
     o.receiveShadow = true
-    // Bounce off the ceiling and the two side windows inside the cabin.
     const mat = o.material
     if (mat.isMeshStandardMaterial) {
-      mat.envMapIntensity = 0.74
-      mat.onBeforeCompile = (shader) => {
-        shader.fragmentShader = shader.fragmentShader.replace(
-          '#include <opaque_fragment>',
-          `
-          outgoingLight += diffuseColor.rgb*vec3(.105,.122,.16);
-          #include <opaque_fragment>
-        `,
-        )
-      }
+      shadeVertices(o.geometry, mat)
+      mat.envMapIntensity = 0.77
+      mat.onBeforeCompile = light.shade
+      if (
+        o.parent === root &&
+        (mat === fleece || mat === rubber || mat === carbon || mat === anodized || mat === black)
+      )
+        o.layers.enable(5)
     }
   })
+  const reflectGlass = windscreen(scene, camera, root)
   for (const mat of [sleeves, controls.gloves]) {
     const light = mat.onBeforeCompile
     mat.customProgramCacheKey = () => 'driver-fabric'
     mat.onBeforeCompile = (shader) => {
       light(shader)
+      shader.vertexShader =
+        'varying vec3 handPoint;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\n handPoint=position;',
+        )
+      shader.fragmentShader =
+        'varying vec3 handPoint;\n' +
+        shader.fragmentShader.replace(
+          '#include <color_fragment>',
+          `
+        #include <color_fragment>
+        vec3 gloveP=vec3(abs(handPoint.x),handPoint.yz);
+        float wrist=gloveP.z-.25*(gloveP.x-.2);
+        // Rolled edges and woven ridges around the wrist.
+        float cuff=smoothstep(.103,.116,wrist)*(1.-smoothstep(.172,.178,wrist));
+        float tape=1.-smoothstep(.004,.006,abs(wrist-.134));
+        float piping=1.-smoothstep(.0008,.0016,abs(abs(wrist-.134)-.009));
+        float stitch=step(.51,fract((gloveP.y+gloveP.x)*194.));
+        diffuseColor.rgb*=1.+cuff*.21*sin(3210.*wrist)*(1.-smoothstep(.0006,.002,fwidth(wrist)));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.246,.013,.008),tape*.77);
+        diffuseColor.rgb+=vec3(.34,.303,.256)*piping*(.33+.67*stitch);
+        `,
+        )
+
       shader.uniforms.turn = angle
       shader.vertexShader =
         'uniform float turn;\n' +
@@ -536,6 +651,7 @@ export function cockpit(scene, camera, assets) {
       m = models[id]
     if (previous !== id) {
       accent.color.setHex(m.accent)
+      detail.paint.color.setHex(m.color)
       rearAge = displayAge = 1
       previous = id
     }
@@ -544,6 +660,9 @@ export function cockpit(scene, camera, assets) {
     root.position.set(driver.lateral, 0.003 + (c.heave - driver.heave) * 0.65, -driver.longitudinal)
     hub.rotation.z = driver.steer
     arms.rotation.z = angle.value = driver.steer
+    root.updateWorldMatrix(true, false)
+    light.update(root.matrixWorld, sunDir)
+    reflectGlass(renderer, q, dt, sunDir)
     rearAge += dt
     displayAge += dt
     monitor.position.x = Math.min(0, 0.605 * screenH * camera.aspect - 0.475)
@@ -556,9 +675,18 @@ export function cockpit(scene, camera, assets) {
       displayAge = 0
       const val = rpm(c)
       lights.forEach((light, i) => {
-        if (i < (val - 3300) / 355)
+        if (c.absActive && i < 4) light.color.setRGB(1.95, 0.53, 0.03)
+        else if (c.tcActive && i >= 9) light.color.setRGB(0.04, 0.44, 2.1)
+        else if (i < (val - 3300) / 355)
           light.color.setRGB(...(i < 7 ? [0.06, 2, 0.22] : i < 11 ? [2, 1.3, 0.015] : [3, 0.03, 0.004]))
         else light.color.setHex(0x172327)
+      })
+      detail.leds.forEach((lamp, i) => {
+        const revs = c.reverse ? 0 : val
+        if (race.pit.active) lamp.color.setRGB(0.02, 0.38, 1.7)
+        else if (revs > 4050 + 190 * i)
+          lamp.color.setRGB(...(i < 7 ? [0.06, 1.47, 0.31] : i < 11 ? [2.1, 1.15, 0.04] : [3, 0.04, 0.01]))
+        else lamp.color.setHex(0x151b20)
       })
       dialFace(
         readout.image.getContext('2d'),

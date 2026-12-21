@@ -149,6 +149,7 @@ test('Replay retains one minute of poses without changing car state or current t
     tape = recorder()
   for (let n = 0; n < 8000; n++) {
     r.step(dt, neutral)
+    r.sunset = n >= 2000
     if (n === 2000) r.me.damage.tail = 0.6
     tape.tick(r)
   }
@@ -156,6 +157,8 @@ test('Replay retains one minute of poses without changing car state or current t
   const live = sample(r),
     early = tape.sample(0),
     last = tape.sample(tape.duration)
+  assert.equal(early.sunset, false)
+  assert.equal(last.sunset, true)
   assert.equal(early.me.damage.tail, 0)
   assert.equal(last.me.damage.tail, 0.6)
   assert.equal(last.cars.length, 2)

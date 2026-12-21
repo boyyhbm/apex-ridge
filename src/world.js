@@ -22,7 +22,10 @@ export async function preload() {
     Promise.all(
       [
         'tree.png',
+        'canopy.png',
+        'sapling.png',
         'daylight.jpg',
+        'sunset.jpg',
         'pitlane.jpg',
         'pitlane_nor_gl.jpg',
         'hills.jpg',
@@ -319,8 +322,8 @@ function terrain(scene) {
   const tree = new T.MeshLambertMaterial({
     map: assets.tree,
     side: T.DoubleSide,
-    alphaTest: 0.49,
-    emissive: 0x101419,
+    alphaTest: 0.413,
+    emissive: 0x090d11,
   })
   tree.onBeforeCompile = (shader) => {
     shader.vertexShader =
@@ -337,15 +340,36 @@ function terrain(scene) {
     `,
       )
     shader.fragmentShader = 'varying float canopy;\n' + shader.fragmentShader
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <map_fragment>',
-      `
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <map_fragment>',
+        `
     #include <map_fragment>
-    diffuseColor.rgb*=mix(vec3(.79,.94,.87),vec3(1.41,1.16,.84),canopy);
-    diffuseColor.rgb*=mix(vec3(.33,.36,.38),vec3(1.03,1.,1.14),smoothstep(.06,.68,vMapUv.y));
+    diffuseColor.rgb*=mix(vec3(.94,1.19,.99),vec3(1.68,1.46,.92),canopy);
+    diffuseColor.rgb*=mix(vec3(.48,.5,.5),vec3(1.31,1.24,1.33),smoothstep(.06,.68,vMapUv.y));
    `,
-    )
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `
+      // Back-lit leaves transmit some light even on a face pointing away from the sun.
+      float leaf = smoothstep(.008,.066,diffuseColor.g);
+      float rim = min(1.,abs(vMapUv.x-.5)*1.25+vMapUv.y*.67);
+      outgoingLight+=diffuseColor.rgb*(.18+.45*rim)*(.55+.45*leaf)*vec3(1.14,1.,.72);
+      #include <opaque_fragment>
+    `,
+      )
   }
+  const species = [
+    tree,
+    ...[assets.sapling, assets.canopy].map((map) => {
+      const mat = tree.clone()
+      mat.map = map
+      mat.alphaTest = 0.284
+      mat.onBeforeCompile = tree.onBeforeCompile
+      return mat
+    }),
+  ]
   const unit = new T.BoxGeometry(),
     plane = new T.PlaneGeometry()
   const transform = new T.Object3D()
@@ -365,7 +389,7 @@ function terrain(scene) {
         mesh.setMatrixAt(i, m)
         mesh.setColorAt(i, new T.Color(v, v, v))
       })
-      mesh.castShadow = !flat || mat === tree
+      mesh.castShadow = !flat || species.includes(mat)
       mesh.receiveShadow = true
       scene.add(mesh)
     }
@@ -635,18 +659,21 @@ function terrain(scene) {
           if ((x < 22 && cliff(s) > 0.3) || (side < 0 && (s < 95 || s > length - 85) && x < 30)) continue
           const h = real ? (spa ? 9 : 6) + random() * (spa ? 18 : 12) : 4 + random() * 16,
             base = real ? -0.56 : x > 22 ? Math.max(-0.55, cliff(s) * 11 - 4) : -0.42
-          const pos = f.at(side * x, base + 0.5 * h)
           const rot = f.yaw + random() * PI
-          const brightness = 0.51 + random() * 0.72
+          const brightness = 0.62 + random() * 0.63
+          const variant = Math.abs(Math.sin(x * 223 + s * 7))
+          const kind = variant < (italy ? 0.12 : spa ? 0.63 : 0.72) ? 0 : variant < 0.872 ? 1 : 2
+          const height = h * (kind === 1 ? 0.71 : kind === 2 ? 0.85 : 1)
+          const pos = f.at(side * x, base + 0.5 * height)
           for (let q = 0; q < 2; q++)
             item(
-              'pine',
-              tree,
+              'tree' + kind,
+              species[kind],
               pos,
-              [h * ((italy ? 0.59 : 0.36) + 0.23 * random()), h, 1],
+              [height * ([0.36, 0.55, 0.872][kind] + 0.22 * random()), height, 1],
               rot + (q * PI) / 2,
               true,
-              brightness,
+              brightness * (kind === 2 ? 1.64 : 1),
             )
         }
       }
@@ -813,7 +840,8 @@ export function world(canvas) {
   scene.environmentIntensity = 1.04
 
   const sun = new T.DirectionalLight(0xffedd6, 4.95)
-  scene.add(sun, sun.target, new T.HemisphereLight(0xb7d2ff, 0xa6977f, 1.16))
+  const ambient = new T.HemisphereLight(0xb7d2ff, 0xa6977f, 1.16)
+  scene.add(sun, sun.target, ambient)
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -59, right: 59, bottom: -42, top: 42, near: 1, far: 260 })
   sun.shadow.mapSize.set(2048, 2048)
@@ -851,16 +879,21 @@ export function world(canvas) {
     course = new T.Group()
     scene.add(course)
     ;({ capture, foliage, contacts, pitUpdate } = terrain(course))
+    lastCamera = undefined
     currentTrack = activeTrack
     const alpine = activeTrack.id === 'alpine'
-    sky.value = alpine ? -1 : activeTrack.id === 'monza' ? 0.018 : activeTrack.id === 'spa' ? 0.093 : 0.132
-    scene.environment = reflectedSky
-    scene.environmentIntensity = 1.34
-    scene.environmentRotation.y = Math.PI / 2
+    sky.hills.value = alpine
+      ? -1
+      : activeTrack.id === 'monza'
+        ? 0.018
+        : activeTrack.id === 'spa'
+          ? 0.093
+          : 0.132
+    sky.dusk.value = -1
   }
   camera.layers.enable(1)
   camera.layers.enable(4)
-  const interior = cockpit(scene, camera, assets)
+  const interior = cockpit(scene, camera, assets, sunDir)
   const head = driverView()
   const heroes = new Map()
   const cars = [
@@ -870,17 +903,16 @@ export function world(canvas) {
     ),
   ]
   scene.add(...cars.slice(1))
-  let coat
+  const coat = reflections(renderer, scene, cars)
   function selectVehicle(id) {
     if (cars[0]) scene.remove(cars[0])
     if (!heroes.has(id)) {
       const hero = car(models[id].color, true, id)
       hero.model = id
-      heroes.set(id, { hero, reflect: reflections(renderer, scene, hero) })
+      heroes.set(id, hero)
     }
     const selected = heroes.get(id)
-    cars[0] = selected.hero
-    coat = selected.reflect
+    cars[0] = selected
     scene.add(cars[0])
   }
   const flares = []
@@ -907,6 +939,8 @@ export function world(canvas) {
   // Separate low-resolution lighting from the full-size sky visible to the driver.
   const reflectedSky = texture((g) => g.drawImage(assets.daylight.image, 0, 0, 1024, 512), 1024, 512)
   reflectedSky.mapping = T.EquirectangularReflectionMapping
+  const twilight = texture((g) => g.drawImage(assets.sunset.image, 0, 0, 1024, 512), 1024, 512)
+  twilight.mapping = T.EquirectangularReflectionMapping
   const sky = atmosphere(
     scene,
     assets.alps,
@@ -915,6 +949,26 @@ export function world(canvas) {
     assets.daylight,
     assets.hills,
   )
+  function setLighting(dusk) {
+    if (sky.dusk.value === +dusk) return
+    sky.dusk.value = +dusk
+    sky.clouds.value = dusk ? assets.sunset : assets.daylight
+    scene.environment = dusk ? twilight : reflectedSky
+    scene.environmentIntensity = dusk ? 1.06 : 1.34
+    scene.environmentRotation.y = dusk ? Math.PI * 0.627 : Math.PI / 2
+    ambient.color.setHex(dusk ? 0xa9bcf6 : 0xb7d2ff)
+    ambient.groundColor.setHex(dusk ? 0xb58d76 : 0xa6977f)
+    ambient.intensity = dusk ? 0.87 : 1.16
+    scene.fog.color.setHex(dusk ? 0xb8a499 : 0xabbccb)
+    sun.color.setHex(dusk ? 0xffbe83 : 0xffedd6)
+    sun.intensity = dusk ? 6.21 : 4.95
+    if (dusk) sunDir.set(0.233, 0.218, -0.952)
+    else sunDir.set(0.526, 0.496, -0.692)
+    sunDir.normalize()
+    shadowRight.set(0, 1, 0).cross(sunDir).normalize()
+    shadowUp.crossVectors(sunDir, shadowRight)
+    coat.reset()
+  }
   const smoke = new T.InstancedMesh(
     new T.PlaneGeometry(),
     new T.MeshBasicMaterial({ map: haze(0.08, 0.63), transparent: true, opacity: 0.29, depthWrite: false }),
@@ -966,6 +1020,7 @@ export function world(canvas) {
     scale = 1
   function draw(race, cam, q, dt) {
     if (currentTrack !== activeTrack) buildTrack()
+    setLighting(!!race.sunset)
     // Decrease load after sustained frame misses only when automatic quality is selected.
     if (q === -1) {
       slowFrames = Math.max(0, slowFrames + (dt > 0.026 ? 1 : -2))
@@ -999,7 +1054,7 @@ export function world(canvas) {
       g.position.copy(a.at(c.x, 0.008 + lift))
       g.rotation.order = 'YXZ'
       g.rotation.set(Math.asin(a.dir.y), a.yaw - c.heading, 0)
-      g.update(c, me, lift)
+      g.update(c, me, lift, q)
     })
     const behind = cam === 2 ? -0.74 : cam === 1 ? 10 : 6.89
     const height = cam === 2 ? 1.156 : cam === 1 ? 4.6 : 1.94
@@ -1082,7 +1137,7 @@ export function world(canvas) {
     camera.fov = (cam === 2 ? 61 : 51) + Math.min(me.v * 0.18, 13) + (camera.aspect < 1 ? 14 : 0)
     if (driver) {
       camera.rotation.set(driver.pitch, driver.yaw, driver.roll, 'YXZ')
-      camera.fov = 58 + clamp((1.42 - camera.aspect) * 12, 0, 10)
+      camera.fov = 60 + clamp((1.42 - camera.aspect) * 12, 0, 10)
     }
     if (cinema) camera.fov = T.MathUtils.lerp(camera.fov, 35.6, cinema)
     const lens = cam === 5 ? broadcast(camera, race) : null
@@ -1137,10 +1192,23 @@ export function world(canvas) {
     pitUpdate(race)
     contacts(race.cars, race.wet)
     if (cam === 3) cars[0].visible = false
+    coat(q)
     interior(renderer, race, cars[0], driver, q, dt)
-    coat(cam === 3 ? 0 : q)
     capture(renderer, scene, camera, f, q, cockpitStep)
-    if (q > 0 && blur) blur(scene, camera, me.v * (1 - cinema * 0.68), q, sunPos, race.time, cam === 3, lens)
+    if (q > 0 && blur)
+      blur(
+        scene,
+        camera,
+        me.v * (1 - cinema * 0.68),
+        q,
+        sunPos,
+        race.time,
+        cam === 3,
+        lens,
+        race,
+        cars,
+        cockpitStep,
+      )
     else renderer.render(scene, camera)
   }
   return draw

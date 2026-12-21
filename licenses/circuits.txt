@@ -50,3 +50,9 @@ https://polyhaven.com/a/rock_face_04
 Daylight panorama and pit lane ground materials from Poly Haven (CC0)
 https://polyhaven.com/a/kloofendal_48d_partly_cloudy
 https://polyhaven.com/a/asphalt_pit_lane
+
+Sunset sky and tree models from Poly Haven (CC0). Foliage cutouts rendered
+from the tree models in Blender Cycles for use on the circuit.
+https://polyhaven.com/a/belfast_sunset_puresky
+https://polyhaven.com/a/jacaranda_tree
+https://polyhaven.com/a/tree_small_02

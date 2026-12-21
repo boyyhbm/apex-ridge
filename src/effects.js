@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { driverOptics, shutterShader } from './optics.js'
 import { frame } from './race.js'
 
 // Two short tyre trails per sample. Reuse slots so long races don't grow the scene.
@@ -68,8 +69,10 @@ export function speedPass(renderer) {
   })
   const pass = new T.Scene(),
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+  const optics = driverOptics()
   const material = new T.ShaderMaterial({
     uniforms: {
+      ...optics.uniforms,
       source: { value: target.texture },
       depthMap: { value: target.depthTexture },
       lens: { value: new T.Vector3() },
@@ -98,6 +101,7 @@ export function speedPass(renderer) {
    uniform vec2 pixel;
    uniform vec3 sunPos;
    varying vec2 coord;
+   ${shutterShader}
    vec3 diffusion(float level){
      vec2 r=pixel*exp2(level)*.45;
      vec3 c=textureLod(source,coord+r,level).rgb+textureLod(source,coord-r,level).rgb;
@@ -109,12 +113,13 @@ export function speedPass(renderer) {
    float crease(float z,vec2 offset,float reach) {
     vec2 dz=z-vec2(metres(coord+offset),metres(coord-offset));
     vec2 slopes=dz*inversesqrt(dz*dz+reach*reach);
-    slopes*=1.-smoothstep(.21,.62,abs(dz));
+    float cutoff=inside>.5&&z<1.38?.125:1.;
+    slopes*=1.-smoothstep(.21*cutoff,.62*cutoff,abs(dz));
     return max(0.,slopes.x+slopes.y-.135);
    }
    float contact(float z,float seed){
     if(z>46.||z<.14||ultra<.5)return 1.;
-    float radius=clamp(.104/(pixel.y*z),1.5,18.);
+    float radius=clamp((inside>.5&&z<1.38?.0075:.104)/(pixel.y*z),1.5,18.);
     float reach=z*pixel.y*radius;
     float a=seed*1.571;
     vec2 axis=vec2(cos(a),sin(a))*radius;
@@ -148,6 +153,8 @@ export function speedPass(renderer) {
         iris=mat2(-.737,.675,-.675,-.737)*iris;
       }
       rgb/=max(.1,total);
+    }else if(inside>.5){
+      rgb=expose(depth,seed);
     }else{
       // Depth-aware shutter. Keep nearby trim and instrument graphics readable.
       float movement=amount*strength*smoothstep(1.4,5.,depth)*(1.-smoothstep(26.,95.,depth));
@@ -181,6 +188,20 @@ export function speedPass(renderer) {
     }
     rgb+=vec3(.114,.056,.024)*glow*(.09+.91*air);
     rgb*=1.035-amount*.104;
+    if(inside>.5){
+      // Meter the road and the sky above it in linear space. Bound the gain
+      // so signs, brake lights and a dark dashboard cannot pump exposure.
+      float level=clamp(log2(1./pixel.y)-2.4,4.,9.);
+      vec3 meter=textureLod(source,vec2(.5,.546),level).rgb;
+      float gain=1.23-.225*smoothstep(.105,.5,dot(meter,vec3(.21,.72,.07)));
+      float clear=smoothstep(1.34,2.72,depth);
+      float radius=dot(coord-.5,coord-.5);
+      // Gentle highlight diffusion and optical falloff near the corners.
+      vec3 scatter=.029*large+.062*max(small-.49,0.);
+      rgb+=vec3(.95,.91,.85)*scatter*mix(.36,1.,clear);
+      rgb*=gain*(1.-.49*radius)*mix(1.18,1.,clear);
+      rgb*=mix(vec3(1.035,1.,.971),vec3(1.045,1.015,.979),clear);
+    }
     gl_FragColor=vec4(rgb,1.);
     #include <tonemapping_fragment>
     vec3 c=gl_FragColor.rgb;
@@ -189,6 +210,11 @@ export function speedPass(renderer) {
     c+=vec3(.0017,.0024,.0042)*(1.-smoothstep(0.,.26,l));
     c*=.938+.082*smoothstep(.045,.5,l);
     c*=mix(vec3(.94,.991,1.06),vec3(1.025,1.,.969),smoothstep(.018,.53,l));
+    if(inside>.5) {
+      float mid=smoothstep(.032,.39,l);
+      c*=.948+.104*mid;
+      c=mix(c,vec3(l),.044);
+    }
     gl_FragColor.rgb=max(c,vec3(.0));
     #include <colorspace_fragment>
     float grain=fract(52.982*fract(dot(gl_FragCoord.xy+fract(t)*17.,vec2(.06711056,.00583715))));
@@ -197,7 +223,7 @@ export function speedPass(renderer) {
   `,
   })
   pass.add(new T.Mesh(new T.PlaneGeometry(2, 2), material))
-  return (scene, cam, v, q, sun, time, inside, lens) => {
+  return (scene, cam, v, q, sun, time, inside, lens, race, cars, cockpitStep) => {
     const w = renderer.domElement.width,
       h = renderer.domElement.height
     const samples = q === 2 ? 4 : 2
@@ -221,6 +247,7 @@ export function speedPass(renderer) {
       0.5 + 0.5 * pos.y,
       Math.max(0, cam.getWorldDirection(new T.Vector3()).dot(sun)) ** 5,
     )
+    if (inside) optics.update(cam, time, race, cars, !cockpitStep)
     uniforms.inside.value = +inside
     uniforms.t.value = time
     renderer.render(pass, camera)

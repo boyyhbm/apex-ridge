@@ -98,7 +98,18 @@ export function pavement(assets) {
     float ribbon=noise2d(vec2(x*1.52,s*.017));
     float ton=dot(surface,vec3(.23,.64,.13));
     vec3 dry=mix(vec3(ton),surface,.46)*vec3(1.25,1.245,1.21);
-    dry*=1.+.128*(mill-.5)+.193*(ribbon-.5);
+    // Coarse, directional aggregate remains visible at grazing angles where
+    // the fine stone texture has already fallen into its final mip levels.
+    float patchTone=noise2d(vec2(x*.83,s*.158)+low*.44);
+    float tyrePhase=x+.052*noise2d(vec2(3.2*x,.14*s))+.15*sin(.082*s);
+    float darkBand=1.-smoothstep(.085,.445,abs(abs(tyrePhase)-1.04));
+    float rubberLoad=smoothstep(.34,.78,noise2d(vec2(x*.55,.026*s)));
+    float streak=noise2d(vec2(tyrePhase*12.,s*.43));
+    float grain=noise2d(vec2(x*19.,s*13.));
+    grain=mix(grain,.5,smoothstep(.036,.22,fwidth(s)));
+    dry*=1.+.18*(mill-.5)+.225*(ribbon-.5)+.27*(patchTone-.5)+.19*(grain-.5);
+    dry*=1.-(.05+.22*rubberLoad)*darkBand*(.35+streak);
+    dry*=1.-.115*noise2d(vec2(tyrePhase*6.7,s*.114))+.105*streak;
     surface=mix(dry,surface,moisture);
     diffuseColor.rgb=mix(surface,surface*vec3(1.23,1.12,.98),lane);
    `,

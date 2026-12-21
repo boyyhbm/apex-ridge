@@ -39,3 +39,6 @@ new materials and functional screen and LEDs. Used under CC BY 4.0.
 Scuba Suede and Leather White material maps from Poly Haven, CC0
 https://polyhaven.com/a/scuba_suede
 https://polyhaven.com/a/leather_white
+
+The cockpit adaptation also changes the hand pose and grip. The full-detail
+vehicles, wheel and gloves contain baked ambient occlusion in vertex colours.

@@ -60,7 +60,7 @@ export async function vehicleAssets() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   await Promise.all(
     ['cockpit.glb', ...[0, 1, 2].flatMap((id) => [label(id, true), label(id, false)])].map(async (file) => {
-      const { scene } = await loader.loadAsync(window.apexAssets?.[file] || 'assets/' + file)
+      const { scene } = await loader.loadAsync(window.apexAssets?.[file] || 'assets/' + file + '?v=8')
       scene.updateMatrixWorld(true)
       const parts = new Map()
       scene.traverse((m) => {
@@ -78,6 +78,18 @@ export async function vehicleAssets() {
           }
           decoded.setAttribute(k, new T.BufferAttribute(values, 3))
         }
+        // High-detail meshes store cosine-weighted visibility from an offline
+        // hemisphere ray cast. Keep the low-resolution fallback neutral.
+        const visibility = g.attributes.color
+        if (visibility) {
+          const rgb = new Uint8Array(visibility.count * 3)
+          const strength = file === 'cockpit.glb' ? 0.88 : 0.73
+          for (let i = 0; i < visibility.count; i++) {
+            const light = Math.round(255 * (1 - strength * (1 - visibility.getX(i))))
+            rgb.fill(light, 3 * i, 3 * i + 3)
+          }
+          decoded.setAttribute('color', new T.BufferAttribute(rgb, 3, true))
+        }
         if (g.attributes.uv) decoded.setAttribute('uv', g.attributes.uv)
         decoded.setIndex(g.index)
         decoded.applyMatrix4(m.matrixWorld)
@@ -86,6 +98,16 @@ export async function vehicleAssets() {
       fleet.set(file, parts)
     }),
   )
+}
+// Some procedural trim shares the same materials as vertex-shaded meshes.
+export function shadeVertices(geo, mat) {
+  if (!mat.isMeshStandardMaterial) return
+  mat.vertexColors = true
+  if (!geo.attributes.color)
+    geo.setAttribute(
+      'color',
+      new T.BufferAttribute(new Uint8Array(geo.attributes.position.count * 3).fill(255), 3, true),
+    )
 }
 export function car(color, hero, id = 0) {
   const group = new T.Group(),
@@ -205,14 +227,27 @@ export function car(color, hero, id = 0) {
   }
   const parts = fleet.get(label(id, hero))
   const wheels = []
+  const detail = []
+  const full = fleet.get(label(id, true))
+  function exterior(parent, name, mat) {
+    const base = parts.get(name)
+    const mesh = add(parent, base, mat)
+    if (!hero && full.has(name)) {
+      const high = full.get(name)
+      shadeVertices(high, mat)
+      detail.push({ mesh, base, high })
+    }
+    return mesh
+  }
   function add(parent, geo, mat) {
+    shadeVertices(geo, mat)
     const mesh = new T.Mesh(geo, mat)
     mesh.receiveShadow = true
     mesh.castShadow = mat !== lens && mat !== led && mat !== brakeLED && mat !== lamp
     parent.add(mesh)
     return mesh
   }
-  for (const [name, geo] of parts) if (!/[FR][LR]$/.test(name)) add(body, geo, mats[name])
+  for (const name of parts.keys()) if (!/[FR][LR]$/.test(name)) exterior(body, name, mats[name])
   for (const key of ['FL', 'FR', 'RL', 'RR']) {
     const tyre = parts.get('tyre' + key)
     tyre.computeBoundingBox()
@@ -226,7 +261,7 @@ export function car(color, hero, id = 0) {
     for (const name of ['tyre', 'rim', 'steel']) {
       const geo = parts.get(name + key)
       if (!geo) continue
-      const obj = add(rotor, geo, mats[name])
+      const obj = exterior(rotor, name + key, mats[name])
       obj.position.copy(pivot.position).negate()
       if (name !== 'tyre') trim.push(obj)
     }
@@ -475,7 +510,8 @@ export function car(color, hero, id = 0) {
         jacks.push(jack)
       }
   }
-  group.update = (c, me, lift = 0) => {
+  let near = false
+  group.update = (c, me, lift = 0, q = 0) => {
     shadow.position.y = 0.024 - lift
     for (const jack of jacks) {
       jack.visible = lift > 0.001
@@ -490,6 +526,12 @@ export function car(color, hero, id = 0) {
     brakeLED.color.setRGB(c.brake > 0.1 ? 10 : 1.55, 0.006, 0.003)
     const gap = Math.abs(c.s - me.s) % c.circuit
     const distance = Math.min(gap, c.circuit - gap)
+    // Hysteresis keeps paint, vents and wheel spokes stable near the transition.
+    const close = q > 0 && distance < (q === 2 ? 26 : 14) + (near ? 4 : 0)
+    if (near !== close) {
+      near = close
+      for (const { mesh, base, high } of detail) mesh.geometry = near ? high : base
+    }
     wheels.forEach(({ pivot, rotor, x, y, z, trim }, i) => {
       // Retain tyre silhouettes in the distance without drawing subpixel brake hardware.
       pivot.visible = hero || distance < 115

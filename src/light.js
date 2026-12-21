@@ -7,6 +7,7 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
     new T.ShaderMaterial({
       uniforms: {
         clouds: { value: clouds },
+        dusk: { value: -1 },
         landscape: { value: landscape },
         hills: { value: -1 },
         ridges: { value: rock },
@@ -23,7 +24,7 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
     }`,
       fragmentShader: `
     uniform sampler2D sky,ridges,clouds,landscape;
-    uniform float hills;
+    uniform float hills,dusk;
     uniform vec3 sun;
     varying vec3 ray;
     void main(){
@@ -31,6 +32,13 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
      vec2 st=vec2(atan(rd.z,rd.x)*.15915494+.5,asin(clamp(rd.y,-1.,1.))*.318309886+.5);
      float sunDot=max(0.,dot(rd,sun));
      vec3 air=mix(vec3(.348,.449,.584),vec3(.72,.71,.67),pow(sunDot,10.));
+     // Belfast Sunset panorama. Keep the brightest cloud behind the
+     // directional light and retain the same terrain mask at both times.
+     vec2 eveningUV=vec2(st.x+.3135,.502+.232*asin(clamp(rd.y,0.,1.)));
+     vec3 evening=texture2D(clouds,eveningUV).rgb;
+     evening=pow(max(evening,vec3(0.)),vec3(1.34))*vec3(1.57,1.44,1.43);
+     evening+=vec3(.39,.169,.059)*pow(sunDot,10.);
+     if(dusk>.5)air=mix(vec3(.422,.354,.342),vec3(.86,.566,.303),pow(sunDot,6.));
      vec3 c;
      if(hills<0.){
      // Combine the alpine horizon with a high resolution photographic cloud layer.
@@ -54,9 +62,9 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
      c=mix(c,haze,.15*(1.-smoothstep(.095,.4,rd.y)));
      float skyMix=smoothstep(.15,.42,rd.y);
      skyMix*=smoothstep(.13,.41,base.r)+smoothstep(.22,.485,rd.y);
-     vec3 dusk=cloud*mix(vec3(1.03,1.14,1.24),vec3(1.46,1.4,1.28),pow(sunDot,5.));
-     c=mix(c,dusk,clamp(skyMix,0.,1.));
-     c*=1.+.69*(cloud.g-.42)*smoothstep(.16,.33,rd.y);
+     vec3 afternoon=cloud*mix(vec3(1.03,1.14,1.24),vec3(1.46,1.4,1.28),pow(sunDot,5.));
+     c=mix(c,mix(afternoon,evening,dusk),clamp(skyMix,0.,1.));
+     c*=1.+(1.-dusk)*.69*(cloud.g-.42)*smoothstep(.16,.33,rd.y);
      }else{
        // A photographic horizon band with atmospheric perspective. Keep the
        // sky luminance and highlights locked to the directional light.
@@ -66,10 +74,12 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
        float skyMask=smoothstep(.215,.535,trees.b)*smoothstep(.396,.52,y);
        vec3 hill=mix(trees*vec3(.69,.85,.82),air,.43+.25*pow(sunDot,10.));
        skyColour=mix(air*1.38,skyColour*vec3(1.45,1.54,1.72),smoothstep(.008,.123,rd.y));
+       skyColour=mix(skyColour,evening,dusk);
        c=mix(hill,skyColour,max(skyMask,smoothstep(.75,.966,y)));
      }
      c+=vec3(1.,.86,.68)*(.092*pow(sunDot,13.)+.29*pow(sunDot,146.)+2.6*pow(sunDot,2900.));
      c+=vec3(9.,8.,6.8)*smoothstep(.99991,.99998,sunDot);
+     if(dusk>.5)c+=vec3(1.,.488,.147)*(.26*pow(sunDot,42.)+.89*pow(sunDot,247.)+5.*pow(sunDot,1341.));
      gl_FragColor=vec4(c,1.);
      #include <tonemapping_fragment>
      #include <colorspace_fragment>
@@ -79,36 +89,41 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
   dome.frustumCulled = false
   dome.renderOrder = 10
   scene.add(dome)
-  return dome.material.uniforms.hills
+  return dome.material.uniforms
 }
 
-// An incremental reflection probe for the player car. Roll through the six faces
-// rather than rendering all six directions on every frame.
-export function reflections(renderer, scene, hero) {
+// A shared, rolling reflection probe for the field. Omit the cars during
+// capture to keep the nearest rival from reflecting its own silhouette.
+export function reflections(renderer, scene, cars) {
   const target = new T.WebGLCubeRenderTarget(256, {
     generateMipmaps: true,
     minFilter: T.LinearMipmapLinearFilter,
   })
   const probe = new T.CubeCamera(0.23, 68, target)
   const enabled = { value: 0 }
-  hero.coat.forEach((mat, i) => {
-    const finish = mat.onBeforeCompile
-    mat.customProgramCacheKey = () => 'polish' + i
-    mat.onBeforeCompile = (shader) => {
-      finish(shader)
-      shader.uniforms.nearby = { value: target.texture }
-      shader.uniforms.probeOn = enabled
-      shader.vertexShader =
-        'varying vec3 panelPosition;\n' +
-        shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          '#include <begin_vertex>\n panelPosition=position;',
-        )
-      shader.fragmentShader =
-        'varying vec3 panelPosition; uniform samplerCube nearby; uniform float probeOn;\n' +
-        shader.fragmentShader.replace(
-          '#include <opaque_fragment>',
-          `
+  const configured = new WeakSet()
+  function configure(hero) {
+    if (configured.has(hero)) return
+    configured.add(hero)
+    hero.coat.forEach((mat, i) => {
+      const finish = mat.onBeforeCompile
+      mat.needsUpdate = true
+      mat.customProgramCacheKey = () => 'polish' + i
+      mat.onBeforeCompile = (shader) => {
+        finish(shader)
+        shader.uniforms.nearby = { value: target.texture }
+        shader.uniforms.probeOn = enabled
+        shader.vertexShader =
+          'varying vec3 panelPosition;\n' +
+          shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\n panelPosition=position;',
+          )
+        shader.fragmentShader =
+          'varying vec3 panelPosition; uniform samplerCube nearby; uniform float probeOn;\n' +
+          shader.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `
     vec3 viewer=normalize(vViewPosition);
     ${
       i === 0
@@ -134,12 +149,16 @@ export function reflections(renderer, scene, hero) {
     vec3 coat=textureLod(nearby,rc,${[0.8, 0.34, 1.3][i]}).rgb;
     float facing=clamp(dot(viewer,normal),0.,1.);
     float fresnel=pow(1.-facing,3.);
+    #ifdef USE_COLOR
+      coat *= .32 + .68*vColor.rgb;
+    #endif
     outgoingLight=mix(outgoingLight,coat*vec3(.87,.899,.918),probeOn*(${[0.102, 0.108, 0.053][i]}+fresnel*${[0.318, 0.23, 0.38][i]}));
     #include <opaque_fragment>
    `,
-        )
-    }
-  })
+          )
+      }
+    })
+  }
   // A matte underside closes the probe where the reflective track itself is excluded.
   const floor = new T.Mesh(new T.CircleGeometry(80, 24), new T.MeshBasicMaterial({ color: 0x28272a }))
   floor.layers.set(2)
@@ -148,17 +167,23 @@ export function reflections(renderer, scene, hero) {
   scene.add(floor)
   probe.layers.enable(2)
   let face = -1
-  return (q) => {
+  const capture = (q) => {
     enabled.value = 0
-    if (q !== 2 || !hero.visible) {
+    if (q !== 2 || !cars.some((car) => car.visible)) {
       face = -1
       return
+    }
+    const hero = cars[0]
+    const visible = cars.map((car) => car.visible)
+    for (const car of cars) {
+      configure(car)
+      car.visible = false
     }
     probe.position.copy(hero.position)
     probe.position.y += 1.02
     floor.position.copy(hero.position)
     floor.visible = true
-    hero.visible = false
+
     renderer.shadowMap.autoUpdate = false
     if (face < 0) {
       probe.update(renderer, scene)
@@ -171,8 +196,14 @@ export function reflections(renderer, scene, hero) {
       face = (face + 1) % 6
     }
     floor.visible = false
-    hero.visible = true
+    cars.forEach((car, i) => {
+      car.visible = visible[i]
+    })
     renderer.shadowMap.autoUpdate = true
     enabled.value = 1
   }
+  capture.reset = () => {
+    face = -1
+  }
+  return capture
 }

@@ -8,6 +8,7 @@ function snapshot(race) {
   return {
     model: race.model,
     wet: race.wet,
+    sunset: race.sunset,
     time: race.time,
     lapStart: race.lapStart,
     impact: race.impact,
