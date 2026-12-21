@@ -1,12 +1,14 @@
 import * as T from 'three'
 
 // Sample the panorama directly to avoid an extra cubemap conversion in the distant mountains.
-export function atmosphere(scene, panorama, sun, rock, clouds) {
+export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
   const dome = new T.Mesh(
     new T.SphereGeometry(1, 48, 32),
     new T.ShaderMaterial({
       uniforms: {
         clouds: { value: clouds },
+        landscape: { value: landscape },
+        hills: { value: -1 },
         ridges: { value: rock },
         sky: { value: panorama },
         sun: { value: sun },
@@ -20,12 +22,17 @@ export function atmosphere(scene, panorama, sun, rock, clouds) {
       gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*ray,1.)).xyww;
     }`,
       fragmentShader: `
-    uniform sampler2D sky,ridges,clouds;
+    uniform sampler2D sky,ridges,clouds,landscape;
+    uniform float hills;
     uniform vec3 sun;
     varying vec3 ray;
     void main(){
      vec3 rd=normalize(ray);
      vec2 st=vec2(atan(rd.z,rd.x)*.15915494+.5,asin(clamp(rd.y,-1.,1.))*.318309886+.5);
+     float sunDot=max(0.,dot(rd,sun));
+     vec3 air=mix(vec3(.195,.242,.31),vec3(.62,.42,.26),pow(sunDot,10.));
+     vec3 c;
+     if(hills<0.){
      // Combine the alpine horizon with a high resolution photographic cloud layer.
      vec2 skyUv=vec2(st.x+.247,st.y-.032);
      vec3 cloud=texture2D(clouds,skyUv).rgb;
@@ -42,9 +49,7 @@ export function atmosphere(scene, panorama, sun, rock, clouds) {
      vec3 blurred=textureLod(sky,st,2.).rgb;
      base=max(vec3(.0),base+.39*(base-blurred));
      float altitude=smoothstep(.04,.41,rd.y);
-     float sunDot=max(0.,dot(rd,sun));
-     vec3 air=mix(vec3(.195,.242,.31),vec3(.62,.42,.26),pow(sunDot,10.));
-     vec3 c=mix(air,base*1.13,.53+.47*altitude);
+     c=mix(air,base*1.13,.53+.47*altitude);
      vec3 haze=mix(vec3(.27,.335,.436),vec3(.62,.425,.24),pow(sunDot,10.));
      c=mix(c,haze,.15*(1.-smoothstep(.095,.4,rd.y)));
      float skyMix=smoothstep(.15,.42,rd.y);
@@ -52,6 +57,17 @@ export function atmosphere(scene, panorama, sun, rock, clouds) {
      vec3 dusk=cloud*mix(vec3(1.,.896,.83),vec3(1.33,.9,.603),pow(sunDot,5.));
      c=mix(c,dusk,clamp(skyMix,0.,1.));
      c*=1.+.69*(cloud.g-.42)*smoothstep(.16,.33,rd.y);
+     }else{
+       // A photographic horizon band with atmospheric perspective. Keep the
+       // sky luminance and highlights locked to the directional light.
+       float y=clamp(.489+rd.y*.2546/max(hills,.037),.005,.995);
+       vec3 trees=texture2D(landscape,vec2(st.x+.247,y)).rgb;
+       vec3 skyColour=texture2D(clouds,vec2(st.x+.247,.533+max(rd.y,0.)*.29)).rgb;
+       float skyMask=smoothstep(.215,.535,trees.b)*smoothstep(.396,.52,y);
+       vec3 hill=mix(trees*vec3(.69,.85,.82),air,.43+.25*pow(sunDot,10.));
+       skyColour=mix(air*1.38,skyColour*vec3(1.13,1.03,1.),smoothstep(.015,.23,rd.y));
+       c=mix(hill,skyColour,max(skyMask,smoothstep(.75,.966,y)));
+     }
      c+=vec3(1.,.51,.21)*(.15*pow(sunDot,13.)+.49*pow(sunDot,146.)+3.*pow(sunDot,2900.));
      c+=vec3(9.,6.,2.8)*smoothstep(.99991,.99998,sunDot);
      gl_FragColor=vec4(c,1.);
@@ -63,6 +79,7 @@ export function atmosphere(scene, panorama, sun, rock, clouds) {
   dome.frustumCulled = false
   dome.renderOrder = 10
   scene.add(dome)
+  return dome.material.uniforms.hills
 }
 
 // An incremental reflection probe for the player car. Roll through the six faces

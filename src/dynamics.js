@@ -99,7 +99,9 @@ export function dynamics(c, dt, u, bend, grade) {
   }
   const torque = 494 - 135 * ((rpm(c) - 5200) / 4500) ** 2
   const drive = ((gas * torque * spec.power * ratios[c.ratio] * 3.89 * 0.935) / 0.362) * (c.shift ? 0.16 : 1)
-  const braking = mass * brake * 13.65
+  // Reduce longitudinal demand as both axles need more lateral grip.
+  const trail = assist && !hand ? Math.sqrt(1 - 0.7 * saturation(Math.abs(c.ay) / 12) ** 2) : 1
+  const braking = mass * brake * 13.65 * trail
   const beta = Math.asin(clip(c.dx / Math.max(1, speed), -0.76, 0.76)) - c.heading
   const vy = speed * Math.sin(beta)
   const target = c.steer * (analog ? 24 : 21)
@@ -121,7 +123,12 @@ export function dynamics(c, dt, u, bend, grade) {
   const r = axle(c.rearSlip, rz, hand ? muR * 0.42 : muR, hand ? -rz : drive * tc - braking * 0.39, 147000)
   const frontY = f.fy * Math.cos(c.delta) + f.fx * Math.sin(c.delta)
   const dynamic = saturation((speed - 3) / 6)
-  const moment = frontY * front - r.fy * rear
+  // Stability control uses differential braking to damp excess yaw. The
+  // correction is torque limited and disengages for the handbrake and direct input.
+  const yawGoal = clip(request, -12, 12) / safe
+  const correction =
+    assist && !hand && !u.direct ? clip((yawGoal - c.omega) * inertia * 8, -4200, 4200) * (1 - off * 0.79) : 0
+  const moment = frontY * front - r.fy * rear + correction
   c.omega +=
     dt *
     (dynamic * (moment / inertia - c.omega * 0.85) -
@@ -131,7 +138,10 @@ export function dynamics(c, dt, u, bend, grade) {
   const ay = lateral * dynamic + ((1 - dynamic) * v2 * Math.tan(c.delta)) / base
   const resist =
     (0.495 + 0.055 * c.wet) * v2 + mass * (0.17 + 0.24 * (1 - gas) + off * (0.49 + 0.063 * speed))
-  const accel = (f.fx * Math.cos(c.delta) + r.fx - f.fy * Math.sin(c.delta) - resist) / mass - g * grade
+  const accel =
+    (f.fx * Math.cos(c.delta) + r.fx - f.fy * Math.sin(c.delta) - resist) / mass -
+    g * grade -
+    (Math.abs(correction) * dynamic * (1 - off)) / (mass * 0.93)
   const scrub = Math.min(6, Math.abs(beta) * Math.abs(ay) * 0.65)
   c.v = clip(speed + (accel - scrub) * dt, 0, 92)
   if (c.v < 0.35 && !gas) c.v = 0

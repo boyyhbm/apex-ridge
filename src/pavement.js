@@ -150,11 +150,30 @@ export function pavement(assets) {
    `,
         )
   }
-  function capture(renderer, scene, camera, f, q) {
+  let elapsed = 0,
+    previousQuality = -1
+  function capture(renderer, scene, camera, f, q, dt) {
     uniforms.mirrorOn.value = q > 0 ? 1 : 0
-    if (!q) return
+    if (!q) {
+      previousQuality = q
+      return
+    }
+    // Project the last wet-road capture back into world coordinates on
+    // high-refresh displays. Always refresh after a resize or camera cut.
+    elapsed += dt
     const w = Math.min(q === 2 ? 960 : 512, Math.floor(renderer.domElement.width * 0.61))
-    target.setSize(w, Math.max(1, Math.floor(w / camera.aspect)))
+    const h = Math.max(1, Math.floor(w / camera.aspect))
+    if (
+      dt > 0 &&
+      elapsed < 1 / (q === 2 ? 60 : 40) &&
+      target.width === w &&
+      target.height === h &&
+      previousQuality === q
+    )
+      return
+    target.setSize(w, h)
+    elapsed = 0
+    previousQuality = q
     const up = f.right.clone().cross(f.dir).normalize()
     const origin = camera.position.clone().sub(f.p).reflect(up).add(f.p)
     mirror.position.copy(origin)
@@ -182,5 +201,6 @@ export function pavement(assets) {
       uniforms.vehicles.value[i].set(car.x, wrap(car.s, length), car.heading, car.brake),
     )
   }
+  capture.dispose = () => target.dispose()
   return { road, capture, contacts }
 }

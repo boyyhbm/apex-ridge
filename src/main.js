@@ -1,7 +1,8 @@
+import { interpolator } from './driver.js'
 import { models } from './models.js'
 import { icon } from './icons.js'
 import { rpm } from './dynamics.js'
-import { Race, length, frame, limit } from './race.js'
+import { Race, length, frame, limit, circuits, setTrack, activeTrack, wrap } from './race.js'
 import { world, preload } from './world.js'
 const $ = (id) => document.getElementById(id)
 const prefs = {
@@ -11,7 +12,7 @@ const prefs = {
   level: 1,
   quality: -1,
   assist: true,
-  cam: 0,
+  cam: 3,
   volume: 0.55,
   sound: true,
   best: 0,
@@ -39,7 +40,7 @@ function chooseCar(id) {
 $('prevCar').onclick = () => chooseCar(prefs.model - 1)
 $('nextCar').onclick = () => chooseCar(prefs.model + 1)
 chooseCar(prefs.model)
-$('length').textContent = (length / 1000).toFixed(2).replace('.', ',') + ' км'
+
 const select = (key, values) =>
   '<select id="' +
   key +
@@ -93,6 +94,7 @@ let ticket,
   previous,
   remaining,
   accumulator,
+  display,
   shown,
   monitor
 const modal = $('modal'),
@@ -176,7 +178,8 @@ function controls(close) {
       row('Скрыть приборы', '<b>H</b>') +
       row('Пауза', '<b>Esc / P</b>') +
       '<p>Геймпад — левый стик и курки RT / LT. На сенсорном экране используйте кнопки внизу.</p>' +
-      '<p class="attribution">3D-модели · JK3Dstudios, Todor Malakchiev, GRIP420 · <a target="_blank" rel="noopener" href="licenses/cars.txt">CC BY 4.0 и источники</a></p>' +
+      '<p class="attribution">3D-модели · JK3Dstudios, Todor Malakchiev, GRIP420, SDC PERFORMANCE, layne · <a target="_blank" rel="noopener" href="licenses/cars.txt">CC BY 4.0 и источники</a></p>' +
+      '<p class="attribution">Конфигурации трасс · Tomislav Bacinger. Высоты · Open-Meteo, Copernicus DEM. <a target="_blank" rel="noopener" href="licenses/circuits.txt">Источники</a></p>' +
       button('calibrate', 'Настроить руль · MOZA R3', true) +
       (prefs.wheel ? button('forget', 'Сбросить привязку руля', true) : ''),
     close,
@@ -363,7 +366,10 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape' || e.code === 'KeyP') pause()
     if (e.code === 'KeyC') camera()
     if (e.code === 'KeyH') $('race').classList.toggle('clean')
-    if (e.code === 'KeyR' && remaining <= 0) race.reset()
+    if (e.code === 'KeyR' && remaining <= 0) {
+      race.reset()
+      display.save()
+    }
   } else if (state === 'paused' && e.code === 'KeyP' && $('resume')) resume()
 })
 window.addEventListener('keyup', (e) => keys.delete(e.code))
@@ -386,13 +392,85 @@ for (const el of document.querySelectorAll('[data-key]')) {
   el.oncontextmenu = (e) => e.preventDefault()
 }
 const map = $('map').getContext('2d')
-const route = new Path2D()
-function coords(s) {
-  const p = frame(s).p
-  return [123 + p.x * 0.357, 163 + p.z * 0.357]
+let route, coords
+function projection(track) {
+  const xs = track.outline.map((p) => p[0]),
+    zs = track.outline.map((p) => p[2])
+  const left = Math.min(...xs),
+    right = Math.max(...xs),
+    top = Math.min(...zs),
+    bottom = Math.max(...zs)
+  const scale = Math.min(450 / (right - left), 300 / (bottom - top))
+  return (x, z) => [255 + (x - (left + right) * 0.5) * scale, 180 + (z - (top + bottom) * 0.5) * scale]
 }
-for (let s = 0; s < length; s += 5) route.lineTo(...coords(s))
-route.closePath()
+const distance = (track) => (track.length / 1000).toFixed(3).replace('.', ',') + ' км'
+function chooseTrack(id) {
+  const track = setTrack(id)
+  const project = projection(track)
+  coords = (s) => {
+    const { p } = frame(s)
+    return project(p.x, p.z)
+  }
+  route = new Path2D()
+  for (let s = 0; s < length; s += 4) route.lineTo(...coords(s))
+  route.closePath()
+  prefs.records ??= { alpine: prefs.best }
+  prefs.track = track.id
+  $('menu').dataset.track = track.id
+  $('trackTitle').innerHTML = {
+    spa: 'SPA<span>FRANCORCHAMPS</span>',
+    monza: 'MONZA',
+    spielberg: 'RED BULL <br>RING',
+    alpine: 'ALPINE <br>RING',
+  }[track.id]
+  $('length').textContent = distance(track)
+  $('country').textContent = track.country
+  $('flag').className = 'flag ' + track.id
+  document.title = 'Apex Ridge — ' + track.name
+  save()
+}
+$('chooseTrack').onclick = () => {
+  dialog(
+    'Выбор трассы',
+    circuits
+      .map((track) => {
+        const project = projection(track)
+        const path = track.outline
+          .filter((p, i) => !(i % 2))
+          .map(([x, , z]) => project(x, z).map(Math.round).join(','))
+          .join(' ')
+        const best = prefs.records[track.id]
+        return (
+          '<button class="track" data-route="' +
+          track.id +
+          '" aria-pressed="' +
+          (prefs.track === track.id) +
+          '"><svg viewBox="0 0 510 360" aria-hidden="true"><path d="M' +
+          path +
+          'Z" stroke="currentColor" fill="none" stroke-width="14" stroke-linejoin="round"/></svg><span><strong>' +
+          track.name +
+          '</strong><span class="location"><span class="flag ' +
+          track.id +
+          '"></span>' +
+          track.country +
+          ' · ' +
+          distance(track) +
+          '</span>' +
+          (best ? '<small>Лучший ' + time(best) + '</small>' : '') +
+          '</span>' +
+          icon('right') +
+          '</button>'
+        )
+      })
+      .join(''),
+  )
+  for (const button of panel.querySelectorAll('[data-route]'))
+    button.onclick = () => {
+      chooseTrack(button.dataset.route)
+      modal.close()
+    }
+}
+chooseTrack(prefs.track)
 function minimap() {
   map.clearRect(0, 0, 510, 360)
   map.lineWidth = 19
@@ -433,7 +511,10 @@ function hud() {
   $('gear').textContent = m.ratio
   $('rev').style.setProperty('--rpm', Math.min(100, rpm(m) / 81) + '%')
   $('clock').textContent = time(race.time - race.lapStart)
-  $('best').textContent = prefs.best ? 'Лучший  ' + time(prefs.best) : ''
+  const best = prefs.records[prefs.track]
+  $('best').textContent = best ? 'Лучший  ' + time(best) : ''
+  const sector = activeTrack.sectors.findLast(([s]) => s <= wrap(m.s, length))
+  $('corner').textContent = sector && m.s >= 0 ? sector[1] : ''
   const count = remaining > 0 ? Math.ceil(remaining) : race.time < 0.77 ? 'СТАРТ' : ''
   if (count !== shown) {
     shown = count
@@ -484,9 +565,10 @@ function loop(t) {
     accumulator += dt
     while (accumulator >= 1 / 120) {
       const lap = race.splits.length
+      if (accumulator < 2 / 120) display.save()
       race.step(1 / 120, controls)
       if (race.splits.length > lap) {
-        prefs.best = Math.min(prefs.best || Infinity, race.splits.at(-1))
+        prefs.records[prefs.track] = Math.min(prefs.records[prefs.track] || Infinity, race.splits.at(-1))
         save()
       }
       accumulator -= 1 / 120
@@ -494,7 +576,7 @@ function loop(t) {
   }
   updateSound(prefs, race, controls)
   race.countdown = remaining
-  draw(race, prefs.cam, prefs.quality, dt)
+  draw(display.sample(accumulator * 120), prefs.cam, prefs.quality, dt)
   hud()
   if (race.finished) finish()
   else ticket = requestAnimationFrame(loop)
@@ -516,6 +598,7 @@ async function start() {
       draw = world($('view'))
     }
     race = new Race(prefs.laps, prefs.rivals, prefs.level, prefs.model)
+    display = interpolator(race)
     accumulator = 0
     remaining = 3
     shown = null

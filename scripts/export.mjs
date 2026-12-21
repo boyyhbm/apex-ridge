@@ -1,10 +1,9 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 const html = readFileSync('index.html', 'utf8')
 const css = readFileSync('style.css', 'utf8')
-const js = readFileSync('game.js', 'utf8').replace(
-  'licenses/cars.txt',
-  'https://boyyhbm.github.io/apex-ridge/licenses/cars.txt',
-)
+const js = readFileSync('game.js', 'utf8')
+  .replaceAll('licenses/circuits.txt', 'https://boyyhbm.github.io/apex-ridge/licenses/circuits.txt')
+  .replace('licenses/cars.txt', 'https://boyyhbm.github.io/apex-ridge/licenses/cars.txt')
 const assets = {}
 for (const file of readdirSync('assets')) {
   const mime = {
@@ -27,7 +26,7 @@ const textures = Object.fromEntries(
     ([name]) => /\.(jpg|png|glb)$/.test(name) && !['cover.png', 'r8.png', 'm4.png'].includes(name),
   ),
 )
-const credits = ['inter', 'barlow-condensed', 'three', 'meshoptimizer', 'cars']
+const credits = ['inter', 'barlow-condensed', 'three', 'meshoptimizer', 'cars', 'circuits']
   .map((file) => readFileSync('licenses/' + file + '.txt', 'utf8'))
   .join('\n')
 writeFileSync(

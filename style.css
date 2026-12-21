@@ -194,7 +194,7 @@ h1 {
   background: #ffffff65;
   margin: 0 0.45em;
 }
-.swiss {
+.flag.alpine {
   height: 1.1em;
   width: 1.1em;
   background:
@@ -949,4 +949,130 @@ progress {
 .attribution a {
   color: inherit;
   text-decoration: underline;
+}
+
+#chooseTrack {
+  padding: 0.55em 0;
+  gap: 0.8em;
+}
+#chooseTrack:hover {
+  color: #ffd2ce;
+}
+#chooseTrack svg {
+  width: 1.35em;
+  height: 1.35em;
+}
+h1 span {
+  display: block;
+  font-size: 0.455em;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+}
+[data-track='spielberg'] h1 {
+  font-size: min(10vw, 16vh);
+}
+.flag {
+  width: 1.45em;
+  height: 1em;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.flag.spa {
+  background: linear-gradient(90deg, #121212 33%, #ffda32 33% 66%, #fb322c 66%);
+}
+.flag.monza {
+  background: linear-gradient(90deg, #13a565 33%, white 33% 66%, #ee283e 66%);
+}
+.flag.spielberg {
+  background: linear-gradient(#e42040 33%, white 33% 66%, #e42040 66%);
+}
+.track {
+  text-align: left;
+  width: 100%;
+  justify-content: flex-start;
+  margin: 4px 0;
+  border-radius: 9px;
+  background: #ffffff0b;
+  border: 1px solid #ffffff15;
+  padding: 14px;
+  gap: 17px;
+}
+.track[aria-pressed='true'] {
+  border-color: #ff5449;
+  background: #ff392d1a;
+}
+.track:hover {
+  background: #ffffff1a;
+}
+.track > svg:first-child {
+  width: 78px;
+  height: 56px;
+}
+.track[aria-pressed='true'] > svg:first-child {
+  color: #ff5346;
+}
+.track > span {
+  display: grid;
+  gap: 6px;
+  justify-content: start;
+}
+.track > svg:last-child {
+  margin-left: auto;
+  width: 17px;
+}
+.track strong {
+  font-size: clamp(15px, 3vw, 18px);
+}
+.track .location {
+  justify-content: start;
+  gap: 8px;
+  color: #c2c8ce;
+  font-size: 13px;
+}
+.track small {
+  letter-spacing: 0.025em;
+  font-size: 11px;
+}
+#corner {
+  position: absolute;
+  bottom: 2.4%;
+  left: 3%;
+  width: clamp(130px, 17vw, 310px);
+  text-align: center;
+  font-size: clamp(10px, 0.85vw, 14px);
+  text-shadow: 0 1px 5px #000;
+}
+@media (max-aspect-ratio: 1/1) {
+  [data-track='spielberg'] h1 {
+    font-size: min(14vw, 9vh);
+  }
+  h1 span {
+    display: inline;
+    margin-left: 0.25em;
+    font-size: 0.44em;
+  }
+}
+@media (max-width: 510px) {
+  .track {
+    gap: 10px;
+    padding: 12px 9px;
+  }
+  .track > svg:first-child {
+    width: 53px;
+    height: 44px;
+  }
+  .track .location {
+    font-size: 12px;
+  }
+  .track > svg:last-child {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  #corner {
+    display: none;
+  }
+}
+.inside #corner {
+  width: clamp(92px, 12vw, 220px);
 }

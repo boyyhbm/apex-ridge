@@ -1,10 +1,11 @@
+import { driverView } from './driver.js'
 import { models } from './models.js'
 import { cockpit } from './interior.js'
 import { atmosphere, reflections } from './light.js'
 import { verge } from './verge.js'
 import { pavement } from './pavement.js'
 import * as T from 'three'
-import { length, frame, curvature, clamp, wrap } from './race.js'
+import { length, frame, curvature, clamp, wrap, activeTrack, clearance, runoff } from './race.js'
 import { speedPass, skidMarks } from './effects.js'
 import { car, texture, haze, vehicleAssets } from './car.js'
 const V = T.Vector3,
@@ -17,6 +18,10 @@ export async function preload() {
     Promise.all(
       [
         'tree.png',
+        'hills.jpg',
+        'scuba_suedeDiffuse.jpg',
+        'scuba_suedenor_gl.jpg',
+        'leather_whitenor_gl.jpg',
         'sunset.jpg',
         'alps.png',
         'asphalt_trackDiffuse.jpg',
@@ -38,6 +43,10 @@ export async function preload() {
   ])
 }
 function terrain(scene) {
+  const real = activeTrack.id !== 'alpine',
+    spa = activeTrack.id === 'spa',
+    italy = activeTrack.id === 'monza',
+    austria = activeTrack.id === 'spielberg'
   let seed = 105
   function random() {
     seed = (seed * 16807) % 2147483647
@@ -143,7 +152,7 @@ function terrain(scene) {
   const fence = basic(0xffffff, { map: meshTex, transparent: true, opacity: 0.62, depthWrite: false })
   const pattern = texture(
     (g, w, h) => {
-      g.fillStyle = '#d8d1c5'
+      g.fillStyle = spa ? '#f4bd12' : '#d8d1c5'
       g.fillRect(0, 0, w, h)
       g.fillStyle = '#b6251c'
       g.fillRect(0, 0, w, h / 2)
@@ -247,6 +256,16 @@ function terrain(scene) {
         g.fillStyle = '#e92118'
         g.fillRect(0, 0, w, h)
         g.fillStyle = 'white'
+        if (real) {
+          if (austria) g.fillRect(0, h / 3, w, h / 3)
+          else {
+            g.fillStyle = italy ? '#008149' : '#111317'
+            g.fillRect(0, 0, w / 3, h)
+            g.fillStyle = italy ? 'white' : '#ffd02c'
+            g.fillRect(w / 3, 0, w / 3, h)
+          }
+          return
+        }
         g.fillRect(45, 105, 38, 116)
         g.fillRect(6, 144, 116, 38)
         g.fillStyle = '#fff9'
@@ -296,22 +315,58 @@ function terrain(scene) {
     }
     batches.clear()
   }
-  for (const turn of [350, 640, 880, 1050, 1225, 1575, 1845, 2115, 2345, 2710]) {
+  for (const turn of activeTrack.turns) {
     const side = curvature(turn) > 0 ? -1 : 1
     distanceBoards.forEach((mat, i) => {
-      const f = frame(turn - (i + 1) * 50)
-      item('distance' + i, mat, f.at(side * 8.83, 1.46), [1.46, 0.73, 1], f.yaw, true)
-      item('post', barrier, f.at(side * 8.83, 0.56), [0.068, 1.12, 0.068], f.yaw)
+      const d = turn - (i + 1) * 50
+      const f = frame(d),
+        x = 8.83 + runoff(d, side)
+      item('distance' + i, mat, f.at(side * x, 1.46), [1.46, 0.73, 1], f.yaw, true)
+      item('post', barrier, f.at(side * x, 0.56), [0.068, 1.12, 0.068], f.yaw)
     })
   }
   for (const s of [-135, -116, -97, -78, -59, -40, -21, -2, 17, 36, 55, 74, 93, 112]) {
     const f = frame(s)
     item('post', barrier, f.at(10.3, 3.8), [0.071, 7.6, 0.071], f.yaw)
-    item('swiss', flag, f.at(10.94, 5.75), [1.36, 3.63, 1], f.yaw + 0.32, true)
+    item('flag', flag, f.at(10.94, 5.75), [1.36, 3.63, 1], f.yaw + 0.32, true)
   }
   emit()
+  const blocks = spa
+    ? [
+        [0, 1, 18],
+        [779, -1, 12],
+        [1135, -1, 8],
+        [6553, -1, 6],
+      ]
+    : italy
+      ? [
+          [0, 1, 26],
+          [497, -1, 15],
+          [1766, 1, 8],
+          [3551, 1, 11],
+          [4750, -1, 12],
+        ]
+      : [
+          [0, 1, 24],
+          [462, -1, 18],
+          [1154, -1, 12],
+          [1976, -1, 11],
+          [3540, -1, 10],
+        ]
+
+  function nearStand(s, side) {
+    return blocks.some(
+      ([center, bank, count]) =>
+        side === bank && Math.abs(wrap(s - center + length * 0.5, length) - length * 0.5) < count * 4 + 10,
+    )
+  }
   const n = Math.ceil(length / 2),
     step = length / n
+  const apron = std(italy ? 0x227e52 : spa ? 0x216d63 : 0xad272a, {
+    roughness: 0.7,
+    normalMap: assets.asphalt_tracknor_gl,
+    normalScale: new T.Vector2(0.29, 0.29),
+  })
   const samples = Array.from({ length: n + 1 }, (_, i) => frame(i * step))
   // Cross sections follow the same arc length parametrization as vehicle physics.
   for (let start = 0; start < n; start += 80) {
@@ -325,6 +380,16 @@ function terrain(scene) {
           s = j * step
         const row = typeof profile === 'function' ? profile(s) : profile
         row.forEach(([x, h], i) => {
+          if (real && Math.abs(x) > 7.28) {
+            const side = Math.sign(x),
+              extra = runoff(s, side)
+            const ground = Math.abs(x) > 10
+            if (ground) {
+              const cap = clearance(s, side)
+              x = side * Math.min(cap, Math.abs(x) + extra)
+              h = Math.min(h, 0.062 * (Math.abs(x) - 10))
+            } else if (Math.abs(x) > 9) x += side * extra
+          }
           const p = f.at(x, h),
             a = pos.length / 3,
             m = row.length
@@ -398,6 +463,15 @@ function terrain(scene) {
         ],
         2.72,
       )
+      if (real)
+        edge(
+          apron,
+          [
+            [7.25, 0.006],
+            [italy ? 8.37 : 7.94, 0.008],
+          ],
+          3,
+        )
       edge(black, [
         [9.55, 0.02],
         [9.55, 0.63],
@@ -428,23 +502,24 @@ function terrain(scene) {
         11,
         4,
       )
-      const cliff = (s) => Math.max(0, Math.sin((8 * PI * s) / length + side) * 0.82 + 0.21)
-      ribbon(
-        rock,
-        (s) => [
-          [15 * side, -0.45],
-          [side * (18 + Math.sin((s * 52 * 2 * PI) / length)), cliff(s) * 6 - 1],
-          [
-            side * (21 + 2 * Math.cos((s * 43 * 2 * PI) / length)),
-            cliff(s) * (14 + 1.45 * Math.sin((s * 171 * 2 * PI) / length)) - 1.6,
+      const cliff = (s) => (real ? 0 : Math.max(0, Math.sin((8 * PI * s) / length + side) * 0.82 + 0.21))
+      if (!real)
+        ribbon(
+          rock,
+          (s) => [
+            [15 * side, -0.45],
+            [side * (18 + Math.sin((s * 52 * 2 * PI) / length)), cliff(s) * 6 - 1],
+            [
+              side * (21 + 2 * Math.cos((s * 43 * 2 * PI) / length)),
+              cliff(s) * (14 + 1.45 * Math.sin((s * 171 * 2 * PI) / length)) - 1.6,
+            ],
+            [side * 35, cliff(s) * 17 - 2.6],
           ],
-          [side * 35, cliff(s) * 17 - 2.6],
-        ],
-        11,
-        2,
-        true,
-      )
-      if (start === 0 || start + 80 >= n || start % 320 === 0)
+          11,
+          2,
+          true,
+        )
+      if (italy || start === 0 || start + 80 >= n || start % 320 === 0)
         edge(
           fence,
           [
@@ -458,32 +533,42 @@ function terrain(scene) {
       for (let j = start; j < end; j++) {
         const f = samples[j],
           s = j * step
+        const extra = runoff(s, side)
         if (j % 2 === 0) {
-          const height = start === 0 || start + 80 >= n || start % 320 === 0 ? 3.56 : 1
-          item('post', barrier, f.at(side * 9.72, height / 2), [0.11, height, 0.112], f.yaw)
-          if (j % 8 === 0) item('marker', red, f.at(side * 9.26, 0.66), [0.09, 0.24, 0.34], f.yaw)
+          const height = italy || start === 0 || start + 80 >= n || start % 320 === 0 ? 3.56 : 1
+          item('post', barrier, f.at(side * (9.72 + extra), height / 2), [0.11, height, 0.112], f.yaw)
+          if (j % 8 === 0) item('marker', red, f.at(side * (9.26 + extra), 0.66), [0.09, 0.24, 0.34], f.yaw)
         }
         const bend = curvature(s)
         if (Math.abs(bend) > 0.008 && side * bend < 0 && j % 9 === 0)
           item(
             'turn' + side,
             signs[side < 0 ? 1 : 0],
-            f.at(side * 9.48, 1.58),
+            f.at(side * (9.48 + extra), 1.58),
             [4, 1, 1],
             f.yaw - side * 0.82,
             true,
           )
         else if (j % 30 === 0)
-          item('sponsor', banner, f.at(side * 9.66, 1.42), [4.8, 1.2, 1], f.yaw - side * 1.35, true)
+          item('sponsor', banner, f.at(side * (9.66 + extra), 1.42), [4.8, 1.2, 1], f.yaw - side * 1.35, true)
         if ((Math.abs(bend) > 0.008 && side * bend < 0 && j % 9 === 0) || j % 30 === 0)
-          item('post', barrier, f.at(side * 9.58, 0.66), [0.12, 1.32, 0.12], f.yaw)
+          item('post', barrier, f.at(side * (9.58 + extra), 0.66), [0.12, 1.32, 0.12], f.yaw)
         const density = 0.44 + 0.47 * Math.sin(s * 0.031 + side)
         for (let k = 0; k < 3; k++) {
           if (random() > 0.19 + density * 0.77) continue
-          const x = 12 + random() * 32
+          const x = 12 + extra + random() * (austria ? 46 : 32)
+          if (real) {
+            if (
+              (x < 35 + extra && nearStand(s, side)) ||
+              x + 4 > clearance(s, side) ||
+              (x < 30 && (s < 135 || s > length - 135))
+            )
+              continue
+            if (austria && (x < 27 || Math.sin(s * 0.012 + side) > -0.05)) continue
+          }
           if ((x < 22 && cliff(s) > 0.3) || (side < 0 && (s < 95 || s > length - 85) && x < 30)) continue
-          const h = 4 + random() * 16,
-            base = x > 22 ? Math.max(-0.55, cliff(s) * 11 - 4) : -0.42
+          const h = real ? (spa ? 9 : 6) + random() * (spa ? 18 : 12) : 4 + random() * 16,
+            base = real ? -0.56 : x > 22 ? Math.max(-0.55, cliff(s) * 11 - 4) : -0.42
           const pos = f.at(side * x, base + 0.5 * h)
           const rot = f.yaw + random() * PI
           const brightness = 0.51 + random() * 0.72
@@ -492,7 +577,7 @@ function terrain(scene) {
               'pine',
               tree,
               pos,
-              [h * (0.36 + 0.23 * random()), h, 1],
+              [h * ((italy ? 0.59 : 0.36) + 0.23 * random()), h, 1],
               rot + (q * PI) / 2,
               true,
               brightness,
@@ -501,6 +586,98 @@ function terrain(scene) {
       }
     }
     emit()
+  }
+  // Cantilevered grandstands. Each bay follows the local grade and tangent.
+  if (real) {
+    // One long alpha-tested texture per seating row keeps the spectators
+    // out of the per-frame animation and shadow passes.
+    const audience = std(0xffffff, {
+      map: texture(
+        (g, w, h) => {
+          for (let i = 0; i < 15; i++) {
+            const x = i * 68 + 32 + random() * 11,
+              y = 27 + random() * 17
+            g.fillStyle = spa ? '#881919' : italy ? '#254768' : '#21365a'
+            g.fillRect(x - 29, 81, 58, 47)
+            if (random() < 0.18) continue
+            g.fillStyle = ['#a62d21', '#303746', '#111922', '#e2c296', '#495c84', '#dad6ce', '#9f743e'][
+              Math.floor(random() * 7)
+            ]
+            g.beginPath()
+            g.ellipse(x, y + 63, 29, 39, 0, 0, PI * 2)
+            g.fill()
+            g.fillStyle = 'hsl(21 39% ' + (29 + random() * 45) + '%)'
+            g.beginPath()
+            g.ellipse(x, y + 13, 13, 16, 0, 0, PI * 2)
+            g.fill()
+            g.fillStyle = random() > 0.28 ? '#231d18' : '#c42e1e'
+            g.beginPath()
+            g.ellipse(x, y + 4, 15, 10, 0, 0, PI * 2)
+            g.fill()
+          }
+        },
+        1024,
+        128,
+      ),
+      alphaTest: 0.47,
+      roughness: 0.93,
+    })
+    const seats = std(spa ? 0x9b2327 : italy ? 0x295a89 : 0x1e365a)
+    const concrete = std(0x838182, { roughness: 0.89 })
+    const siding = std(0xcfd1d7, { metalness: 0.4, roughness: 0.48 })
+    for (const [center, side, total] of blocks) {
+      for (let j = 0; j < total; j++) {
+        const s = center + (j - (total - 1) / 2) * 8,
+          f = frame(s)
+        if (clearance(s, side) < 33) continue
+        const base = 12.8 + runoff(s, side)
+        const part = (key, mat, x, y, w, h, d = 8.15, shade = 1) =>
+          item(key, mat, f.at(side * (base + x), y), [w, h, d], f.yaw, false, shade)
+        part('concrete', concrete, 4.2, 1.05, 9.3, 2.4)
+        part('backwall', black, 9.4, 5.08, 0.24, 7.8)
+        for (let row = 0; row < 12; row++) {
+          const x = row * 0.76
+          part('riser', concrete, x, 2.19 + 0.23 * row, 0.82, 0.46 * row + 0.24)
+          part('seat', seats, x + 0.17, 2.49 + 0.46 * row, 0.46, 0.43, 7.27, 0.61 + random() * 0.38)
+          item(
+            'crowd',
+            audience,
+            f.at(side * (base + x - 0.13), 2.87 + 0.46 * row),
+            [7.43, 1.14, 1],
+            f.yaw - side * PI * 0.5,
+            true,
+            0.68 + random() * 0.26,
+          )
+        }
+        part('pillar', siding, 9.1, 5.26, 0.36, 10.6, 0.33)
+        part('support', siding, 1.6, 6, 0.13, 7.9, 0.18)
+        part('roofBeam', black, 3.8, 9.96, 12.9, 0.4, 0.24)
+        part('canopy', siding, 4.4, 10.32, 14.4, 0.16)
+        part('fascia', red, -2.61, 10.16, 0.22, 0.46)
+      }
+      emit()
+    }
+    const bridges = spa ? [738, 2105, 4075, 6392] : italy ? [426, 1570, 3150, 4650] : [1077, 1813, 3440]
+    for (const s of bridges) {
+      const f = frame(s)
+      for (const side of [-1, 1]) {
+        item('bridgePier', concrete, f.at(side * 15, 3.5), [0.76, 8, 2], f.yaw)
+        item('bridgeRail', siding, f.at(0, 7.62).addScaledVector(f.dir, 1.28 * side), [32, 0.12, 0.1], f.yaw)
+      }
+      item('bridge', black, f.at(0, 6.11), [33, 1.24, 2.73], f.yaw)
+      for (let i = -16; i <= 16; i += 2)
+        item('rail', siding, f.at(i, 7.18).addScaledVector(f.dir, -1.23), [0.07, 0.91, 0.08], f.yaw)
+      for (let i = -2; i <= 2; i++)
+        item(
+          'bridgeMark',
+          banner,
+          f.at(i * 6, 6.16).addScaledVector(f.dir, -1.39),
+          [5.1, 1.18, 1],
+          f.yaw,
+          true,
+        )
+      emit()
+    }
   }
   // Timing gantry, pit building, start boxes
   const start = frame(0)
@@ -582,10 +759,35 @@ export function world(canvas) {
     }
     sun.position.copy(focus).addScaledVector(sunDir, 128)
   }
-  const { capture, foliage, contacts } = terrain(scene)
+  let course, currentTrack, capture, foliage, contacts
+  const shared = new Set(Object.values(assets))
+  function buildTrack() {
+    if (course) {
+      scene.remove(course)
+      const owned = new Set()
+      course.traverse((obj) => {
+        if (obj.isInstancedMesh) obj.dispose()
+        if (!obj.geometry) return
+        owned.add(obj.geometry)
+        owned.add(obj.material)
+        for (const v of Object.values(obj.material)) if (v?.isTexture && !shared.has(v)) owned.add(v)
+      })
+      for (const item of owned) item.dispose()
+      capture.dispose()
+    }
+    course = new T.Group()
+    scene.add(course)
+    ;({ capture, foliage, contacts } = terrain(course))
+    currentTrack = activeTrack
+    const alpine = activeTrack.id === 'alpine'
+    sky.value = alpine ? -1 : activeTrack.id === 'monza' ? 0.018 : activeTrack.id === 'spa' ? 0.093 : 0.132
+    scene.environment = alpine ? assets.alps : reflectedSky
+    scene.environmentIntensity = alpine ? 1.04 : 1.13
+  }
   camera.layers.enable(1)
   camera.layers.enable(4)
-  const interior = cockpit(scene, camera)
+  const interior = cockpit(scene, camera, assets)
+  const head = driverView()
   const heroes = new Map()
   const cars = [
     null,
@@ -628,7 +830,10 @@ export function world(canvas) {
     flares.push(obj)
   }
   const sunPos = sunDir
-  atmosphere(scene, assets.alps, sunPos, assets.rock_face_04Diffuse, assets.sunset)
+  // Separate low-resolution lighting from the full-size sky visible to the driver.
+  const reflectedSky = texture((g) => g.drawImage(assets.sunset.image, 0, 0, 1024, 512), 1024, 512)
+  reflectedSky.mapping = T.EquirectangularReflectionMapping
+  const sky = atmosphere(scene, assets.alps, sunPos, assets.rock_face_04Diffuse, assets.sunset, assets.hills)
   const smoke = new T.InstancedMesh(
     new T.PlaneGeometry(),
     new T.MeshBasicMaterial({ map: haze(0.08, 0.63), transparent: true, opacity: 0.29, depthWrite: false }),
@@ -663,7 +868,7 @@ export function world(canvas) {
         window.devicePixelRatio,
         [0.8, 1.2, 2][q],
         Math.sqrt([1152000, 2359296, 4147200][q] / (width * screenH)),
-      ),
+      ) * scale,
     )
     renderer.setSize(innerWidth, innerHeight, false)
     camera.aspect = innerWidth / innerHeight
@@ -674,16 +879,27 @@ export function world(canvas) {
   const software =
     debug && /SwiftShader|llvmpipe|Software Renderer/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))
   let auto = software ? 0 : matchMedia('(pointer:coarse)').matches ? 1 : 2
-  let slowFrames = 0
+  let lastCamera,
+    slowFrames = 0,
+    scale = 1
   function draw(race, cam, q, dt) {
+    if (currentTrack !== activeTrack) buildTrack()
     // Decrease load after sustained frame misses only when automatic quality is selected.
     if (q === -1) {
-      slowFrames = Math.max(0, slowFrames + (dt > 0.041 ? 1 : -2))
-      if (slowFrames > 32 && auto > 0) {
-        auto--
+      slowFrames = Math.max(0, slowFrames + (dt > 0.026 ? 1 : -2))
+      if (slowFrames > 35 && auto > 0) {
+        if (scale > 0.9) scale = 0.84
+        else {
+          auto--
+          scale = 1
+        }
+        quality = -1
         slowFrames = 0
       }
       q = auto
+    } else if (scale !== 1) {
+      scale = 1
+      quality = -1
     }
     if (q !== quality || width !== innerWidth || screenH !== innerHeight) resize(q)
     if (cars[0]?.model !== (race.model || 0)) selectVehicle(race.model || 0)
@@ -708,7 +924,10 @@ export function world(canvas) {
       const offset = origin.clone().sub(lane.p).dot(lane.right)
       origin.addScaledVector(lane.right, clamp(offset - me.dx * 0.107, -8.7, 8.7) - offset)
     }
-    const shake = (Math.random() - 0.5) * (0.001 + race.impact * 0.24 + me.slip * 0.042)
+    const shake = Math.sin(race.time * 43) * (race.impact * 0.024 + me.slip * 0.0015)
+    const cockpitStep = lastCamera === cam && cam === 3 ? dt : 0
+    const driver = cam === 3 ? head(race, cockpitStep) : null
+    lastCamera = cam
     camera.position.copy(origin)
     camera.position.y += shake + me.heave * (cam === 2 ? 1 : 0.4)
     if (cam === 2) {
@@ -718,19 +937,14 @@ export function world(canvas) {
       camera.position.y += shake
       aim.copy(camera.position).add(new V(0, -0.8 + me.pitch * 19, -24).applyQuaternion(chassis.quaternion))
     }
-    if (cam === 3) {
+    if (driver) {
       const car = cars[0]
       camera.position.copy(
-        new V(-0.334, 1.083 + me.heave, 0.28).applyQuaternion(car.quaternion).add(car.position),
+        new V(-0.334 - driver.lateral, 1.103 + driver.heave, 0.285 + driver.longitudinal)
+          .applyQuaternion(car.quaternion)
+          .add(car.position),
       )
-      camera.position.y += shake * 0.58
-      aim
-        .copy(camera.position)
-        .add(
-          new V(Math.max(-0.25, Math.min(0.25, me.omega * 0.35)), -1.03 + me.pitch * 12, -20).applyQuaternion(
-            car.quaternion,
-          ),
-        )
+      camera.position.y += shake * 0.45
     }
     // Low tracking shot during the countdown. The fifth view keeps the camera
     // on a driver-controlled orbit around the car during the lap.
@@ -760,9 +974,9 @@ export function world(canvas) {
     camera.lookAt(aim)
     camera.rotateZ(me.roll * (cam === 2 ? 0.8 : -0.48) + shake * 0.21)
     camera.fov = (cam === 2 ? 61 : 51) + Math.min(me.v * 0.18, 13) + (camera.aspect < 1 ? 14 : 0)
-    if (cam === 3) {
-      camera.rotateZ(me.roll * 1.1)
-      camera.fov = 61 + Math.min(me.v * 0.05, 3)
+    if (driver) {
+      camera.rotation.set(driver.pitch, driver.yaw, driver.roll, 'YXZ')
+      camera.fov = 58 + clamp((1.42 - camera.aspect) * 12, 0, 10)
     }
     if (cinema) camera.fov = T.MathUtils.lerp(camera.fov, 35.6, cinema)
     camera.updateProjectionMatrix()
@@ -814,9 +1028,9 @@ export function world(canvas) {
     tracks(race)
     contacts(race.cars)
     if (cam === 3) cars[0].visible = false
-    interior(renderer, race, cars[0], cam === 3, q)
+    interior(renderer, race, cars[0], driver, q, dt)
     coat(cam === 3 ? 0 : q)
-    capture(renderer, scene, camera, f, q)
+    capture(renderer, scene, camera, f, q, cockpitStep)
     if (q > 0 && blur) blur(scene, camera, me.v * (1 - cinema * 0.68), q, sunPos, race.time, cam === 3)
     else renderer.render(scene, camera)
   }

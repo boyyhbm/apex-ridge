@@ -1,9 +1,10 @@
 import * as T from 'three'
-import { frame, length, wrap } from './race.js'
+import { frame, length, wrap, activeTrack } from './race.js'
 
 // Roadside clumps share one low-poly mesh. A vertex-color ramp gives individual leaves
 // dark roots and translucent sunlit tips. Only nearby sectors submit blades.
 export function verge(scene, rock) {
+  const real = activeTrack.id !== 'alpine'
   let seed = 327
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const tuft = new T.BufferGeometry(),
@@ -89,7 +90,9 @@ export function verge(scene, rock) {
       for (let j = 0; j < n * 36; j++) {
         const s = start + j / 36,
           f = frame(s)
-        const x = 7.47 + random() ** 1.8 * 2.15
+        const x = real
+          ? (activeTrack.id === 'monza' ? 8.41 : 8.03) + random() ** 1.8 * 1.11
+          : 7.47 + random() ** 1.8 * 2.15
         const scale = 0.45 + random() * 0.72 + 0.2 * Math.sin(s * 3 + x)
         const h = (x - 7.22) * 0.012 - 0.038
         dummy.position.copy(f.at(x * side, h))
@@ -100,6 +103,7 @@ export function verge(scene, rock) {
         const t = 0.52 + random() * 0.43
         blades.setColorAt(count++, new T.Color(t * (1 + 0.29 * Math.sin(s * 0.42)), t + 0.08, 0.8 * t))
       }
+      if (real) continue
       for (let j = 0; j < n; j += 1.38) {
         const s = start + j,
           f = frame(s)

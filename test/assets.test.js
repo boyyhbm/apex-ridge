@@ -50,3 +50,20 @@ for (const number of [91, 28, 46]) {
     },
   )
 }
+
+test('Steering wheel and posed gloves retain UVs, normals and attribution', async () => {
+  const bytes = readFileSync(new URL('../assets/cockpit.glb', import.meta.url))
+  const model = await loader.parseAsync(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+    '',
+  )
+  const sources = model.asset.extras.sources
+  assert.equal(sources.length, 2)
+  for (const source of sources) assert.match(source.license, /CC-BY-4.0/)
+  for (const name of ['twill', 'gloves', 'grip', 'rubber']) {
+    const geometry = model.scene.getObjectByName(name).geometry
+    assert.ok(geometry.index.count > 0)
+    assert.equal(geometry.attributes.position.count, geometry.attributes.uv.count)
+    assert.equal(geometry.attributes.position.count, geometry.attributes.normal.count)
+  }
+})

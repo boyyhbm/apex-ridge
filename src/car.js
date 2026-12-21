@@ -55,37 +55,36 @@ export function haze(x, y = 1) {
 }
 const fleet = new Map()
 const label = (id, full) => ['ar-91', 'ar-28', 'ar-46'][id] + (full ? '' : '-lod') + '.glb'
+export const cockpitParts = () => fleet.get('cockpit.glb')
 export async function vehicleAssets() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   await Promise.all(
-    [0, 1, 2].flatMap((id) =>
-      [true, false].map(async (full) => {
-        const file = label(id, full)
-        const { scene } = await loader.loadAsync(window.apexAssets?.[file] || 'assets/' + file)
-        scene.updateMatrixWorld(true)
-        const parts = new Map()
-        scene.traverse((m) => {
-          if (!m.isMesh) return
-          const g = m.geometry
-          // Decode the glTF quantization transform once, sharing geometry across all entrants.
-          const decoded = new T.BufferGeometry()
-          for (const k of ['position', 'normal']) {
-            const a = g.getAttribute(k)
-            const values = new Float32Array(a.count * 3)
-            for (let i = 0; i < a.count; i++) {
-              values[i * 3] = a.getX(i)
-              values[i * 3 + 1] = a.getY(i)
-              values[i * 3 + 2] = a.getZ(i)
-            }
-            decoded.setAttribute(k, new T.BufferAttribute(values, 3))
+    ['cockpit.glb', ...[0, 1, 2].flatMap((id) => [label(id, true), label(id, false)])].map(async (file) => {
+      const { scene } = await loader.loadAsync(window.apexAssets?.[file] || 'assets/' + file)
+      scene.updateMatrixWorld(true)
+      const parts = new Map()
+      scene.traverse((m) => {
+        if (!m.isMesh) return
+        const g = m.geometry
+        // Decode the glTF quantization transform once, sharing geometry across all entrants.
+        const decoded = new T.BufferGeometry()
+        for (const k of ['position', 'normal']) {
+          const a = g.getAttribute(k)
+          const values = new Float32Array(a.count * 3)
+          for (let i = 0; i < a.count; i++) {
+            values[i * 3] = a.getX(i)
+            values[i * 3 + 1] = a.getY(i)
+            values[i * 3 + 2] = a.getZ(i)
           }
-          decoded.setIndex(g.index)
-          decoded.applyMatrix4(m.matrixWorld)
-          parts.set(m.name, decoded)
-        })
-        fleet.set(file, parts)
-      }),
-    ),
+          decoded.setAttribute(k, new T.BufferAttribute(values, 3))
+        }
+        if (g.attributes.uv) decoded.setAttribute('uv', g.attributes.uv)
+        decoded.setIndex(g.index)
+        decoded.applyMatrix4(m.matrixWorld)
+        parts.set(m.name, decoded)
+      })
+      fleet.set(file, parts)
+    }),
   )
 }
 export function car(color, hero, id = 0) {

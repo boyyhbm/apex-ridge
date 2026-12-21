@@ -26,3 +26,16 @@ wheel assemblies, retopology and simplification, renaming, resizing, adjustments
 to wings and bodywork, new materials, additional racing trim, lights, diffusers
 and Meshopt compression. The vehicles are unofficial interpretations.
 No endorsement by the artists or vehicle manufacturers is implied.
+
+cockpit.glb incorporates two additional works licensed under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Race Steering wheel - Lamborghini Essenza SCV12 by SDC PERFORMANCE™️
+https://sketchfab.com/3d-models/race-steering-wheel-lamborghini-essenza-scv12-7fd7543c58994fd09344d761978eecfa
+Racing gloves by layne
+https://sketchfab.com/3d-models/racing-gloves-8b1646c602ba4c758b48efb780f55a36
+Retrieved via Objaverse. Adapted for this game with branding and textures removed,
+new glove pose, mirrored hand, new UVs, mesh simplification, Meshopt compression,
+new materials and functional screen and LEDs. Used under CC BY 4.0.
+Scuba Suede and Leather White material maps from Poly Haven, CC0
+https://polyhaven.com/a/scuba_suede
+https://polyhaven.com/a/leather_white

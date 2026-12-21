@@ -1,3 +1,4 @@
+import { layouts } from './layouts.js'
 import { models } from './models.js'
 import { chassis, dynamics, suspension } from './dynamics.js'
 import { CatmullRomCurve3, Vector3 } from 'three'
@@ -26,20 +27,177 @@ const points = [
   [-110, 254],
   [-29, 148],
 ]
-const curve = new CatmullRomCurve3(
+export const circuits = [
+  {
+    id: 'spa',
+    name: 'Spa-Francorchamps',
+    country: 'Бельгия',
+    turns: [242, 907, 2281, 2864, 3151, 3654, 4345, 4832, 6068, 6610],
+    sectors: [
+      [0, 'La Source'],
+      [660, 'Eau Rouge'],
+      [1030, 'Raidillon'],
+      [1240, 'Kemmel'],
+      [2140, 'Les Combes'],
+      [2450, 'Malmedy'],
+      [2690, 'Bruxelles'],
+      [3010, 'Speaker’s Corner'],
+      [3390, 'Pouhon'],
+      [4100, 'Fagnes'],
+      [4680, 'Stavelot'],
+      [4960, 'Paul Frère'],
+      [5600, 'Blanchimont'],
+      [6360, 'Bus Stop'],
+    ],
+  },
+  {
+    id: 'monza',
+    name: 'Monza',
+    country: 'Италия',
+    turns: [621, 1872, 2220, 2570, 3642, 4834],
+    sectors: [
+      [0, 'Rettifilo'],
+      [785, 'Curva Grande'],
+      [1580, 'Roggia'],
+      [2090, 'Lesmo 1'],
+      [2430, 'Lesmo 2'],
+      [2870, 'Serraglio'],
+      [3350, 'Ascari'],
+      [4490, 'Parabolica'],
+      [5110, 'Rettifilo'],
+    ],
+  },
+  {
+    id: 'spielberg',
+    name: 'Red Bull Ring',
+    country: 'Австрия',
+    turns: [326, 1269, 2073, 2606, 2894, 3634, 3867],
+    sectors: [
+      [0, 'Niki Lauda'],
+      [640, 'T2'],
+      [1040, 'T3'],
+      [1770, 'T4'],
+      [2170, 'T5'],
+      [2410, 'T6'],
+      [2770, 'T7'],
+      [3010, 'T8'],
+      [3420, 'Jochen Rindt'],
+      [3780, 'T10'],
+    ],
+  },
+  {
+    id: 'alpine',
+    name: 'Alpine Ring',
+    country: 'Швейцария',
+    turns: [350, 640, 880, 1050, 1225, 1575, 1845, 2115, 2345, 2710],
+    sectors: [],
+  },
+]
+const alpine = new CatmullRomCurve3(
   points.map(([x, z]) => new Vector3(x, 0, z)),
   true,
 )
-curve.arcLengthDivisions = 4000
-export const length = curve.getLength()
-const N = Math.round(length)
-const path = Array.from({ length: N }, (_, i) => {
-  const t = i / N,
-    p = curve.getPointAt(t),
-    a = t * Math.PI * 2
-  p.y = 8 * Math.sin(a * 2) + 3 * Math.sin(a * 5) - 2 * Math.cos(a * 3)
-  return p
+alpine.arcLengthDivisions = 4000
+circuits.forEach((c) => {
+  c.length = layouts[c.id]?.length ?? alpine.getLength()
+  c.outline = layouts[c.id]?.points ?? alpine.getSpacedPoints(200).map((p) => p.toArray())
 })
+// Only one circuit is active. The renderer, tyre physics, timing and AI all use
+// this same metre-spaced table, including negative start-grid distances.
+const speedProfiles = new Map()
+export let length, activeTrack
+let path, N, bends
+export function setTrack(id) {
+  const track = circuits.find((c) => c.id === id) ?? circuits[0]
+  if (track === activeTrack) return track
+  speedProfiles.clear()
+  activeTrack = track
+  length = track.length
+  N = Math.round(length)
+  const real = layouts[track.id]
+  const curve = real
+    ? new CatmullRomCurve3(
+        real.points.map((p) => new Vector3(...p)),
+        true,
+      )
+    : alpine
+  if (real) curve.arcLengthDivisions = N * 2
+  path = Array.from({ length: N }, (_, i) => {
+    const t = i / N,
+      p = curve.getPointAt(t),
+      a = t * Math.PI * 2
+    if (!real) p.y = 8 * Math.sin(a * 2) + 3 * Math.sin(a * 5) - 2 * Math.cos(a * 3)
+    return p
+  })
+  bends = path.map((_, i) => {
+    const a = frame((i * length) / N - 4),
+      b = frame((i * length) / N + 4)
+    return b.dir.dot(a.right) / 8
+  })
+  if (real) {
+    margins = clearances()
+    widths = [-1, 1].map((side) => {
+      let profile = path.map((_, i) => widthAt(i, side))
+      // Smooth both the approach and the exit to keep a continuous guard rail.
+      for (let n = 0; n < 3; n++)
+        profile = profile.map((w, i) => {
+          let sum = 0
+          for (let j = -13; j <= 13; j++) sum += profile[(i + j + N) % N]
+          return Math.min(sum / 27, Math.max(0, clearance(i, side) - 10.6))
+        })
+      for (let i = 1; i < 2 * N; i++) profile[i % N] = Math.min(profile[i % N], profile[(i - 1) % N] + 0.18)
+      for (let i = 2 * N - 1; i >= 0; i--)
+        profile[i % N] = Math.min(profile[i % N], profile[(i + 1) % N] + 0.18)
+      return profile
+    })
+  }
+  return track
+}
+// Limit the space available to scenery by the nearest other section of
+// the course. This keeps trees out of hairpins and the parallel straights.
+let margins, widths
+function clearances() {
+  const both = []
+  for (const side of [-1, 1]) {
+    const values = []
+    for (let i = 0; i < N; i += 4) {
+      const f = frame((i * length) / N)
+      let available = 60
+      for (let j = 0; j < N; j += 4) {
+        const delta = Math.abs(i - j)
+        if (delta < 22 || N - delta < 22) continue
+        const x = path[j].x - f.p.x,
+          z = path[j].z - f.p.z
+        const span = x * x + z * z
+        if (span > 14400) continue
+        const across = (x * f.right.x + z * f.right.z) * side
+        if (across > 0.01) available = Math.min(available, span / (2 * across))
+      }
+      values.push(available)
+    }
+    both.push(values)
+  }
+  return both
+}
+export function clearance(s, side) {
+  const v = margins[side < 0 ? 0 : 1],
+    i = (wrap(s, length) * v.length) / length
+  return Math.min(v[Math.floor(i) % v.length], v[Math.ceil(i) % v.length])
+}
+export function runoff(s, side) {
+  if (activeTrack.id === 'alpine') return 0
+  const v = widths[side < 0 ? 0 : 1],
+    i = wrap(s, length),
+    k = Math.floor(i) % N
+  return v[k] + (v[(k + 1) % N] - v[k]) * (i - Math.floor(i))
+}
+function widthAt(s, side) {
+  const distance = Math.min(wrap(s, length), wrap(-s, length))
+  const outside = -side * (curvature(s - 16) + curvature(s) + curvature(s + 16))
+  const width = clamp(2 + outside * 170, 0, 9) * clamp((distance - 135) / 68, 0, 1)
+  return Math.min(width, Math.max(0, clearance(s, side) - 10.6))
+}
+setTrack('alpine')
 export function frame(s) {
   const i = (wrap(s, length) * N) / length,
     k = Math.floor(i) % N
@@ -62,17 +220,32 @@ export function frame(s) {
         .add(new Vector3(0, h, 0)),
   }
 }
-const bends = path.map((_, i) => {
-  const a = frame((i * length) / N - 4),
-    b = frame((i * length) / N + 4)
-  return b.dir.dot(a.right) / 8
-})
-export const curvature = (s) => bends[Math.floor((wrap(s, length) * N) / length) % N]
+export function curvature(s) {
+  const i = (wrap(s, length) * N) / length,
+    k = Math.floor(i) % N
+  return bends[k] + (bends[(k + 1) % N] - bends[k]) * (i - Math.floor(i))
+}
+// A backwards braking pass carries the constraint of each bend into the
+// preceding straight. Two laps cover the start/finish seam. Reuse this table
+// for the opponents and HUD instead of searching ahead on every physics tick.
 export function limit(s, grip = 11.6) {
-  let v = 82
-  for (let d = 0; d < 190; d += 8)
-    v = Math.min(v, Math.sqrt(grip / (0.00001 + Math.abs(curvature(s + d))) + d * 17))
-  return v
+  let speed = speedProfiles.get(grip)
+  if (!speed) {
+    const real = activeTrack.id !== 'alpine'
+    const lateral = grip * (real ? 0.79 : 1)
+    const twiceBraking = ((real ? 13 : 17) * length) / N
+    speed = new Float32Array(N)
+    let squared = 82 ** 2
+    for (let j = 2 * N - 1; j >= 0; j--) {
+      const i = j % N
+      squared = Math.min(82 ** 2, squared + twiceBraking, lateral / (0.00001 + Math.abs(bends[i])))
+      if (j < N) speed[i] = Math.sqrt(squared)
+    }
+    speedProfiles.set(grip, speed)
+  }
+  const t = (wrap(s, length) * N) / length,
+    i = Math.floor(t) % N
+  return speed[i] + (speed[(i + 1) % N] - speed[i]) * (t - Math.floor(t))
 }
 export class Race {
   constructor(laps, rivals, level, model = 0) {
@@ -132,8 +305,9 @@ export class Race {
       }
       suspension(c, dt, bend)
       c.x += dt * c.dx
-      if (Math.abs(c.x) > 8.45) {
-        c.x = Math.sign(c.x) * 8.43
+      const wall = 8.45 + (Math.abs(c.x) > 8.45 ? runoff(c.s, Math.sign(c.x)) : 0)
+      if (Math.abs(c.x) > wall) {
+        c.x = Math.sign(c.x) * (wall - 0.02)
         if (!c.i && Math.abs(c.dx) > 1) this.impact = 1
         c.v *= 1 - Math.min(0.38, Math.abs(c.dx) * 0.06)
         c.dx *= -0.28

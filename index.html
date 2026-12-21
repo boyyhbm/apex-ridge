@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0a0c10" />
-    <title>Apex Ridge — Alpine Ring</title>
+    <title>Apex Ridge — Spa-Francorchamps</title>
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" href="assets/cover.png" as="image" />
-    <link rel="stylesheet" href="style.css?v=4" />
-    <script defer src="game.js?v=4"></script>
+    <link rel="stylesheet" href="style.css?v=5" />
+    <script defer src="game.js?v=5"></script>
   </head>
   <body>
     <div id="menu">
@@ -33,11 +33,13 @@
         </div>
       </header>
       <main>
-        <div class="eyebrow"><i></i>Кольцевая гонка</div>
-        <h1>ALPINE <br />RING</h1>
+        <button id="chooseTrack" class="eyebrow" aria-haspopup="dialog">
+          <i></i>Выбрать трассу<span data-i="down"></span>
+        </button>
+        <h1 id="trackTitle">SPA<span>FRANCORCHAMPS</span></h1>
         <div class="info">
-          <span class="swiss"></span>Швейцария<b></b><span id="length"></span><b></b
-          ><span data-i="sun"></span>Закат
+          <span id="flag" class="flag spa"></span><span id="country">Бельгия</span><b></b
+          ><span id="length"></span><b></b><span data-i="sun"></span>Закат
         </div>
         <button id="start" class="primary">
           <span data-i="flag"></span>Начать гонку<span data-i="go"></span>
@@ -69,7 +71,7 @@
           <button class="icon" id="camera" data-i="cam" aria-label="Камера" title="Камера (C)"></button>
           <button class="icon" id="pause" data-i="pause" aria-label="Пауза" title="Пауза (Esc)"></button>
         </div>
-        <canvas id="map" width="510" height="360"></canvas>
+        <canvas id="map" width="510" height="360"></canvas><small id="corner"></small>
         <div id="instruments">
           <div id="rev"></div>
           <div id="gear"></div>
