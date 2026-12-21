@@ -1,3 +1,4 @@
+import { PitLane, PIT, station, apron, laneWall } from './pit.js'
 import { createLine } from './line.js'
 import { models } from './models.js'
 import { layouts } from './layouts.js'
@@ -251,6 +252,7 @@ export function limit(s, grip = 11.6) {
 }
 export class Race {
   constructor(laps, rivals, level, model = 0) {
+    this.pit = new PitLane()
     this.ideal = createLine()
     this.model = model
     this.laps = laps
@@ -281,6 +283,7 @@ export class Race {
         to = frame(125).p.sub(here.p)
       this.me.heading = here.yaw - Math.atan2(-to.x, -to.z)
     }
+    this.setSurface(false)
     this.time = 0
     this.lapStart = 0
     this.splits = []
@@ -289,7 +292,16 @@ export class Race {
   get position() {
     return 1 + this.cars.slice(1).filter((c) => c.s > this.me.s).length
   }
+  setSurface(wet) {
+    this.wet = !!wet
+    for (const c of this.cars) {
+      c.surfaceWet = this.wet
+      if (!wet) c.wet = 0
+    }
+    this.line?.update(this.me, this.time, true)
+  }
   reset() {
+    if (this.pit.active) return
     const m = this.me
     m.v = m.bodySpeed = m.brake = m.dx = m.steer = m.slip = 0
     m.x = 0
@@ -305,7 +317,7 @@ export class Race {
     const damage = c.damageEnabled ? c.damage : null
     const engine = 1 - 0.68 * (damage?.engine || 0)
     const stability = 1 - 0.17 * (damage?.suspension || 0)
-    let target = limit(c.s, 11.35) * skill * stability
+    let target = limit(c.s, 11.35) * skill * stability * (this.wet ? 0.91 : 1)
     // Keep the grid order on launch, then move toward the racing line when
     // the adjacent lane is clear. Leave space for cars alongside and lapped cars.
     const blend = clamp((this.time - 3) / 4, 0, 1)
@@ -351,11 +363,15 @@ export class Race {
     for (const c of this.cars) {
       const bend = curvature(c.s),
         old = c.s
+      const at = station(c.s, length)
+      c.apron = apron(at)
       c.damageEnabled = damage
       if (c.i) {
         this.traffic(c, dt, bend)
       } else {
-        dynamics(c, dt, controls, bend, frame(c.s).dir.y)
+        const grade = frame(c.s).dir.y
+        const pedals = this.pit.controls(c, at, bend, grade, dt, controls)
+        dynamics(c, dt, pedals, bend, grade)
       }
       suspension(c, dt, bend)
       c.x += dt * c.dx
@@ -363,10 +379,30 @@ export class Race {
         const side = Math.sign(c.x)
         const extra = runoff(c.s, side)
         const slope = runoff(c.s + 0.5, side) - runoff(c.s - 0.5, side)
-        const delta = barrier(c, 9.42 + extra, slope, damage)
+        const protectedLane = !c.i && this.pit.active && c.x > 9 && at >= PIT.fork && at <= PIT.endWall
+        const rail = (s) => laneWall(s, 9.42 + runoff(s, 1))
+        let delta
+        if (c.apron && side > 0) {
+          if (protectedLane) {
+            delta = Math.max(barrier(c, 18, 0, damage), barrier(c, -9, 0, damage, -1))
+          } else {
+            const incline = at >= PIT.fork - 1 && at <= PIT.endWall + 1 ? 0 : rail(at + 0.5) - rail(at - 0.5)
+            delta = barrier(c, rail(at), incline, damage)
+          }
+        } else delta = barrier(c, 9.42 + extra, slope, damage)
         if (!c.i) this.impact = Math.max(this.impact, clamp(delta / 8, 0, 1))
       }
       c.s += (dt * along(c)) / clamp(1 - c.x * bend, 0.45, 1.75)
+      if (
+        !c.i &&
+        this.pit.active &&
+        this.pit.phase !== 'exit' &&
+        at >= PIT.box - 1 &&
+        c.s > old + PIT.box - at
+      ) {
+        c.s = old + PIT.box - at
+        c.v = c.dx = c.bodySpeed = 0
+      }
       if (c.s >= length * c.lap && c.s > old) {
         if (!c.i) {
           const split = this.time - (dt * (c.s - length * c.lap)) / (c.s - old)

@@ -30,12 +30,11 @@ function inertia(c) {
   return m.mass * m.wheelbase ** 2 * m.inertia
 }
 
-export function barrier(c, wall, slope, damage) {
-  const side = Math.sign(c.x)
+export function barrier(c, wall, slope, damage, side = Math.sign(c.x)) {
   const ns = -slope / Math.hypot(slope, 1),
     nx = side / Math.hypot(slope, 1)
   const basis = axes(c)
-  const depth = (Math.abs(c.x) - wall) * Math.abs(nx) + extent(basis, ns, nx)
+  const depth = (side * c.x - wall) * Math.abs(nx) + extent(basis, ns, nx)
   if (depth <= 0) return 0
   c.x -= side * (depth / Math.abs(nx) + 0.002)
   const vs = along(c),

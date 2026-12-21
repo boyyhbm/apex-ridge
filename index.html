@@ -7,8 +7,8 @@
     <title>Apex Ridge — Spa-Francorchamps</title>
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" href="assets/cover.png" as="image" />
-    <link rel="stylesheet" href="style.css?v=6" />
-    <script defer src="game.js?v=6"></script>
+    <link rel="stylesheet" href="style.css?v=7" />
+    <script defer src="game.js?v=7"></script>
   </head>
   <body>
     <div id="menu">
@@ -68,6 +68,7 @@
         </div>
         <div id="timer"><span id="clock"></span><small id="best"></small></div>
         <div class="tools">
+          <button class="icon" id="pit" title="Пит-стоп (I)" aria-label="Пит-стоп">PIT</button>
           <button class="icon" id="camera" data-i="cam" aria-label="Камера" title="Камера (C)"></button>
           <button class="icon" id="pause" data-i="pause" aria-label="Пауза" title="Пауза (Esc)"></button>
         </div>
@@ -104,6 +105,10 @@
           ></canvas>
         </div>
         <div id="hint"></div>
+        <div id="pitInfo" hidden>
+          <strong id="pitLabel"></strong><small id="pitDetail"></small
+          ><progress id="pitClock" max="1"></progress>
+        </div>
         <div id="count"></div>
         <div id="shifters">
           <button data-key="KeyQ" aria-label="Понизить передачу">−</button>
@@ -117,6 +122,14 @@
         </div>
       </div>
     </div>
+    <section id="replayPanel" hidden aria-label="Повтор заезда">
+      <button id="playback" aria-label="Пуск или пауза">Ⅱ</button>
+      <span id="replayTime"></span>
+      <input id="seek" aria-label="Позиция повтора" type="range" min="0" step=".001" />
+      <button id="slow">1×</button>
+      <button id="replayView">ТВ</button>
+      <button id="stopReplay">Закрыть</button>
+    </section>
     <dialog id="modal"><div id="panel"></div></dialog>
   </body>
 </html>

@@ -72,6 +72,7 @@ export function speedPass(renderer) {
     uniforms: {
       source: { value: target.texture },
       depthMap: { value: target.depthTexture },
+      lens: { value: new T.Vector3() },
       clip: { value: new T.Vector2() },
       ultra: { value: 0 },
       strength: { value: 0 },
@@ -87,6 +88,7 @@ export function speedPass(renderer) {
     fragmentShader: `
    uniform sampler2D source,depthMap;
    uniform vec2 clip;
+   uniform vec3 lens;
    uniform float ultra;
    float metres(vec2 pos){
     float z=textureLod(depthMap,pos,0.).x;
@@ -126,19 +128,40 @@ export function speedPass(renderer) {
     vec2 d=coord-vec2(.5,.57);
     float amount=smoothstep(.22,.62,length(d*vec2(1.3,.77)));
     amount*=mix(1.,smoothstep(.42,.58,coord.y)*(1.-smoothstep(.68,.77,coord.y)),inside);
-    vec3 rgb=vec3(0.);
-    for(int i=0;i<7;i++){
-     vec2 offset=d*amount*strength*float(i)*.005;
-     rgb+=textureLod(source,coord-offset,0.).rgb;
-    }
-    rgb/=7.;
     float depth=metres(coord);
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    vec3 rgb=vec3(0.);
+    if(lens.z>0.) {
+      // Pan exposure in image coordinates. The focused car stays sharp.
+      float plane=abs(depth-lens.z);
+      float object=smoothstep(2.35,4.7,plane);
+      float coc=clamp(5.8*abs(1.-lens.z/max(.4,depth)),0.,6.8)*object;
+      vec2 iris=vec2(cos(seed*6.28),sin(seed*6.28));
+      float total=0.;
+      for(int i=0;i<15;i++){
+        float f=(float(i)+seed)/15.;
+        vec2 st=coord+lens.xy*object*(f-.5)+pixel*iris*sqrt(f)*coc;
+        float z=metres(st);
+        float weight=mix(1.,smoothstep(1.4,2.6,abs(z-lens.z)),object);
+        rgb+=textureLod(source,st,0.).rgb*weight;
+        total+=weight;
+        iris=mat2(-.737,.675,-.675,-.737)*iris;
+      }
+      rgb/=max(.1,total);
+    }else{
+      // Depth-aware shutter. Keep nearby trim and instrument graphics readable.
+      float movement=amount*strength*smoothstep(1.4,5.,depth)*(1.-smoothstep(26.,95.,depth));
+      for(int i=0;i<7;i++){
+        vec2 offset=d*movement*(float(i)-3.)*.0041;
+        rgb+=textureLod(source,coord-offset,0.).rgb;
+      }
+      rgb/=7.;
+    }
     rgb*=contact(depth,seed);
     vec3 small=diffusion(2.4),large=diffusion(5.3);
-    vec3 halo=.297*max(small-.51,0.)+.107*max(large-.25,0.);
+    vec3 halo=.186*max(small-.94,0.)+.071*max(large-.67,0.);
     rgb+=halo*vec3(1.,.76,.52);
-    rgb+=.031*large;
+    rgb+=.013*large;
     vec2 focal=(coord-sunPos.xy)*vec2(pixel.y/pixel.x,1.);
     float glow=exp(-length(focal)*3.1)*sunPos.z;
     // Shadowed rays in the mountain haze. Foreground trim blocks the light.
@@ -157,15 +180,15 @@ export function speedPass(renderer) {
       rgb+=vec3(1.,.51,.205)*sunFrame*air*glow*(haze*.037+visible*(.091+.56*streak));
     }
     rgb+=vec3(.114,.056,.024)*glow*(.09+.91*air);
-    rgb*=1.04-amount*.135;
+    rgb*=1.035-amount*.104;
     gl_FragColor=vec4(rgb,1.);
     #include <tonemapping_fragment>
     vec3 c=gl_FragColor.rgb;
     float l=dot(c,vec3(.213,.715,.072));
-    c=mix(vec3(l),c,.995);
+    c=mix(vec3(l),c,.935);
     c+=vec3(.0017,.0024,.0042)*(1.-smoothstep(0.,.26,l));
     c*=.938+.082*smoothstep(.045,.5,l);
-    c*=mix(vec3(.87,.982,1.09),vec3(1.07,1.,.929),smoothstep(.018,.53,l));
+    c*=mix(vec3(.94,.991,1.06),vec3(1.025,1.,.969),smoothstep(.018,.53,l));
     gl_FragColor.rgb=max(c,vec3(.0));
     #include <colorspace_fragment>
     float grain=fract(52.982*fract(dot(gl_FragCoord.xy+fract(t)*17.,vec2(.06711056,.00583715))));
@@ -174,7 +197,7 @@ export function speedPass(renderer) {
   `,
   })
   pass.add(new T.Mesh(new T.PlaneGeometry(2, 2), material))
-  return (scene, cam, v, q, sun, time, inside) => {
+  return (scene, cam, v, q, sun, time, inside, lens) => {
     const w = renderer.domElement.width,
       h = renderer.domElement.height
     const samples = q === 2 ? 4 : 2
@@ -187,6 +210,7 @@ export function speedPass(renderer) {
     renderer.render(scene, cam)
     renderer.setRenderTarget(null)
     const uniforms = material.uniforms
+    uniforms.lens.value.set(lens?.panX || 0, lens?.panY || 0, lens?.focus || 0)
     uniforms.clip.value.set(cam.near, cam.far)
     uniforms.ultra.value = +(q === 2)
     uniforms.strength.value = Math.max(0, (v - 15) / 45)

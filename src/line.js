@@ -61,7 +61,7 @@ export function createLine() {
     for (let j = 2 * n - 1; j >= 0; j--) {
       const i = j % n,
         { dist, k, grade, water } = samples[i]
-      const mu = grip * (1.16 - 0.37 * water)
+      const mu = grip * (1.16 - (c.surfaceWet ? 0.37 * water : 0))
       const turn = (9.81 * mu) / Math.max(0.0001, k - (mu * aero) / spec.mass)
       squared = Math.min(82 ** 2, turn, squared + 2 * dist * (7.6 * mu * brakes + 9.81 * grade))
       speed[i] = Math.max(4, squared)

@@ -1,3 +1,5 @@
+import { recorder } from './replay.js'
+import { estimate, station, PIT } from './pit.js'
 import { logger, instruments } from './instruments.js'
 import { interpolator } from './driver.js'
 import { models } from './models.js'
@@ -21,6 +23,8 @@ const prefs = {
   condition: false,
   telemetry: false,
   cam: 3,
+  surface: 0,
+  grid: 0,
   volume: 0.55,
   sound: true,
   best: 0,
@@ -164,11 +168,12 @@ function toggle([key, title, shortcut, detail]) {
   )
 }
 const paintInstruments = instruments()
-let history
+let history, tape
 function applyOptions() {
   if (state !== 'paused' && state !== 'race' && state !== 'loading') return
   if (!race) return
   for (const car of race.cars) car.damageEnabled = prefs.damage
+  race.setSurface(prefs.surface === 1)
   if (prefs.line) {
     race.line = race.ideal
     race.line.update(race.me, race.time, true)
@@ -199,6 +204,21 @@ function settings(close) {
           [2, 'От капота'],
           [3, 'Из-за руля'],
           [4, 'Кино'],
+          [5, 'ТВ у трассы'],
+        ]),
+      ) +
+      row(
+        'Покрытие',
+        select('surface', [
+          [0, 'Сухое'],
+          [1, 'Мокрое'],
+        ]),
+      ) +
+      row(
+        'Старт',
+        select('grid', [
+          [0, 'С решётки'],
+          [1, 'Из боксов'],
         ]),
       ) +
       '</div>' +
@@ -211,7 +231,7 @@ function settings(close) {
       button('done', 'Готово'),
     close,
   )
-  for (const key of ['quality', 'cam', 'volume', ...toggles.map(([k]) => k)]) {
+  for (const key of ['quality', 'cam', 'surface', 'grid', 'volume', ...toggles.map(([k]) => k)]) {
     const el = $(key)
     el.oninput = () => {
       prefs[key] = el.type === 'checkbox' ? el.checked : +el.value
@@ -238,6 +258,7 @@ function controls(close) {
       row('Передача вниз / вверх', '<b>Q / E</b>') +
       row('Камера / на трассу', '<b>C / R</b>') +
       row('Кино · вращение / зум', '<b>Мышь / колесо</b>') +
+      row('Пит-стоп / ТВ у трассы', '<b>I / F</b>') +
       row('Скрыть приборы', '<b>H</b>') +
       row('Пауза', '<b>Esc / P</b>') +
       '<p>Геймпад — левый стик и курки RT / LT. На сенсорном экране используйте кнопки внизу.</p>' +
@@ -349,8 +370,165 @@ $('full').onclick = async () => {
 document.onfullscreenchange = () => ($('full').innerHTML = icon(document.fullscreenElement ? 'exit' : 'full'))
 function camera() {
   if (race) race.orbit = null
-  prefs.cam = (prefs.cam + 1) % 5
+  prefs.cam = (prefs.cam + 1) % 6
   save()
+}
+$('pit').onclick = () => pitMenu()
+function pitMenu(fromPause = false) {
+  if (race.pit.active) return
+  const p = race.pit
+  if (!fromPause) pause()
+  const back = fromPause ? pause : resume
+  dialog(
+    'Пит-стоп',
+    '<p>Въезд справа перед стартовой прямой. Снизьте скорость до 120 км/ч за 230 м до линии старта. Ассистент заведёт машину в бокс №10 и вернёт на трассу.</p>' +
+      [
+        ['tyres', 'Смена шин', 'Прогретый комплект · 78 °C'],
+        ['fuel', 'Дозаправка', 'До 66 литров'],
+        ['repair', 'Ремонт', 'Кузов, подвеска и двигатель'],
+      ]
+        .map(
+          ([key, title, description]) =>
+            '<label class="toggle"><span>' +
+            title +
+            '<span>' +
+            description +
+            '</span></span><input id="' +
+            key +
+            '" type="checkbox" ' +
+            (p.plan[key] ? 'checked' : '') +
+            '></label>',
+        )
+        .join('') +
+      row('Время в боксе', '<b id="estimate"></b>') +
+      button('confirmPit', p.queued ? 'Сохранить план' : 'Вызвать команду') +
+      (p.queued ? button('cancelPit', 'Отменить пит-стоп', true) : ''),
+    back,
+  )
+  const plan = { ...p.plan }
+  const refresh = () => {
+    for (const k of Object.keys(plan)) plan[k] = $(k).checked
+    $('estimate').textContent = '≈ ' + estimate(race.me, plan).toFixed(1) + ' с'
+    $('confirmPit').disabled = !Object.values(plan).some(Boolean)
+  }
+  for (const k of Object.keys(plan)) $(k).onchange = refresh
+  refresh()
+  $('confirmPit').onclick = () => {
+    p.request(plan)
+    back()
+  }
+  if ($('cancelPit'))
+    $('cancelPit').onclick = () => {
+      p.queued = false
+      back()
+    }
+}
+function pitHUD() {
+  const p = race.pit,
+    c = race.me,
+    s = station(c.s, length)
+  $('pit').disabled = p.active
+  $('pit').classList.toggle('on', p.active || p.queued)
+  $('pitInfo').hidden = !(p.active || p.queued)
+  if (!p.active && !p.queued) return
+  if (p.active) $('hint').textContent = ''
+  let label, detail
+  if (!p.active) {
+    const to = s >= -226 && s <= -205 ? 0 : wrap(-226 - c.s, length)
+    label = 'ПИТ-СТОП  ·  ' + Math.round(to) + ' м'
+    detail = to < 370 && c.v > 33.33 ? 'Тормозите до 120 км/ч' : 'Въезд справа  ·  до 120 км/ч'
+  } else if (p.phase === 'service') {
+    label = 'БОКС 10   ·   ' + p.remaining.toFixed(1) + ' с'
+    detail = [
+      p.plan.tyres ? 'Шины' : '',
+      p.plan.fuel ? 'Топливо' : '',
+      p.plan.repair ? 'Ремонт' : '',
+      p.penalty ? '+5 с' : '',
+    ]
+      .filter(Boolean)
+      .join('  ·  ')
+    $('pitClock').value = 1 - p.remaining / p.duration
+  } else if (p.phase === 'exit') {
+    label = s < 82 ? 'ВЫЕЗД  ·  60 КМ/Ч' : 'ВЫЕЗД НА ТРАССУ'
+    detail = s > 110 ? 'Примите управление через ' + Math.round(158 - s) + ' м' : 'Автоматический выезд'
+  } else {
+    label = 'БОКС 10  ·  ' + Math.max(0, Math.round(PIT.box - s)) + ' м'
+    detail = p.penalty ? 'Превышение лимита  ·  +5 с' : 'Ассистент  ·  лимит 60 км/ч'
+  }
+  $('pitLabel').textContent = label
+  $('pitDetail').textContent = detail
+  $('pitClock').hidden = p.phase !== 'service'
+}
+function watchReplay() {
+  const back = state === 'finish' ? finish : pause
+  modal.close()
+  state = 'replay'
+  const controls = $('replayPanel'),
+    seek = $('seek')
+  controls.classList.remove('unobtrusive')
+  $('view').onclick = () => controls.classList.toggle('unobtrusive')
+  let cursor = 0,
+    last = performance.now(),
+    playing = true,
+    speed = 1,
+    cam = 5,
+    dirty = true
+  $('hud').hidden = true
+  controls.hidden = false
+  seek.max = tape.duration
+  seek.value = 0
+  $('replayView').textContent = 'ТВ'
+  $('slow').textContent = '1×'
+  $('playback').textContent = 'Ⅱ'
+  const setPlay = (on) => {
+    playing = on
+    $('playback').textContent = on ? 'Ⅱ' : '▶'
+    if (!playing) silence()
+  }
+  $('playback').onclick = () => {
+    if (cursor >= tape.duration) cursor = 0
+    setPlay(!playing)
+  }
+  $('slow').onclick = () => {
+    speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1
+    $('slow').textContent = speed + '×'
+  }
+  $('replayView').onclick = () => {
+    cam = cam === 5 ? 0 : cam === 0 ? 3 : 5
+    $('replayView').textContent = cam === 5 ? 'ТВ' : cam === 0 ? 'Авто' : 'Руль'
+    dirty = true
+  }
+  $('stopReplay').onclick = () => {
+    cancelAnimationFrame(ticket)
+    silence()
+    $('view').onclick = null
+    controls.hidden = true
+    $('hud').hidden = false
+    state = 'paused'
+    draw(race, prefs.cam, prefs.quality, 0)
+    back()
+  }
+  seek.oninput = () => {
+    cursor = +seek.value
+    dirty = true
+  }
+  function replayFrame(t) {
+    if (state !== 'replay') return
+    const dt = Math.max(0, Math.min(0.12, (t - last) / 1000))
+    last = t
+    if (playing || dirty) {
+      if (playing) cursor = Math.min(tape.duration, cursor + dt * speed)
+      const view = tape.sample(cursor)
+      draw(view, cam, prefs.quality, dirty ? 0 : dt * speed)
+      dirty = false
+      if (playing) updateSound({ ...prefs, cam }, view, { gas: view.me.gas })
+      seek.value = cursor
+      $('replayTime').textContent = time(view.time)
+      if (cursor >= tape.duration) setPlay(false)
+    }
+    ticket = requestAnimationFrame(replayFrame)
+  }
+  ticket = requestAnimationFrame(replayFrame)
 }
 function pause() {
   if (state !== 'race' && state !== 'paused') return
@@ -362,16 +540,20 @@ function pause() {
     'Пауза',
     button('resume', 'Продолжить') +
       button('restart', 'Заново', true) +
+      (!race.pit.active ? button('call', race.pit.queued ? 'Изменить пит-стоп' : 'Пит-стоп', true) : '') +
       button('change', 'Настройки', true) +
       button('bind', 'Управление', true) +
+      (tape.duration > 0.1 ? button('watch', 'ТВ-повтор', true) : '') +
       dataButton() +
       button('exit', 'Главное меню', true),
     resume,
   )
   $('resume').onclick = resume
+  if ($('call')) $('call').onclick = () => pitMenu(true)
   $('change').onclick = () => settings(pause)
   $('bind').onclick = () => controls(pause)
   $('restart').onclick = start
+  if ($('watch')) $('watch').onclick = watchReplay
   if ($('csv')) $('csv').onclick = () => history.download()
   $('exit').onclick = exit
 }
@@ -415,6 +597,15 @@ $('race').addEventListener(
 $('camera').onclick = camera
 $('pause').onclick = pause
 window.addEventListener('keydown', (e) => {
+  if (state === 'replay') {
+    if (e.code === 'KeyH' && !e.repeat) $('replayPanel').classList.toggle('unobtrusive')
+    const id = { Escape: 'stopReplay', Space: 'playback', KeyC: 'replayView' }[e.code]
+    if (id) {
+      e.preventDefault()
+      if (!e.repeat) $(id).click()
+    }
+    return
+  }
   if (e.repeat) return
   if (
     state === 'menu' &&
@@ -430,7 +621,13 @@ window.addEventListener('keydown', (e) => {
     keys.add(e.code)
     if (e.code === 'Escape' || e.code === 'KeyP') pause()
     if (e.code === 'KeyC') camera()
-    if (prefs.manual && remaining <= 0 && (e.code === 'KeyQ' || e.code === 'KeyE')) {
+    if (e.code === 'KeyF') {
+      if (prefs.cam !== 5) prefs.drivingView = prefs.cam
+      prefs.cam = prefs.cam === 5 ? (prefs.drivingView ?? 3) : 5
+      save()
+    }
+    if (e.code === 'KeyI') pitMenu()
+    if (prefs.manual && !race.pit.active && remaining <= 0 && (e.code === 'KeyQ' || e.code === 'KeyE')) {
       race.lastShift = e.code === 'KeyE' ? 1 : -1
       changeGear(race.me, race.lastShift)
     }
@@ -461,7 +658,7 @@ window.addEventListener('gamepaddisconnected', () => {
 for (const el of document.querySelectorAll('[data-key]')) {
   el.onpointerdown = (e) => {
     el.setPointerCapture(e.pointerId)
-    if (prefs.manual && remaining <= 0 && ['KeyQ', 'KeyE'].includes(el.dataset.key)) {
+    if (prefs.manual && !race.pit.active && remaining <= 0 && ['KeyQ', 'KeyE'].includes(el.dataset.key)) {
       changeGear(race.me, el.dataset.key === 'KeyE' ? 1 : -1)
     } else keys.add(el.dataset.key)
   }
@@ -620,6 +817,7 @@ function hud() {
               : race.splits.length && race.time - race.lapStart < 3
                 ? 'Круг за ' + time(race.splits.at(-1))
                 : ''
+  pitHUD()
   minimap()
 }
 function finish() {
@@ -632,11 +830,13 @@ function finish() {
       row('Время гонки', '<b>' + time(race.lapStart) + '</b>') +
       race.splits.map((v, i) => row('Круг ' + (i + 1), '<b>' + time(v) + '</b>')).join('') +
       button('restart', 'Ещё заезд') +
+      (tape.duration > 0.1 ? button('watch', 'ТВ-повтор', true) : '') +
       dataButton() +
       button('exit', 'Главное меню', true),
     exit,
   )
   $('restart').onclick = start
+  if ($('watch')) $('watch').onclick = watchReplay
   if ($('csv')) $('csv').onclick = () => history.download()
   $('exit').onclick = exit
 }
@@ -645,7 +845,7 @@ function loop(t) {
   const dt = Math.max(0, Math.min((t - previous) / 1000, 0.12))
   previous = t
   const controls = input(prefs)
-  if (prefs.manual && remaining <= 0) {
+  if (prefs.manual && !race.pit.active && remaining <= 0) {
     const shift = +(keys.has('KeyE') || controls.up) - +(keys.has('KeyQ') || controls.down)
     if (shift && shift !== race.lastShift) changeGear(race.me, shift)
     race.lastShift = shift
@@ -657,6 +857,7 @@ function loop(t) {
       const lap = race.splits.length
       if (accumulator < 2 / 120) display.save()
       race.step(1 / 120, controls)
+      tape.tick(race)
       if (prefs.telemetry) history.tick(race)
       if (race.splits.length > lap) {
         prefs.records[prefs.track] = Math.min(prefs.records[prefs.track] || Infinity, race.splits.at(-1))
@@ -690,8 +891,11 @@ async function start() {
       draw = world($('view'))
     }
     race = new Race(prefs.laps, prefs.rivals, prefs.level, prefs.model)
+    if (prefs.grid === 1) race.pit.startInside(race.me)
+    tape = recorder()
     history = logger()
     applyOptions()
+    tape.tick(race)
     display = interpolator(race)
     accumulator = 0
     remaining = 3

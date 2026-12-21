@@ -12,6 +12,7 @@ export function pavement(assets) {
     reflection: { value: target.texture },
     projection: { value: new T.Matrix4() },
     cracked: { value: assets.asphalt_02Diffuse },
+    moisture: { value: 0 },
     mirrorOn: { value: 0 },
     vehicles: { value: Array.from({ length: 8 }, () => new T.Vector4()) },
     carCount: { value: 0 },
@@ -39,7 +40,7 @@ export function pavement(assets) {
     shader.fragmentShader =
       `
   uniform sampler2D reflection, cracked;
-  uniform float mirrorOn,circuit;
+  uniform float mirrorOn,circuit,moisture;
   uniform int carCount;
   uniform vec4 vehicles[8];
   varying vec4 projected;
@@ -71,10 +72,10 @@ export function pavement(assets) {
     float low=noise2d(uv0*vec2(3.2,1.3))*.53+noise2d(uv0*8.6)*.25+noise2d(uv0*21.2)*.12+noise2d(uv0*58.)*.10;
     float x=(uv0.x-1.)*6.5;
     float s=uv0.y*6.;
-    float water=clamp(.51+.28*sin(.245*s+x*1.43)+.19*sin(.565*s-x*1.65)+.13*sin(.092*s+2.6*x),0.,1.);
+    float water=moisture*clamp(.51+.28*sin(.245*s+x*1.43)+.19*sin(.565*s-x*1.65)+.13*sin(.092*s+2.6*x),0.,1.);
     float depthMask=mix(low,water,.44)+.073*grit;
-    float wet=smoothstep(.36,.636,depthMask);
-    float pool=smoothstep(.555,.676,depthMask-.085*grit);
+    float wet=moisture*smoothstep(.36,.636,depthMask);
+    float pool=moisture*smoothstep(.555,.676,depthMask-.085*grit);
     float marbling=texture2D(cracked,uv0*vec2(2.87,.45)).r;
     float edgeDeposit=smoothstep(.75,.99,abs(x/6.5))*smoothstep(.064,.285,marbling);
     float runoff=abs(uv0.x-1.);
@@ -92,6 +93,13 @@ export function pavement(assets) {
     float joint=abs(x-2.24+.031*noise2d(vec2(s*.34,1.)));
     float seam=(1.-smoothstep(.004,.023,joint))*(1.-smoothstep(12.,46.,dist));
     surface*=(1.-pellet*.87)*(1.-seam*.33)*(1.-.23*wet)*(1.-.64*rubber)*(.84+.43*low);
+    // Dry tarmac has fine mill lines and long, quiet changes in binder colour.
+    float mill=noise2d(vec2(x*56.,s*.28)+low*.4);
+    float ribbon=noise2d(vec2(x*1.52,s*.017));
+    float ton=dot(surface,vec3(.23,.64,.13));
+    vec3 dry=mix(vec3(ton),surface,.46)*vec3(1.25,1.245,1.21);
+    dry*=1.+.128*(mill-.5)+.193*(ribbon-.5);
+    surface=mix(dry,surface,moisture);
     diffuseColor.rgb=mix(surface,surface*vec3(1.23,1.12,.98),lane);
    `,
         )
@@ -100,7 +108,7 @@ export function pavement(assets) {
           `
     #include <roughnessmap_fragment>
     float grainRough=roughnessFactor-.416;
-    roughnessFactor=clamp(.68-.322*wet+.22*grit+.08*lane-.113*pool+grainRough*1.13+pellet*.19,.195,.94);
+    roughnessFactor=clamp(.68+.145*(1.-moisture)-.322*wet+.22*grit+.08*lane-.113*pool+grainRough*1.13+pellet*.19,.195,.94);
    `,
         )
         .replace(
@@ -162,8 +170,8 @@ export function pavement(assets) {
   let elapsed = 0,
     previousQuality = -1
   function capture(renderer, scene, camera, f, q, dt) {
-    uniforms.mirrorOn.value = q > 0 ? 1 : 0
-    if (!q) {
+    uniforms.mirrorOn.value = q > 0 ? uniforms.moisture.value : 0
+    if (!q || !uniforms.moisture.value) {
       previousQuality = q
       return
     }
@@ -202,7 +210,8 @@ export function pavement(assets) {
     renderer.setRenderTarget(null)
     renderer.shadowMap.autoUpdate = true
   }
-  function contacts(cars) {
+  function contacts(cars, wet) {
+    uniforms.moisture.value = +wet
     // Rear camera has its own projection. Disable forward reflections during its pass.
     uniforms.mirrorOn.value = 0
     uniforms.carCount.value = cars.length

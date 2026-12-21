@@ -30,11 +30,11 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
      vec3 rd=normalize(ray);
      vec2 st=vec2(atan(rd.z,rd.x)*.15915494+.5,asin(clamp(rd.y,-1.,1.))*.318309886+.5);
      float sunDot=max(0.,dot(rd,sun));
-     vec3 air=mix(vec3(.195,.242,.31),vec3(.62,.42,.26),pow(sunDot,10.));
+     vec3 air=mix(vec3(.348,.449,.584),vec3(.72,.71,.67),pow(sunDot,10.));
      vec3 c;
      if(hills<0.){
      // Combine the alpine horizon with a high resolution photographic cloud layer.
-     vec2 skyUv=vec2(st.x+.247,st.y-.032);
+     vec2 skyUv=vec2(st.x+.251,min(.999,.515+.463*asin(clamp(rd.y,0.,1.))));
      vec3 cloud=texture2D(clouds,skyUv).rgb;
      st.y+=.045*max(0.,rd.y);
      vec3 rock=texture2D(ridges,vec2(st.x*14.,st.y*8.+st.x*5.)).rgb;
@@ -54,7 +54,7 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
      c=mix(c,haze,.15*(1.-smoothstep(.095,.4,rd.y)));
      float skyMix=smoothstep(.15,.42,rd.y);
      skyMix*=smoothstep(.13,.41,base.r)+smoothstep(.22,.485,rd.y);
-     vec3 dusk=cloud*mix(vec3(1.,.896,.83),vec3(1.33,.9,.603),pow(sunDot,5.));
+     vec3 dusk=cloud*mix(vec3(1.03,1.14,1.24),vec3(1.46,1.4,1.28),pow(sunDot,5.));
      c=mix(c,dusk,clamp(skyMix,0.,1.));
      c*=1.+.69*(cloud.g-.42)*smoothstep(.16,.33,rd.y);
      }else{
@@ -62,14 +62,14 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
        // sky luminance and highlights locked to the directional light.
        float y=clamp(.489+rd.y*.2546/max(hills,.037),.005,.995);
        vec3 trees=texture2D(landscape,vec2(st.x+.247,y)).rgb;
-       vec3 skyColour=texture2D(clouds,vec2(st.x+.247,.533+max(rd.y,0.)*.29)).rgb;
+       vec3 skyColour=texture2D(clouds,vec2(st.x+.251,min(.999,.516+.463*asin(clamp(rd.y,0.,1.))))).rgb;
        float skyMask=smoothstep(.215,.535,trees.b)*smoothstep(.396,.52,y);
        vec3 hill=mix(trees*vec3(.69,.85,.82),air,.43+.25*pow(sunDot,10.));
-       skyColour=mix(air*1.38,skyColour*vec3(1.13,1.03,1.),smoothstep(.015,.23,rd.y));
+       skyColour=mix(air*1.38,skyColour*vec3(1.45,1.54,1.72),smoothstep(.008,.123,rd.y));
        c=mix(hill,skyColour,max(skyMask,smoothstep(.75,.966,y)));
      }
-     c+=vec3(1.,.51,.21)*(.15*pow(sunDot,13.)+.49*pow(sunDot,146.)+3.*pow(sunDot,2900.));
-     c+=vec3(9.,6.,2.8)*smoothstep(.99991,.99998,sunDot);
+     c+=vec3(1.,.86,.68)*(.092*pow(sunDot,13.)+.29*pow(sunDot,146.)+2.6*pow(sunDot,2900.));
+     c+=vec3(9.,8.,6.8)*smoothstep(.99991,.99998,sunDot);
      gl_FragColor=vec4(c,1.);
      #include <tonemapping_fragment>
      #include <colorspace_fragment>

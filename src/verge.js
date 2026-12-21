@@ -1,3 +1,4 @@
+import { apron, station } from './pit.js'
 import * as T from 'three'
 import { frame, length, wrap, activeTrack } from './race.js'
 
@@ -90,6 +91,7 @@ export function verge(scene, rock) {
       for (let j = 0; j < n * 36; j++) {
         const s = start + j / 36,
           f = frame(s)
+        if (side > 0 && apron(station(s, length))) continue
         const x = real
           ? (activeTrack.id === 'monza' ? 8.41 : 8.03) + random() ** 1.8 * 1.11
           : 7.47 + random() ** 1.8 * 2.15
@@ -108,7 +110,7 @@ export function verge(scene, rock) {
         const s = start + j,
           f = frame(s)
         const steep = Math.max(0, Math.sin((8 * Math.PI * s) / length + side) * 0.82 + 0.21)
-        if (s < 98 || s > length - 90) continue
+        if (s < 98 || s > length - 90 || (side > 0 && apron(station(s, length)))) continue
         const x = steep > 0.29 ? 15.6 + random() * 5 : 11 + random() * 10
         const scale = Math.min((x - 10.55) * 0.57, steep > 0.29 ? 1.8 + 3 * random() : 0.3 + random() * 0.9)
         dummy.position.copy(f.at(side * x, steep * scale * 0.72 - 0.13))

@@ -111,9 +111,11 @@ test('automatic gearbox and drag limit the speed on a long straight', () => {
 })
 test('surface moisture repeats at the same spot on later laps', () => {
   const r = new Race(3, 0, 1)
+  r.setSurface(true)
   r.me.s = 17
   r.step(1 / 120, throttle)
   const wet = r.me.wet
+  assert.ok(wet > 0)
   r.me.s = length + 17
   r.step(1 / 120, throttle)
   assert.ok(Math.abs(wet - r.me.wet) < 1e-10)

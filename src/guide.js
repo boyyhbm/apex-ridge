@@ -33,7 +33,7 @@ export function guide(scene) {
   const palette = { go: new T.Color(0x20ec93), lift: new T.Color(0xffbf22), brake: new T.Color(0xff2818) }
   return (race, cam) => {
     const { line, me } = race
-    mesh.visible = !!line && !race.hideLine
+    mesh.visible = !!line && !race.hideLine && !race.pit.active && cam !== 5
     if (!mesh.visible) return
     const spacing = length / Math.round(length / 1.53)
     const first = me.s - wrap(me.s, spacing) - spacing * 4

@@ -1,3 +1,6 @@
+import { broadcast } from './broadcast.js'
+import { garages } from './garages.js'
+import { apron as pitApron, station } from './pit.js'
 import { guide } from './guide.js'
 import { driverView } from './driver.js'
 import { models } from './models.js'
@@ -19,11 +22,13 @@ export async function preload() {
     Promise.all(
       [
         'tree.png',
+        'daylight.jpg',
+        'pitlane.jpg',
+        'pitlane_nor_gl.jpg',
         'hills.jpg',
         'scuba_suedeDiffuse.jpg',
         'scuba_suedenor_gl.jpg',
         'leather_whitenor_gl.jpg',
-        'sunset.jpg',
         'alps.png',
         'grass_groundnor_gl.jpg',
         'gravel_ground_01nor_gl.jpg',
@@ -345,11 +350,11 @@ function terrain(scene) {
     plane = new T.PlaneGeometry()
   const transform = new T.Object3D()
   let batches = new Map()
-  function item(key, mat, pos, scale, yaw, flat = false, light = 1) {
+  function item(key, mat, pos, scale, yaw, flat = false, light = 1, pitch = 0) {
     if (!batches.has(key)) batches.set(key, { mat, flat, items: [] })
     transform.position.copy(pos)
     transform.scale.set(...scale)
-    transform.rotation.set(0, yaw, 0)
+    transform.rotation.set(pitch, yaw, 0, 'YXZ')
     transform.updateMatrix()
     batches.get(key).items.push([transform.matrix.clone(), light])
   }
@@ -372,33 +377,34 @@ function terrain(scene) {
       const d = turn - (i + 1) * 50
       const f = frame(d),
         x = 8.83 + runoff(d, side)
+      if (side > 0 && pitApron(station(d, length))) return
       item('distance' + i, mat, f.at(side * x, 1.46), [1.46, 0.73, 1], f.yaw, true)
       item('post', barrier, f.at(side * x, 0.56), [0.068, 1.12, 0.068], f.yaw)
     })
   }
   for (const s of [-135, -116, -97, -78, -59, -40, -21, -2, 17, 36, 55, 74, 93, 112]) {
     const f = frame(s)
-    item('post', barrier, f.at(10.3, 3.8), [0.071, 7.6, 0.071], f.yaw)
-    item('flag', flag, f.at(10.94, 5.75), [1.36, 3.63, 1], f.yaw + 0.32, true)
+    item('post', barrier, f.at(-10.3, 3.8), [0.071, 7.6, 0.071], f.yaw)
+    item('flag', flag, f.at(-10.94, 5.75), [1.36, 3.63, 1], f.yaw + 0.32, true)
   }
   emit()
   const blocks = spa
     ? [
-        [0, 1, 18],
+        [0, -1, 18],
         [779, -1, 12],
         [1135, -1, 8],
         [6553, -1, 6],
       ]
     : italy
       ? [
-          [0, 1, 26],
+          [0, -1, 26],
           [497, -1, 15],
           [1766, 1, 8],
           [3551, 1, 11],
           [4750, -1, 12],
         ]
       : [
-          [0, 1, 24],
+          [0, -1, 24],
           [462, -1, 18],
           [1154, -1, 12],
           [1976, -1, 11],
@@ -441,12 +447,20 @@ function terrain(scene) {
               h = Math.min(h, 0.062 * (Math.abs(x) - 10))
             } else if (Math.abs(x) > 9) x += side * extra
           }
+          if (x > 9.51 && mat === grass && pitApron(station(s, length))) h = Math.min(h, -0.19)
+          if (x > 12 && mat === rock && pitApron(station(s, length))) h = -3
           const p = f.at(x, h),
             a = pos.length / 3,
             m = row.length
           pos.push(p.x, p.y, p.z)
           uv.push((i / (m - 1)) * across, s / repeat)
-          if (j > start && i) inds.push(a - m - 1, a - m, a, a - m - 1, a, a - 1)
+          const inPit =
+            x > 6.2 &&
+            row[0][0] > 6.2 &&
+            mat !== grass &&
+            mat !== rock &&
+            pitApron(station(s - step / 2, length))
+          if (j > start && i && !inPit) inds.push(a - m - 1, a - m, a, a - m - 1, a, a - 1)
         })
       }
       const geo = new T.BufferGeometry()
@@ -585,6 +599,7 @@ function terrain(scene) {
         const f = samples[j],
           s = j * step
         const extra = runoff(s, side)
+        if (side > 0 && pitApron(station(s, length))) continue
         if (j % 2 === 0) {
           const height = italy || start === 0 || start + 80 >= n || start % 320 === 0 ? 3.56 : 1
           item('post', barrier, f.at(side * (9.72 + extra), height / 2), [0.11, height, 0.112], f.yaw)
@@ -673,6 +688,20 @@ function terrain(scene) {
       alphaTest: 0.47,
       roughness: 0.93,
     })
+    // Shift each seating row by a whole number of seats to avoid repeated
+    // columns of spectators, retaining the silhouettes along the aisles.
+    audience.map.wrapS = T.RepeatWrapping
+    audience.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <uv_vertex>',
+        `
+       #include <uv_vertex>
+       float section=fract(sin(dot(mod(instanceMatrix[3].xz,200.),vec2(23.18,49.12)))*1234.532);
+       vMapUv.x+=floor(section*15.)*68./1024.;
+       vMapUv.y*=.91+.14*section;
+     `,
+      )
+    }
     const seats = std(spa ? 0x9b2327 : italy ? 0x295a89 : 0x1e365a)
     const concrete = std(0x838182, { roughness: 0.89 })
     const siding = std(0xcfd1d7, { metalness: 0.4, roughness: 0.48 })
@@ -683,7 +712,7 @@ function terrain(scene) {
         if (clearance(s, side) < 33) continue
         const base = 12.8 + runoff(s, side)
         const part = (key, mat, x, y, w, h, d = 8.15, shade = 1) =>
-          item(key, mat, f.at(side * (base + x), y), [w, h, d], f.yaw, false, shade)
+          item(key, mat, f.at(side * (base + x), y), [w, h, d], f.yaw, false, shade, Math.asin(f.dir.y))
         part('concrete', concrete, 4.2, 1.05, 9.3, 2.4)
         part('backwall', black, 9.4, 5.08, 0.24, 7.8)
         for (let row = 0; row < 12; row++) {
@@ -743,15 +772,8 @@ function terrain(scene) {
       start.yaw,
       true,
     )
-  const windows = std(0x384759, { metalness: 0.66, roughness: 0.14 })
-  for (let i = -6; i <= 6; i++) {
-    const f = frame(i * 10)
-    item('pit', white, f.at(-17, 3.7), [9, 8, 10.36], f.yaw)
-    item('window', windows, f.at(-12.4, 5.63), [0.35, 2.75, 9.95], f.yaw)
-    item('base', black, f.at(-12.45, 1.85), [0.41, 3.7, 9.45], f.yaw)
-    item('roof', red, f.at(-14, 7.54), [6, 0.23, 10.21], f.yaw)
-  }
   emit()
+  const pitUpdate = garages(scene, assets, item, emit, std, white, black, red, banner)
   function paint(mat, s, x, w, d) {
     const f = frame(s),
       m = new T.Mesh(new T.PlaneGeometry(w, d), mat)
@@ -776,28 +798,28 @@ function terrain(scene) {
       paint(white, -2.36 - i * 7, x, 2.75, 0.14)
       for (const b of [-1, 1]) paint(white, -2.93 - i * 7, x + b * 1.31, 0.13, 1.2)
     }
-  return { capture, foliage, contacts }
+  return { capture, foliage, contacts, pitUpdate }
 }
 export function world(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.18
+  renderer.toneMappingExposure = 1.03
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(58, 1, 0.1, 410)
-  scene.fog = new T.FogExp2(0x8c8f99, 0.0055)
+  scene.fog = new T.FogExp2(0xabbccb, 0.0055)
   assets.alps.mapping = T.EquirectangularReflectionMapping
   scene.environment = assets.alps
   scene.environmentIntensity = 1.04
 
-  const sun = new T.DirectionalLight(0xffd3a0, 4.87)
-  scene.add(sun, sun.target, new T.HemisphereLight(0xbcd6ff, 0x816e68, 0.84))
+  const sun = new T.DirectionalLight(0xffedd6, 4.95)
+  scene.add(sun, sun.target, new T.HemisphereLight(0xb7d2ff, 0xa6977f, 1.16))
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -59, right: 59, bottom: -42, top: 42, near: 1, far: 260 })
   sun.shadow.mapSize.set(2048, 2048)
   sun.shadow.bias = -0.000165
   sun.shadow.normalBias = 0.022
-  const sunDir = new V(0.519, 0.253, -0.855).normalize()
+  const sunDir = new V(0.526, 0.496, -0.692).normalize()
   const shadowRight = new V().crossVectors(new V(0, 1, 0), sunDir).normalize()
   const shadowUp = new V().crossVectors(sunDir, shadowRight)
   function lightAt(f) {
@@ -810,7 +832,7 @@ export function world(canvas) {
     }
     sun.position.copy(focus).addScaledVector(sunDir, 128)
   }
-  let course, currentTrack, capture, foliage, contacts
+  let course, currentTrack, capture, foliage, contacts, pitUpdate
   const shared = new Set(Object.values(assets))
   function buildTrack() {
     if (course) {
@@ -828,12 +850,13 @@ export function world(canvas) {
     }
     course = new T.Group()
     scene.add(course)
-    ;({ capture, foliage, contacts } = terrain(course))
+    ;({ capture, foliage, contacts, pitUpdate } = terrain(course))
     currentTrack = activeTrack
     const alpine = activeTrack.id === 'alpine'
     sky.value = alpine ? -1 : activeTrack.id === 'monza' ? 0.018 : activeTrack.id === 'spa' ? 0.093 : 0.132
-    scene.environment = alpine ? assets.alps : reflectedSky
-    scene.environmentIntensity = alpine ? 1.04 : 1.13
+    scene.environment = reflectedSky
+    scene.environmentIntensity = 1.34
+    scene.environmentRotation.y = Math.PI / 2
   }
   camera.layers.enable(1)
   camera.layers.enable(4)
@@ -862,8 +885,8 @@ export function world(canvas) {
   }
   const flares = []
   for (const [size, color, opacity] of [
-    [85, 0xff8832, 0.22],
-    [25, 0xffbd4a, 0.37],
+    [56, 0xffcb93, 0.07],
+    [15, 0xffdfbf, 0.17],
     [7, 0xfff7ce, 0.86],
   ]) {
     const obj = new T.Sprite(
@@ -882,9 +905,16 @@ export function world(canvas) {
   }
   const sunPos = sunDir
   // Separate low-resolution lighting from the full-size sky visible to the driver.
-  const reflectedSky = texture((g) => g.drawImage(assets.sunset.image, 0, 0, 1024, 512), 1024, 512)
+  const reflectedSky = texture((g) => g.drawImage(assets.daylight.image, 0, 0, 1024, 512), 1024, 512)
   reflectedSky.mapping = T.EquirectangularReflectionMapping
-  const sky = atmosphere(scene, assets.alps, sunPos, assets.rock_face_04Diffuse, assets.sunset, assets.hills)
+  const sky = atmosphere(
+    scene,
+    assets.alps,
+    sunPos,
+    assets.rock_face_04Diffuse,
+    assets.daylight,
+    assets.hills,
+  )
   const smoke = new T.InstancedMesh(
     new T.PlaneGeometry(),
     new T.MeshBasicMaterial({ map: haze(0.08, 0.63), transparent: true, opacity: 0.29, depthWrite: false }),
@@ -907,8 +937,8 @@ export function world(canvas) {
     screenH = innerHeight
     renderer.shadowMap.enabled = q > 0
     camera.far = q === 0 ? 184 : 420
-    scene.fog.density = q === 0 ? 0.009 : 0.0045
-    const side = q === 2 ? 3072 : 1536
+    scene.fog.density = q === 0 ? 0.008 : 0.0039
+    const side = q === 2 ? 4096 : 2048
     if (sun.shadow.mapSize.x !== side) {
       sun.shadow.map?.dispose()
       sun.shadow.map = null
@@ -962,10 +992,14 @@ export function world(canvas) {
       g.visible = !!c && Math.abs(wrap(c.s - me.s + length / 2, length) - length / 2) < (q ? 210 : 110)
       if (!g.visible) return
       const a = frame(c.s)
-      g.position.copy(a.at(c.x, 0.008))
+      const lift =
+        !c.i && race.pit.phase === 'service' && race.pit.plan.tyres
+          ? 0.098 * Math.min(1, race.pit.remaining * 2, (race.pit.duration - race.pit.remaining) * 2)
+          : 0
+      g.position.copy(a.at(c.x, 0.008 + lift))
       g.rotation.order = 'YXZ'
       g.rotation.set(Math.asin(a.dir.y), a.yaw - c.heading, 0)
-      g.update(c, me)
+      g.update(c, me, lift)
     })
     const behind = cam === 2 ? -0.74 : cam === 1 ? 10 : 6.89
     const height = cam === 2 ? 1.156 : cam === 1 ? 4.6 : 1.94
@@ -974,7 +1008,8 @@ export function world(canvas) {
     if (cam !== 2 && cam !== 3) {
       const lane = frame(me.s - behind)
       const offset = origin.clone().sub(lane.p).dot(lane.right)
-      const boundary = 8.7 + runoff(me.s - behind, Math.sign(offset))
+      const boundary =
+        race.pit.active || (me.apron && me.x > 6) ? 17 : 8.7 + runoff(me.s - behind, Math.sign(offset))
       origin.addScaledVector(lane.right, clamp(offset - me.dx * 0.107, -boundary, boundary) - offset)
       const spin = T.MathUtils.smoothstep(1 - Math.cos(me.heading), 0.035, 0.85)
       if (spin > 0) {
@@ -992,7 +1027,7 @@ export function world(canvas) {
       // During a slide keep the vehicle in view. Blend directions of equal
       // length so the distant vanishing point cannot pull it off screen.
       const focus = f.at(me.x, 0.81)
-      const follow = Math.max(spin, T.MathUtils.smoothstep(Math.abs(me.x), 5.2, 9.3))
+      const follow = Math.max(spin, race.pit.active ? 0 : T.MathUtils.smoothstep(Math.abs(me.x), 5.2, 9.3))
       aim.sub(origin).setLength(origin.distanceTo(focus)).add(origin).lerp(focus, follow)
     }
     const shake = Math.sin(race.time * 43) * (race.impact * 0.024 + me.slip * 0.0015)
@@ -1032,7 +1067,7 @@ export function world(canvas) {
       const distance = range * Math.max(1, 1.24 / camera.aspect)
       const from = rig(distance * Math.sin(angle), elev, distance * Math.cos(angle))
       const outside = from.clone().sub(f.p).dot(f.right)
-      from.addScaledVector(f.right, clamp(outside, -8.99, 8.99) - outside)
+      from.addScaledVector(f.right, clamp(outside, -8.99, race.pit.active ? 17.42 : 8.99) - outside)
       // Rise over the barrier rather than passing inside the body at the edge of the road.
       const clearance = from.distanceTo(chassis.position)
       if (clearance < 4.2) from.y += 4.2 - clearance
@@ -1050,18 +1085,19 @@ export function world(canvas) {
       camera.fov = 58 + clamp((1.42 - camera.aspect) * 12, 0, 10)
     }
     if (cinema) camera.fov = T.MathUtils.lerp(camera.fov, 35.6, cinema)
+    const lens = cam === 5 ? broadcast(camera, race) : null
     camera.updateProjectionMatrix()
     lightAt(f)
     flares.forEach((o) => o.position.copy(camera.position).addScaledVector(sunPos, 350))
-    const dust = Math.abs(me.x) > 6.5
+    const dust = me.off > 0.2
     if (race.time < previous) particles.length = 0
-    if ((dust || me.slip > 0.4 || me.brake > 0.88) && me.v > 7 && dt > 0) {
+    if ((dust || me.slip > 0.46) && me.v > 7 && dt > 0) {
       const p = f.at(me.x + (Math.random() > 0.5 ? 0.87 : -0.87), 0.21).addScaledVector(f.dir, -2.2)
       particles.unshift({ p, age: 0, dust })
       if (particles.length > 40) particles.pop()
     }
     // Fine road spray from the wheel contact patches of the drivers ahead.
-    if (q > 0 && dt > 0) {
+    if (race.wet && q > 0 && dt > 0) {
       for (const c of race.cars) {
         if (
           !c.i ||
@@ -1096,14 +1132,15 @@ export function world(canvas) {
     smoke.instanceMatrix.needsUpdate = true
     if (smoke.instanceColor) smoke.instanceColor.needsUpdate = true
     foliage(me.s, race.time, q)
-    tracks(race)
+    if (!race.replay) tracks(race)
     renderGuide(race, cam)
-    contacts(race.cars)
+    pitUpdate(race)
+    contacts(race.cars, race.wet)
     if (cam === 3) cars[0].visible = false
     interior(renderer, race, cars[0], driver, q, dt)
     coat(cam === 3 ? 0 : q)
     capture(renderer, scene, camera, f, q, cockpitStep)
-    if (q > 0 && blur) blur(scene, camera, me.v * (1 - cinema * 0.68), q, sunPos, race.time, cam === 3)
+    if (q > 0 && blur) blur(scene, camera, me.v * (1 - cinema * 0.68), q, sunPos, race.time, cam === 3, lens)
     else renderer.render(scene, camera)
   }
   return draw

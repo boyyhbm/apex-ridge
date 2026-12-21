@@ -57,7 +57,7 @@ export function updateSound(prefs, race, input) {
   const now = ctx.currentTime,
     m = race.me,
     rpm = engineRPM(m) / 8100,
-    gas = input.gas * (m.shift > 0 ? 0.14 : 1)
+    gas = (race.pit.active ? m.gas : input.gas) * (m.shift > 0 ? 0.14 : 1)
   const set = (p, v, t = 0.045) => p.setTargetAtTime(v, now, t)
   set(master.gain, prefs.sound ? prefs.volume : 0)
   // Four-stroke combustion pulses. The low bank harmonic sits below the firing order.
@@ -74,7 +74,7 @@ export function updateSound(prefs, race, input) {
   set(water.gain, m.wet * m.v * 0.0028 * cabin)
   set(exhaust.gain, gas * (0.17 + 0.12 * rpm) + m.shift * 4)
   set(skid.gain, m.slip * 0.72)
-  set(hit.gain, race.impact * 2 + (Math.abs(m.x) > 6.4 ? m.v * 0.018 : 0), 0.012)
+  set(hit.gain, race.impact * 2 + m.off * m.v * 0.018, 0.012)
 }
 export function beep(f) {
   if (!ctx) return

@@ -465,7 +465,23 @@ export function car(color, hero, id = 0) {
   shadow.rotation.x = -Math.PI / 2
   shadow.position.y = 0.024
   group.add(shadow)
-  group.update = (c, me) => {
+  const jacks = []
+  if (hero) {
+    const ram = new T.CylinderGeometry(0.053, 0.07, 1, 16)
+    for (const x of [-0.69, 0.69])
+      for (const z of [-0.84, 0.84]) {
+        const jack = add(group, ram, metal)
+        jack.position.set(x, 0, z)
+        jacks.push(jack)
+      }
+  }
+  group.update = (c, me, lift = 0) => {
+    shadow.position.y = 0.024 - lift
+    for (const jack of jacks) {
+      jack.visible = lift > 0.001
+      jack.scale.y = 0.21 + lift
+      jack.position.y = 0.105 - lift * 0.5
+    }
     const damage = c.damage
     if (c.damageEnabled) crush.value.set(damage.nose, damage.tail, damage.left, damage.right)
     else crush.value.set(0, 0, 0, 0)
@@ -482,7 +498,8 @@ export function car(color, hero, id = 0) {
       pivot.rotation.y = hero ? -c.wheels[i].angle : z < 0 ? -c.delta : 0
       rotor.rotation.x = hero ? c.wheels[i].rotation : c.wheelAngle
       pivot.rotation.z = hero && c.damageEnabled ? Math.sign(x) * damage.suspension * 0.057 : 0
-      pivot.position.y = y + (Math.abs(c.x + x) > 6.26 && Math.abs(c.x + x) < 7.27 ? 0.049 : 0)
+      pivot.position.y =
+        y + (c.apron && c.x + x > 0 ? 0 : Math.abs(c.x + x) > 6.26 && Math.abs(c.x + x) < 7.27 ? 0.049 : 0)
     })
     glowMat.opacity = c.brake > 0.1 ? 0.78 : 0.187
     body.rotation.z = c.roll

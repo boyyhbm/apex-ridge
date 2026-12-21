@@ -46,3 +46,7 @@ https://polyhaven.com/a/grass_ground
 https://polyhaven.com/a/gravel_ground_01
 https://polyhaven.com/a/painted_concrete
 https://polyhaven.com/a/rock_face_04
+
+Daylight panorama and pit lane ground materials from Poly Haven (CC0)
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy
+https://polyhaven.com/a/asphalt_pit_lane

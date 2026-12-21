@@ -50,6 +50,7 @@ test('ABS avoids locked front tyres and TC controls spin under power', () => {
   function run(abs, tc) {
     const brake = car(37),
       launch = car(11, 1)
+    brake.surfaceWet = launch.surfaceWet = true
     for (let i = 0; i < 32; i++) {
       dynamics(brake, dt, { ...input, brake: 1, abs }, 0, 0)
       dynamics(launch, dt, { ...input, gas: 1, tc }, 0, 0)
