@@ -101,6 +101,7 @@ export function reflections(renderer, scene, cars) {
   })
   const probe = new T.CubeCamera(0.23, 68, target)
   const enabled = { value: 0 }
+  const centre = { value: probe.position }
   const configured = new WeakSet()
   function configure(hero) {
     if (configured.has(hero)) return
@@ -108,11 +109,12 @@ export function reflections(renderer, scene, cars) {
     hero.coat.forEach((mat, i) => {
       const finish = mat.onBeforeCompile
       mat.needsUpdate = true
-      mat.customProgramCacheKey = () => 'polish' + i
+      mat.customProgramCacheKey = () => 'polish' + i + '-' + hero.model
       mat.onBeforeCompile = (shader) => {
         finish(shader)
         shader.uniforms.nearby = { value: target.texture }
         shader.uniforms.probeOn = enabled
+        shader.uniforms.probeCentre = centre
         shader.vertexShader =
           'varying vec3 panelPosition;\n' +
           shader.vertexShader.replace(
@@ -120,7 +122,7 @@ export function reflections(renderer, scene, cars) {
             '#include <begin_vertex>\n panelPosition=position;',
           )
         shader.fragmentShader =
-          'varying vec3 panelPosition; uniform samplerCube nearby; uniform float probeOn;\n' +
+          'varying vec3 panelPosition; uniform samplerCube nearby; uniform float probeOn; uniform vec3 probeCentre;\n' +
           shader.fragmentShader.replace(
             '#include <opaque_fragment>',
             `
@@ -146,13 +148,19 @@ export function reflections(renderer, scene, cars) {
         : ''
     }
     vec3 rc=inverseTransformDirection(reflect(-viewer,normal),viewMatrix);
-    vec3 coat=textureLod(nearby,rc,${[0.8, 0.34, 1.3][i]}).rgb;
+    // A finite reflection volume shifts the reflected barrier and treeline
+    // over the bonnet as the eye moves, including in the orbit camera.
+    vec3 deltaWorld=-inverseTransformDirection(viewer,viewMatrix)*length(vViewPosition)+cameraPosition-probeCentre;
+    float reach=clamp(12.-abs(rc.y)*5.,6.,12.);
+    vec3 reflectedDir=normalize(rc*reach+deltaWorld*(1.-smoothstep(4.,12.,length(deltaWorld))));
+    vec3 coat=textureLod(nearby,reflectedDir,${[0.49, 0.17, 1.48][i]}).rgb;
     float facing=clamp(dot(viewer,normal),0.,1.);
     float fresnel=pow(1.-facing,3.);
     #ifdef USE_COLOR
       coat *= .32 + .68*vColor.rgb;
     #endif
-    outgoingLight=mix(outgoingLight,coat*vec3(.87,.899,.918),probeOn*(${[0.102, 0.108, 0.053][i]}+fresnel*${[0.318, 0.23, 0.38][i]}));
+    outgoingLight*=mix(.69,1.,smoothstep(.087,.64,panelPosition.y));
+    outgoingLight=mix(outgoingLight,coat*vec3(.926,.94,.952),probeOn*(${[0.169, 0.18, 0.041][i]}+fresnel*${[0.447, 0.49, 0.278][i]}));
     #include <opaque_fragment>
    `,
           )
@@ -166,13 +174,17 @@ export function reflections(renderer, scene, cars) {
   floor.visible = false
   scene.add(floor)
   probe.layers.enable(2)
-  let face = -1
+  let face = -1,
+    skip = false
   const capture = (q) => {
     enabled.value = 0
-    if (q !== 2 || !cars.some((car) => car.visible)) {
+    if (q < 1 || !cars.some((car) => car.visible)) {
       face = -1
       return
     }
+    enabled.value = 1
+    skip = !skip
+    if (q === 1 && face >= 0 && skip) return
     const hero = cars[0]
     const visible = cars.map((car) => car.visible)
     for (const car of cars) {

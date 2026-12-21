@@ -1007,7 +1007,6 @@ export function world(canvas) {
     if (cars[0]) scene.remove(cars[0], cars[0].driverSkin)
     if (!heroes.has(id)) {
       const hero = car(models[id].color, true, id)
-      hero.model = id
       heroes.set(id, hero)
     }
     const selected = heroes.get(id)
@@ -1119,6 +1118,7 @@ export function world(canvas) {
     scale = 1
   function draw(race, cam, q, dt) {
     if (currentTrack !== activeTrack) buildTrack()
+    if (!dt || sky.dusk.value !== +!!race.sunset) coat.reset()
     setLighting(!!race.sunset)
     // Decrease load after sustained frame misses only when automatic quality is selected.
     if (q === -1) {
@@ -1155,8 +1155,8 @@ export function world(canvas) {
       g.rotation.set(Math.asin(a.dir.y), a.yaw - c.heading, 0)
       g.update(c, me, lift, q)
     })
-    const behind = cam === 2 ? -0.74 : cam === 1 ? 10 : 6.89
-    const height = cam === 2 ? 1.156 : cam === 1 ? 4.6 : 1.94
+    const behind = cam === 2 ? -0.74 : cam === 1 ? 10 : 6.32
+    const height = cam === 2 ? 1.156 : cam === 1 ? 4.6 : 1.78
     const origin = f.at(me.x, height).addScaledVector(f.dir, -behind)
     const aim = frame(me.s + (cam === 2 ? 24 : 15)).at(me.x * 0.87, cam === 2 ? 0.62 : 1.04)
     if (cam !== 2 && cam !== 3) {
@@ -1215,6 +1215,7 @@ export function world(canvas) {
     const intro =
       cam === 0 && camera.aspect > 1.18 ? T.MathUtils.smoothstep(race.countdown || 0, 0.25, 2.75) : 0
     const cinema = cam === 4 ? 1 : intro
+    let orbitFocus = 0
     if (cinema > 0) {
       const orbit = race.orbit
       const angle = cam === 4 ? (orbit?.angle ?? -0.578) : -0.613 * intro
@@ -1231,6 +1232,8 @@ export function world(canvas) {
       if (clearance < 4.2) from.y += 4.2 - clearance
       camera.position.lerp(from, cinema)
       const view = rig(0, 0.81, 0.192)
+      // Measure before normalizing the two aim directions for the opening shot.
+      orbitFocus = camera.position.distanceTo(view)
       const focus = aim.distanceTo(camera.position)
       view.sub(camera.position).setLength(focus).add(camera.position)
       aim.lerp(view, cinema)
@@ -1238,6 +1241,7 @@ export function world(canvas) {
     camera.lookAt(aim)
     camera.rotateZ(me.roll * (cam === 2 ? 0.8 : -0.48) + shake * 0.21)
     camera.fov = (cam === 2 ? 61 : 51) + Math.min(me.v * 0.18, 13) + (camera.aspect < 1 ? 14 : 0)
+    if (cam === 0 && camera.aspect > 1.18) camera.fov = 44.8 + Math.min(me.v * 0.115, 8.5)
     if (driver) {
       camera.rotation.set(driver.pitch, driver.yaw, driver.roll, 'YXZ')
       camera.fov = 60 + clamp((1.42 - camera.aspect) * 12, 0, 10)
@@ -1311,6 +1315,7 @@ export function world(canvas) {
         race,
         cars,
         cockpitStep,
+        orbitFocus,
       )
     else renderer.render(scene, camera)
   }

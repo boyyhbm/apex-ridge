@@ -1,3 +1,4 @@
+import { wheelShader, wheelExposure } from './exposure.js'
 import * as T from 'three'
 import { driverOptics, shutterShader } from './optics.js'
 import { frame } from './race.js'
@@ -70,9 +71,16 @@ export function speedPass(renderer) {
   const pass = new T.Scene(),
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const optics = driverOptics()
+  const wheels = wheelExposure()
+  const travel = new T.Vector3(),
+    orient = new T.Quaternion()
   const material = new T.ShaderMaterial({
     uniforms: {
       ...optics.uniforms,
+      ...wheels.uniforms,
+      projection: { value: new T.Vector2() },
+      orbitFocus: { value: 0 },
+      travel: { value: new T.Vector3() },
       source: { value: target.texture },
       depthMap: { value: target.depthTexture },
       lens: { value: new T.Vector3() },
@@ -102,6 +110,9 @@ export function speedPass(renderer) {
    uniform vec3 sunPos;
    varying vec2 coord;
    ${shutterShader}
+   ${wheelShader}
+   uniform float orbitFocus;
+   uniform vec3 travel;
    vec3 diffusion(float level){
      vec2 r=pixel*exp2(level)*.45;
      vec3 c=textureLod(source,coord+r,level).rgb+textureLod(source,coord-r,level).rgb;
@@ -136,18 +147,27 @@ export function speedPass(renderer) {
     float depth=metres(coord);
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     vec3 rgb=vec3(0.);
-    if(lens.z>0.) {
+    if(lens.z>0.||orbitFocus>0.) {
       // Pan exposure in image coordinates. The focused car stays sharp.
-      float plane=abs(depth-lens.z);
+      float focus=max(orbitFocus,lens.z);
+      float plane=abs(depth-focus);
       float object=smoothstep(2.35,4.7,plane);
-      float coc=clamp(5.8*abs(1.-lens.z/max(.4,depth)),0.,6.8)*object;
+      // Focus on the bodywork. A tracking camera translates with the
+      // car, so the apparent background motion falls off with distance.
+      float radius=orbitFocus>0.?clamp(.0049/pixel.y,2.,8.):5.8;
+      float coc=radius*min(1.27,abs(1.-focus/max(.4,depth)))*object;
+      vec2 pan=lens.xy;
+      if(orbitFocus>0.){
+        vec2 shift=travel.xy/projection+travel.z*(coord-.5);
+        pan=clamp(shift/max(1.,depth),vec2(-.063),vec2(.063));
+      }
       vec2 iris=vec2(cos(seed*6.28),sin(seed*6.28));
       float total=0.;
       for(int i=0;i<15;i++){
         float f=(float(i)+seed)/15.;
-        vec2 st=coord+lens.xy*object*(f-.5)+pixel*iris*sqrt(f)*coc;
+        vec2 st=coord+pan*object*(f-.5)+pixel*iris*sqrt(f)*coc;
         float z=metres(st);
-        float weight=mix(1.,smoothstep(1.4,2.6,abs(z-lens.z)),object);
+        float weight=mix(1.,smoothstep(1.4,2.6,abs(z-focus)),object);
         rgb+=textureLod(source,st,0.).rgb*weight;
         total+=weight;
         iris=mat2(-.737,.675,-.675,-.737)*iris;
@@ -164,6 +184,7 @@ export function speedPass(renderer) {
       }
       rgb/=7.;
     }
+    rgb=rimExposure(depth,seed,rgb);
     rgb*=contact(depth,seed);
     vec3 small=diffusion(2.4),large=diffusion(5.3);
     vec3 halo=.111*max(small-1.08,0.)+.04*max(large-.91,0.);
@@ -228,7 +249,7 @@ export function speedPass(renderer) {
   `,
   })
   pass.add(new T.Mesh(new T.PlaneGeometry(2, 2), material))
-  return (scene, cam, v, q, sun, time, inside, lens, race, cars, cockpitStep) => {
+  return (scene, cam, v, q, sun, time, inside, lens, race, cars, cockpitStep, orbitFocus = 0) => {
     const w = renderer.domElement.width,
       h = renderer.domElement.height
     const samples = q === 2 ? 4 : 2
@@ -241,6 +262,19 @@ export function speedPass(renderer) {
     renderer.render(scene, cam)
     renderer.setRenderTarget(null)
     const uniforms = material.uniforms
+    wheels.update(cam, cars[0], race.me, inside)
+    const m = cam.projectionMatrix.elements
+    uniforms.projection.value.set(2 / m[0], 2 / m[5])
+    uniforms.orbitFocus.value = orbitFocus
+    if (orbitFocus) {
+      const car = race.me,
+        here = frame(car.s)
+      const velocity = Math.sqrt(Math.max(0, car.v ** 2 - car.dx ** 2)) * (car.backward ? -1 : 1)
+      travel.copy(here.dir).multiplyScalar(velocity).addScaledVector(here.right, car.dx)
+      uniforms.travel.value
+        .copy(travel.applyQuaternion(orient.copy(cam.quaternion).invert()))
+        .multiplyScalar(1 / 144)
+    }
     uniforms.lens.value.set(lens?.panX || 0, lens?.panY || 0, lens?.focus || 0)
     uniforms.clip.value.set(cam.near, cam.far)
     uniforms.ultra.value = +(q === 2)

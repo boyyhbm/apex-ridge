@@ -48,3 +48,8 @@ https://polyhaven.com/a/fabric_leather_01
 https://polyhaven.com/a/scuba_suede
 The in-car view reuses the visible front panels of each adapted car.
 The race number plates and glass heater traces were added for this version.
+
+Further in-game adaptations of the three vehicles include transparent glazing,
+a visible racing cabin and driver, panel seams, redesigned light clusters,
+bumper trim and a front splitter. The tyres, rims, brake rotors and calipers
+are generated in-game, using the original meshes to locate the axles.
