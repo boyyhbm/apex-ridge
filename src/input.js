@@ -44,6 +44,9 @@ export function input(prefs) {
     brake = 0,
     steer = 0,
     hand = false,
+    up = false,
+    downShift = false,
+    reverse = false,
     direct = false
   if (prefs.wheel) {
     const values = snapshot(pads)
@@ -57,6 +60,9 @@ export function input(prefs) {
       gas = pad.buttons[7]?.value || 0
       brake = pad.buttons[6]?.value || 0
       hand = pad.buttons[0]?.pressed || false
+      up = !!pad.buttons[5]?.pressed
+      downShift = !!pad.buttons[4]?.pressed
+      reverse = !!pad.buttons[1]?.pressed
     }
   }
   const down = (...codes) => codes.some((k) => keys.has(k))
@@ -67,6 +73,13 @@ export function input(prefs) {
     gas: down('KeyW', 'ArrowUp') ? 1 : gas,
     brake: down('KeyS', 'ArrowDown') ? 1 : brake,
     hand: down('Space') || hand,
+    abs: prefs.abs,
+    tc: prefs.tc,
+    damage: prefs.damage,
+    reverse: down('KeyB') || reverse,
+    manual: prefs.manual,
+    up,
+    down: downShift,
     assist: prefs.assist,
     direct: direct && !dir && !prefs.assist,
   }

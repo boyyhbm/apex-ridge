@@ -21,6 +21,7 @@ export function pavement(assets) {
     color: 0x9ba1a9,
     map: assets.asphalt_trackDiffuse,
     normalMap: assets.asphalt_tracknor_gl,
+    roughnessMap: assets.asphalt_trackRough,
     normalScale: new T.Vector2(0.61, 0.61),
     roughness: 0.5,
   })
@@ -73,7 +74,7 @@ export function pavement(assets) {
     float water=clamp(.51+.28*sin(.245*s+x*1.43)+.19*sin(.565*s-x*1.65)+.13*sin(.092*s+2.6*x),0.,1.);
     float depthMask=mix(low,water,.44)+.073*grit;
     float wet=smoothstep(.36,.636,depthMask);
-    float pool=smoothstep(.555,.617,depthMask-.085*grit);
+    float pool=smoothstep(.555,.676,depthMask-.085*grit);
     float marbling=texture2D(cracked,uv0*vec2(2.87,.45)).r;
     float edgeDeposit=smoothstep(.75,.99,abs(x/6.5))*smoothstep(.064,.285,marbling);
     float runoff=abs(uv0.x-1.);
@@ -83,7 +84,14 @@ export function pavement(assets) {
     surface*=mix(1.,clamp(repairs*6.,.15,1.48),worn);
     surface*=clamp(.467+3.1*coarse,.35,1.38)*(1.+sparkle*.44);
     surface*=mix(.91,1.14,smoothstep(.085,.295,marbling))*(1.-edgeDeposit*.54);
-    surface*= (1.-.28*wet)*(1.-.64*rubber)*(.84+.43*low);
+    // Rubbery fragments accumulate near the track edge and small seams remain visible through standing water.
+    vec2 marblePos=vec2(x*19.,s*26.);
+    vec2 cell=floor(marblePos);
+    float flecks=smoothstep(.82,.99,hash21(cell))*lane*(1.-smoothstep(5.,30.,dist));
+    float pellet=(1.-smoothstep(.12,.34,length(fract(marblePos)-.5)))*flecks;
+    float joint=abs(x-2.24+.031*noise2d(vec2(s*.34,1.)));
+    float seam=(1.-smoothstep(.004,.023,joint))*(1.-smoothstep(12.,46.,dist));
+    surface*=(1.-pellet*.87)*(1.-seam*.33)*(1.-.23*wet)*(1.-.64*rubber)*(.84+.43*low);
     diffuseColor.rgb=mix(surface,surface*vec3(1.23,1.12,.98),lane);
    `,
         )
@@ -91,7 +99,8 @@ export function pavement(assets) {
           '#include <roughnessmap_fragment>',
           `
     #include <roughnessmap_fragment>
-    roughnessFactor=clamp(.69-.34*wet+.22*grit+.08*lane-.137*pool,.185,.91);
+    float grainRough=roughnessFactor-.416;
+    roughnessFactor=clamp(.68-.322*wet+.22*grit+.08*lane-.113*pool+grainRough*1.13+pellet*.19,.195,.94);
    `,
         )
         .replace(
@@ -101,7 +110,7 @@ export function pavement(assets) {
     // Finer exposed aggregate, a flatter specular lobe under standing water.
     vec2 fine=texture2D(normalMap,uv0*4.31).xy-.5;
     normal=normalize(normal+vec3(fine*.179,0.)*(1.-wet));
-    normal=normalize(mix(normal,nonPerturbedNormal,.69*pool));
+    normal=normalize(mix(normal,nonPerturbedNormal,.56*pool));
    `,
         )
         .replace(

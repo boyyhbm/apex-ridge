@@ -7,8 +7,8 @@
     <title>Apex Ridge — Spa-Francorchamps</title>
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" href="assets/cover.png" as="image" />
-    <link rel="stylesheet" href="style.css?v=5" />
-    <script defer src="game.js?v=5"></script>
+    <link rel="stylesheet" href="style.css?v=6" />
+    <script defer src="game.js?v=6"></script>
   </head>
   <body>
     <div id="menu">
@@ -77,8 +77,38 @@
           <div id="gear"></div>
           <span id="speed"></span><small>КМ/Ч</small>
         </div>
+        <canvas
+          id="telemetryView"
+          class="inset"
+          width="480"
+          height="372"
+          aria-label="Телеметрия"
+          hidden
+        ></canvas>
+        <div id="health">
+          <canvas
+            id="statusView"
+            class="inset"
+            width="480"
+            height="362"
+            aria-label="Состояние машины"
+            hidden
+          ></canvas>
+          <canvas
+            id="damageView"
+            class="inset"
+            width="480"
+            height="218"
+            aria-label="Повреждения"
+            hidden
+          ></canvas>
+        </div>
         <div id="hint"></div>
         <div id="count"></div>
+        <div id="shifters">
+          <button data-key="KeyQ" aria-label="Понизить передачу">−</button>
+          <button data-key="KeyE" aria-label="Повысить передачу">+</button>
+        </div>
         <div id="touch">
           <button data-key="ArrowLeft" data-i="left" aria-label="Влево"></button>
           <button data-key="ArrowRight" data-i="right" aria-label="Вправо"></button>

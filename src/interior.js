@@ -28,7 +28,7 @@ function dialFace(g, c, time, accent) {
     g.fillStyle = color
     g.fillText(str, x, y)
   }
-  text(c.ratio, 292, 248, 206)
+  text(c.reverse ? 'R' : c.ratio, 292, 248, 206)
   text(speed, 105, 154, 84)
   text('KM/H', 105, 185, 29, accent)
   text(engine, 503, 141, 63)

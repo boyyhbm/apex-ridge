@@ -1,7 +1,8 @@
+import { logger, instruments } from './instruments.js'
 import { interpolator } from './driver.js'
 import { models } from './models.js'
 import { icon } from './icons.js'
-import { rpm } from './dynamics.js'
+import { rpm, changeGear } from './dynamics.js'
 import { Race, length, frame, limit, circuits, setTrack, activeTrack, wrap } from './race.js'
 import { world, preload } from './world.js'
 const $ = (id) => document.getElementById(id)
@@ -11,7 +12,14 @@ const prefs = {
   rivals: 5,
   level: 1,
   quality: -1,
-  assist: true,
+  manual: false,
+  assist: false,
+  abs: true,
+  tc: true,
+  damage: true,
+  line: false,
+  condition: false,
+  telemetry: false,
   cam: 3,
   volume: 0.55,
   sound: true,
@@ -20,6 +28,12 @@ const prefs = {
 try {
   Object.assign(prefs, JSON.parse(localStorage.apex || '{}'))
 } catch {}
+// The previous default actively steered towards the track. New input
+// semantics opt into that assistance separately from ABS and traction control.
+if (!prefs.wheelPhysics) {
+  prefs.assist = false
+  prefs.wheelPhysics = 1
+}
 function save() {
   try {
     localStorage.apex = JSON.stringify(prefs)
@@ -123,18 +137,60 @@ modal.onclose = () => {
 const row = (a, b) => '<div class="row"><span>' + a + '</span>' + b + '</div>'
 const button = (id, text, secondary = false) =>
   '<button class="' + (secondary ? 'secondary' : 'primary') + '" id="' + id + '">' + text + '</button>'
+const toggles = [
+  ['line', 'Оптимальная траектория', 'L', 'Зелёный — газ, жёлтый — сброс, красный — торможение'],
+  ['telemetry', 'Телеметрия', 'T', 'Педали, перегрузки, мощность и запись CSV'],
+  ['condition', 'Состояние машины', 'V', 'Топливо, износ и температуры по колёсам'],
+  ['damage', 'Повреждения', '', 'Влияют на аэродинамику, мотор и подвеску'],
+  ['assist', 'Помощь в поворотах', '', 'Подруливание и стабилизация курса'],
+  ['abs', 'Антиблокировка', 'ABS', 'Защита колёс от блокировки'],
+  ['tc', 'Контроль тяги', 'TC', 'Ограничение пробуксовки при разгоне'],
+  ['manual', 'Ручная коробка', 'Q / E', 'Вниз и вверх с защитой от перекрутки'],
+]
+function toggle([key, title, shortcut, detail]) {
+  return (
+    '<label class="toggle"><span>' +
+    title +
+    (shortcut ? ' <kbd>' + shortcut + '</kbd>' : '') +
+    '<span>' +
+    detail +
+    '</span></span><input type="checkbox" role="switch" aria-label="' +
+    title +
+    '" id="' +
+    key +
+    '" ' +
+    (prefs[key] ? 'checked' : '') +
+    '></label>'
+  )
+}
+const paintInstruments = instruments()
+let history
+function applyOptions() {
+  if (state !== 'paused' && state !== 'race' && state !== 'loading') return
+  if (!race) return
+  for (const car of race.cars) car.damageEnabled = prefs.damage
+  if (prefs.line) {
+    race.line = race.ideal
+    race.line.update(race.me, race.time, true)
+  } else race.line = null
+}
 function settings(close) {
   dialog(
     'Настройки',
-    row(
-      'Графика',
-      select('quality', [
-        [-1, 'Авто'],
-        [0, 'Экономичная'],
-        [1, 'Высокая'],
-        [2, 'Ультра'],
-      ]),
-    ) +
+    '<div id="settingsGrid"><section><div class="settingLabel">Индикация и заезд</div>' +
+      toggles.slice(0, 4).map(toggle).join('') +
+      '</section><section><div class="settingLabel">Управление</div>' +
+      toggles.slice(4).map(toggle).join('') +
+      '</section></div><div class="viewSettings">' +
+      row(
+        'Графика',
+        select('quality', [
+          [-1, 'Авто'],
+          [0, 'Экономичная'],
+          [1, 'Высокая'],
+          [2, 'Ультра'],
+        ]),
+      ) +
       row(
         'Камера',
         select('cam', [
@@ -145,25 +201,30 @@ function settings(close) {
           [4, 'Кино'],
         ]),
       ) +
-      row(
-        'Помощь в поворотах',
-        '<input type="checkbox" id="assist" ' + (prefs.assist ? 'checked' : '') + '>',
-      ) +
+      '</div>' +
       row(
         'Громкость',
-        '<input type="range" min="0" max="1" step=".05" id="volume" value="' + prefs.volume + '">',
+        '<input aria-label="Громкость" type="range" min="0" max="1" step=".05" id="volume" value="' +
+          prefs.volume +
+          '">',
       ) +
       button('done', 'Готово'),
     close,
   )
-  for (const k of ['quality', 'cam', 'assist', 'volume'])
-    $(k).oninput = () => {
-      prefs[k] = k === 'assist' ? $(k).checked : +$(k).value
-      if (k === 'volume') prefs.sound = !!prefs.volume
+  for (const key of ['quality', 'cam', 'volume', ...toggles.map(([k]) => k)]) {
+    const el = $(key)
+    el.oninput = () => {
+      prefs[key] = el.type === 'checkbox' ? el.checked : +el.value
+      if (key === 'volume') prefs.sound = !!prefs.volume
+      applyOptions()
       refreshSound()
       save()
     }
+  }
   $('done').onclick = dismiss
+}
+function dataButton() {
+  return history?.rows.length ? button('csv', 'Скачать телеметрию · CSV', true) : ''
 }
 $('settings').onclick = () => settings()
 function controls(close) {
@@ -172,7 +233,9 @@ function controls(close) {
     'Управление',
     row('Газ / тормоз', '<b>W / S &nbsp; или &nbsp; ↑ / ↓</b>') +
       row('Поворот', '<b>A / D &nbsp; или &nbsp; ← / →</b>') +
-      row('Ручной тормоз', '<b>Пробел</b>') +
+      row('Ручной тормоз / задний ход', '<b>Пробел / B</b>') +
+      row('Траектория / телеметрия / состояние', '<b>L / T / V</b>') +
+      row('Передача вниз / вверх', '<b>Q / E</b>') +
       row('Камера / на трассу', '<b>C / R</b>') +
       row('Кино · вращение / зум', '<b>Мышь / колесо</b>') +
       row('Скрыть приборы', '<b>H</b>') +
@@ -301,6 +364,7 @@ function pause() {
       button('restart', 'Заново', true) +
       button('change', 'Настройки', true) +
       button('bind', 'Управление', true) +
+      dataButton() +
       button('exit', 'Главное меню', true),
     resume,
   )
@@ -308,6 +372,7 @@ function pause() {
   $('change').onclick = () => settings(pause)
   $('bind').onclick = () => controls(pause)
   $('restart').onclick = start
+  if ($('csv')) $('csv').onclick = () => history.download()
   $('exit').onclick = exit
 }
 function resume() {
@@ -365,7 +430,17 @@ window.addEventListener('keydown', (e) => {
     keys.add(e.code)
     if (e.code === 'Escape' || e.code === 'KeyP') pause()
     if (e.code === 'KeyC') camera()
-    if (e.code === 'KeyH') $('race').classList.toggle('clean')
+    if (prefs.manual && remaining <= 0 && (e.code === 'KeyQ' || e.code === 'KeyE')) {
+      race.lastShift = e.code === 'KeyE' ? 1 : -1
+      changeGear(race.me, race.lastShift)
+    }
+    if (e.code === 'KeyH') race.hideLine = $('race').classList.toggle('clean')
+    const quick = { KeyL: 'line', KeyT: 'telemetry', KeyV: 'condition' }[e.code]
+    if (quick) {
+      prefs[quick] = !prefs[quick]
+      save()
+      applyOptions()
+    }
     if (e.code === 'KeyR' && remaining <= 0) {
       race.reset()
       display.save()
@@ -386,7 +461,9 @@ window.addEventListener('gamepaddisconnected', () => {
 for (const el of document.querySelectorAll('[data-key]')) {
   el.onpointerdown = (e) => {
     el.setPointerCapture(e.pointerId)
-    keys.add(el.dataset.key)
+    if (prefs.manual && remaining <= 0 && ['KeyQ', 'KeyE'].includes(el.dataset.key)) {
+      changeGear(race.me, el.dataset.key === 'KeyE' ? 1 : -1)
+    } else keys.add(el.dataset.key)
   }
   el.onpointercancel = el.onlostpointercapture = el.onpointerup = () => keys.delete(el.dataset.key)
   el.oncontextmenu = (e) => e.preventDefault()
@@ -499,6 +576,7 @@ function hud() {
   $('race').classList.toggle('intro', remaining > 0 && prefs.cam === 0 && innerWidth / innerHeight > 1.18)
   $('race').classList.toggle('cinema', prefs.cam === 4)
   const m = race.me
+  $('race').classList.toggle('manual', prefs.manual)
   if ($('position').dataset.value !== race.position + '/' + race.cars.length) {
     $('position').dataset.value = race.position + '/' + race.cars.length
     $('position').innerHTML = race.position + '<em> / ' + race.cars.length + '</em>'
@@ -508,7 +586,7 @@ function hud() {
     $('lap').innerHTML = m.lap + '<em> / ' + race.laps + '</em>'
   }
   $('speed').textContent = Math.round(m.v * 3.6)
-  $('gear').textContent = m.ratio
+  $('gear').textContent = m.reverse ? 'R' : m.ratio
   $('rev').style.setProperty('--rpm', Math.min(100, rpm(m) / 81) + '%')
   $('clock').textContent = time(race.time - race.lapStart)
   const best = prefs.records[prefs.track]
@@ -522,7 +600,8 @@ function hud() {
     $('count').textContent = count
     if (count) beep(remaining > 0 ? 450 : 910)
   }
-  const recommended = limit(m.s)
+  const recommended = race.line?.speed(m.s) ?? limit(m.s)
+  paintInstruments(race, prefs, history)
   $('hint').textContent =
     remaining > 0 || (m.v < 2 && !prefs.wheel)
       ? matchMedia('(pointer:coarse)').matches
@@ -530,13 +609,17 @@ function hud() {
         : prefs.wheel
           ? 'Нажмите на газ'
           : 'W / ↑ — газ     ·     A D / ← → — руль     ·     S / ↓ — тормоз'
-      : Math.abs(m.x) > 6.4
-        ? 'Обочина · R — на трассу'
-        : m.v > recommended + 2
-          ? 'Тормозите · ' + Math.round(recommended * 3.6) + ' км/ч'
-          : race.splits.length && race.time - race.lapStart < 3
-            ? 'Круг за ' + time(race.splits.at(-1))
-            : ''
+      : m.fuel <= 0
+        ? 'Нет топлива · начните новый заезд'
+        : Math.cos(m.heading) < -0.25
+          ? 'Обратное направление · R — на трассу'
+          : Math.abs(m.x) > 6.4
+            ? 'Обочина · R — на трассу'
+            : m.v > recommended + 2
+              ? 'Тормозите · ' + Math.round(recommended * 3.6) + ' км/ч'
+              : race.splits.length && race.time - race.lapStart < 3
+                ? 'Круг за ' + time(race.splits.at(-1))
+                : ''
   minimap()
 }
 function finish() {
@@ -549,10 +632,12 @@ function finish() {
       row('Время гонки', '<b>' + time(race.lapStart) + '</b>') +
       race.splits.map((v, i) => row('Круг ' + (i + 1), '<b>' + time(v) + '</b>')).join('') +
       button('restart', 'Ещё заезд') +
+      dataButton() +
       button('exit', 'Главное меню', true),
     exit,
   )
   $('restart').onclick = start
+  if ($('csv')) $('csv').onclick = () => history.download()
   $('exit').onclick = exit
 }
 function loop(t) {
@@ -560,6 +645,11 @@ function loop(t) {
   const dt = Math.max(0, Math.min((t - previous) / 1000, 0.12))
   previous = t
   const controls = input(prefs)
+  if (prefs.manual && remaining <= 0) {
+    const shift = +(keys.has('KeyE') || controls.up) - +(keys.has('KeyQ') || controls.down)
+    if (shift && shift !== race.lastShift) changeGear(race.me, shift)
+    race.lastShift = shift
+  }
   if (remaining > 0) remaining -= dt
   else {
     accumulator += dt
@@ -567,6 +657,7 @@ function loop(t) {
       const lap = race.splits.length
       if (accumulator < 2 / 120) display.save()
       race.step(1 / 120, controls)
+      if (prefs.telemetry) history.tick(race)
       if (race.splits.length > lap) {
         prefs.records[prefs.track] = Math.min(prefs.records[prefs.track] || Infinity, race.splits.at(-1))
         save()
@@ -576,6 +667,7 @@ function loop(t) {
   }
   updateSound(prefs, race, controls)
   race.countdown = remaining
+  race.line?.update(race.me, race.time)
   draw(display.sample(accumulator * 120), prefs.cam, prefs.quality, dt)
   hud()
   if (race.finished) finish()
@@ -598,6 +690,8 @@ async function start() {
       draw = world($('view'))
     }
     race = new Race(prefs.laps, prefs.rivals, prefs.level, prefs.model)
+    history = logger()
+    applyOptions()
     display = interpolator(race)
     accumulator = 0
     remaining = 3

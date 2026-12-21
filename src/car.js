@@ -145,6 +145,64 @@ export function car(color, hero, id = 0) {
       )
     }
   }
+  // Damage masks live in vehicle space and are private to each car.
+  // Never edit the shared GLB, even when two entrants use the same car.
+  const crush = { value: new T.Vector4() },
+    dirt = { value: 0 }
+  const deformation = `
+   #include <begin_vertex>
+   float endHit=smoothstep(1.47,2.24,abs(position.z))*(position.z<0.?crush.x:crush.y);
+   float sideHit=smoothstep(.57,1.02,abs(position.x))*(position.x<0.?crush.z:crush.w);
+   float zone=(1.-smoothstep(.73,1.18,position.y));
+   float buckling=sin(position.y*38.+position.z*7.)*sin(position.x*19.+position.y*14.);
+   transformed.z-=sign(position.z)*zone*endHit*(.208+.05*buckling);
+   transformed.x-=sign(position.x)*zone*sideHit*(.084+.032*buckling);
+   transformed.y+=zone*endHit*(.035+.034*buckling);
+  `
+  for (const mat of [paint, glass, carbon, black, led, brakeLED, red, lamp, lens]) {
+    const before = mat.onBeforeCompile
+    const painted = mat === paint || mat === carbon
+    mat.customProgramCacheKey = () => (painted ? 'damaged-paint' : 'damaged-trim')
+    mat.onBeforeCompile = (shader) => {
+      before.call(mat, shader)
+      shader.uniforms.crush = crush
+      shader.uniforms.dirtLevel = dirt
+      shader.vertexShader =
+        'uniform vec4 crush; varying vec4 wearMask;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          deformation + '\nwearMask=vec4(position,zone*max(endHit,sideHit));',
+        )
+      if (!painted) return
+      shader.fragmentShader =
+        'varying vec4 wearMask; uniform float dirtLevel;\n' +
+        shader.fragmentShader
+          .replace(
+            '#include <color_fragment>',
+            `
+       #include <color_fragment>
+       vec3 bodyP=wearMask.xyz;
+       float u=bodyP.z+bodyP.x*.81;
+       float v=bodyP.y+.014*sin(u*7.)+.023*u;
+       vec2 cell=floor(vec2(u*45.,v*143.));
+       float speck=fract(sin(dot(mod(cell,133.),vec2(13.13,77.13)))*3453.11);
+       float scratch=abs(sin(v*286. + .4*sin(u*41.)));
+       float grazing=1.-smoothstep(.02,.23,scratch);
+       float scar=smoothstep(.09,.65,wearMask.w*(.41+speck*.63+grazing*1.1));
+       float soil=dirtLevel*(.3+.64*speck)*(1.-smoothstep(.16,.76,bodyP.y));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.113,.087,.063),soil);
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.041+grazing*.33),scar);
+      `,
+          )
+          .replace(
+            '#include <roughnessmap_fragment>',
+            `
+       #include <roughnessmap_fragment>
+       roughnessFactor=mix(roughnessFactor,.88,clamp(scar+soil,0.,1.));
+      `,
+          )
+    }
+  }
   const parts = fleet.get(label(id, hero))
   const wheels = []
   function add(parent, geo, mat) {
@@ -408,17 +466,22 @@ export function car(color, hero, id = 0) {
   shadow.position.y = 0.024
   group.add(shadow)
   group.update = (c, me) => {
+    const damage = c.damage
+    if (c.damageEnabled) crush.value.set(damage.nose, damage.tail, damage.left, damage.right)
+    else crush.value.set(0, 0, 0, 0)
+    dirt.value = c.grime
     led.color.setRGB(c.brake > 0.1 ? 10 : 4.77, 0.045, 0.009)
     brakeLED.color.setRGB(c.brake > 0.1 ? 10 : 1.55, 0.006, 0.003)
     const gap = Math.abs(c.s - me.s) % c.circuit
     const distance = Math.min(gap, c.circuit - gap)
-    wheels.forEach(({ pivot, rotor, x, y, z, trim }) => {
+    wheels.forEach(({ pivot, rotor, x, y, z, trim }, i) => {
       // Retain tyre silhouettes in the distance without drawing subpixel brake hardware.
       pivot.visible = hero || distance < 115
       const detailed = hero || distance < 32
       for (const part of trim) part.visible = detailed
-      pivot.rotation.y = z < 0 ? -c.delta : 0
-      rotor.rotation.x = c.wheelAngle
+      pivot.rotation.y = hero ? -c.wheels[i].angle : z < 0 ? -c.delta : 0
+      rotor.rotation.x = hero ? c.wheels[i].rotation : c.wheelAngle
+      pivot.rotation.z = hero && c.damageEnabled ? Math.sign(x) * damage.suspension * 0.057 : 0
       pivot.position.y = y + (Math.abs(c.x + x) > 6.26 && Math.abs(c.x + x) < 7.27 ? 0.049 : 0)
     })
     glowMat.opacity = c.brake > 0.1 ? 0.78 : 0.187

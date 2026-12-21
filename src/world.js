@@ -1,3 +1,4 @@
+import { guide } from './guide.js'
 import { driverView } from './driver.js'
 import { models } from './models.js'
 import { cockpit } from './interior.js'
@@ -24,6 +25,10 @@ export async function preload() {
         'leather_whitenor_gl.jpg',
         'sunset.jpg',
         'alps.png',
+        'grass_groundnor_gl.jpg',
+        'gravel_ground_01nor_gl.jpg',
+        'asphalt_trackRough.jpg',
+        'painted_concretenor_gl.jpg',
         'asphalt_trackDiffuse.jpg',
         'asphalt_tracknor_gl.jpg',
         'grass_groundDiffuse.jpg',
@@ -32,11 +37,13 @@ export async function preload() {
         'rock_face_04nor_gl.jpg',
         'asphalt_02Diffuse.jpg',
       ].map(async (file) => {
-        const t = await load.loadAsync(window.apexAssets?.[file] || 'assets/' + file)
+        const t = await load.loadAsync(
+          window.apexAssets?.[file] || 'assets/' + file + (file.startsWith('asphalt_track') ? '?v=6' : ''),
+        )
         t.colorSpace =
           file.startsWith('asphalt_track') || file.includes('nor_gl') ? T.NoColorSpace : T.SRGBColorSpace
         t.wrapS = t.wrapT = T.RepeatWrapping
-        t.anisotropy = file.startsWith('asphalt_track') || file.includes('nor_gl') ? 8 : 4
+        t.anisotropy = file.startsWith('asphalt_track') ? 16 : file.includes('nor_gl') ? 8 : 4
         assets[file.split('.')[0]] = t
       }),
     ),
@@ -55,8 +62,18 @@ function terrain(scene) {
   const basic = (color, props = {}) => new T.MeshBasicMaterial({ color, ...props, side: T.DoubleSide })
   const std = (color, props = {}) => new T.MeshStandardMaterial({ color, side: T.DoubleSide, ...props })
   const { road, capture, contacts } = pavement(assets)
-  const grass = std(0xbfc990, { map: assets.grass_groundDiffuse })
-  const gravel = std(0x958977, { map: assets.gravel_ground_01Diffuse })
+  const grass = std(0xbfc990, {
+    map: assets.grass_groundDiffuse,
+    normalMap: assets.grass_groundnor_gl,
+    normalScale: new T.Vector2(0.56, 0.56),
+    roughness: 0.98,
+  })
+  const gravel = std(0x958977, {
+    map: assets.gravel_ground_01Diffuse,
+    normalMap: assets.gravel_ground_01nor_gl,
+    normalScale: new T.Vector2(0.86, 0.86),
+    roughness: 0.92,
+  })
   const rock = std(0x9cacc1, {
     map: assets.rock_face_04Diffuse,
     normalMap: assets.rock_face_04nor_gl,
@@ -99,7 +116,12 @@ function terrain(scene) {
       )
   }
   const foliage = verge(scene, rock)
-  const turf = std(0x9dad55, { map: assets.grass_groundDiffuse, roughness: 0.96 })
+  const turf = std(0x9dad55, {
+    map: assets.grass_groundDiffuse,
+    normalMap: assets.grass_groundnor_gl,
+    normalScale: new T.Vector2(0.64, 0.64),
+    roughness: 0.96,
+  })
   turf.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <map_fragment>',
@@ -110,16 +132,20 @@ function terrain(scene) {
     `,
     )
   }
-  const white = std(0xe9e6d9),
+  const white = std(0xe9e6d9, {
+      normalMap: assets.painted_concretenor_gl,
+      normalScale: new T.Vector2(0.27, 0.27),
+    }),
     red = std(0xde1714),
     barrier = std(0xc0c1c6, { metalness: 0.64, roughness: 0.38 }),
     black = std(0x13181d)
   barrier.onBeforeCompile = (shader) => {
+    shader.uniforms.railWear = { value: assets.asphalt_02Diffuse }
     shader.vertexShader =
       'varying vec2 rail;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nrail=uv;')
     shader.fragmentShader =
-      'varying vec2 rail;\n' +
+      'uniform sampler2D railWear; varying vec2 rail;\n' +
       shader.fragmentShader.replace(
         '#include <color_fragment>',
         `
@@ -127,6 +153,9 @@ function terrain(scene) {
     float rib=abs(fract(rail.x*3.)-.5);
     float bolt=length(vec2((fract(rail.y*1.5)-.5)*1.95,rib*.22));
     float seam=fract(rail.y*.75);
+    float stripe=sin(rail.y*96.+rail.x*18.);
+    float dirt=texture2D(railWear,vec2(rail.x*.28,rail.y*.23)).r;
+    diffuseColor.rgb*=mix(vec3(.48,.39,.31),vec3(1.02),smoothstep(.06,.25,dirt))*(.97+.03*stripe);
     diffuseColor.rgb*=(.24+.64*smoothstep(0.,.26,rib))*(.21+.79*smoothstep(0.,.009,seam));
     diffuseColor.rgb*=mix(.24,1.,smoothstep(.009,.023,bolt));
    `,
@@ -165,7 +194,12 @@ function terrain(scene) {
     512,
   )
   pattern.wrapT = T.RepeatWrapping
-  const curb = std(0xffffff, { map: pattern, roughness: 0.42 })
+  const curb = std(0xffffff, {
+    map: pattern,
+    normalMap: assets.painted_concretenor_gl,
+    normalScale: new T.Vector2(0.68, 0.68),
+    roughness: 0.42,
+  })
   curb.onBeforeCompile = (shader) => {
     shader.uniforms.wear = { value: assets.asphalt_02Diffuse }
     shader.fragmentShader =
@@ -175,6 +209,8 @@ function terrain(scene) {
         `
     #include <map_fragment>
     float chips=texture2D(wear,vMapUv*vec2(.52,3.8)).r;
+    float scuff=texture2D(wear,vMapUv*vec2(2.4,.84)).g;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.054,.048,.045),.6*(1.-smoothstep(.031,.119,scuff)));
     float ridges=fract(18.*vMapUv.y);
     float edgeWear=1.-smoothstep(.0,.11,min(vMapUv.x,1.-vMapUv.x));
     diffuseColor.rgb*=clamp(chips*6.,.12,1.3)*(.72+.28*smoothstep(.01,.21,ridges));
@@ -282,10 +318,25 @@ function terrain(scene) {
     emissive: 0x101419,
   })
   tree.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'varying float canopy;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      vec3 anchor=instanceMatrix[3].xyz;
+      canopy=fract(sin(dot(mod(anchor.xz,131.),vec2(7.891,2.357)))*132.6);
+      float crown=smoothstep(.08,.92,uv.y);
+      transformed.x*=1.+.27*(canopy-.5)+.086*crown*sin(uv.y*17.+canopy*11.);
+      transformed.x+=.006*crown*sin(anchor.x+anchor.z+uv.y*4.);
+    `,
+      )
+    shader.fragmentShader = 'varying float canopy;\n' + shader.fragmentShader
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <map_fragment>',
       `
     #include <map_fragment>
+    diffuseColor.rgb*=mix(vec3(.79,.94,.87),vec3(1.41,1.16,.84),canopy);
     diffuseColor.rgb*=mix(vec3(.33,.36,.38),vec3(1.03,1.,1.14),smoothstep(.06,.68,vMapUv.y));
    `,
     )
@@ -841,6 +892,7 @@ export function world(canvas) {
   )
   smoke.frustumCulled = false
   scene.add(smoke)
+  const renderGuide = guide(scene)
   const tracks = skidMarks(scene),
     blur = renderer.extensions.has('EXT_color_buffer_float') ? speedPass(renderer) : null
   const particles = [],
@@ -919,10 +971,29 @@ export function world(canvas) {
     const height = cam === 2 ? 1.156 : cam === 1 ? 4.6 : 1.94
     const origin = f.at(me.x, height).addScaledVector(f.dir, -behind)
     const aim = frame(me.s + (cam === 2 ? 24 : 15)).at(me.x * 0.87, cam === 2 ? 0.62 : 1.04)
-    if (cam !== 2) {
+    if (cam !== 2 && cam !== 3) {
       const lane = frame(me.s - behind)
       const offset = origin.clone().sub(lane.p).dot(lane.right)
-      origin.addScaledVector(lane.right, clamp(offset - me.dx * 0.107, -8.7, 8.7) - offset)
+      const boundary = 8.7 + runoff(me.s - behind, Math.sign(offset))
+      origin.addScaledVector(lane.right, clamp(offset - me.dx * 0.107, -boundary, boundary) - offset)
+      const spin = T.MathUtils.smoothstep(1 - Math.cos(me.heading), 0.035, 0.85)
+      if (spin > 0) {
+        origin.lerp(
+          f
+            .at(me.x, height + 1.1)
+            .addScaledVector(f.dir, -behind * Math.cos(me.heading))
+            .addScaledVector(f.right, -behind * Math.sin(me.heading)),
+          spin,
+        )
+        const outside = origin.clone().sub(f.p).dot(f.right)
+        const edge = 8.7 + runoff(me.s - behind * Math.cos(me.heading), Math.sign(outside))
+        origin.y += Math.min(4, Math.max(0, Math.abs(outside) - edge) * 1.25)
+      }
+      // During a slide keep the vehicle in view. Blend directions of equal
+      // length so the distant vanishing point cannot pull it off screen.
+      const focus = f.at(me.x, 0.81)
+      const follow = Math.max(spin, T.MathUtils.smoothstep(Math.abs(me.x), 5.2, 9.3))
+      aim.sub(origin).setLength(origin.distanceTo(focus)).add(origin).lerp(focus, follow)
     }
     const shake = Math.sin(race.time * 43) * (race.impact * 0.024 + me.slip * 0.0015)
     const cockpitStep = lastCamera === cam && cam === 3 ? dt : 0
@@ -1026,6 +1097,7 @@ export function world(canvas) {
     if (smoke.instanceColor) smoke.instanceColor.needsUpdate = true
     foliage(me.s, race.time, q)
     tracks(race)
+    renderGuide(race, cam)
     contacts(race.cars)
     if (cam === 3) cars[0].visible = false
     interior(renderer, race, cars[0], driver, q, dt)

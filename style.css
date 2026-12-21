@@ -495,13 +495,6 @@ progress {
   #touch {
     display: flex;
   }
-  #map,
-  #instruments {
-    bottom: calc(6% + clamp(55px, 10vh, 90px));
-  }
-  #hint {
-    bottom: 36%;
-  }
 }
 @media (max-aspect-ratio: 3/2) {
   #menu {
@@ -1075,4 +1068,298 @@ h1 span {
 }
 .inside #corner {
   width: clamp(92px, 12vw, 220px);
+}
+
+dialog:has(#settingsGrid) {
+  width: min(730px, 95vw);
+}
+#settingsGrid,
+.viewSettings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+}
+#settingsGrid section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#settingsGrid .row {
+  margin-top: auto;
+}
+.settingLabel {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #acb3bc;
+  font-weight: 800;
+}
+.toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  gap: 12px;
+  padding-top: 11px;
+  border-top: 1px solid #ffffff1f;
+  font-size: 14px;
+  font-weight: 800;
+}
+.toggle span span {
+  display: block;
+  color: #aab1ba;
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+.toggle kbd {
+  font: 800 10px Inter;
+  color: #d9dce0;
+  border: 1px solid #ffffff38;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-left: 4px;
+}
+.toggle input {
+  appearance: none;
+  flex: none;
+  cursor: pointer;
+  width: 38px;
+  height: 22px;
+  border-radius: 14px;
+  background: #515863;
+  position: relative;
+  margin: 0;
+  transition: background 0.15s;
+}
+.toggle input:before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.15s;
+}
+.toggle input:checked {
+  background: var(--red);
+}
+.toggle input:checked:before {
+  transform: translateX(16px);
+}
+.toggle input:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+#done {
+  margin-top: 5px;
+}
+.viewSettings .row select {
+  flex: 1;
+  max-width: 70%;
+}
+#race {
+  --inset-width: clamp(182px, min(20vw, 30vh), 310px);
+}
+.inset {
+  display: block;
+  width: var(--inset-width);
+  padding: min(1vw, 12px);
+  height: auto;
+  background: linear-gradient(120deg, rgba(6, 11, 18, 0.91), rgba(7, 12, 17, 0.75));
+  border: 1px solid #ffffff29;
+  border-radius: 7px;
+  box-shadow: 0 6px 24px #0002;
+  pointer-events: none;
+}
+.inset[hidden] {
+  display: none;
+}
+#telemetryView,
+#health {
+  position: absolute;
+  pointer-events: none;
+}
+#telemetryView {
+  left: 3%;
+  bottom: max(24%, calc(clamp(130px, 17vw, 310px) * 0.706 + 6vh));
+}
+#health {
+  right: 3%;
+  bottom: 18%;
+  display: grid;
+  gap: 6px;
+}
+.inside #health {
+  bottom: 4%;
+}
+.inside #telemetryView {
+  bottom: max(21%, calc(clamp(92px, 12vw, 220px) * 0.706 + 6vh));
+}
+@media (max-width: 670px) {
+  #panel:has(#settingsGrid) {
+    padding: 18px;
+  }
+  #settingsGrid,
+  .viewSettings {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  #settingsGrid section {
+    gap: 9px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #race {
+    --inset-width: clamp(126px, 44vw, 238px);
+  }
+  #health,
+  .inside #health {
+    bottom: 19%;
+  }
+  #telemetryView,
+  .inside #telemetryView {
+    bottom: 22%;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #race {
+    --inset-width: min(24vw, 40vh);
+  }
+  #telemetryView,
+  .inside #telemetryView {
+    bottom: 29%;
+    left: 2%;
+  }
+  #health,
+  .inside #health {
+    bottom: 20%;
+    right: 2%;
+    gap: 3px;
+  }
+  .inset {
+    padding: 5px;
+  }
+}
+#shifters {
+  display: none;
+}
+@media (pointer: coarse) {
+  .manual #shifters {
+    display: flex;
+    position: absolute;
+    bottom: 4%;
+    left: 3%;
+    right: 3%;
+    justify-content: center;
+    gap: 4px;
+    pointer-events: none;
+  }
+  #shifters button {
+    border: 1px solid #fff4;
+    pointer-events: auto;
+    background: #0d101599;
+    border-radius: 8px;
+    font-size: 26px;
+    height: var(--pedal);
+    width: min(9vw, 66px);
+    touch-action: none;
+  }
+}
+@media (max-height: 700px) {
+  #panel:has(#settingsGrid) {
+    padding: 17px 20px;
+    gap: 10px;
+  }
+  #settingsGrid section {
+    gap: 8px;
+  }
+  .toggle {
+    padding-top: 8px;
+  }
+}
+/* Stack the live panels above the map, speed and touch controls. */
+@media (pointer: coarse) {
+  #race {
+    --pedal: clamp(55px, 10vh, 90px);
+    --row: calc(6vh + var(--pedal));
+    --meter: 105px;
+    --map-height: calc(clamp(130px, 17vw, 310px) * 0.706);
+  }
+  #race.inside {
+    --meter: 0px;
+    --map-height: calc(clamp(92px, 12vw, 220px) * 0.706);
+  }
+  #map,
+  #instruments {
+    bottom: var(--row);
+  }
+  #telemetryView,
+  .inside #telemetryView {
+    bottom: calc(var(--row) + var(--map-height) + 6px);
+  }
+  #health,
+  .inside #health {
+    bottom: calc(var(--row) + var(--meter) + 6px);
+  }
+  #race #hint {
+    bottom: auto;
+    top: 24%;
+    font-size: clamp(9px, 1.3vw, 13px);
+    width: 46%;
+    left: 27%;
+  }
+}
+@media (pointer: coarse) and (max-width: 650px), (pointer: coarse) and (max-height: 650px) {
+  #race {
+    --meter: 56px;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 650px) {
+  #race,
+  #race.inside {
+    --pedal: 48px;
+    --map-height: min(67px, 16vh);
+    --inset-width: min(24vw, 36vh);
+  }
+  #map,
+  .inside #map {
+    width: calc(var(--map-height) * 1.4167);
+  }
+}
+@media (pointer: coarse) and (max-width: 510px) and (orientation: portrait) {
+  #race {
+    --inset-width: 43vw;
+  }
+  #race #hint {
+    top: 18%;
+    left: 8%;
+    width: 84%;
+  }
+  #touch {
+    gap: 5px;
+  }
+  .manual #touch button {
+    width: 16vw;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 350px) {
+  #race,
+  #race.inside {
+    --inset-width: 32vh;
+  }
+  #race:not(.inside):has(#statusView:not([hidden])) #instruments {
+    transform: skewX(-9deg) scale(0.8);
+    transform-origin: bottom right;
+  }
+  #race:has(#statusView:not([hidden])) {
+    --meter: 45px;
+  }
+  #race.inside:has(#statusView:not([hidden])) {
+    --meter: 0px;
+  }
 }

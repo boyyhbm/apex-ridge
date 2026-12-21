@@ -9,11 +9,14 @@ const motion = ['s', 'x', 'v', 'heading', 'heave', 'pitch', 'roll', 'delta', 'om
 export function interpolator(sim) {
   const old = sim.cars.map((c) => ({ ...c }))
   const view = Object.create(sim)
+  const oldRims = sim.me.wheels.map((w) => ({ ...w }))
+  const rims = oldRims.map((w) => ({ ...w }))
   view.cars = sim.cars.map((c) => ({ ...c }))
   view.me = view.cars[0]
   return {
     save() {
       sim.cars.forEach((c, i) => Object.assign(old[i], c))
+      sim.me.wheels.forEach((wheel, i) => Object.assign(oldRims[i], wheel))
     },
     sample(fraction) {
       sim.cars.forEach((c, i) => {
@@ -21,6 +24,12 @@ export function interpolator(sim) {
         for (const field of motion) dst[field] = blend(old[i][field], c[field], fraction)
         dst.wheelAngle = old[i].wheelAngle + angle(c.wheelAngle - old[i].wheelAngle) * fraction
       })
+      sim.me.wheels.forEach((w, i) => {
+        const dst = Object.assign(rims[i], w)
+        dst.angle = blend(oldRims[i].angle, w.angle, fraction)
+        dst.rotation = oldRims[i].rotation + angle(w.rotation - oldRims[i].rotation) * fraction
+      })
+      view.me.wheels = rims
       return view
     },
   }
@@ -35,7 +44,10 @@ export function driverView() {
       here = frame(c.s),
       ahead = frame(c.s + 6 + Math.min(25, c.v * 0.56))
     const chassis = here.yaw - c.heading
-    const glance = clamp(angle(ahead.yaw - chassis) * 0.25, -0.162, 0.162) * clamp(c.v * 0.1, 0, 1)
+    const glance =
+      clamp(angle(ahead.yaw - chassis) * 0.25, -0.162, 0.162) *
+      clamp(c.v * 0.1, 0, 1) *
+      clamp(Math.cos(c.heading) * 1.5, 0, 1)
     const grade = Math.asin(here.dir.y)
     const target = {
       yaw: chassis + glance - clamp(c.omega * 0.041, -0.052, 0.052),

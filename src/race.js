@@ -1,6 +1,8 @@
-import { layouts } from './layouts.js'
+import { createLine } from './line.js'
 import { models } from './models.js'
-import { chassis, dynamics, suspension } from './dynamics.js'
+import { layouts } from './layouts.js'
+import { barrier, contact } from './contacts.js'
+import { chassis, dynamics, suspension, along } from './dynamics.js'
 import { CatmullRomCurve3, Vector3 } from 'three'
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi))
 export const wrap = (n, len) => ((n % len) + len) % len
@@ -249,6 +251,7 @@ export function limit(s, grip = 11.6) {
 }
 export class Race {
   constructor(laps, rivals, level, model = 0) {
+    this.ideal = createLine()
     this.model = model
     this.laps = laps
     this.level = level
@@ -258,6 +261,7 @@ export class Race {
         i,
         s: -(rivals - row) * 7 - 5,
         x: row % 2 ? -2 : 2,
+        grid: row % 2 ? -2 : 2,
         v: 0,
         dx: 0,
         slip: 0,
@@ -270,6 +274,13 @@ export class Race {
       }
     })
     this.me = this.cars[0]
+    // Grid boxes face along the straight, which can differ slightly from
+    // the interpolated centreline tangent at the timing seam.
+    if (activeTrack.id !== 'alpine') {
+      const here = frame(this.me.s),
+        to = frame(125).p.sub(here.p)
+      this.me.heading = here.yaw - Math.atan2(-to.x, -to.z)
+    }
     this.time = 0
     this.lapStart = 0
     this.splits = []
@@ -280,42 +291,83 @@ export class Race {
   }
   reset() {
     const m = this.me
-    m.v = m.dx = m.steer = m.slip = 0
+    m.v = m.bodySpeed = m.brake = m.dx = m.steer = m.slip = 0
     m.x = 0
-    Object.assign(m, chassis())
+    const { wheels, damage, fuel, grime, coolant, distance, damageEnabled } = m
+    Object.assign(m, chassis(), { wheels, damage, fuel, grime, coolant, distance, damageEnabled })
+    for (const w of wheels) {
+      w.angle = w.rotation = w.slip = w.slipRatio = w.rimSpeed = w.spin = w.fx = w.fy = w.utilization = 0
+    }
+    this.impact = 0
+  }
+  traffic(c, dt, bend) {
+    const skill = [0.81, 0.897, 0.978][this.level] - 0.009 * (c.i - 1)
+    const damage = c.damageEnabled ? c.damage : null
+    const engine = 1 - 0.68 * (damage?.engine || 0)
+    const stability = 1 - 0.17 * (damage?.suspension || 0)
+    let target = limit(c.s, 11.35) * skill * stability
+    // Keep the grid order on launch, then move toward the racing line when
+    // the adjacent lane is clear. Leave space for cars alongside and lapped cars.
+    const blend = clamp((this.time - 3) / 4, 0, 1)
+    let lane = c.grid * (1 - blend) + this.ideal.offset(c.s + 6) * blend * 0.8
+    for (const o of this.cars) {
+      if (o === c) continue
+      const gap = wrap(o.s - c.s + length * 0.5, length) - length * 0.5
+      if (gap < -7 || gap > 42) continue
+      const lateral = c.x - o.x
+      if (gap < 15 && Math.abs(o.x - lane) < 2.65) {
+        const direction = Math.abs(lateral) > 0.42 ? Math.sign(lateral) : o.x > 0 ? -1 : 1
+        const pass = o.x + direction * 2.83
+        if (Math.abs(pass) < 4.95) lane = pass
+        else if (gap > 6) lane = o.x - direction * 2.83
+        else lane = c.x
+      }
+      if (gap > 0 && Math.abs(lateral) < 2.25) {
+        const free = Math.max(0, gap - 5.8)
+        target = Math.min(target, Math.sqrt(Math.max(0, along(o)) ** 2 + free * 15))
+      }
+    }
+    const spec = models[c.model]
+    const acceleration =
+      Math.min(10.3, (253 * spec.power) / Math.max(1, c.v)) - (spec.drag * c.v * c.v) / spec.mass
+    const request = clamp(
+      (target - c.v) * 3,
+      -12,
+      Math.max(0, acceleration) * engine * (0.915 + 0.05 * this.level),
+    )
+    c.brake = clamp(-request / 12, 0, 1)
+    c.v = Math.max(0, c.v + request * dt)
+    const lateral = clamp((lane - c.x) * 1.32, -3.9, 3.9) * Math.min(1, c.v * 0.2)
+    c.dx += clamp(lateral - c.dx, -6.8 * dt, 6.8 * dt)
+    c.dx = clamp(c.dx, -c.v * 0.5, c.v * 0.5)
+    c.backward = false
+    c.omega += (bend * c.v - c.omega) * -Math.expm1(-dt * 7)
   }
   step(dt, controls) {
     if (this.finished) return
+    const damage = controls.damage !== false
     this.time += dt
     this.impact = Math.max(0, this.impact - dt * 3)
     for (const c of this.cars) {
       const bend = curvature(c.s),
         old = c.s
+      c.damageEnabled = damage
       if (c.i) {
-        const target = limit(c.s, 11.35) * ([0.68, 0.8, 0.92][this.level] - 0.017 * (c.i - 1))
-        c.brake = clamp((c.v - target) * 0.8, 0, 1)
-        c.v +=
-          dt * clamp((target - c.v) * 2, -12, ([7.4, 8.5, 9.3][this.level] - 0.15 * c.i) * (1 - c.v / 90))
-        let lane = (c.i % 2 ? -2.25 : 2.25) + Math.sin(c.s * 0.019 + c.i) * 0.65
-        for (const o of this.cars)
-          if (o !== c && o.s > c.s && o.s - c.s < 18 && Math.abs(o.x - lane) < 2) lane = o.x > 0 ? -2 : 2
-        c.dx = clamp((lane - c.x) * 1.6, -3.6, 3.6) * Math.min(1, c.v * 0.2)
+        this.traffic(c, dt, bend)
       } else {
         dynamics(c, dt, controls, bend, frame(c.s).dir.y)
       }
       suspension(c, dt, bend)
       c.x += dt * c.dx
-      const wall = 8.45 + (Math.abs(c.x) > 8.45 ? runoff(c.s, Math.sign(c.x)) : 0)
-      if (Math.abs(c.x) > wall) {
-        c.x = Math.sign(c.x) * (wall - 0.02)
-        if (!c.i && Math.abs(c.dx) > 1) this.impact = 1
-        c.v *= 1 - Math.min(0.38, Math.abs(c.dx) * 0.06)
-        c.dx *= -0.28
-        c.heading *= 0.16
-        c.omega *= 0.22
+      if (Math.abs(c.x) > 6.7) {
+        const side = Math.sign(c.x)
+        const extra = runoff(c.s, side)
+        const slope = runoff(c.s + 0.5, side) - runoff(c.s - 0.5, side)
+        const delta = barrier(c, 9.42 + extra, slope, damage)
+        if (!c.i) this.impact = Math.max(this.impact, clamp(delta / 8, 0, 1))
       }
-      c.s += (dt * Math.sqrt(Math.max(0, c.v * c.v - c.dx * c.dx))) / clamp(1 - c.x * bend, 0.78, 1.22)
-      if (c.s >= length * c.lap) {
+      c.s += (dt * along(c)) / clamp(1 - c.x * bend, 0.45, 1.75)
+      if (c.s >= length * c.lap && c.s > old) {
         if (!c.i) {
           const split = this.time - (dt * (c.s - length * c.lap)) / (c.s - old)
           this.splits.push(split - this.lapStart)
@@ -330,34 +382,8 @@ export class Race {
         if (a.i >= b.i) continue
         const dz = wrap(b.s - a.s + length / 2, length) - length / 2,
           dx = b.x - a.x
-        if (Math.abs(dz) >= 4.5 || Math.abs(dx) >= 2.05) continue
-        if (Math.abs(dz) > 3.45 && Math.abs(dx) < 1.9) {
-          const back = dz > 0 ? a : b,
-            front = dz > 0 ? b : a
-          if (!a.i && back.v - front.v > 1) this.impact = 0.85
-          // Low restitution, with spec-dependent impulse response even when lapping.
-          const massBack = models[back.model].mass,
-            massFront = models[front.model].mass
-          const impulse = (1.11 * Math.max(0, back.v - front.v)) / (massBack + massFront)
-          back.v -= impulse * massFront
-          front.v += impulse * massBack
-          back.omega += clamp(impulse * massFront * dx * 0.027, -0.4, 0.4)
-          front.omega -= clamp(impulse * massBack * dx * 0.027, -0.4, 0.4)
-          back.s -= 4.5 - Math.abs(dz)
-        } else {
-          const push = (2.05 - Math.abs(dx)) * (dx < 0 ? -1 : 1) * 0.5
-          a.x -= push
-          b.x += push
-          const normal = dx < 0 ? -1 : 1
-          const ma = models[a.model].mass,
-            mb = models[b.model].mass
-          const impulse = (normal * 1.16 * Math.max(0, normal * (a.dx - b.dx))) / (ma + mb)
-          a.dx -= impulse * mb
-          b.dx += impulse * ma
-          a.omega += impulse * mb * dz * 0.028
-          b.omega -= impulse * ma * dz * 0.028
-          if (!a.i && Math.abs(push) > 0.025) this.impact = 0.5
-        }
+        const delta = contact(a, b, dz, dx, damage)
+        if (!a.i) this.impact = Math.max(this.impact, clamp(delta / 8, 0, 1))
       }
   }
 }

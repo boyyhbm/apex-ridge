@@ -38,3 +38,11 @@ Circuit names are used for identification. No official endorsement is implied.
 
 Distant landscape texture derived from Autumn Hill View, Poly Haven (CC0)
 https://polyhaven.com/a/autumn_hill_view
+
+Circuit surfaces and detail textures from Poly Haven (CC0)
+https://polyhaven.com/a/asphalt_track
+https://polyhaven.com/a/asphalt_02
+https://polyhaven.com/a/grass_ground
+https://polyhaven.com/a/gravel_ground_01
+https://polyhaven.com/a/painted_concrete
+https://polyhaven.com/a/rock_face_04
