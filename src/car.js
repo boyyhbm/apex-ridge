@@ -1,7 +1,10 @@
+import { finishSurface } from './surface.js'
 import { panels } from './panels.js'
 import { lamps } from './lamps.js'
 import { tub } from './tub.js'
-import { runningGear } from './wheels.js'
+import { models } from './models.js'
+import { tyreStiffness } from './ride.js'
+import { flexibleTyre, runningGear } from './wheels.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -59,6 +62,39 @@ export function haze(x, y = 1) {
 const fleet = new Map()
 const label = (id, full) => ['ar-91', 'ar-28', 'ar-46'][id] + (full ? '' : '-lod') + '.glb'
 export const cockpitParts = () => fleet.get('cockpit.glb')
+export function decodePart(m, file) {
+  const g = m.geometry
+  // Decode the glTF quantization transform once, sharing geometry across all entrants.
+  const decoded = new T.BufferGeometry()
+  for (const k of ['position', 'normal']) {
+    const a = g.getAttribute(k)
+    const values = new Float32Array(a.count * 3)
+    for (let i = 0; i < a.count; i++) {
+      values[i * 3] = a.getX(i)
+      values[i * 3 + 1] = a.getY(i)
+      values[i * 3 + 2] = a.getZ(i)
+    }
+    decoded.setAttribute(k, new T.BufferAttribute(values, 3))
+  }
+  // High-detail meshes store cosine-weighted visibility from an offline
+  // hemisphere ray cast. Keep the low-resolution fallback neutral.
+  const visibility = g.attributes.color
+  if (visibility) {
+    const rgb = new Uint8Array(visibility.count * 3)
+    const strength = file === 'cockpit.glb' ? 0.88 : 0.73
+    for (let i = 0; i < visibility.count; i++) {
+      const light = Math.round(255 * (1 - strength * (1 - visibility.getX(i))))
+      rgb.fill(light, 3 * i, 3 * i + 3)
+    }
+    decoded.setAttribute('color', new T.BufferAttribute(rgb, 3, true))
+  }
+  if (g.attributes.uv) decoded.setAttribute('uv', g.attributes.uv)
+  decoded.setIndex(g.index)
+  decoded.applyMatrix4(m.matrixWorld)
+  if (visibility && file.startsWith('ar-') && ['paint', 'glass', 'red', 'lens'].includes(m.name))
+    finishSurface(decoded)
+  return decoded
+}
 export async function vehicleAssets() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   await Promise.all(
@@ -68,35 +104,7 @@ export async function vehicleAssets() {
       const parts = new Map()
       scene.traverse((m) => {
         if (!m.isMesh) return
-        const g = m.geometry
-        // Decode the glTF quantization transform once, sharing geometry across all entrants.
-        const decoded = new T.BufferGeometry()
-        for (const k of ['position', 'normal']) {
-          const a = g.getAttribute(k)
-          const values = new Float32Array(a.count * 3)
-          for (let i = 0; i < a.count; i++) {
-            values[i * 3] = a.getX(i)
-            values[i * 3 + 1] = a.getY(i)
-            values[i * 3 + 2] = a.getZ(i)
-          }
-          decoded.setAttribute(k, new T.BufferAttribute(values, 3))
-        }
-        // High-detail meshes store cosine-weighted visibility from an offline
-        // hemisphere ray cast. Keep the low-resolution fallback neutral.
-        const visibility = g.attributes.color
-        if (visibility) {
-          const rgb = new Uint8Array(visibility.count * 3)
-          const strength = file === 'cockpit.glb' ? 0.88 : 0.73
-          for (let i = 0; i < visibility.count; i++) {
-            const light = Math.round(255 * (1 - strength * (1 - visibility.getX(i))))
-            rgb.fill(light, 3 * i, 3 * i + 3)
-          }
-          decoded.setAttribute('color', new T.BufferAttribute(rgb, 3, true))
-        }
-        if (g.attributes.uv) decoded.setAttribute('uv', g.attributes.uv)
-        decoded.setIndex(g.index)
-        decoded.applyMatrix4(m.matrixWorld)
-        parts.set(m.name, decoded)
+        parts.set(m.name, decodePart(m, file))
       })
       fleet.set(file, parts)
     }),
@@ -122,13 +130,13 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
   const paint = new T.MeshPhysicalMaterial({
     color,
     metalness: [0.36, 0.41, 0.368][id],
-    roughness: 0.287,
+    roughness: 0.247,
     clearcoat: 1,
-    clearcoatRoughness: 0.093,
+    clearcoatRoughness: 0.083,
     side: T.DoubleSide,
   })
   paint.color.multiplyScalar([0.865, 0.9, 0.918][id])
-  paint.envMapIntensity = 0.715
+  paint.envMapIntensity = 0.58
   const glass = standard(0x12171a, 0.09, 0.125),
     carbon = standard(0x202126, 0.53, 0.264),
     black = standard(0x090b0e, 0.17, 0.46),
@@ -139,8 +147,8 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
   const cabin = tub(id, body)
   const braking = { value: 0 }
   const brakeLED = new T.MeshBasicMaterial({ color: new T.Color(1.55, 0.006, 0.003) })
-  const red = standard(0x5c0104, 0.36, 0.19)
-  red.emissive.setHex(0x520000)
+  const red = standard(0x490105, 0.46, 0.149)
+  red.emissive.setHex(0x290000)
   const lens = standard(0x12171b, 0.16, 0.127)
   const mats = {
     paint,
@@ -295,17 +303,15 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     const { x, y, z } = pivot.position
     group.add(pivot)
     pivot.add(rotor)
-    const { wheel, brake, far } = runningGear(
-      id,
-      z > 0,
-      Math.sign(x),
-      y,
-      [0.307, 0.319, 0.286][id] + (z > 0 ? 0.019 : 0),
-    )
+    const width = [0.307, 0.319, 0.286][id] + (z > 0 ? 0.019 : 0)
+    const { wheel, brake, far } = runningGear(id, z > 0, Math.sign(x), y, width)
+    const spec = models[id]
+    const resting = (spec.mass * 9.81 * (z > 0 ? 1 - spec.frontLoad : spec.frontLoad)) / 2
+    const flex = hero ? flexibleTyre(wheel, Math.sign(x), y, width, resting / tyreStiffness) : null
     pivot.add(brake)
     rotor.add(wheel, far)
     pivot.position.x += Math.sign(x) * [0.033, 0, 0.005][id]
-    wheels.push({ pivot, rotor, far, x, y, z, wheel, brake })
+    wheels.push({ pivot, rotor, far, x, y, z, wheel, brake, flex })
   }
   // Thin optical guides and trim are separate from the body so the stop lights can bloom on braking.
   const partsByMaterial = new Map()
@@ -527,6 +533,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
   let near = false
   group.update = (c, me, lift = 0, q = 0) => {
     shadow.position.y = 0.024 - lift
+    shadow.material.opacity = 0.97 - 2.8 * lift
     for (const jack of jacks) {
       jack.visible = lift > 0.001
       jack.scale.y = 0.21 + lift
@@ -548,7 +555,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     }
     cabin(c, distance)
     tag.visible = hero || distance < 48
-    wheels.forEach(({ pivot, rotor, x, y, z, far, wheel, brake }, i) => {
+    wheels.forEach(({ pivot, rotor, x, y, z, far, wheel, brake, flex }, i) => {
       // Retain tyre silhouettes in the distance without drawing subpixel brake hardware.
       const detailed = hero || distance < (q === 2 ? 28 : 17) + (wheel.visible ? 3 : 0)
       wheel.visible = brake.visible = detailed
@@ -556,8 +563,11 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
       pivot.rotation.y = hero ? -c.wheels[i].angle : z < 0 ? -c.delta : 0
       rotor.rotation.x = hero ? c.wheels[i].rotation : c.wheelAngle
       pivot.rotation.z = hero && c.damageEnabled ? Math.sign(x) * damage.suspension * 0.057 : 0
+      if (flex) flex(rotor.rotation.x, c.wheels[i].hub, c.wheels[i].road, lift)
+      // The chassis origin in world.js is 8 mm above the spline.
       pivot.position.y =
-        y +
+        y -
+        0.008 +
         (hero
           ? c.wheels[i].hub
           : c.apron && c.x + x > 0
@@ -572,6 +582,9 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     body.position.y = c.heave - [0.034, 0.009, 0.012][id]
   }
   if (hero) {
+    // Cast the same damaged silhouette that is visible in the colour pass.
+    group.sunDepth = new T.MeshDepthMaterial({ side: T.DoubleSide, colorWrite: false })
+    group.sunDepth.onBeforeCompile = plate.onBeforeCompile
     // Reuse the actual front sheet metal, scuttle and vents from this car.
     // The cockpit pass must exclude the exterior glass and roof. Share the
     // vertex buffers, paint, crush uniforms and reflection probe.
@@ -619,7 +632,12 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
       nose.quaternion.copy(body.quaternion)
     }
   }
+  // Mirror the right hub positions into the road's lateral/forward axes.
+  // Body meshes point down local -Z.
+  const front = wheels[1].pivot.position,
+    rear = wheels[3].pivot.position
+  group.footprint = new T.Vector4(Math.abs(front.x), -front.z, Math.abs(rear.x), -rear.z)
   group.wheelFaces = wheels.map((o) => o.wheel)
-  group.coat = [paint, glass, carbon]
+  group.coat = [paint, glass, carbon, lens, red]
   return group
 }

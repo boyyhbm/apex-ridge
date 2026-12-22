@@ -53,3 +53,7 @@ Further in-game adaptations of the three vehicles include transparent glazing,
 a visible racing cabin and driver, panel seams, redesigned light clusters,
 bumper trim and a front splitter. The tyres, rims, brake rotors and calipers
 are generated in-game, using the original meshes to locate the axles.
+
+At load time the high-detail paint, glazing, headlight and taillight meshes
+receive curvature-based edge refinement and corrected normals. The player
+tyres deform at the road surface with the simulated suspension.

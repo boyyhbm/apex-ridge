@@ -96,12 +96,15 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
 // capture to keep the nearest rival from reflecting its own silhouette.
 export function reflections(renderer, scene, cars) {
   const target = new T.WebGLCubeRenderTarget(256, {
+    // Keep the sun and bright panels above 1.0 until the final film pass.
+    type: renderer.extensions.has('EXT_color_buffer_float') ? T.HalfFloatType : T.UnsignedByteType,
     generateMipmaps: true,
     minFilter: T.LinearMipmapLinearFilter,
   })
   const probe = new T.CubeCamera(0.23, 68, target)
   const enabled = { value: 0 }
   const centre = { value: probe.position }
+  const trackUp = { value: new T.Vector3(0, 1, 0) }
   const configured = new WeakSet()
   function configure(hero) {
     if (configured.has(hero)) return
@@ -115,6 +118,7 @@ export function reflections(renderer, scene, cars) {
         shader.uniforms.nearby = { value: target.texture }
         shader.uniforms.probeOn = enabled
         shader.uniforms.probeCentre = centre
+        shader.uniforms.trackUp = trackUp
         shader.vertexShader =
           'varying vec3 panelPosition;\n' +
           shader.vertexShader.replace(
@@ -122,7 +126,7 @@ export function reflections(renderer, scene, cars) {
             '#include <begin_vertex>\n panelPosition=position;',
           )
         shader.fragmentShader =
-          'varying vec3 panelPosition; uniform samplerCube nearby; uniform float probeOn; uniform vec3 probeCentre;\n' +
+          'varying vec3 panelPosition; uniform samplerCube nearby; uniform float probeOn; uniform vec3 probeCentre,trackUp;\n' +
           shader.fragmentShader.replace(
             '#include <opaque_fragment>',
             `
@@ -148,32 +152,60 @@ export function reflections(renderer, scene, cars) {
         : ''
     }
     vec3 rc=inverseTransformDirection(reflect(-viewer,normal),viewMatrix);
-    // A finite reflection volume shifts the reflected barrier and treeline
-    // over the bonnet as the eye moves, including in the orbit camera.
-    vec3 deltaWorld=-inverseTransformDirection(viewer,viewMatrix)*length(vViewPosition)+cameraPosition-probeCentre;
-    float reach=clamp(12.-abs(rc.y)*5.,6.,12.);
-    vec3 reflectedDir=normalize(rc*reach+deltaWorld*(1.-smoothstep(4.,12.,length(deltaWorld))));
-    vec3 coat=textureLod(nearby,reflectedDir,${[0.49, 0.17, 1.48][i]}).rgb;
+    // Intersect the reflected ray with the track plane in world space.
+    // The local horizon then follows the road grade, even over a crest.
+    vec3 dp=cameraPosition-probeCentre-inverseTransformDirection(viewer,viewMatrix)*length(vViewPosition);
+    float local=1.-smoothstep(3.,9.,length(dp));
+    float down=-dot(rc,trackUp);
+    float plane=max(.025,1.02+dot(dp,trackUp));
+    float ground=local*smoothstep(.04,.22,down);
+    float reach=mix(13.,clamp(plane/max(down,.012),.04,13.),ground);
+    vec3 reflectedDir=normalize(rc*reach+dp*local);
+    // Filter subpixel changes in a curved reflection, especially wheel arches.
+    float variance=max(length(dFdx(reflectedDir)),length(dFdy(reflectedDir)));
+    float lod=clamp(log2(1.+variance*64.),0.,4.);
+    vec3 coat=textureLod(nearby,reflectedDir,${[0.17, 0.07, 1.29, 0.21, 0.36][i]}+.66*lod).rgb;
     float facing=clamp(dot(viewer,normal),0.,1.);
-    float fresnel=pow(1.-facing,3.);
+    float fresnel=pow(1.-facing,4.5);
     #ifdef USE_COLOR
-      coat *= .32 + .68*vColor.rgb;
+      coat *= .18 + .82*vColor.rgb;
     #endif
-    outgoingLight*=mix(.69,1.,smoothstep(.087,.64,panelPosition.y));
-    outgoingLight=mix(outgoingLight,coat*vec3(.926,.94,.952),probeOn*(${[0.169, 0.18, 0.041][i]}+fresnel*${[0.447, 0.49, 0.278][i]}));
+    float rise=smoothstep(.08,.76,panelPosition.y);
+    // The clear coat reflects a neutral image, the underlying metallic
+    // layer scatters a broader reflection tinted by the paint pigment.
+    ${
+      i === 0
+        ? `
+     vec3 under=textureLod(nearby,reflectedDir,3.55+.47*lod).rgb;
+     float strength=(1.-.91*gap)*(1.-.9*clamp(soil+scar,0.,1.));
+     vec3 base=outgoingLight*mix(.48,1.,rise);
+     base=mix(base,base*.805+.275*under*diffuseColor.rgb,probeOn*strength);
+     outgoingLight=mix(base,coat,probeOn*(.115+.687*fresnel)*strength);
+    `
+        : i === 1
+          ? `
+     // Two interfaces in laminated glass. Filter direct glare with the tint.
+     float panes=(.146+.72*fresnel)*(1.-.55*dirtLevel);
+     outgoingLight=mix(outgoingLight*.86,coat*vec3(.86,.95,1.),probeOn*panes);
+    `
+          : i === 2
+            ? `
+     outgoingLight=mix(outgoingLight*mix(.51,1.,rise),coat,probeOn*(.036+.29*fresnel));
+    `
+            : `
+     // A second reflection over the projector and brake optics.
+     outgoingLight+=probeOn*coat*(.071+.39*fresnel);
+    `
+    }
     #include <opaque_fragment>
    `,
           )
       }
     })
   }
-  // A matte underside closes the probe where the reflective track itself is excluded.
-  const floor = new T.Mesh(new T.CircleGeometry(80, 24), new T.MeshBasicMaterial({ color: 0x28272a }))
-  floor.layers.set(2)
-  floor.rotation.x = -Math.PI * 0.5
-  floor.visible = false
-  scene.add(floor)
-  probe.layers.enable(2)
+  // The planar mirror is disabled by pavement.contacts before this pass,
+  // so asphalt, curbs, gravel and grass may safely enter the car probe.
+  probe.layers.enable(1)
   let face = -1,
     skip = false
   const capture = (q) => {
@@ -181,6 +213,11 @@ export function reflections(renderer, scene, cars) {
     if (q < 1 || !cars.some((car) => car.visible)) {
       face = -1
       return
+    }
+    if (target.width !== (q === 2 ? 384 : 256)) {
+      const resolution = q === 2 ? 384 : 256
+      target.setSize(resolution, resolution)
+      face = -1
     }
     enabled.value = 1
     skip = !skip
@@ -192,9 +229,8 @@ export function reflections(renderer, scene, cars) {
       car.visible = false
     }
     probe.position.copy(hero.position)
-    probe.position.y += 1.02
-    floor.position.copy(hero.position)
-    floor.visible = true
+    trackUp.value.set(0, 1, 0).applyQuaternion(hero.quaternion)
+    probe.position.addScaledVector(trackUp.value, 1.02)
 
     renderer.shadowMap.autoUpdate = false
     if (face < 0) {
@@ -207,7 +243,6 @@ export function reflections(renderer, scene, cars) {
       renderer.setRenderTarget(null)
       face = (face + 1) % 6
     }
-    floor.visible = false
     cars.forEach((car, i) => {
       car.visible = visible[i]
     })

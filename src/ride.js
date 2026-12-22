@@ -1,6 +1,7 @@
 // In metres, relative to the statically loaded car. Positive hub travel points
 // upward. A raised right side produces positive roll.
 const limit = (x, bound) => Math.max(-bound, Math.min(bound, x))
+export const tyreStiffness = 262000
 export const kerbProfile = [
   [6.28, 0.018],
   [6.48, 0.065],
@@ -110,7 +111,7 @@ export function ride(c, spec, mass, dt, grade, verticalCurve, co, si, frontAero,
         bumpStop +
         bar * (w.compression - c.wheels[i ^ 1].compression)
       // No tensile tyre force. An unloaded tyre can lose contact.
-      const tyre = Math.max(0, resting + 262000 * (w.road - w.hub) - 360 * w.hubV)
+      const tyre = Math.max(0, resting + tyreStiffness * (w.road - w.hub) - 360 * w.hubV)
       w.force = spring
       w.load += tyre / count
       w.hubV += h * ((tyre - resting - spring) / unsprung - lift)

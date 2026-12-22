@@ -286,3 +286,49 @@ export function runningGear(id, rear, side, radius, width) {
   if (side > 0 !== rear) brake.rotateZ(pi)
   return { wheel, brake, far }
 }
+
+// The hub position in ride.js is measured from the statically loaded car.
+// Expand the unloaded tread once, then compress it against the road in wheel
+// space. Change only this instance's tyre, never the rotating rim or the cache.
+export function flexibleTyre(wheel, side, radius, width, sag) {
+  const tyre = wheel.children[0]
+  const g = (tyre.geometry = tyre.geometry.clone())
+  const p = g.attributes.position
+  p.setUsage(T.DynamicDrawUsage)
+  const base = p.array.slice()
+  for (let i = 0; i < base.length; i += 3) {
+    const r = Math.hypot(base[i], base[i + 1])
+    const expansion = (sag * T.MathUtils.smoothstep(r, 0.254, radius - 0.019)) / r
+    base[i] *= 1 + expansion
+    base[i + 1] *= 1 + expansion
+  }
+  g.computeBoundingSphere()
+  g.boundingSphere.radius += sag + 0.02
+  let lastAngle, lastCompression
+  return (angle, hub, road, lift) => {
+    const compression = T.MathUtils.clamp(sag + road - hub - lift, 0, 0.043)
+    if (angle === lastAngle && compression === lastCompression) return
+    lastAngle = angle
+    lastCompression = compression
+    const downX = -side * Math.sin(angle),
+      downY = -Math.cos(angle)
+    const extent = radius + sag - compression
+    const out = p.array
+    out.set(base)
+    if (compression > 0)
+      for (let i = 0; i < out.length; i += 3) {
+        const h = base[i] * downX + base[i + 1] * downY
+        if (h < extent - 0.08) continue
+        const squeeze = Math.max(h - extent, 0)
+        out[i] -= downX * squeeze
+        out[i + 1] -= downY * squeeze
+        // The rubber displaced by the flat contact patch bulges toward
+        // both shoulders. Keep it off the bead and the metal lip.
+        const shoulder = T.MathUtils.smoothstep(h, extent - 0.08, extent)
+        const bead = T.MathUtils.smoothstep(Math.hypot(base[i], base[i + 1]), 0.257, 0.283)
+        out[i + 2] +=
+          0.46 * compression * shoulder * bead * T.MathUtils.clamp(1 + (2 * base[i + 2]) / width, -1, 1)
+      }
+    p.needsUpdate = true
+  }
+}

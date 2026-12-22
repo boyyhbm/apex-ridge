@@ -76,6 +76,7 @@ export const shadeShader = `
   float sunVisibility(vec3 p){
     if(texel==0.)return 1.;
     vec3 uvw=(shadeView*vec4(p,1.)).xyz*.5+.5;
+    if(any(lessThan(uvw,vec3(0.)))||any(greaterThan(uvw,vec3(1.))))return 1.;
     // Compare each depth against the local receiver plane to prevent stripes
     // under grazing light. Bound the slope across silhouette discontinuities.
     vec3 n=cross(dFdx(uvw),dFdy(uvw));

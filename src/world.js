@@ -1,3 +1,4 @@
+import { bodyShadows } from './body-shadows.js'
 import { createLine } from './line.js'
 import { kerbProfile } from './ride.js'
 import { broadcast } from './broadcast.js'
@@ -1003,10 +1004,12 @@ export function world(canvas) {
   ]
   scene.add(...cars.slice(1))
   const coat = reflections(renderer, scene, cars)
+  const detailShadows = bodyShadows(renderer, scene, sunDir)
   function selectVehicle(id) {
     if (cars[0]) scene.remove(cars[0], cars[0].driverSkin)
     if (!heroes.has(id)) {
       const hero = car(models[id].color, true, id)
+      detailShadows.fit(hero)
       heroes.set(id, hero)
     }
     const selected = heroes.get(id)
@@ -1141,15 +1144,16 @@ export function world(canvas) {
     if (cars[0]?.model !== (race.model || 0)) selectVehicle(race.model || 0)
     const me = race.me,
       f = frame(me.s)
+    const serviceLift =
+      race.pit.phase === 'service' && race.pit.plan.tyres
+        ? 0.098 * Math.min(1, race.pit.remaining * 2, (race.pit.duration - race.pit.remaining) * 2)
+        : 0
     cars.forEach((g, i) => {
       const c = race.cars[i]
       g.visible = !!c && Math.abs(wrap(c.s - me.s + length / 2, length) - length / 2) < (q ? 210 : 110)
       if (!g.visible) return
       const a = frame(c.s)
-      const lift =
-        !c.i && race.pit.phase === 'service' && race.pit.plan.tyres
-          ? 0.098 * Math.min(1, race.pit.remaining * 2, (race.pit.duration - race.pit.remaining) * 2)
-          : 0
+      const lift = i === 0 ? serviceLift : 0
       g.position.copy(a.at(c.x, 0.008 + lift))
       g.rotation.order = 'YXZ'
       g.rotation.set(Math.asin(a.dir.y), a.yaw - c.heading, 0)
@@ -1297,7 +1301,8 @@ export function world(canvas) {
     if (!race.replay) tracks(race)
     renderGuide(race, cam)
     pitUpdate(race)
-    contacts(race.cars, race.wet)
+    contacts(race.cars, race.wet, cars, serviceLift)
+    detailShadows.update(cars[0], q, cam)
     coat(q)
     cars[0].showNose(cam === 3)
     interior(renderer, race, cars[0], driver, q, dt)

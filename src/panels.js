@@ -52,9 +52,9 @@ export function panels(shader, id) {
     #include <roughnessmap_fragment>
     float joint=panelDistance(wearMask.xyz);
     // Do not take derivatives of the unsigned distance across the gap.
-    float aa=clamp(.47*max(length(dFdx(wearMask.xyz)),length(dFdy(wearMask.xyz))),.0004,.024);
-    float width=.00285;
-    float coverage=min(1.,1.62*width/aa);
+    float aa=clamp(.68*max(length(dFdx(wearMask.xyz)),length(dFdy(wearMask.xyz))),.0004,.024);
+    float width=.00315;
+    float coverage=min(1.,1.83*width/aa);
     float gap=hatch(joint,width,aa)*coverage;
     float edgeLight=hatch(joint-.0048,.00145,aa)*coverage;
     roughnessFactor+=.18*gap;
@@ -63,7 +63,18 @@ export function panels(shader, id) {
       .replace(
         '#include <opaque_fragment>',
         `
-    outgoingLight=outgoingLight*(1.-gap*.97)+.052*edgeLight;
+    outgoingLight=outgoingLight*(1.-gap*.93)+.041*edgeLight;
+    ${
+      id === 2
+        ? `
+      // The M4 front fairing and carbon lower lip share the last row
+      // of triangles. Keep a continuous trim edge across the arch.
+      float nose=1.-smoothstep(-1.68,-1.47,wearMask.z);
+      float skirt=1.-smoothstep(.16,.17,wearMask.y);
+      outgoingLight=mix(outgoingLight,outgoingLight*.032+vec3(.006,.007,.009),nose*skirt);
+    `
+        : ''
+    }
     ${
       id === 0
         ? `

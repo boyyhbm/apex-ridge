@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Group, PerspectiveCamera, Vector3 } from 'three'
 import { wheelExposure } from '../src/exposure.js'
-import { runningGear } from '../src/wheels.js'
+import { runningGear, flexibleTyre } from '../src/wheels.js'
 import { tub } from '../src/tub.js'
 
 // Geometry tests run without WebGL. The sidewall lettering needs a canvas
@@ -88,5 +88,33 @@ test('Drivers in identical cars can look and steer in opposite directions', () =
     assert.ok(a.children[2].rotation.z * b.children[2].rotation.z < 0)
     second({ delta: 0, roll: 0 }, 115)
     assert.ok(a.children.every((o) => o.visible) && b.children.every((o) => !o.visible))
+  }
+})
+
+test('Loaded tyres meet the road through wheel rotation and rebound when jacked up', () => {
+  for (const side of [-1, 1]) {
+    const radius = 0.344
+    const { wheel } = assemble(1, false, side, radius)
+    const saved = wheel.children[0].geometry
+    const flex = flexibleTyre(wheel, side, radius, 0.303, 0.014)
+    assert.notEqual(wheel.children[0].geometry, saved)
+    const spin = new Group()
+    spin.add(wheel)
+    function depth(angle, hub, road, lift) {
+      flex(angle, hub, road, lift)
+      spin.rotation.x = angle
+      spin.updateMatrixWorld()
+      const p = wheel.children[0].geometry.attributes.position,
+        v = new Vector3()
+      let low = 0
+      for (let i = 0; i < p.count; i++)
+        low = Math.min(low, v.fromBufferAttribute(p, i).applyMatrix4(wheel.matrixWorld).y)
+      return -low
+    }
+    for (const angle of [0, 0.28, 1.04, 2.7]) {
+      assert.ok(Math.abs(depth(angle, 0, 0, 0) - radius) < 0.00001)
+      assert.ok(Math.abs(depth(angle, 0.041, 0.046, 0) - radius + 0.005) < 0.00001)
+      assert.ok(Math.abs(depth(angle, 0, 0, 0.095) - radius - 0.014) < 0.0004)
+    }
   }
 })

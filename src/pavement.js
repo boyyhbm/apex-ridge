@@ -18,6 +18,8 @@ export function pavement(assets) {
     mirrorOn: { value: 0 },
     vehicles: { value: Array.from({ length: 8 }, () => new T.Vector4()) },
     carCount: { value: 0 },
+    hubs: { value: Array.from({ length: 8 }, () => new T.Vector4()) },
+    rackLift: { value: 0 },
     circuit: { value: length },
   }
   const road = new T.MeshStandardMaterial({
@@ -46,7 +48,8 @@ export function pavement(assets) {
   varying vec2 racing;
   uniform float mirrorOn,circuit,moisture;
   uniform int carCount;
-  uniform vec4 vehicles[8];
+  uniform vec4 vehicles[8], hubs[8];
+  uniform float rackLift;
   varying vec4 projected;
   float hash21(vec2 p){
    vec3 p3=fract(p.xyx*vec3(.1031,.103,.0973));
@@ -172,8 +175,14 @@ export function pavement(assets) {
         float a=cos(pad.z),b=sin(pad.z);
         vec2 local=mat2(a,b,-b,a)*vec2(x-pad.x,longitudinal);
         float contact=length(max(abs(local)-vec2(.77,1.84),0.));
-        float pressure=length((abs(local)-vec2(.895,1.335))*vec2(1.,.68));
-        outgoingLight*=(.33+.67*smoothstep(.0,.69,contact))*(.2+.8*smoothstep(.04,.31,pressure));
+        // The axles may sit at different distances from the body origin.
+        vec4 ax=hubs[i];
+        vec2 hub=mix(ax.zw,ax.xy,step(.5*(ax.y+ax.w),local.y));
+        vec2 footprint=max(abs(vec2(abs(local.x),local.y)-hub)-vec2(.108,.045),0.);
+        float pressure=length(footprint*vec2(1.,.77));
+        float elevated=i==0?rackLift:0.;
+        float tyreShade=(1.-smoothstep(.0,.235,pressure))*(1.-elevated);
+        outgoingLight*=(.33+.67*smoothstep(.0,.69,contact))*(1.-.91*tyreShade);
         float tail=-local.y-2.23;
         if(tail>0. && tail<5.){
           float dx=abs(local.x)-.674+.164*grit;
@@ -229,14 +238,16 @@ export function pavement(assets) {
     renderer.setRenderTarget(null)
     renderer.shadowMap.autoUpdate = true
   }
-  function contacts(cars, wet) {
+  function contacts(cars, wet, models, lift) {
     uniforms.moisture.value = +wet
     // Rear camera has its own projection. Disable forward reflections during its pass.
     uniforms.mirrorOn.value = 0
     uniforms.carCount.value = cars.length
-    cars.forEach((car, i) =>
-      uniforms.vehicles.value[i].set(car.x, wrap(car.s, length), car.heading, car.brake),
-    )
+    uniforms.rackLift.value = T.MathUtils.smoothstep(lift, 0, 0.085)
+    cars.forEach((car, i) => {
+      uniforms.hubs.value[i].copy(models[i].footprint)
+      uniforms.vehicles.value[i].set(car.x, wrap(car.s, length), car.heading, car.brake)
+    })
   }
   capture.dispose = () => target.dispose()
   return { road, capture, contacts }
