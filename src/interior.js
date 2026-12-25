@@ -1,3 +1,4 @@
+import { flatSix } from './flat-six.js'
 import { blade } from './rain.js'
 import { cabinShadows } from './cabin-shadows.js'
 import * as T from 'three'
@@ -641,6 +642,18 @@ export function cockpit(scene, camera, assets, sunDir) {
     knob(hub, black, (i - 6) * 0.0084, 0.068, 0.011, 0.0041, 0.003)
     knob(hub, mat, (i - 6) * 0.0084, 0.068, 0.0127, 0.0031, 0.002)
   }
+  const coupe = flatSix({
+    steering,
+    cluster: detail.binnacles[0],
+    add,
+    box,
+    knob,
+    pipe,
+    black,
+    steel,
+    rubber,
+    anodized,
+  })
   for (const [parent, batch] of parts)
     for (const [mat, geos] of batch) {
       const obj = new T.Mesh(mergeGeometries(geos), mat)
@@ -762,6 +775,9 @@ export function cockpit(scene, camera, assets, sunDir) {
       id = race.model || 0,
       m = models[id]
     if (previous !== id) {
+      hub.visible = detail.shiftStrip.visible = id !== 0
+      coupe.wheel.visible = id === 0
+      steering.position.y = id === 0 ? -0.204 : -0.185
       detail.binnacles.forEach((g, i) => {
         g.visible = i === id
       })
@@ -773,7 +789,7 @@ export function cockpit(scene, camera, assets, sunDir) {
     const screenH = Math.tan((camera.fov * pi) / 360)
     root.rotation.set(driver.nod, driver.look, driver.lean, 'YXZ')
     root.position.set(driver.lateral, 0.003 + (c.heave - driver.heave) * 0.65, -driver.longitudinal)
-    hub.rotation.z = driver.steer
+    coupe.wheel.rotation.z = hub.rotation.z = driver.steer
     arms.rotation.z = angle.value = driver.steer
     root.updateWorldMatrix(true, false)
     rearAge += dt
@@ -790,27 +806,30 @@ export function cockpit(scene, camera, assets, sunDir) {
     if (!dt || displayAge >= 1 / 40) {
       displayAge = 0
       const val = rpm(c)
-      lights.forEach((light, i) => {
-        if (c.absActive && i < 4) light.color.setRGB(1.95, 0.53, 0.03)
-        else if (c.tcActive && i >= 9) light.color.setRGB(0.04, 0.44, 2.1)
-        else if (i < (val - 3300) / 355)
-          light.color.setRGB(...(i < 7 ? [0.06, 2, 0.22] : i < 11 ? [2, 1.3, 0.015] : [3, 0.03, 0.004]))
-        else light.color.setHex(0x172327)
-      })
-      detail.leds.forEach((lamp, i) => {
-        const revs = c.reverse ? 0 : val
-        if (race.pit.active) lamp.color.setRGB(0.02, 0.38, 1.7)
-        else if (revs > 4050 + 190 * i)
-          lamp.color.setRGB(...(i < 7 ? [0.06, 1.47, 0.31] : i < 11 ? [2.1, 1.15, 0.04] : [3, 0.04, 0.01]))
-        else lamp.color.setHex(0x151b20)
-      })
-      dialFace(
-        readout.image.getContext('2d'),
-        c,
-        race.time - race.lapStart,
-        '#' + m.accent.toString(16).padStart(6, '0'),
-      )
-      readout.needsUpdate = true
+      if (id === 0) coupe.update(c, val, race.time - race.lapStart)
+      else {
+        lights.forEach((light, i) => {
+          if (c.absActive && i < 4) light.color.setRGB(1.95, 0.53, 0.03)
+          else if (c.tcActive && i >= 9) light.color.setRGB(0.04, 0.44, 2.1)
+          else if (i < (val - 3300) / 355)
+            light.color.setRGB(...(i < 7 ? [0.06, 2, 0.22] : i < 11 ? [2, 1.3, 0.015] : [3, 0.03, 0.004]))
+          else light.color.setHex(0x172327)
+        })
+        detail.leds.forEach((lamp, i) => {
+          const revs = c.reverse ? 0 : val
+          if (race.pit.active) lamp.color.setRGB(0.02, 0.38, 1.7)
+          else if (revs > 4050 + 190 * i)
+            lamp.color.setRGB(...(i < 7 ? [0.06, 1.47, 0.31] : i < 11 ? [2.1, 1.15, 0.04] : [3, 0.04, 0.01]))
+          else lamp.color.setHex(0x151b20)
+        })
+        dialFace(
+          readout.image.getContext('2d'),
+          c,
+          race.time - race.lapStart,
+          '#' + m.accent.toString(16).padStart(6, '0'),
+        )
+        readout.needsUpdate = true
+      }
     }
     if ((sideDisplay.map === sideTarget.texture) !== !!q) {
       setMirror(!!q)

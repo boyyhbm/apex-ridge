@@ -61,10 +61,10 @@ export function fittings({
   function collar(parent, mat, r, t, x, y, z, rx = 0, ry = 0) {
     add(parent, new T.TorusGeometry(r, t, 8, 42), mat, x, y, z, rx, ry)
   }
-  function screw(x, y, z) {
-    knob(root, black, x, y, z, 0.005, 0.002)
-    knob(root, nickel, x, y, z + 0.001, 0.0035, 0.002)
-    add(root, new T.CylinderGeometry(0.0019, 0.0019, 0.0015, 6), black, x, y, z + 0.0016, pi / 2)
+  function screw(x, y, z, parent = root) {
+    knob(parent, black, x, y, z, 0.005, 0.002)
+    knob(parent, nickel, x, y, z + 0.001, 0.0035, 0.002)
+    add(parent, new T.CylinderGeometry(0.0019, 0.0019, 0.0015, 6), black, x, y, z + 0.0016, pi / 2)
   }
   add(root, dashCap(), fleece)
   box(root, carbon, 0.28, -0.298, -0.652, 1.71, 0.224, 0.17, 0.028, 0.132)
@@ -159,13 +159,7 @@ export function fittings({
   // Removable instrument hoods and vent mouldings on the common tub.
   const binnacles = Array.from({ length: 3 }, () => new T.Group())
   root.add(...binnacles)
-  const [arched, touring, square] = binnacles
-  const rim = []
-  for (let i = 0; i <= 36; i++) {
-    const t = (i * pi) / 36
-    rim.push([0.129 * Math.cos(t), -0.137 + 0.059 * Math.sin(t), -0.68 - 0.022 * Math.sin(t)])
-  }
-  pipe(arched, carbon, 0.009, rim)
+  const [, touring, square] = binnacles
   for (const sign of [-1, 1]) {
     box(touring, carbon, sign * 0.109, -0.121, -0.69, 0.019, 0.084, 0.173, 0.006, 0.02, 0, sign * 0.29)
     box(touring, nickel, sign * 0.111, -0.108, -0.602, 0.005, 0.041, 0.002, 0.001, 0.02, 0, sign * 0.29)
@@ -177,17 +171,19 @@ export function fittings({
   box(touring, carbon, 0, -0.081, -0.692, 0.207, 0.008, 0.165, 0.003, -0.04)
   box(square, fleece, 0, -0.089, -0.723, 0.235, 0.014, 0.135, 0.006, 0.13)
   box(square, black, 0, -0.09, -0.655, 0.215, 0.008, 0.004, 0.001)
+  const shiftStrip = new T.Group()
+  root.add(shiftStrip)
   // Shielded shift lamp strip.
-  box(root, black, 0, -0.112, -0.741, 0.191, 0.031, 0.052, 0.009, -0.16)
-  box(root, carbon, 0, -0.111, -0.716, 0.177, 0.024, 0.012, 0.005, -0.15)
-  for (const s of [-1, 1]) screw(s * 0.079, -0.111, -0.709)
+  box(shiftStrip, black, 0, -0.112, -0.741, 0.191, 0.031, 0.052, 0.009, -0.16)
+  box(shiftStrip, carbon, 0, -0.111, -0.716, 0.177, 0.024, 0.012, 0.005, -0.15)
+  for (const s of [-1, 1]) screw(s * 0.079, -0.111, -0.709, shiftStrip)
   const leds = []
   for (let j = -7; j <= 7; j++) {
     const lamp = new T.MeshBasicMaterial({ color: 0x141b1d })
     leds.push(lamp)
     const x = j * 0.0097
-    knob(root, black, x, -0.111, -0.709, 0.0046, 0.003)
-    knob(root, lamp, x, -0.111, -0.706, 0.00335, 0.003)
+    knob(shiftStrip, black, x, -0.111, -0.709, 0.0046, 0.003)
+    knob(shiftStrip, lamp, x, -0.111, -0.706, 0.00335, 0.003)
   }
   // Radio lead from the electronics stack.
   const lead = []
@@ -214,5 +210,5 @@ export function fittings({
     g.textAlign = 'center'
     g.fillText('PULL', 0, 90)
   })
-  return { paint, leds, binnacles }
+  return { paint, leds, binnacles, shiftStrip }
 }
