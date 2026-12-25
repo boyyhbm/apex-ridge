@@ -1,0 +1,60 @@
+async (options)=>{
+ let seed=7123
+ Math.random=()=> (seed=seed*16807%2147483647)/2147483647
+ const game=await import('/src/world.js')
+ const {Race,setTrack}=await import('/src/race.js')
+ const T=await import('three')
+ await game.preload()
+ setTrack('spa')
+ if(options.quality>=3 && options.quality!==5)await game.filmScans?.(true)
+ const draw=game.world(document.querySelector('canvas'))
+ const {renderer,camera,scene,quality}=lab
+ renderer.info.autoReset=false
+ const gl=renderer.getContext()
+ const debug=gl.getExtension('WEBGL_debug_renderer_info')
+ const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)
+ const timer=gl.getExtension('EXT_disjoint_timer_query_webgl2')
+ const sleep=()=>new Promise(r=>setTimeout(r,5))
+ let r,d
+ window.setup=desc=>{
+   seed=17141
+   d=desc
+   r=new Race(3,d.cars??0,1,0)
+   const shift=d.s-r.me.s
+   for(const c of r.cars){
+     c.s+=shift;c.v=d.speed||0;c.heading=0
+     for(const w of c.wheels)w.rimSpeed=c.v
+     c.ratio=c.v>=62?6:c.v>=45?4:c.v>20?3:1
+   }
+   r.me.x=d.x??-.48;r.me.brake=d.brake??0;r.time=5;r.countdown=0
+   r.setSurface(!!d.wet);r.sunset=!!d.sunset
+   r.orbit={angle:d.angle,height:d.height,range:d.range}
+   r.plain=options.plain
+ }
+ window.meta=()=>({eye:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov,near:camera.near,far:camera.far,
+    time:r.time,model:r.model,s:r.me.s,x:r.me.x,v:r.me.v,gear:r.me.ratio,wet:r.wet,sunset:r.sunset,quality:quality(),hdr:!!gl.getExtension('EXT_color_buffer_float'),
+    buffer:[gl.drawingBufferWidth,gl.drawingBufferHeight],exposure:renderer.toneMappingExposure,shadows:renderer.shadowMap.enabled,
+    sun:scene.children.find(o=>o.isDirectionalLight)?.intensity})
+ window.renderFrame=async ([i,first])=>{
+   const query=timer&&gl.createQuery()
+   renderer.info.reset()
+   if(query)gl.beginQuery(timer.TIME_ELAPSED_EXT,query)
+   const a=performance.now()
+   if(options.drive&&!first)for(let k=0;k<2;k++)r.step(1/120,{gas:.74,brake:0,steer:0,assist:true,tc:true,abs:true})
+   draw(r,d.cam,options.quality,first?0:1/60)
+   const submitted=performance.now()
+   if(query)gl.endQuery(timer.TIME_ELAPSED_EXT)
+   gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
+   const end=performance.now()
+   let gpuMs=null
+   if(query){
+     for(let j=0;j<120&&!gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE);j++)await sleep()
+     if(gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)&&!gl.getParameter(timer.GPU_DISJOINT_EXT))gpuMs=gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6
+     gl.deleteQuery(query)
+   }
+   if(gl.isContextLost()||gl.getError())throw new Error('WebGL failure')
+   return {i,submitMs:submitted-a,syncMs:end-a,gpuMs,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,...renderer.info.memory,heap:performance.memory?.usedJSHeapSize}
+ }
+ await document.fonts.ready
+ return {gpu,software:/swiftshader|llvmpipe|software renderer/i.test(gpu),version:gl.getParameter(gl.VERSION),three:T.REVISION,timer:!!timer}
+}

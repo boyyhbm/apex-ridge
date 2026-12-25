@@ -1,0 +1,33 @@
+{
+  "browser": "156.0.8078.79",
+  "flags": [
+    "--enable-gpu",
+    "--enable-unsafe-swiftshader",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-webgpu",
+    "--use-webgpu-adapter=swiftshader"
+  ],
+  "webgl": {
+    "actual": "webgl",
+    "elapsed": [
+      104.20000000001164,
+      102.09999999997672,
+      139.79999999998836,
+      105.90000000002328,
+      105.09999999997672,
+      108.5,
+      111.30000000004657,
+      112.39999999996508,
+      105.5,
+      106.70000000001164
+    ],
+    "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "errors": []
+  },
+  "webgpu": {
+    "error": "Page.evaluate: OperationError: A valid external Instance reference no longer exists.",
+    "errors": [
+      "THREE.WebGPURenderer: WebGPU Device Lost:\n\nMessage: A valid external Instance reference no longer exists.\nReason: unknown"
+    ]
+  }
+}

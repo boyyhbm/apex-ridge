@@ -1,0 +1,66 @@
+{
+  "scene": {
+    "id": "sunset",
+    "cam": 0,
+    "s": 135,
+    "speed": 40,
+    "sunset": true
+  },
+  "meta": {
+    "eye": [
+      -0.5386235509625736,
+      7.26849015645851,
+      -128.56671666876383
+    ],
+    "quaternion": [
+      0.00041729785443153823,
+      -0.008772994849031688,
+      3.6610931377740674e-06,
+      0.9999614294613947
+    ],
+    "fov": 49.4,
+    "near": 0.1,
+    "far": 420,
+    "time": 5,
+    "model": 0,
+    "s": 135,
+    "x": -0.48,
+    "v": 40,
+    "gear": 3,
+    "wet": false,
+    "sunset": true,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      640,
+      360
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 6.21
+  },
+  "samples": [
+    {
+      "i": -1,
+      "submitMs": 999.6000000000349,
+      "syncMs": 13128.600000000035,
+      "gpuMs": 12235.442844,
+      "calls": 712,
+      "triangles": 901390,
+      "geometries": 457,
+      "textures": 96,
+      "heap": 126232756
+    },
+    {
+      "i": 0,
+      "submitMs": 7,
+      "syncMs": 10054.799999999988,
+      "gpuMs": 10043.475426,
+      "calls": 322,
+      "triangles": 702476,
+      "geometries": 457,
+      "textures": 96,
+      "heap": 126826648
+    }
+  ]
+}

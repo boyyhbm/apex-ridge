@@ -1,0 +1,589 @@
+{
+  "body-shadows.js": {
+    "lines": 88,
+    "imports": [
+      "three",
+      "./cabin-shadows.js"
+    ],
+    "exports": [
+      "bodyShadows"
+    ],
+    "shaderHooks": 1,
+    "materials": []
+  },
+  "broadcast.js": {
+    "lines": 73,
+    "imports": [
+      "three",
+      "./race.js",
+      "./pit.js"
+    ],
+    "exports": [
+      "cameraRig",
+      "broadcast"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "cabin-shadows.js": {
+    "lines": 99,
+    "imports": [
+      "three"
+    ],
+    "exports": [
+      "cabinShadows",
+      "shadeShader"
+    ],
+    "shaderHooks": 1,
+    "materials": [
+      "MeshDepthMaterial"
+    ]
+  },
+  "car.js": {
+    "lines": 643,
+    "imports": [
+      "./surface.js",
+      "./panels.js",
+      "./lamps.js",
+      "./tub.js",
+      "./models.js",
+      "./ride.js",
+      "./wheels.js",
+      "three/addons/utils/BufferGeometryUtils.js",
+      "three",
+      "three/addons/loaders/GLTFLoader.js",
+      "three/addons/libs/meshopt_decoder.module.js"
+    ],
+    "exports": [
+      "texture",
+      "haze",
+      "cockpitParts",
+      "decodePart",
+      "vehicleAssets",
+      "shadeVertices",
+      "car"
+    ],
+    "shaderHooks": 4,
+    "materials": [
+      "MeshStandardMaterial",
+      "MeshPhysicalMaterial",
+      "MeshBasicMaterial",
+      "SpriteMaterial",
+      "MeshDepthMaterial"
+    ]
+  },
+  "condition.js": {
+    "lines": 65,
+    "imports": [
+      "./ride.js"
+    ],
+    "exports": [
+      "condition",
+      "strike",
+      "gripFactor",
+      "brakeFactor",
+      "heatWheel",
+      "service"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "contacts.js": {
+    "lines": 100,
+    "imports": [
+      "./dynamics.js",
+      "./models.js",
+      "./condition.js"
+    ],
+    "exports": [
+      "barrier",
+      "contact"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "driver.js": {
+    "lines": 76,
+    "imports": [
+      "./race.js",
+      "./models.js"
+    ],
+    "exports": [
+      "interpolator",
+      "driverView"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "dynamics.js": {
+    "lines": 333,
+    "imports": [
+      "./ride.js",
+      "./tyre.js",
+      "./condition.js",
+      "./models.js"
+    ],
+    "exports": [
+      "film",
+      "chassis",
+      "rpm",
+      "along",
+      "velocity",
+      "changeGear",
+      "dynamics",
+      "suspension"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "effects.js": {
+    "lines": 294,
+    "imports": [
+      "./exposure.js",
+      "three",
+      "./optics.js",
+      "./race.js"
+    ],
+    "exports": [
+      "skidMarks",
+      "speedPass"
+    ],
+    "shaderHooks": 0,
+    "materials": [
+      "MeshBasicMaterial",
+      "ShaderMaterial"
+    ]
+  },
+  "exposure.js": {
+    "lines": 62,
+    "imports": [
+      "three"
+    ],
+    "exports": [
+      "wheelShader",
+      "wheelExposure"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "fittings.js": {
+    "lines": 226,
+    "imports": [
+      "three"
+    ],
+    "exports": [
+      "dashCap",
+      "fittings"
+    ],
+    "shaderHooks": 0,
+    "materials": [
+      "MeshBasicMaterial"
+    ]
+  },
+  "garages.js": {
+    "lines": 321,
+    "imports": [
+      "three",
+      "./race.js",
+      "./pit.js",
+      "./car.js"
+    ],
+    "exports": [
+      "garages"
+    ],
+    "shaderHooks": 2,
+    "materials": [
+      "MeshBasicMaterial"
+    ]
+  },
+  "guide.js": {
+    "lines": 56,
+    "imports": [
+      "three",
+      "./race.js"
+    ],
+    "exports": [
+      "guide"
+    ],
+    "shaderHooks": 0,
+    "materials": [
+      "MeshBasicMaterial"
+    ]
+  },
+  "icons.js": {
+    "lines": 26,
+    "imports": [],
+    "exports": [
+      "icon"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "input.js": {
+    "lines": 86,
+    "imports": [
+      "./race.js"
+    ],
+    "exports": [
+      "devices",
+      "snapshot",
+      "identify",
+      "wheel",
+      "keys",
+      "input"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "instruments.js": {
+    "lines": 270,
+    "imports": [
+      "./dynamics.js",
+      "./models.js",
+      "./race.js"
+    ],
+    "exports": [
+      "sample",
+      "csv",
+      "logger",
+      "instruments"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "interior.js": {
+    "lines": 810,
+    "imports": [
+      "./cabin-shadows.js",
+      "three",
+      "three/addons/geometries/RoundedBoxGeometry.js",
+      "three/addons/utils/BufferGeometryUtils.js",
+      "./windscreen.js",
+      "./fittings.js",
+      "./car.js",
+      "./models.js",
+      "./dynamics.js"
+    ],
+    "exports": [
+      "cockpit"
+    ],
+    "shaderHooks": 3,
+    "materials": [
+      "MeshStandardMaterial",
+      "MeshPhysicalMaterial",
+      "MeshBasicMaterial"
+    ]
+  },
+  "lamps.js": {
+    "lines": 137,
+    "imports": [],
+    "exports": [
+      "lamps"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "layouts.js": {
+    "lines": 865,
+    "imports": [],
+    "exports": [
+      "layouts"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "light.js": {
+    "lines": 256,
+    "imports": [
+      "three"
+    ],
+    "exports": [
+      "atmosphere",
+      "reflections"
+    ],
+    "shaderHooks": 1,
+    "materials": [
+      "ShaderMaterial"
+    ]
+  },
+  "line.js": {
+    "lines": 96,
+    "imports": [
+      "./race.js",
+      "./condition.js",
+      "./dynamics.js",
+      "./models.js"
+    ],
+    "exports": [
+      "createLine"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "main.js": {
+    "lines": 937,
+    "imports": [
+      "./replay.js",
+      "./pit.js",
+      "./instruments.js",
+      "./driver.js",
+      "./models.js",
+      "./icons.js",
+      "./dynamics.js",
+      "./race.js",
+      "./world.js",
+      "./input.js",
+      "./sound.js"
+    ],
+    "exports": [],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "models.js": {
+    "lines": 96,
+    "imports": [],
+    "exports": [
+      "models"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "optics.js": {
+    "lines": 109,
+    "imports": [
+      "three"
+    ],
+    "exports": [
+      "shutter",
+      "driverOptics",
+      "shutterShader"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "panels.js": {
+    "lines": 94,
+    "imports": [],
+    "exports": [
+      "panels"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "pavement.js": {
+    "lines": 254,
+    "imports": [
+      "three",
+      "./race.js"
+    ],
+    "exports": [
+      "pavement"
+    ],
+    "shaderHooks": 1,
+    "materials": [
+      "MeshStandardMaterial"
+    ]
+  },
+  "pit.js": {
+    "lines": 156,
+    "imports": [],
+    "exports": [
+      "PIT",
+      "station",
+      "ease",
+      "apron",
+      "width",
+      "laneWall",
+      "approach",
+      "estimate",
+      "PitLane"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "race.js": {
+    "lines": 428,
+    "imports": [
+      "./ride.js",
+      "./pit.js",
+      "./line.js",
+      "./models.js",
+      "./layouts.js",
+      "./contacts.js",
+      "./dynamics.js",
+      "three"
+    ],
+    "exports": [
+      "clamp",
+      "wrap",
+      "circuits",
+      "length",
+      "setTrack",
+      "clearance",
+      "runoff",
+      "frame",
+      "curvature",
+      "limit",
+      "Race"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "replay.js": {
+    "lines": 72,
+    "imports": [
+      "./driver.js"
+    ],
+    "exports": [
+      "recorder"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "ride.js": {
+    "lines": 134,
+    "imports": [],
+    "exports": [
+      "tyreStiffness",
+      "kerbProfile",
+      "kerb",
+      "roadHeight",
+      "resetCorner",
+      "ride"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "sound.js": {
+    "lines": 88,
+    "imports": [
+      "./dynamics.js"
+    ],
+    "exports": [
+      "soundInit",
+      "silence",
+      "updateSound",
+      "beep"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "surface.js": {
+    "lines": 184,
+    "imports": [
+      "three"
+    ],
+    "exports": [
+      "finishSurface"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "tub.js": {
+    "lines": 141,
+    "imports": [
+      "three",
+      "three/addons/utils/BufferGeometryUtils.js",
+      "three/addons/geometries/RoundedBoxGeometry.js",
+      "./models.js"
+    ],
+    "exports": [
+      "tub"
+    ],
+    "shaderHooks": 1,
+    "materials": [
+      "MeshStandardMaterial"
+    ]
+  },
+  "tyre.js": {
+    "lines": 83,
+    "imports": [],
+    "exports": [
+      "tread",
+      "tyre"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "verge.js": {
+    "lines": 141,
+    "imports": [
+      "./pit.js",
+      "three",
+      "./race.js"
+    ],
+    "exports": [
+      "verge"
+    ],
+    "shaderHooks": 1,
+    "materials": [
+      "MeshLambertMaterial"
+    ]
+  },
+  "wheels.js": {
+    "lines": 334,
+    "imports": [
+      "three",
+      "three/addons/utils/BufferGeometryUtils.js",
+      "three/addons/geometries/RoundedBoxGeometry.js"
+    ],
+    "exports": [
+      "runningGear",
+      "flexibleTyre"
+    ],
+    "shaderHooks": 0,
+    "materials": [
+      "MeshStandardMaterial"
+    ]
+  },
+  "windscreen.js": {
+    "lines": 228,
+    "imports": [
+      "./cabin-shadows.js",
+      "three",
+      "./car.js"
+    ],
+    "exports": [
+      "mirrorEye",
+      "cabinLighting",
+      "windscreen"
+    ],
+    "shaderHooks": 0,
+    "materials": [
+      "ShaderMaterial"
+    ]
+  },
+  "world.js": {
+    "lines": 1328,
+    "imports": [
+      "./body-shadows.js",
+      "./line.js",
+      "./ride.js",
+      "./broadcast.js",
+      "./garages.js",
+      "./pit.js",
+      "./guide.js",
+      "./driver.js",
+      "./models.js",
+      "./interior.js",
+      "./light.js",
+      "./verge.js",
+      "./pavement.js",
+      "three",
+      "./race.js",
+      "./effects.js",
+      "./car.js"
+    ],
+    "exports": [
+      "preload",
+      "world"
+    ],
+    "shaderHooks": 8,
+    "materials": [
+      "MeshBasicMaterial",
+      "MeshStandardMaterial",
+      "MeshLambertMaterial",
+      "SpriteMaterial"
+    ]
+  }
+}

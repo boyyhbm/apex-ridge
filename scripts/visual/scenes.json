@@ -1,0 +1,14 @@
+[
+  {"id":"day","cam":0,"s":72,"speed":34},
+  {"id":"eau-rouge","cam":3,"s":738,"speed":57},
+  {"id":"raidillon","cam":2,"s":988,"speed":59},
+  {"id":"speed","cam":0,"s":1304,"speed":72},
+  {"id":"tv","cam":5,"s":890,"speed":54},
+  {"id":"close","cam":4,"s":114,"angle":2.52,"height":1.02,"range":5.68},
+  {"id":"still","cam":4,"s":51,"angle":-0.8,"height":0.84,"range":5.78},
+  {"id":"sunset","cam":0,"s":135,"speed":40,"sunset":true},
+  {"id":"grid","cam":0,"s":-26,"x":2,"cars":3,"sunset":true},
+  {"id":"cockpit","cam":3,"s":71,"speed":31,"cars":2,"sunset":true},
+  {"id":"wet","cam":3,"s":928,"speed":58,"sunset":true,"wet":true},
+  {"id":"wet-body","cam":4,"s":60,"speed":45,"angle":-0.93,"height":0.74,"range":5.65,"brake":1,"sunset":true,"wet":true}
+]

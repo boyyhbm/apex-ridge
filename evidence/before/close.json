@@ -1,0 +1,67 @@
+{
+  "scene": {
+    "id": "close",
+    "cam": 4,
+    "s": 114,
+    "angle": 2.52,
+    "height": 1.02,
+    "range": 5.68
+  },
+  "meta": {
+    "eye": [
+      2.7322099070631642,
+      6.104361075146802,
+      -118.46671138741205
+    ],
+    "quaternion": [
+      -0.01053585125840302,
+      0.9543572936199622,
+      0.03390655760365978,
+      0.2965493168161274
+    ],
+    "fov": 35.6,
+    "near": 0.1,
+    "far": 420,
+    "time": 5,
+    "model": 0,
+    "s": 114,
+    "x": -0.48,
+    "v": 0,
+    "gear": 1,
+    "wet": false,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      640,
+      360
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95
+  },
+  "samples": [
+    {
+      "i": -1,
+      "submitMs": 24.099999999976717,
+      "syncMs": 10409.900000000023,
+      "gpuMs": 10368.538982,
+      "calls": 869,
+      "triangles": 968766,
+      "geometries": 439,
+      "textures": 88,
+      "heap": 126109826
+    },
+    {
+      "i": 0,
+      "submitMs": 41.5,
+      "syncMs": 8612,
+      "gpuMs": 8549.199187,
+      "calls": 443,
+      "triangles": 721126,
+      "geometries": 439,
+      "textures": 88,
+      "heap": 125956418
+    }
+  ]
+}

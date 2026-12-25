@@ -1,0 +1,313 @@
+{
+  "aerial_asphalt_01_Diffuse.jpg": {
+    "bytes": 2802005,
+    "size": [
+      2048,
+      2048
+    ],
+    "channels": "RGB"
+  },
+  "aerial_asphalt_01_Rough.jpg": {
+    "bytes": 312445,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "L"
+  },
+  "alps.png": {
+    "bytes": 2741679,
+    "size": [
+      1774,
+      887
+    ],
+    "channels": "RGB"
+  },
+  "ar-28-lod.glb": {
+    "bytes": 143288
+  },
+  "ar-28.glb": {
+    "bytes": 725516
+  },
+  "ar-46-lod.glb": {
+    "bytes": 158296
+  },
+  "ar-46.glb": {
+    "bytes": 902684
+  },
+  "ar-91-lod.glb": {
+    "bytes": 433968
+  },
+  "ar-91.glb": {
+    "bytes": 1675932
+  },
+  "asphalt_02Diffuse.jpg": {
+    "bytes": 731707,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "asphalt_trackDiffuse.jpg": {
+    "bytes": 2354563,
+    "size": [
+      2048,
+      2048
+    ],
+    "channels": "RGB"
+  },
+  "asphalt_trackRough.jpg": {
+    "bytes": 93731,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "L"
+  },
+  "asphalt_tracknor_gl.jpg": {
+    "bytes": 2544521,
+    "size": [
+      2048,
+      2048
+    ],
+    "channels": "RGB"
+  },
+  "canopy.png": {
+    "bytes": 1615161,
+    "size": [
+      1080,
+      861
+    ],
+    "channels": "RGBA"
+  },
+  "cockpit.glb": {
+    "bytes": 1491172
+  },
+  "concrete_wall_008_Diffuse.jpg": {
+    "bytes": 623051,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "concrete_wall_008_nor_gl.jpg": {
+    "bytes": 511519,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "cover.png": {
+    "bytes": 2590313,
+    "size": [
+      1672,
+      941
+    ],
+    "channels": "RGB"
+  },
+  "daylight.jpg": {
+    "bytes": 2301088,
+    "size": [
+      4096,
+      2048
+    ],
+    "channels": "RGB"
+  },
+  "fabric_leather_01_Diffuse.jpg": {
+    "bytes": 510537,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "fabric_leather_01_Rough.jpg": {
+    "bytes": 577850,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "L"
+  },
+  "fabric_leather_01_nor_gl.jpg": {
+    "bytes": 679548,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "grass_groundDiffuse.jpg": {
+    "bytes": 876584,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "grass_groundnor_gl.jpg": {
+    "bytes": 658327,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "gravel_ground_01Diffuse.jpg": {
+    "bytes": 954257,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "gravel_ground_01nor_gl.jpg": {
+    "bytes": 970164,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "heading.woff2": {
+    "bytes": 23780
+  },
+  "hills.jpg": {
+    "bytes": 574911,
+    "size": [
+      4096,
+      512
+    ],
+    "channels": "RGB"
+  },
+  "inter-cyrillic-600-normal.woff2": {
+    "bytes": 7972
+  },
+  "inter-cyrillic-800-normal.woff2": {
+    "bytes": 7992
+  },
+  "inter-latin-600-normal.woff2": {
+    "bytes": 24452
+  },
+  "inter-latin-800-normal.woff2": {
+    "bytes": 24400
+  },
+  "leather_whitenor_gl.jpg": {
+    "bytes": 94650,
+    "size": [
+      768,
+      768
+    ],
+    "channels": "RGB"
+  },
+  "m4.png": {
+    "bytes": 2405000,
+    "size": [
+      1672,
+      941
+    ],
+    "channels": "RGB"
+  },
+  "mark.svg": {
+    "bytes": 160
+  },
+  "painted_concretenor_gl.jpg": {
+    "bytes": 136107,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "pitlane.jpg": {
+    "bytes": 406169,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "pitlane_nor_gl.jpg": {
+    "bytes": 336874,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "r8.png": {
+    "bytes": 2398941,
+    "size": [
+      1672,
+      941
+    ],
+    "channels": "RGB"
+  },
+  "rock_face_04Diffuse.jpg": {
+    "bytes": 954689,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "rock_face_04nor_gl.jpg": {
+    "bytes": 1152864,
+    "size": [
+      1024,
+      1024
+    ],
+    "channels": "RGB"
+  },
+  "sapling.png": {
+    "bytes": 1181970,
+    "size": [
+      691,
+      1080
+    ],
+    "channels": "RGBA"
+  },
+  "scuba_suedeDiffuse.jpg": {
+    "bytes": 198192,
+    "size": [
+      768,
+      751
+    ],
+    "channels": "L"
+  },
+  "scuba_suede_Rough.jpg": {
+    "bytes": 903324,
+    "size": [
+      1024,
+      1001
+    ],
+    "channels": "L"
+  },
+  "scuba_suedenor_gl.jpg": {
+    "bytes": 179560,
+    "size": [
+      768,
+      751
+    ],
+    "channels": "RGB"
+  },
+  "sunset.jpg": {
+    "bytes": 1158355,
+    "size": [
+      6144,
+      3072
+    ],
+    "channels": "RGB"
+  },
+  "tree.png": {
+    "bytes": 2616377,
+    "size": [
+      1024,
+      1536
+    ],
+    "channels": "RGBA"
+  }
+}
