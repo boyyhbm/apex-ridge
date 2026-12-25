@@ -5,6 +5,10 @@ import { texture } from './car.js'
 // All dimensions are estimates in metres. Only the small overlays change per tick.
 const tau = Math.PI * 2
 const sweep = (t) => Math.PI * (0.735 + 1.53 * t)
+// Leave a 77-degree arc under the needle for the speed and gear readout.
+// Both the indication and the printed scale use this angular calibration.
+export const dialAngle = (t) => Math.PI * (0.787 + 1.426 * T.MathUtils.clamp(t, 0, 1))
+export const dialLabelRadius = (mark) => (mark === 0 || mark === 9 ? 181 : 164)
 const roadSpeed = (c) => Math.abs(Math.round(c.v * 3.6))
 function face() {
   return texture(
@@ -22,7 +26,7 @@ function face() {
       g.textAlign = 'center'
       g.textBaseline = 'middle'
       for (let i = 0; i <= 90; i++) {
-        const a = sweep(i / 90),
+        const a = dialAngle(i / 90),
           x = Math.cos(a),
           y = Math.sin(a)
         const major = i % 10 === 0,
@@ -37,13 +41,13 @@ function face() {
         if (major) {
           g.font = 'italic bold 46px Arial'
           g.fillStyle = i >= 80 ? '#ff683d' : '#fffdf3'
-          g.fillText(String(i / 10), 164 * x, 164 * y)
+          g.fillText(String(i / 10), dialLabelRadius(i / 10) * x, dialLabelRadius(i / 10) * y)
         }
       }
       g.strokeStyle = '#ed3819'
       g.lineWidth = 10
       g.beginPath()
-      g.arc(0, 0, 241, sweep(75 / 90), sweep(1))
+      g.arc(0, 0, 241, dialAngle(75 / 90), dialAngle(1))
       g.stroke()
       g.font = '17px Arial'
       g.fillStyle = '#cac6bf'
@@ -167,11 +171,16 @@ export function instruments992({ road, add, box, knob, black, steel, anodized })
     return pivot
   })
   const readout = texture(() => {}, 1024, 176)
-  const selfLit = new T.MeshBasicMaterial({ map: readout, color: 0xdfdfdf, transparent: true, depthWrite: false })
+  const selfLit = new T.MeshBasicMaterial({
+    map: readout,
+    color: 0xdfdfdf,
+    transparent: true,
+    depthWrite: false,
+  })
   // Share one dynamic atlas and one draw across the four numeric displays.
   for (const index of [-2, 0, 1, 2]) {
     const x = index === 0 ? 0 : Math.sign(index) * (Math.abs(index) === 1 ? 0.106 : 0.187)
-    const panel = new T.PlaneGeometry(index === 0 ? 0.054 : 0.045, index === 0 ? 0.026 : 0.025)
+    const panel = new T.PlaneGeometry(index === 0 ? 0.05 : 0.045, index === 0 ? 0.026 : 0.025)
     const uv = panel.attributes.uv
     for (let j = 0; j < uv.count; j++) uv.setX(j, (index + 2 + uv.getX(j)) / 5)
     add(
@@ -179,13 +188,13 @@ export function instruments992({ road, add, box, knob, black, steel, anodized })
       panel,
       selfLit,
       x,
-      y + (index === 0 ? -0.023 : Math.abs(index) === 1 ? -0.004 : -0.011),
+      y + (index === 0 ? -0.021 : Math.abs(index) === 1 ? -0.004 : -0.011),
       z + (index === 0 ? 0.001 : -0.011),
     )
   }
   let last
   return (car, rpm, elapsed) => {
-    hand.rotation.z = -sweep(T.MathUtils.clamp(rpm / 9000, 0, 1))
+    hand.rotation.z = -dialAngle(rpm / 9000)
     markers[0].rotation.z = -sweep(T.MathUtils.clamp((Math.abs(car.v) * 3.6) / 320, 0, 1))
     markers[1].rotation.z = -sweep(T.MathUtils.clamp(car.fuel / 66, 0, 1))
     const speed = roadSpeed(car),
@@ -212,13 +221,13 @@ export function instruments992({ road, add, box, knob, black, steel, anodized })
         g.fillText(values[i], x, 86, 184)
         continue
       }
-      g.font = 'bold 77px Arial'
+      g.font = 'bold 92px Arial'
       g.fillText(speed, x - 27, 74, 128)
       g.fillStyle = '#c9d0d5'
       g.font = '32px Arial'
       g.fillText('km/h', x - 27, 136)
       g.fillStyle = '#ff7940'
-      g.font = 'bold 69px Arial'
+      g.font = 'bold 82px Arial'
       g.fillText(gear, x + 70, 79, 48)
     }
     readout.needsUpdate = true

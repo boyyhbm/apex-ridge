@@ -75,3 +75,18 @@ test('switching cars also removes nested trim from the light frustum', () => {
   }
   assert.deepEqual(seen, [true, false, true])
 })
+
+test('tachometer labels clear the digital speed and gear window at 640×360', async () => {
+  const { dialAngle, dialLabelRadius } = await import('../src/instruments-992.js')
+  const scale = 110 / 512 // millimetres per pixel of dial artwork
+  for (let i = 0; i < 10; i++) {
+    const a = dialAngle(i / 9)
+    const x = Math.cos(a) * dialLabelRadius(i) * scale
+    const down = Math.sin(a) * dialLabelRadius(i) * scale
+    // Include half the width of a 46 px bold digit either side of the mark.
+    assert.ok(down < 8 - 5 || Math.abs(x) - 3.5 > 25 + 1.5)
+  }
+  assert.equal(dialAngle(0), dialAngle(-0.1))
+  assert.equal(dialAngle(1), dialAngle(1.1))
+  assert.ok(Math.abs(dialAngle(0.5) - 1.5 * Math.PI) < 1e-10)
+})
