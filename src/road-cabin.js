@@ -36,7 +36,7 @@ export function sideTrim(side) {
     40,
     (t, x, h) => {
       const y = -0.204 + 0.554 * t
-      const width = 0.77 + 0.46 * (1 - t) ** 4 + 0.17 * t * t
+      const width = 0.7 + 0.48 * (1 - t) ** 4 + 0.2 * t * t
       const dx = 0.49 - 0.145 * t + 0.014 * Math.sin(Math.PI * t)
       return [
         side < 0 ? -dx + x * width : 0.55 + dx - x * width,
@@ -97,11 +97,12 @@ function clockFace() {
 
 function navDisplay(road, add) {
   const map = texture(() => {}, 512, 224)
+  map.anisotropy = 8
   const mat = new T.MeshStandardMaterial({
-    color: 0x17181a,
+    color: 0x1e2025,
     emissive: 0xffffff,
     emissiveMap: map,
-    emissiveIntensity: 0.81,
+    emissiveIntensity: 0.55,
     roughness: 0.18,
   })
   const glass = new T.PlaneGeometry(0.225, 0.099)
@@ -137,9 +138,9 @@ function navDisplay(road, add) {
     g.arc(...project(frame(station * 10).p), 10, 0, 2 * Math.PI)
     g.fill()
     g.fillStyle = '#bbc2cb'
-    g.font = '18px Arial'
+    g.font = '17px Arial'
     g.fillText('TRACK', 281, 55)
-    g.font = 'bold 22px Arial'
+    g.font = '21px Arial'
     g.fillStyle = '#f2f1e8'
     g.fillText(track.name, 281, 94, 219)
     const sector = track.sectors?.findLast(([s]) => s <= car.s)?.[1]
@@ -151,6 +152,48 @@ function navDisplay(road, add) {
 export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, fleece, anodized }) {
   for (const s of [-1, 1]) add(road, sideTrim(s), fleece)
   add(road, binnacleCover(), leather)
+  // Cloth headliner rolls down into the upper windshield seal. The windscreen
+  // reflection uses the same opaque shell as the primary camera.
+  add(
+    road,
+    rail(
+      [
+        [-0.12, 0.071],
+        [-0.068, 0.022],
+        [-0.043, 0.005],
+        [-0.025, -0.002],
+        [0.006, 0.002],
+        [0.049, 0.008],
+        [0.162, 0.034],
+      ],
+      48,
+      (t, z, h) => [
+        -0.535 + 1.55 * t,
+        0.252 - 0.035 * (2 * t - 1) ** 4 + h,
+        -0.601 + z + 0.041 * (2 * t - 1) ** 2,
+      ],
+    ),
+    fleece,
+  )
+  const seal = []
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24
+    seal.push([-0.535 + 1.55 * t, 0.249 - 0.035 * (2 * t - 1) ** 4, -0.625 + 0.041 * (2 * t - 1) ** 2])
+  }
+  pipe(road, black, 0.004, seal)
+  // Upholstered reveal above the door speaker, running into the mirror foot.
+  pipe(road, leather, 0.019, [
+    [-0.489, -0.159, -0.878],
+    [-0.472, -0.142, -0.72],
+    [-0.482, -0.129, -0.467],
+    [-0.486, -0.122, -0.16],
+  ])
+  pipe(road, steel, 0.0025, [
+    [-0.47, -0.172, -0.86],
+    [-0.451, -0.159, -0.72],
+    [-0.461, -0.146, -0.467],
+    [-0.465, -0.139, -0.16],
+  ])
   const lip = steel.clone()
   lip.color.setHex(0xb7bdbe)
   lip.roughness = 0.42
@@ -163,7 +206,11 @@ export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, f
     [0.018, 0.006],
     [-0.002, 0.006],
   ]
-  const section = (u, z, h) => [-0.498 + u * 1.52, -0.284 + h, -0.54 + z + 0.027 * (u - 0.48) ** 2]
+  const section = (u, z, h) => [
+    -0.498 + u * 1.52,
+    -0.284 + h,
+    -0.54 + z + 0.027 * (u - 0.48) ** 2 - 0.034 * (2 * u - 1) ** 12,
+  ]
   add(road, rail(fascia, 48, section), lip)
   add(
     road,

@@ -7,7 +7,7 @@ import { models } from './models.js'
 // driver and the steering shaft in vehicle space, independent of the eye.
 const kits = new Map()
 const pi = Math.PI
-function make(id) {
+function make(id, road = false) {
   const hard = [],
     moving = [],
     head = []
@@ -43,23 +43,48 @@ function make(id) {
   pad(trim, 0, 0.702, tail + 0.191, 1.27, 0.214, 0.74)
   pad(shell, 0, top - 0.012, (tail + roof) / 2, 0.88, 0.036, (tail - roof) * 0.73)
   for (const s of [-1, 1]) {
-    line(cage, 0.023, [0.591 * s, 0.49, front + 0.176], [0.566 * s, base - 0.027, front + 0.168])
-    line(cage, 0.023, [0.566 * s, base - 0.027, front + 0.168], [0.48 * s, top - 0.062, roof + 0.137])
-    line(cage, 0.023, [0.48 * s, top - 0.062, roof + 0.137], [0.497 * s, top - 0.052, z + 0.195])
-    line(
-      cage,
-      0.025,
-      [0.646 * s, 0.395, z + 0.255],
-      [0.561 * s, shoulder, z + 0.241],
-      [0.49 * s, top - 0.048, z + 0.219],
-    )
-    line(cage, 0.023, [0.516 * s, top - 0.021, z + 0.217], [0.619 * s, 0.656, tail + 0.419])
+    if (road) {
+      // Upholstered pillars and the head restraint on the unoccupied seat.
+      line(
+        trim,
+        0.038,
+        [0.608 * s, base - 0.024, front + 0.18],
+        [0.47 * s, top - 0.063, roof + 0.1],
+        [0.51 * s, top - 0.061, z + 0.18],
+      )
+      line(trim, 0.044, [0.496 * s, top - 0.069, z + 0.166], [0.577 * s, base, tail + 0.105])
+      pad(0x242327, s * 0.344, base - 0.067, z + 0.132, 0.392, 0.489, 0.137, 0.16)
+      pad(0x211f20, s * 0.344, top - 0.17, z + 0.174, 0.21, 0.211, 0.116, 0.14)
+    } else {
+      line(cage, 0.023, [0.591 * s, 0.49, front + 0.176], [0.566 * s, base - 0.027, front + 0.168])
+      line(cage, 0.023, [0.566 * s, base - 0.027, front + 0.168], [0.48 * s, top - 0.062, roof + 0.137])
+      line(cage, 0.023, [0.48 * s, top - 0.062, roof + 0.137], [0.497 * s, top - 0.052, z + 0.195])
+      line(
+        cage,
+        0.025,
+        [0.646 * s, 0.395, z + 0.255],
+        [0.561 * s, shoulder, z + 0.241],
+        [0.49 * s, top - 0.048, z + 0.219],
+      )
+      line(cage, 0.023, [0.516 * s, top - 0.021, z + 0.217], [0.619 * s, 0.656, tail + 0.419])
+    }
     line(0x17181c, 0.035, [0.652 * s, base - 0.025, front], [0.637 * s, base - 0.004, z + 0.193])
     line(cage, 0.023, [0.52 * s, top - 0.032, z + 0.233], [-0.52 * s, 0.693, z + 0.299])
     pad(trim, 0.684 * s, base - 0.19, z - 0.174, 0.085, 0.273, 1.298)
   }
-  line(cage, 0.026, [-0.54, top - 0.032, z + 0.222], [0.54, top - 0.032, z + 0.222])
-  line(cage, 0.021, [-0.48, top - 0.062, roof + 0.137], [0.48, top - 0.062, roof + 0.137])
+  if (!road) line(cage, 0.026, [-0.54, top - 0.032, z + 0.222], [0.54, top - 0.032, z + 0.222])
+  if (!road) line(cage, 0.021, [-0.48, top - 0.062, roof + 0.137], [0.48, top - 0.062, roof + 0.137])
+  if (road) {
+    // Driver eye version is more detailed. Keep the shelf, passenger-facing
+    // display and instrument arch visible through the windshield.
+    part(
+      new T.SphereGeometry(1, 32, 12).scale(0.232, 0.105, 0.148).translate(hx, base + 0.009, front + 0.288),
+      trim,
+    )
+    part(new T.SphereGeometry(0.044, 24, 16).translate(0.007, base + 0.015, front + 0.164), shell)
+    pad(0x202226, 0.02, base - 0.073, front + 0.376, 0.252, 0.106, 0.017, -0.09)
+    pad(0x535252, 0, base - 0.14, front + 0.383, 1.28, 0.012, 0.021)
+  }
   // Bucket, side head restraints and belts.
   pad(shell, hx, hy - 0.186, z + 0.104, 0.445, 0.545, 0.096, 0.167)
   pad(0x202126, hx, hy + 0.014, z + 0.135, 0.302, 0.232, 0.085)
@@ -117,6 +142,7 @@ function make(id) {
     o.receiveShadow = true
     return o
   }
+  if (road) return mesh(hard, 0.74).geometry
   const fixed = mesh(hard, 0.74),
     helmet = mesh(head, 0.35),
     hub = mesh(moving, 0.61)
@@ -128,11 +154,13 @@ function make(id) {
 export function tub(id, body) {
   if (!kits.has(id)) kits.set(id, make(id))
   const kit = kits.get(id)
+  if (id === 0 && !kit.road) kit.road = make(id, true)
   const shell = kit.fixed.clone(),
     helmet = kit.helmet.clone(),
     hub = kit.hub.clone()
   body.add(shell, helmet, hub)
   return (c, distance) => {
+    shell.geometry = kit.road && c.spa ? kit.road : kit.fixed.geometry
     shell.visible = helmet.visible = hub.visible = distance < 52
     helmet.rotation.y = -T.MathUtils.clamp(c.delta * 1.52, -0.41, 0.41)
     helmet.rotation.z = c.roll * 0.45
