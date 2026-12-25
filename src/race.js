@@ -328,8 +328,18 @@ export class Race {
     const m = this.me
     m.v = m.bodySpeed = m.brake = m.dx = m.steer = m.slip = 0
     m.x = 0
-    const { wheels, damage, fuel, grime, coolant, distance, damageEnabled } = m
-    Object.assign(m, chassis(), { wheels, damage, fuel, grime, coolant, distance, damageEnabled })
+    const { wheels, damage, fuel, grime, coolant, distance, damageEnabled, dryTime, groove } = m
+    Object.assign(m, chassis(), {
+      wheels,
+      damage,
+      fuel,
+      grime,
+      coolant,
+      distance,
+      damageEnabled,
+      dryTime,
+      groove,
+    })
     for (const w of wheels) {
       resetCorner(w)
       w.angle = w.rotation = w.slip = w.slipRatio = w.rimSpeed = w.spin = w.fx = w.fy = w.utilization = 0

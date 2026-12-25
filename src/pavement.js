@@ -26,7 +26,9 @@ export function pavement(assets) {
     circuit: { value: length },
   }
   const road = new T.MeshStandardMaterial({
-    color: 0x9ba1a9,
+    // Decode the scan as sRGB. Target a dry linear reflectance of
+    // ~0.04 before the large-scale wear, based on a mean of 34/29/28.
+    color: new T.Color(2.63, 3.18, 3.53),
     map: assets.asphalt_trackDiffuse,
     normalMap: assets.asphalt_tracknor_gl,
     roughnessMap: assets.asphalt_trackRough,
@@ -78,11 +80,11 @@ export function pavement(assets) {
     vec2 uvAlt=uv0*2.39+vec2(.41,.19);
     float blendRock=smoothstep(.22,.74,noise2d(uv0*1.67));
     float aggregate=mix(texture2D(map,uvDetail).g,texture2D(map,uvAlt).g,blendRock);
-    float relief=mix(texture2D(heightField,uvDetail).r,texture2D(heightField,uvAlt).r,blendRock)-.5;
+    float relief=mix(texture2D(heightField,uvDetail).r,texture2D(heightField,uvAlt).r,blendRock)-.816;
     float stone=texture2D(cracked,uv0*vec2(4.62,2.56)).r;
     float coarse=texture2D(cracked,uv0*vec2(1.52,1.02)).g;
     float sparkle=clamp(7.5*(stone-.152),-.52,1.)*(1.-smoothstep(4.,28.,dist));
-    float grit=clamp(7.5*(aggregate-.126),-.48,.84);
+    float grit=clamp(39.*(aggregate-.0128),-.48,.84);
     float repairs=texture2D(cracked,uv0*.58+vec2(.13,.41)).g;
     float worn=smoothstep(.15,.83,noise2d(uv0*vec2(1.7,.32)+1.));
     float low=noise2d(uv0*vec2(3.2,1.3))*.53+noise2d(uv0*8.6)*.25+noise2d(uv0*21.2)*.12+noise2d(uv0*58.)*.10;
@@ -149,7 +151,7 @@ export function pavement(assets) {
     #include <normal_fragment_maps>
     // Finer exposed aggregate, a flatter specular lobe under standing water.
     vec2 fine=mix(texture2D(normalMap,uvDetail).xy,texture2D(normalMap,uvAlt).xy,blendRock)-.5;
-    normal=normalize(normal+tbn*vec3(fine*.24,0.)*(1.-wet)*(1.-smoothstep(8.,45.,dist)));
+    normal=normalize(normal+tbn*vec3(fine*.215,0.)*(1.-wet)*(1.-smoothstep(8.,45.,dist)));
     normal=normalize(mix(normal,nonPerturbedNormal,.56*pool));
    `,
         )

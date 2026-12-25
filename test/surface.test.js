@@ -86,3 +86,24 @@ test('All twelve finished paint, glass and lighting meshes have consistent norma
     }
   }
 })
+test('The door return is recessed below the shell with shared intersections and darker occlusion', async () => {
+  const { pressJoints } = await import('../src/coachwork.js')
+  const g = new BufferGeometry()
+  g.setAttribute(
+    'position',
+    new Float32BufferAttribute([0.9, 0.45, -0.72, 0.9, 0.45, -0.59, 0.9, 0.49, -0.59, 0.9, 0.49, -0.72], 3),
+  )
+  g.setAttribute('normal', new Float32BufferAttribute(Array(4).fill([1, 0, 0]).flat(), 3))
+  g.setAttribute('color', new Uint8BufferAttribute(Array(12).fill(255), 3, true))
+  g.setIndex([0, 2, 1, 0, 3, 2])
+  pressJoints(g)
+  const { position: p, color } = g.attributes
+  assert.equal(p.count, 22)
+  assert.equal(p.count, color.count)
+  let min = 3
+  for (let i = 0; i < p.count; i++) {
+    min = Math.min(min, p.getX(i))
+    if (p.getX(i) < 0.898) assert.ok(color.getX(i) < 0.36)
+  }
+  assert.ok(Math.abs(min - 0.89718) < 1e-6)
+})

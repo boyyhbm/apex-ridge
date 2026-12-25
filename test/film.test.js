@@ -148,3 +148,14 @@ test('A car moving with the chase camera has no screen velocity after reprojecti
   view.update(cam, 2.1, race, cars, true)
   assert.equal(view.uniforms.objectTime.value, 0)
 })
+test('Resetting a car during drying keeps the water film on the track', () => {
+  const race = new Race(3, 0, 1)
+  race.setSurface(true, true)
+  race.time = 132
+  race.step(1 / 120, { gas: 0, brake: 0, steer: 0, assist: true })
+  const before = race.me.dryTime
+  race.reset()
+  assert.equal(race.me.dryTime, before)
+  assert.ok(before >= 132)
+  assert.ok(race.me.surfaceWet)
+})

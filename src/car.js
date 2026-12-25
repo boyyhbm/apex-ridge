@@ -1,3 +1,4 @@
+import { pressJoints, wingTips } from './coachwork.js'
 import { finishSurface } from './surface.js'
 import { panels } from './panels.js'
 import { lamps } from './lamps.js'
@@ -93,6 +94,7 @@ export function decodePart(m, file) {
   decoded.applyMatrix4(m.matrixWorld)
   if (visibility && file.startsWith('ar-') && ['paint', 'glass', 'red', 'lens'].includes(m.name))
     finishSurface(decoded)
+  if (file === 'ar-91.glb' && m.name === 'paint') pressJoints(decoded)
   return decoded
 }
 export async function vehicleAssets() {
@@ -435,7 +437,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     }
     box(mesh, 0, 0.378, 2.18, 0.692, 0.116, 0.029)
     box(black, 0, 0.103, 2.17, 1.01, 0.026, 0.188, -0.08)
-    for (const s of [-1, 1]) box(carbon, s * 0.958, 1.218, 2.104, 0.022, 0.189, 0.457, 0.167)
+    wingTips(part, carbon, metal, dark)
   } else if (id === 1) {
     box(mesh, 0, 0.353, -2.328, 0.657, 0.355, 0.013)
     for (let k = -3; k <= 3; k++) box(black, k * 0.093, 0.353, -2.344, 0.007, 0.356, 0.023)

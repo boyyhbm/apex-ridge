@@ -86,6 +86,7 @@ export function speedPass(renderer) {
       ...wheels.uniforms,
       projection: { value: new T.Vector2() },
       orbitFocus: { value: 0 },
+      irisSize: { value: 0 },
       travel: { value: new T.Vector3() },
       source: { value: target.texture },
       exposure: { value: null },
@@ -108,7 +109,7 @@ export function speedPass(renderer) {
    uniform sampler2D source,depthMap,exposure;
    uniform vec2 clip;
    uniform vec3 lens;
-   uniform float ultra,plain;
+   uniform float ultra,plain,irisSize;
    float metres(vec2 pos){
     float z=textureLod(depthMap,pos,0.).x;
     return clip.x*clip.y/mix(clip.y,clip.x,z);
@@ -171,7 +172,7 @@ export function speedPass(renderer) {
       float object=smoothstep(2.35,4.7,plane);
       // Focus on the bodywork. A tracking camera translates with the
       // car, so the apparent background motion falls off with distance.
-      float radius=orbitFocus>0.?clamp(.0049/pixel.y,2.,8.):5.8;
+      float radius=irisSize;
       float coc=radius*min(1.27,abs(1.-focus/max(.4,depth)))*object;
       vec2 pan=lens.xy;
       if(orbitFocus>0.){
@@ -281,6 +282,18 @@ export function speedPass(renderer) {
     const m = cam.projectionMatrix.elements
     uniforms.projection.value.set(2 / m[0], 2 / m[5])
     uniforms.orbitFocus.value = orbitFocus
+    // Thin lens on Three's 35 mm film gate. Convert focus to mm and
+    // the circle of confusion at infinity to a screen-space radius.
+    const focalLength = cam.getFocalLength()
+    const focusMm = (orbitFocus || lens?.focus || 0) * 1000
+    const fStop = orbitFocus ? 3.5 : 5.6
+    uniforms.irisSize.value =
+      focusMm > focalLength
+        ? Math.min(
+            h * 0.003,
+            (h * 0.5 * focalLength * focalLength) / (cam.getFilmHeight() * fStop * (focusMm - focalLength)),
+          )
+        : 0
     if (orbitFocus) {
       const car = race.me,
         here = frame(car.s)

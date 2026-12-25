@@ -44,7 +44,7 @@ export async function preload() {
           window.apexAssets?.[file] || 'assets/' + file + (file.startsWith('asphalt_track') ? '?v=6' : ''),
         )
         t.colorSpace =
-          file.startsWith('asphalt_track') || file.includes('_Rough') || file.includes('nor_gl')
+          file.includes('_disp_') || file.includes('Rough') || file.includes('nor_gl')
             ? T.NoColorSpace
             : T.SRGBColorSpace
         t.wrapS = t.wrapT = T.RepeatWrapping

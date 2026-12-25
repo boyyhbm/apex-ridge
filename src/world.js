@@ -180,7 +180,7 @@ export function world(canvas) {
     screenH = innerHeight
     renderer.shadowMap.enabled = q > 0
     camera.far = q === 0 ? 184 : 420
-    scene.fog.density = q === 0 ? 0.008 : 0.00285
+    scene.fog.density = q === 0 ? 0.008 : 0.00235
     const side = profile.shadow || 1024
     if (sun.shadow.mapSize.x !== side) {
       sun.shadow.map?.dispose()

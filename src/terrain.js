@@ -468,7 +468,7 @@ export function terrain(scene) {
       float rubbed=smoothstep(.15,.55,st.x)*(1.-smoothstep(.66,.93,st.x))*streak;
       vec3 paint=mix(vec3(.021,.11,.072),vec3(.113,.108,.103),smoothstep(.265,.272,st.x));
       paint=mix(paint,vec3(.47,.043,.023),smoothstep(.646,.65,st.x));
-      diffuseColor.rgb=mix(paint,vec3(.55),line)*clamp(7.84*stone,.42,1.5)*(1.-.33*rubbed);
+      diffuseColor.rgb=mix(paint,vec3(.55),line)*clamp(61.*stone,.42,1.5)*(1.-.33*rubbed);
     `,
     )
   }
@@ -480,8 +480,14 @@ export function terrain(scene) {
       vec2 st=vMapUv;
       float seam=smoothstep(0.,.021,abs(fract(st.y*8.+.5)-.5));
       float grain=texture2D(map,st*vec2(.31,3.)).r;
-      vec3 cover=mix(vec3(.62,.042,.023),vec3(.93,.57,.038),step(.5,fract(st.y)));
-      diffuseColor.rgb=cover*clamp(grain*2.7,.44,1.12)*(.53+.47*seam)*mix(.42,1.,smoothstep(.0,.32,st.x));
+      vec3 cover=mix(vec3(.43,.025,.013),vec3(.72,.375,.022),step(.5,fract(st.y)));
+      float strap=1.-smoothstep(.004,.012,abs(fract(st.y*2.+.13)-.5));
+      float joint=1.-smoothstep(.0,.017,abs(st.x-.4));
+      float oxide=texture2D(map,st*vec2(.84,13.2)).g;
+      cover*=mix(vec3(.29,.26,.23),vec3(1.),smoothstep(.0,.12,st.x+.09*oxide));
+      cover*=1.-.39*joint-.44*strap;
+      cover*=.83+.33*oxide;
+      diffuseColor.rgb=cover*clamp(grain*2.04,.42,1.14)*(.31+.69*seam)*mix(.42,1.,smoothstep(.0,.32,st.x));
     `,
     )
   }
@@ -582,8 +588,14 @@ export function terrain(scene) {
         edge(
           impact,
           [
-            [9.18, -0.045],
-            [9.18, 0.92],
+            [9.33, -0.045],
+            [9.31, 0.1],
+            [9.31, 0.45],
+            [9.315, 0.46],
+            [9.315, 0.48],
+            [9.31, 0.49],
+            [9.31, 0.91],
+            [9.33, 0.98],
             [9.28, 1.06],
             [9.91, 1.06],
             [9.96, -0.08],
@@ -735,6 +747,23 @@ export function terrain(scene) {
             random()
             random()
             continue
+          }
+          // Understory at the forest edge, below the mature tree canopy.
+          if (spa && s < 1510 && x > 22 && !nearStand(s, side)) {
+            const margin = Math.max(x - 3.8, 14 + extra)
+            const shrub = 2.2 + 2.6 * (0.5 + 0.5 * Math.sin(37 * x + s))
+            const foot = spaGround(s, side * margin, 0) - 0.69
+            const crown = f.at(side * margin, foot + 0.42 * shrub)
+            for (let a = 0; a < 2; a++)
+              item(
+                'tree2',
+                species[2],
+                crown,
+                [shrub * 1.72, shrub, 1],
+                rot + (a * PI) / 2,
+                true,
+                brightness * 1.27,
+              )
           }
           const pos = f.at(side * x, base + 0.5 * height)
           if (x < 34) {
