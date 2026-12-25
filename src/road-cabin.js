@@ -244,9 +244,15 @@ export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, f
   )
   // Instrument pod above centre louvers. Seconds hand tracks lap time.
   const x = 0.344,
-    y = -0.115,
+    y = -0.096,
     z = -0.797
   add(road, new T.SphereGeometry(1, 40, 24).scale(0.047, 0.048, 0.095), leather, x, y - 0.006, z - 0.071)
+  // Raised pod with an uninterrupted arched leather cowl, supported
+  // on the dash. Separate glass surround and the recessed face.
+  const shroud = new T.CylinderGeometry(0.047, 0.051, 0.094, 64, 1, true, -Math.PI * 0.5, Math.PI)
+  shroud.rotateX(-Math.PI * 0.5)
+  add(road, shroud, leather, x, y, z - 0.029)
+  box(road, leather, x, y - 0.038, z - 0.024, 0.103, 0.044, 0.087, 0.014)
   knob(road, black, x, y, z, 0.041, 0.045)
   add(road, new T.TorusGeometry(0.04, 0.002, 8, 64), lip, x, y, z + 0.022)
   add(road, new T.CircleGeometry(0.038, 64), new T.MeshBasicMaterial({ map: clockFace() }), x, y, z + 0.023)
@@ -270,6 +276,12 @@ export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, f
       [x + 0.033 * side, -0.2, -0.514],
       [x + 0.067 * side, -0.265, -0.514],
     ])
+  }
+  // Trim at the outer edge of the PCM panel, with rotary surrounds.
+  box(road, lip, 0.355, -0.225, -0.552, 0.262, 0.124, 0.027, 0.012, -0.092)
+  for (const knobX of [0.238, 0.472]) {
+    knob(road, black, knobX, -0.263, -0.516, 0.0084, 0.014)
+    add(road, new T.TorusGeometry(0.0075, 0.00084, 6, 36), lip, knobX, -0.263, -0.508)
   }
   box(road, black, 0.355, -0.224, -0.541, 0.255, 0.117, 0.03, 0.011, -0.092)
   const drawMap = navDisplay(road, add)

@@ -103,7 +103,12 @@ export function pavement(assets) {
     float water=damp*clamp(.51+.28*sin(.245*s+x*1.43)+.19*sin(.565*s-x*1.65)+.13*sin(.092*s+2.6*x),0.,1.);
     float depthMask=mix(low,water,.44)+.073*grit-.084*relief;
     float wet=damp*smoothstep(.36,.636,depthMask);
+    // Specular reflection varies continuously under a saturated wheel
+    // path. The deep pools are a smaller subset of the continuous film.
+    float valley=spa*smoothstep(535.,690.,s)*(1.-smoothstep(1220.,1340.,s));
+    wet=mix(wet,damp*(.31+.53*smoothstep(.21,.79,depthMask)),valley);
     float pool=damp*smoothstep(.555,.676,depthMask-.085*grit);
+    pool*=1.-.49*valley;
     float marbling=texture2D(cracked,uv0*vec2(2.87,.45)).r;
     float edgeDeposit=smoothstep(.75,.99,abs(x/6.5))*smoothstep(.064,.285,marbling);
     float runoff=abs(uv0.x-1.);
@@ -159,6 +164,7 @@ export function pavement(assets) {
       mixStone*=exposure*(1.-.49*seam-.071*tape-.15*tyres*streaks)*repair;
       surface=mix(surface,mixStone,sector);
     }
+    surface*=mix(1.,.79,.95*damp*valley);
     diffuseColor.rgb=mix(surface,surface*vec3(1.23,1.12,.98),lane);
    `,
         )
@@ -168,6 +174,7 @@ export function pavement(assets) {
     #include <roughnessmap_fragment>
     float grainRough=roughnessFactor-.416+.105*relief;
     roughnessFactor=clamp(.68+.155*(1.-damp)-.322*wet+.17*grit+2.65*(abrasionRough-.775)-.083*rubber*(1.-wet)+.08*lane-.113*pool+grainRough*1.13+pellet*.19,.195,.94);
+    roughnessFactor=mix(roughnessFactor,clamp(.646-.337*wet-.125*pool+.12*grit+.29*grainRough+.07*lane,.22,.85),damp*valley*.79);
    `,
         )
         .replace(

@@ -1048,6 +1048,9 @@ export function terrain(scene) {
       foliage(s, time, q)
     },
     contacts,
-    pitUpdate,
+    pitUpdate(race) {
+      pitUpdate(race)
+      if (spa) sector.illuminate(race)
+    },
   }
 }

@@ -173,6 +173,35 @@ function distantWheel(radius, width, metal) {
   mesh.castShadow = mesh.receiveShadow = true
   return mesh
 }
+// A cast fixed caliper bridges both faces of the vented disc. Outboard
+// cylinders and retainers stay on the knuckle while the disc and bell turn.
+export function monobloc(disc, rear) {
+  const parts = []
+  const red = 0xc51f10,
+    foot = -disc + 0.026,
+    z = -0.064
+  function block(x, y, depth, w, h, d, r, color) {
+    parts.push(tint(new RoundedBoxGeometry(w, h, d, 2, r).translate(x, y, depth), color))
+  }
+  const count = rear ? 2 : 3
+  const span = rear ? 0.129 : 0.17
+  block(foot, 0, z, 0.058, span, 0.036, 0.012, red)
+  block(foot, 0, -0.146, 0.053, span, 0.033, 0.01, 0x732119)
+  for (const side of [-1, 1]) {
+    const y = side * span * 0.39
+    block(-disc - 0.007, y, -0.106, 0.02, 0.036, 0.113, 0.008, red)
+    block(foot + 0.004, y, -0.087, 0.041, 0.035, 0.006, 0.002, 0x201e1c)
+    parts.push(tint(turned(0.006, 0.009, z + 0.02, 8).translate(foot - 0.015, y, 0), 0xaeb4b9))
+  }
+  for (let i = 0; i < count; i++) {
+    const y = (i - (count - 1) * 0.5) * 0.045
+    parts.push(tint(turned(0.022, 0.031, z + 0.006).translate(foot + 0.009, y, 0), red))
+    parts.push(tint(turned(0.014, 0.004, z + 0.022).translate(foot + 0.009, y, 0), 0xa3180d))
+  }
+  block(foot - 0.015, 0, z + 0.02, 0.009, 0.085, 0.006, 0.002, 0x3e3330)
+  block(foot - 0.014, 0, z + 0.024, 0.004, 0.063, 0.003, 0.001, 0xb6b0a7)
+  return mergeGeometries(parts)
+}
 function build(id, rear, radius, width) {
   const spin = new T.Group()
   spin.add(compound(id, rear, radius, width))
@@ -201,6 +230,14 @@ function build(id, rear, radius, width) {
     ring([
       [disc - 0.001, -0.125],
       [disc, -0.121],
+      ...(id === 0
+        ? [
+            [disc, -0.114],
+            [disc - 0.014, -0.114],
+            [disc - 0.014, -0.102],
+            [disc, -0.102],
+          ]
+        : []),
       [disc, -0.094],
       [disc - 0.004, -0.091],
       [0.095, -0.091],
@@ -208,6 +245,16 @@ function build(id, rear, radius, width) {
     ]),
     0x827d75,
   )
+  if (id === 0) {
+    // Forty-eight bridges leave air channels between the two friction faces.
+    for (let i = 0; i < 48; i++) {
+      const blade = new T.BoxGeometry(0.016, 0.004, 0.012).rotateZ(0.26)
+      add(blade.translate(disc - 0.008, 0, -0.108).rotateZ((i * pi) / 24), 0x4e5053)
+    }
+    for (const r of [0.119, disc - 0.006, disc - 0.002]) {
+      add(new T.TorusGeometry(r, 0.00068, 4, 80).translate(0, 0, -0.0908), 0x464546)
+    }
+  }
   add(turned(0.105, 0.044, -0.086, 48), 0x292a2b)
   add(turned(0.05, 0.024, -0.056), metal)
   for (let k = 0; k < 12; k++) {
@@ -260,9 +307,12 @@ function build(id, rear, radius, width) {
   metalwork.name = 'forged'
   spin.add(metalwork)
   const caliper = new T.Mesh(
-    new RoundedBoxGeometry(0.066, 0.151, 0.068, 2, 0.017).translate(-disc + 0.019, 0, -0.09),
+    id === 0
+      ? monobloc(disc, rear)
+      : new RoundedBoxGeometry(0.066, 0.151, 0.068, 2, 0.017).translate(-disc + 0.019, 0, -0.09),
     new T.MeshStandardMaterial({
-      color: [0xb91707, 0xe6391d, 0xc58218][id],
+      vertexColors: id === 0,
+      color: [0xffffff, 0xe6391d, 0xc58218][id],
       metalness: 0.31,
       roughness: 0.38,
     }),
@@ -354,6 +404,10 @@ export function thermalRotor(wheel) {
         '#include <opaque_fragment>',
         `
       float r=length(hub.xy);
+      if(hub.z<-.0908 && hub.z>-.0912 && r>.114 && r<.197){
+        float fine=1.-smoothstep(.0003,.0013,fwidth(r));
+        outgoingLight*=.95+fine*(.08*sin(r*4800.)+.06*sin(r*2242.));
+      }
       if(heat>0. && hub.z<=-.0908 && hub.z>=-.126 && r<.197){
         float band=smoothstep(.103,.144,r);
         float turn=.86+.14*cos(r*872.);

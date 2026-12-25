@@ -206,6 +206,16 @@ export function landmarks(item, emit, m, ad) {
   const glazing = metal(0x344653, 0.145, 0.22),
     felt = metal(0x23272b, 0.78, 0),
     doors = metal(0x575958)
+  const workLight = metal(0xece7d7, 0.43, 0.09)
+  const lobby = metal(0x5d6260, 0.19, 0.3)
+  const toolChest = metal(0x952315, 0.42, 0.29)
+  const inner = metal(0x393834, 0.78, 0)
+  const interiorWalls = metal(0x74746b, 0.83, 0)
+  m.illuminate = (race) => {
+    workLight.emissive.setRGB(1, 0.89, 0.73).multiplyScalar(race.sunset ? 3.7 : 1.55)
+    lobby.emissive.setRGB(1, 0.62, 0.31).multiplyScalar(race.sunset ? 0.45 : 0.06)
+    interiorWalls.emissive.setRGB(0.083, 0.068, 0.047)
+  }
   const { endurance, raidillon, salons } = structures
   // Components in local plan coordinates. Endurance is on a stepped slab,
   // so only the foundations follow the grade, each garage bay stays level.
@@ -233,9 +243,37 @@ export function landmarks(item, emit, m, ad) {
   }
   for (let s = endurance[0] + 3; s < endurance[1]; s += 6) {
     const box = bay(s, endurance[2])
-    box('pad', m.concrete, 5, 1.06, 0, 10, 3.98, 6.11, 0.84)
-    box('door', doors, -0.055, 1.59, 0, 0.13, 3.18, 5.7, 0.36 + 0.19 * Math.sin(s * 0.37))
-    for (let j = 0; j < 8; j++) box('joint', iron, -0.125, 0.36 + j * 0.36, 0, 0.04, 0.038, 5.63)
+    const bayIndex = (s - endurance[0] - 3) / 6
+    const opened = [1, 3, 4, 8].includes(bayIndex % 11)
+    // An open bay has a continuous floor, recessed shutter, jambs and a
+    // rear wall. Break up the interior with paired service cabinets.
+    if (opened) {
+      box('floor', m.concrete, 5, -0.4, 0, 10, 0.89, 6.12, 0.73)
+      box('rearWall', inner, 9.78, 1.58, 0, 0.32, 3.24, 6.1)
+      for (const side of [-1, 1]) {
+        box('return', interiorWalls, 4.9, 1.58, side * 2.88, 9.87, 3.23, 0.19)
+        box('bench', iron, 4.72, 0.51, side * 2.39, 4.1, 0.94, 0.78)
+        box('counter', aluminium, 4.72, 0.994, side * 2.37, 4.16, 0.045, 0.87)
+        box('chest', toolChest, 1.69, 0.55, side * 2.24, 1.1, 0.89, 0.71)
+        for (let i = 0; i < 5; i++)
+          box('drawer', iron, 1.13, 0.24 + 0.14 * i, side * 2.24, 0.037, 0.036, 0.65)
+        for (let i = 0; i < 3; i++)
+          box('tube', workLight, 1.45 + 3.1 * i, 3.14, side * 1.41, 2.38, 0.054, 0.106)
+      }
+      box('roller', doors, 0.09, 2.98, 0, 0.43, 0.48, 5.75)
+    } else {
+      box('pad', m.concrete, 5, 1.06, 0, 10, 3.98, 6.11, 0.84)
+      box('door', doors, -0.055, 1.59, 0, 0.13, 3.18, 5.7, 0.36 + 0.19 * Math.sin(s * 0.37))
+      for (let j = 0; j < 8; j++) box('joint', iron, -0.125, 0.36 + j * 0.36, 0, 0.04, 0.038, 5.63)
+    }
+    const offset = -0.49
+    box('soffit', iron, offset, 3.12, 0, 0.32, 0.16, 3.42)
+    box('tube', workLight, offset - 0.15, 3.052, 0, 0.125, 0.095, 3.3)
+    const corner = bayIndex % 7
+    if (corner === 1 || corner === 2 || corner === 5) {
+      for (const z of [-2.35, -1.15, 0.05, 1.25, 2.45])
+        box('lobby', lobby, -0.194, 5.37, z, 0.02, 1.14, 1.084)
+    }
     box('column', m.plaster, -0.22, 1.76, -2.84, 0.5, 3.64, 0.36)
     box('roof', aluminium, 4, 3.41, 0, 12.6, 0.38, 6.09)
     box('deck', iron, 4, 5.16, 0, 8.11, 3.19, 6.08)

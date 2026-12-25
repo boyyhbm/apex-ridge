@@ -811,7 +811,7 @@ export function cockpit(scene, camera, assets, sunDir) {
     if (camera.aspect < 0.87) {
       monitor.position.x = -0.337
       monitor.position.y = 0.019
-    } else monitor.position.y = 0
+    } else monitor.position.y = road.visible ? -0.035 : 0
 
     light.update(root.matrixWorld, sunDir, renderer, q, dt)
     wipe(race.time, race.wet && !race.drying)

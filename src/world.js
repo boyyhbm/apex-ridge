@@ -156,11 +156,11 @@ export function world(canvas, viewport = window, observe) {
     if (cloud) {
       sky.clouds.value = scene.environment = assets.overcast
       scene.environmentRotation.y = Math.PI / 2
-      ambient.color.setHex(0xc0d1ee)
+      ambient.color.setHex(0xb6cbf2)
       ambient.groundColor.setHex(0x9b9791)
       scene.fog.color.setHex(dusk ? 0x8895a4 : 0xaebccd)
-      sun.color.setHex(0xfff4e3)
-      sun.intensity = dusk ? 0.53 : 1.04
+      sun.color.setHex(dusk ? 0xbdd2f3 : 0xfff4e3)
+      sun.intensity = dusk ? 0.46 : 1.04
     }
     if (dusk) sunDir.set(0.233, 0.218, -0.952)
     else sunDir.set(0.526, 0.496, -0.692)
@@ -280,8 +280,8 @@ export function world(canvas, viewport = window, observe) {
     ambient.intensity = (race.sunset ? 0.87 : 1.16) * (1 - 0.31 * sectorLight)
     scene.environmentIntensity = (race.sunset ? 1.06 : 1.34) * (1 - 0.14 * sectorLight)
     if (cloud) {
-      ambient.intensity = race.sunset ? 0.57 : 0.83
-      scene.environmentIntensity = race.sunset ? 0.62 : 0.91
+      ambient.intensity = race.sunset ? 0.43 : 0.78
+      scene.environmentIntensity = race.sunset ? 0.37 : 0.86
     }
     const serviceLift =
       race.pit.phase === 'service' && race.pit.plan.tyres

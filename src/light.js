@@ -88,7 +88,7 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
        skyColour=mix(air*1.38,skyColour*vec3(1.45,1.54,1.72),smoothstep(.008,.123,rd.y));
        skyColour=mix(skyColour,evening,dusk);
        if(overcast>.5){
-         skyColour=texture2D(clouds,vec2(fract(st.x+.251),max(.5,st.y))).rgb*mix(1.02,.61,dusk);
+         skyColour=texture2D(clouds,vec2(fract(st.x+.251),max(.5,st.y))).rgb*mix(vec3(.92,.97,1.04),vec3(.32,.414,.57),dusk);
          hill=mix(trees*vec3(.39,.48,.56),skyColour,.23);
        }
        c=mix(hill,skyColour,max(skyMask,smoothstep(.75,.966,y)));
