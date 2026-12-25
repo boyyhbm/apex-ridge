@@ -69,7 +69,7 @@ function make(id, road = false) {
       line(cage, 0.023, [0.516 * s, top - 0.021, z + 0.217], [0.619 * s, 0.656, tail + 0.419])
     }
     line(0x17181c, 0.035, [0.652 * s, base - 0.025, front], [0.637 * s, base - 0.004, z + 0.193])
-    line(cage, 0.023, [0.52 * s, top - 0.032, z + 0.233], [-0.52 * s, 0.693, z + 0.299])
+    if (!road) line(cage, 0.023, [0.52 * s, top - 0.032, z + 0.233], [-0.52 * s, 0.693, z + 0.299])
     pad(trim, 0.684 * s, base - 0.19, z - 0.174, 0.085, 0.273, 1.298)
   }
   if (!road) line(cage, 0.026, [-0.54, top - 0.032, z + 0.222], [0.54, top - 0.032, z + 0.222])
@@ -106,6 +106,7 @@ function make(id, road = false) {
       [hx + 0.144 * s, hy - 0.156, z - 0.413],
     )
   }
+  if (road) return mergeGeometries(hard)
   // Helmet with a recessed visor band, seal and side pivots.
   const sphere = (color, sx, sy, sz, y, z) =>
     part(new T.SphereGeometry(1, 28, 20).scale(sx, sy, sz).translate(0, y, z), color, head)
@@ -142,7 +143,6 @@ function make(id, road = false) {
     o.receiveShadow = true
     return o
   }
-  if (road) return mesh(hard, 0.74).geometry
   const fixed = mesh(hard, 0.74),
     helmet = mesh(head, 0.35),
     hub = mesh(moving, 0.61)

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Vector3, Raycaster, Mesh, MeshBasicMaterial, DoubleSide } from 'three'
+import { tub } from '../src/tub.js'
+import { Group, Vector3, Raycaster, Mesh, MeshBasicMaterial, DoubleSide } from 'three'
 import { sideTrim, binnacleCover } from '../src/road-cabin.js'
 
 test('C4S trim has finite unit normals and leaves the road and instruments visible', () => {
@@ -31,4 +32,20 @@ test('C4S trim has finite unit normals and leaves the road and instruments visib
     const hits = new Raycaster(eye, ray.normalize(), 0, limit).intersectObjects(surfaces)
     assert.equal(hits.length, 0, 'Cabin blocks sightline to ' + [x, y, z])
   }
+})
+
+test('The Spa C4S uses the unbraced rear window, other sessions restore their own tub', () => {
+  const body = new Group()
+  const apply = tub(0, body)
+  const [shell] = body.children
+  const raceShell = shell.geometry
+  const ray = new Raycaster(new Vector3(0, 0.932, 1.21), new Vector3(0, 0, -1), 0, 0.73)
+  const c = { spa: false, roll: 0, delta: 0 }
+  apply(c, 12)
+  assert.ok(ray.intersectObject(shell).length > 0)
+  apply({ ...c, spa: true }, 12)
+  assert.notEqual(shell.geometry, raceShell)
+  assert.equal(ray.intersectObject(shell).length, 0)
+  apply(c, 12)
+  assert.equal(shell.geometry, raceShell)
 })
