@@ -1,3 +1,4 @@
+import { leftEdge, lookup } from './sector-map.js'
 import { vertical, cross } from './spa-data.js'
 const length = 7004
 // Periodic Hermite interpolation with tangents derived from adjacent grades.
@@ -50,7 +51,28 @@ export function spaGround(s, x, standard) {
 // circuit photographs. Not legal track limits or measured barrier locations.
 export function spaEscape(s, side) {
   const bell = (center, width) => Math.exp(-(((s - center) / width) ** 2))
+  if (side < 0 && s >= 640 && s <= 1300) return lookup(leftEdge, s) - 9.42
   if (s < 715 || s > 1400) return 0
   return side < 0 ? 10.8 * bell(1013, 79) : 7.6 * bell(900, 52) + 11.4 * bell(1157, 77)
 }
 export const spaPaved = (s) => s >= 800 && s < 1280
+
+// Taper in the first and last 6 metres of each raised kerb. Both geometry
+// and wheel contacts sample the same ramps, on the same 2 m grid.
+const left = [
+  [630, 666],
+  [874, 956],
+  [1110, 1192],
+  [1250, 1290],
+]
+const right = [
+  [630, 666],
+  [966, 1086],
+  [1172, 1290],
+]
+export function spaKerb(s, side) {
+  if (s < 640 || s >= 1280) return 1
+  for (const [a, b] of side < 0 ? left : right)
+    if (s >= a && s <= b) return Math.min(1, (s - a) / 6, (b - s) / 6)
+  return 0
+}

@@ -18,6 +18,8 @@ export async function preload() {
         'tree.png',
         'canopy.png',
         'sapling.png',
+        'ardennes.webp',
+        'mesh.webp',
         'daylight.jpg',
         'sunset.jpg',
         'pitlane.jpg',

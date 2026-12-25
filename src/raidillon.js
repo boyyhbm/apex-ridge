@@ -1,0 +1,206 @@
+import * as T from 'three'
+import { pitCentre, structures, lookup } from './sector-map.js'
+import { frame, runoff } from './race.js'
+import { spaKerb } from './spa.js'
+
+// The support lane is separated from gameplay by the outer rail. Its role
+// on this stretch is visual. The existing active GP pits remain at start/finish.
+const rail = (s, side) => 9.42 + runoff(s, side)
+export function service(s) {
+  const x = rail(s, 1)
+  return Math.max(x + 3.1, lookup(pitCentre, s))
+}
+export function sectorMaterials(a) {
+  const mat = (color, map, roughness = 0.85) =>
+    new T.MeshStandardMaterial({ color, map, roughness, side: T.DoubleSide })
+  const asphalt = mat(0xffffff, a.asphalt_trackDiffuse)
+  asphalt.color.setRGB(3.7, 4.1, 4.6)
+  const concrete = mat(0xf4f3ef, a.concrete_wall_008_Diffuse)
+  const verge = mat(0x9ea977, a.grass_groundDiffuse)
+  const brick = mat(0xab4240, a.concrete_wall_008_Diffuse)
+  const border = mat(0xdfded4, null)
+  border.normalMap = a.painted_concretenor_gl
+  border.normalScale.setScalar(0.23)
+  const fence = mat(0x858889, a.mesh, 0.52)
+  Object.assign(fence, {
+    metalness: 0.27,
+    transparent: true,
+    opacity: 0.8,
+    depthWrite: false,
+    forceSinglePass: true,
+  })
+  // At distance each pixel represents many wire diamonds. Filter using
+  // coverage and avoid black premultiplied borders in successive mip levels.
+  fence.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
+  vec4 sampleWire=texture2D(map,vMapUv);
+  diffuseColor.a*=sampleWire.a;
+  diffuseColor.rgb*=mix(vec3(.39),sampleWire.rgb,smoothstep(.35,.8,sampleWire.a));`,
+    )
+  }
+  return { asphalt, concrete, verge, border, brick, fence }
+}
+export function shoulders(strip, side, m, curb, profile, start) {
+  const lane = (mat, a, b, h = 0, repeat = 5, across = 1) =>
+    strip(
+      mat,
+      (s) => [
+        [side * a(s), h],
+        [side * b(s), h],
+      ],
+      repeat,
+      across,
+    )
+  const edge = (s) => rail(s, side)
+  strip(
+    curb,
+    (s) => [[6.18 * side, 0], ...profile.map(([x, h]) => [side * x, h * spaKerb(s, side)])],
+    6.5,
+    1,
+    false,
+    m.asphalt,
+  )
+  // Longitudinal bands have a physical width, independent of the radius of
+  // the corner. Keep road paint away from grass and expansion joints.
+  const apron = (s) =>
+    Math.min(edge(s) - 0.12, 7.93 + Math.min(1, Math.max(0, (s - 860) / 38)) * (side < 0 ? 1.13 : 0.04))
+  lane(m.asphalt, () => 7.28, apron, -0.002, 4)
+  const escape = (side === -1 && start >= 800) || (side === 1 && start >= 1120)
+  if (escape) {
+    const inner = (s) => apron(s) + 0.35 * (edge(s) - apron(s))
+    const outer = (s) => apron(s) + 0.76 * (edge(s) - apron(s))
+    lane(m.brick, apron, inner, -0.004, 4, 2)
+    lane(m.asphalt, inner, outer, -0.004, 4, 2)
+    lane(m.brick, outer, edge, -0.004, 4, 1.8)
+    lane(m.border, inner, (s) => inner(s) + 0.105, 0.004)
+  } else lane(m.verge, apron, edge, -0.01, 6, side < 0 ? 2.3 : 1)
+  if (side === 1) {
+    const extent = (s) => Math.min(1, (s - 640) / 26, (1280 - s) / 30)
+    const inside = (s) => service(s) - extent(s) * 2
+    const outside = (s) => service(s) + extent(s) * 2
+    lane(m.verge, (s) => edge(s) - 0.06, inside, -0.04, 5, 1.6)
+    lane(m.asphalt, inside, outside, -0.04, 5)
+    for (const k of [-1, 1])
+      lane(
+        m.border,
+        (s) => service(s) + k * extent(s) * 1.75,
+        (s) => service(s) + k * extent(s) * 1.86,
+        -0.034,
+      )
+    strip(
+      m.concrete,
+      (s) => [
+        [outside(s), -0.25],
+        [outside(s), 0.52 * extent(s)],
+        [outside(s) + 0.23, 0.52 * extent(s)],
+        [outside(s) + 0.23, -0.25],
+      ],
+      3,
+    )
+  }
+}
+export function landmarks(item, emit, m, ad) {
+  const metal = (color, r = 0.56, met = 0.36) =>
+    new T.MeshStandardMaterial({ color, roughness: r, metalness: met })
+  const iron = metal(0x32383c),
+    aluminium = metal(0x949692),
+    porcelain = metal(0xdddcd4, 0.63, 0.1)
+  const glazing = metal(0x344653, 0.145, 0.22),
+    felt = metal(0x23272b, 0.78, 0),
+    doors = metal(0x575958)
+  const { endurance, raidillon, salons } = structures
+  // Components in local plan coordinates. Endurance is on a stepped slab,
+  // so only the foundations follow the grade, each garage bay stays level.
+  function bay(s, base, yaw, level = 0) {
+    const f = frame(s),
+      p = f.at(base, level)
+    const orientation = yaw ?? f.yaw
+    const lateral = new T.Vector3(Math.cos(orientation), 0, -Math.sin(orientation))
+    const forward = new T.Vector3(-Math.sin(orientation), 0, -Math.cos(orientation))
+    return (key, material, x, y, z, w, h, d, shade = 1, tilt = 0, flat = false) => {
+      const pt = p.clone().addScaledVector(lateral, x).addScaledVector(forward, z)
+      pt.y += y
+      item('ea' + key, material, pt, [w, h, d], orientation + (flat ? Math.PI / 2 : 0), flat, shade, 0, tilt)
+    }
+  }
+  for (let s = endurance[0] + 3; s < endurance[1]; s += 6) {
+    const box = bay(s, endurance[2])
+    box('pad', m.concrete, 5, 1.06, 0, 10, 3.98, 6.11, 0.84)
+    box('door', doors, -0.055, 1.59, 0, 0.13, 3.18, 5.7, 0.74 + 0.21 * Math.sin(s * 0.37))
+    for (let j = 0; j < 8; j++) box('joint', iron, -0.125, 0.36 + j * 0.36, 0, 0.04, 0.038, 5.63)
+    box('column', porcelain, -0.22, 1.76, -2.84, 0.5, 3.64, 0.36)
+    box('roof', porcelain, 4, 3.41, 0, 12.6, 0.38, 6.09)
+    box('deck', iron, 4, 5.16, 0, 8.11, 3.19, 6.08)
+    box('glass', glazing, -0.09, 5.16, 0, 0.18, 2.52, 5.96, 0.79 + 0.2 * Math.cos(s))
+    for (let j = 0; j < 5; j++) box('mullion', aluminium, -0.21, 5.12, -2.95 + j * 1.2, 0.09, 2.7, 0.069)
+    box('eave', felt, 3.6, 6.69, 0, 11, 0.34, 6.17)
+    box('facing', porcelain, -1.89, 6.71, 0, 0.15, 0.44, 6.14)
+    for (let j = 0; j < 3; j++) box('bar', aluminium, -1.99, 3.83 + j * 0.4, 0, 0.058, 0.052, 6.09)
+    box('column', porcelain, -1.99, 5, 2.8, 0.12, 3, 0.12)
+    if (s % 18 === 13) box('ad', ad, -2.33, 3.49, 0, 5.8, 1, 1, 1, 0, true)
+  }
+  emit()
+  // Staggered gabled hotel and the lower hospitality gallery by the river.
+  const g = bay(salons[0] + 9, salons[2], frame(851).yaw)
+  for (const [x, z, len, storeys] of [
+    [6, -3, 15, 3],
+    [6, 14, 18, 2],
+    [18, 10, 32, 2],
+  ]) {
+    const y = 3.12 * storeys
+    g('wall', m.concrete, x, y / 2 - 0.6, z, 11, y + 1.2, len)
+    for (const side of [-1, 1]) {
+      g('roof', felt, x + side * 2.85, y + 1.38, z, 6.67, 0.31, len + 1, 1, -side * 0.5)
+      for (let j = 1; j < len; j += 2.45)
+        for (let k = 0; k < storeys; k++)
+          g('window', glazing, x + side * 5.52, 1.77 + 3.12 * k, z - len / 2 + j, 0.12, 1.77, 1.41)
+      for (let i = -4; i <= 4; i += 2)
+        for (let k = 0; k < storeys; k++)
+          g('window', glazing, x + i, 1.78 + 3.12 * k, z + side * len * 0.5, 1.36, 1.82, 0.14)
+    }
+    for (let k = 0; k < 6; k++) g('wall', m.concrete, x, y + 0.24 + 0.46 * k, z, 11 - 1.82 * k, 0.48, len)
+  }
+  emit()
+  // One long straight sightline from the opposite bank, rather than a
+  // sequence of stands following the curvature of the track.
+  const [s0, s1, x0, x1] = raidillon
+  const a = frame(s0).at(-x0),
+    b = frame(s1).at(-x1),
+    delta = b.clone().sub(a)
+  const length = Math.hypot(delta.x, delta.z),
+    yaw = Math.atan2(-delta.x, -delta.z)
+  const box = bay(s0, -x0, yaw, 4.8)
+  const width = length / 18
+  for (let i = 0; i < 18; i++) {
+    const z = (i + 0.5) * width
+    box('plinth', m.concrete, -9, -1, z, 18, 10, width + 0.03, 0.8)
+    box('windows', glazing, 0.13, 2.53, z, 0.28, 2.36, width)
+    for (let k = 0; k < 6; k++)
+      box('frame', porcelain, 0.32, 2.53, z + width * (k / 6 - 0.5), 0.11, 2.6, 0.105)
+    box('lip', porcelain, 0.24, 4, z, 0.91, 0.62, width + 0.1)
+    for (let k = 0; k < 21; k++) {
+      box('steps', m.concrete, -1 - 0.82 * k, 4.15 + 0.216 * k, z, 0.84, 0.35 + 0.432 * k, width + 0.03, 0.73)
+      box(
+        'seat',
+        porcelain,
+        -1.1 - 0.82 * k,
+        4.55 + 0.432 * k,
+        z,
+        0.46,
+        0.44,
+        width - 0.92,
+        0.74 + 0.09 * Math.sin(k * 21 + i * 14),
+      )
+    }
+    box('spine', iron, -17.9, 10, z, 0.72, 13.36, 0.63)
+    box('ceiling', felt, -8, 17.51, z, 22, 0.58, width + 0.1, 1, 0.066)
+    box('fascia', porcelain, 3, 18.2, z, 0.24, 0.84, width + 0.1)
+    box('beam', aluminium, -7.43, 16.93, z, 20.54, 0.56, 0.25, 0.71, 0.07)
+    box('brace', aluminium, -12.1, 15, z, 12, 0.33, 0.31, 1, 0.31)
+    box('light', porcelain, 1, 17.55, z, 1.41, 0.2, 3.72)
+    if (i % 3 === 0) box('ad', ad, 0.18, -0.12, z, 7, 1.42, 1, 1, 0, true)
+  }
+  emit()
+}

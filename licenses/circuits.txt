@@ -87,3 +87,19 @@ aligns and interpolates these with the first 310 points. The resulting
 visual ground grid has 10 m spacing, is lowered below the driveable
 ribbon and tapers at its perimeter. It is not a measured track surface.
 Near branch geometry uses the same Poly Haven CC0 cutouts listed above.
+
+Eau Rouge and Raidillon section
+Map-derived offsets in src/sector-map.js © OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+The extracted and adapted data are offered under the Open Database License 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+Source area https://api.openstreetmap.org/api/0.6/map?bbox=5.9685,50.4380,5.9822,50.4470
+Reprojected to local stations and lateral metres. Fits are approximate.
+
+Poly Haven CC0 https://polyhaven.com/license
+ardennes.webp, orthographic depth layers baked from textured models
+https://polyhaven.com/a/fir_tree_01
+https://polyhaven.com/a/pine_tree_01
+https://polyhaven.com/a/fir_sapling_medium
+mesh.webp, combined wire colour and opacity
+https://polyhaven.com/a/modular_chainlink_fence

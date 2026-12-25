@@ -1,0 +1,112 @@
+import * as T from 'three'
+import { frame, runoff, clearance } from './race.js'
+import { rootElevation } from './forest.js'
+import { rows, step, x0, z0 } from './valley-data.js'
+
+// Two orthogonal sets of near/middle/far planes per tree, baked from
+// individual Poly Haven meshes. No camera rotation or per-frame atlas swaps.
+export function crown(row) {
+  const p = [],
+    uv = [],
+    norm = [],
+    col = [],
+    idx = []
+  for (let a = 0; a < 2; a++)
+    for (let d = -1; d <= 1; d++) {
+      const i = p.length / 3
+      for (const y of [0, 1])
+        for (const x of [-1, 1]) {
+          const z = d * 0.113
+          p.push(a ? z : x * 0.3, y, a ? -x * 0.3 : z)
+          const n = new T.Vector3(a ? d * 0.66 : x, y * 0.46 + 0.23, a ? -x : d * 0.66).normalize()
+          norm.push(n.x, n.y, n.z)
+          const gain = (d === 0 ? 0.71 : 1) * (0.59 + y * 0.57)
+          col.push(gain, gain * 1.03, gain * 0.97)
+          uv.push((a * 3 + d + 1.5 + x * 0.494) / 6, 1 - (row + 0.996 - y * 0.992) / 6)
+        }
+      idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2)
+    }
+  const g = new T.BufferGeometry()
+  for (const [k, v, n] of [
+    ['position', p, 3],
+    ['uv', uv, 2],
+    ['normal', norm, 3],
+    ['color', col, 3],
+  ])
+    g.setAttribute(k, new T.Float32BufferAttribute(v, n))
+  g.setIndex(idx)
+  return g
+}
+export function ardennes(scene, map, wind) {
+  const material = new T.MeshLambertMaterial({
+    map,
+    alphaTest: 0.265,
+    vertexColors: true,
+    side: T.DoubleSide,
+  })
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.wind = wind
+    shader.vertexShader =
+      'uniform float wind;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+ #include <begin_vertex>
+ float w=wind*.86+dot(instanceMatrix[3].xz,vec2(.17,.032));
+ transformed.x+=.006*position.y*position.y*(sin(w)+.21*sin(w*3.));`,
+      )
+  }
+  let seed = 1793
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const shapes = [0, 1, 3, 4, 5].map(crown)
+  const o = new T.Object3D()
+  for (let s0 = 640; s0 < 1280; s0 += 128)
+    for (const side of [-1, 1]) {
+      const groups = shapes.map(() => [])
+      for (let j = 0; j < 288; j++) {
+        const s = s0 + rand() * 128
+        const x = 25 + rand() ** 1.18 * 141
+        if (
+          (side > 0 && s < 935 && x < 74) ||
+          (side < 0 && s >= 1036 && s < 1225 && x < 66) ||
+          x < runoff(s, side) + 14
+        )
+          continue
+        if ((side < 0 && s < 860 && x < 49) || (side > 0 && x < 34)) continue
+        const f = frame(s)
+        const pos = f.at(side * x, rootElevation(s, side, x, runoff(s, side), clearance(s, side)))
+        if (x > 49) {
+          const u = (pos.x - x0) / step,
+            v = (pos.z - z0) / step
+          const i = Math.floor(u),
+            k = Math.floor(v)
+          if (!rows[k + 1] || !rows[k] || rows[k][i + 1] === undefined) continue
+          const cell = (y) => T.MathUtils.lerp(rows[y][i], rows[y][i + 1], u - i)
+          pos.y = 0.1 * T.MathUtils.lerp(cell(k), cell(k + 1), v - k)
+        }
+        const id = rand() < 0.22 ? 4 : Math.floor(rand() * 4)
+        const height = id === 4 ? 4 + rand() * 5 : 12 + rand() * 12
+        o.position.copy(pos)
+        o.position.y -= 0.036 * height + 0.35
+        o.rotation.y = rand() * Math.PI * 2
+        o.scale.set(height * (0.93 + rand() * 0.28), height, height * (0.96 + rand() * 0.26))
+        o.updateMatrix()
+        const tone = (0.46 + rand() * 0.57) * (x < 58 ? 1.18 : 1)
+        groups[id].push([
+          o.matrix.clone(),
+          new T.Color(tone * (0.84 + 0.27 * rand()), tone, tone * (0.84 + rand() * 0.53)),
+        ])
+      }
+      groups.forEach((g, i) => {
+        if (!g.length) return
+        const trees = new T.InstancedMesh(shapes[i], material, g.length)
+        g.forEach(([m, c], k) => {
+          trees.setMatrixAt(k, m)
+          trees.setColorAt(k, c)
+        })
+        trees.castShadow = trees.receiveShadow = true
+        trees.name = 'Ardennes ' + s0
+        scene.add(trees)
+      })
+    }
+}

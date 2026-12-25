@@ -1,6 +1,8 @@
+import { ardennes } from './ardennes.js'
 import { valley } from './valley.js'
 import { woodland, bankRows, rootElevation } from './forest.js'
-import { spaGround, spaPaved } from './spa.js'
+import { landmarks, service, shoulders, sectorMaterials } from './raidillon.js'
+import { spaGround, spaPaved, spaKerb } from './spa.js'
 import { spectators } from './spectators.js'
 import { createLine } from './line.js'
 import { kerbProfile } from './ride.js'
@@ -247,6 +249,7 @@ export function terrain(scene) {
   const wind = { value: 0 }
   const stands = spectators(scene, wind)
   const forest = spa && woodland(scene, [assets.tree, assets.sapling, assets.canopy], wind)
+  if (spa) ardennes(scene, assets.ardennes, wind)
   const cloth = new T.PlaneGeometry(1, 1, 16, 24)
   const flag = new T.MeshLambertMaterial({
     side: T.DoubleSide,
@@ -401,7 +404,9 @@ export function terrain(scene) {
     }
     batches.clear()
   }
+  const sector = spa && sectorMaterials(assets)
   for (const turn of activeTrack.turns) {
+    if (spa && turn > 700 && turn < 1280) continue
     const side = curvature(turn) > 0 ? -1 : 1
     distanceBoards.forEach((mat, i) => {
       const d = turn - (i + 1) * 50
@@ -421,8 +426,7 @@ export function terrain(scene) {
   const blocks = spa
     ? [
         [0, -1, 18],
-        [779, -1, 12],
-        [1135, -1, 8],
+        [596, -1, 10],
         [6553, -1, 6],
       ]
     : italy
@@ -500,7 +504,9 @@ export function terrain(scene) {
   for (let start = 0; start < n; start += 80) {
     const end = Math.min(n, start + 80)
     const paved = spa && spaPaved((start + end) * step * 0.5)
-    function ribbon(mat, profile, repeat = 5, across = 1, casts = false) {
+    const slice = sector && start * step >= 640 && end * step <= 1280
+    function ribbon(mat, profile, repeat = 5, across = 1, casts = false, flatKerb = null, raw = false) {
+      const groups = []
       const wear = []
       const pos = [],
         uv = [],
@@ -510,7 +516,7 @@ export function terrain(scene) {
           s = j * step
         const row = typeof profile === 'function' ? profile(s) : profile
         row.forEach(([x, h], i) => {
-          if (real && mat !== escape && Math.abs(x) > 7.28) {
+          if (!raw && real && mat !== escape && Math.abs(x) > 7.28) {
             const side = Math.sign(x),
               extra = runoff(s, side)
             const ground = Math.abs(x) > 10
@@ -520,7 +526,10 @@ export function terrain(scene) {
               h = Math.min(h, 0.062 * (Math.abs(x) - 10))
             } else if (Math.abs(x) > 9) x += side * extra
           }
-          if (spa && mat === grass) h = spaGround(s, x, h)
+          if (spa && mat === grass) {
+            h = spaGround(s, x, h)
+            if (slice && x > 0 && x <= service(s) + 11) h = Math.min(-0.24, h)
+          }
           if (x > 9.51 && mat === grass && pitApron(station(s, length))) h = Math.min(h, -0.19)
           if (x > 12 && mat === rock && pitApron(station(s, length))) h = -3
           const p = f.at(x, h),
@@ -544,6 +553,11 @@ export function terrain(scene) {
             mat !== grass &&
             mat !== rock &&
             pitApron(station(s - step / 2, length))
+          if (flatKerb && i === 1 && j > start) {
+            const index = spaKerb(s - step * 0.5, Math.sign(x)) > 0 ? 0 : 1
+            if (groups.at(-1)?.index !== index) groups.push({ index, start: inds.length, count: 0 })
+            groups.at(-1).count += 6 * (m - 1)
+          }
           if (j > start && i && !inPit) inds.push(a - m - 1, a - m, a, a - m - 1, a, a - 1)
         })
       }
@@ -553,9 +567,10 @@ export function terrain(scene) {
       if (wear.length) geo.setAttribute('groove', new T.Float32BufferAttribute(wear, 2))
       geo.setIndex(inds)
       geo.computeVertexNormals()
-      const mesh = new T.Mesh(geo, mat)
+      for (const g of groups) geo.addGroup(g.start, g.count, g.index)
+      const mesh = new T.Mesh(geo, flatKerb ? [mat, flatKerb] : mat)
       mesh.receiveShadow = true
-      if ([road, white, curb, grass, gravel, turf, escape, apron].includes(mat)) mesh.layers.set(1)
+      if (raw || [road, white, curb, grass, gravel, turf, escape, apron].includes(mat)) mesh.layers.set(1)
       mesh.castShadow = casts
       scene.add(mesh)
     }
@@ -579,16 +594,27 @@ export function terrain(scene) {
         [6.02, 0.015],
         [6.18, 0.015],
       ])
-      edge(curb, [[6.18, 0], ...kerbProfile], 6.5)
-      if (paved) {
-        ribbon(
-          escape,
-          (s) => [
-            [7.28 * side, 0.0],
-            [(9.53 + runoff(s, side)) * side, 0.0],
-          ],
-          5,
+      if (slice)
+        shoulders(
+          (m, p, r, a, c, k) => ribbon(m, p, r, a, c, k, true),
+          side,
+          sector,
+          curb,
+          kerbProfile,
+          start * step,
         )
+      else edge(curb, [[6.18, 0], ...kerbProfile], 6.5)
+      const pads = paved && (!slice || side < 0 || start * step >= 1120)
+      if (pads) {
+        if (!slice)
+          ribbon(
+            escape,
+            (s) => [
+              [7.28 * side, 0.0],
+              [(9.53 + runoff(s, side)) * side, 0.0],
+            ],
+            5,
+          )
         edge(
           impact,
           [
@@ -608,7 +634,7 @@ export function terrain(scene) {
           1,
           true,
         )
-      } else {
+      } else if (!slice) {
         edge(
           gravel,
           [
@@ -673,16 +699,19 @@ export function terrain(scene) {
           2,
           true,
         )
-      if (paved || italy || start === 0 || start + 80 >= n || start % 320 === 0)
+      const fenced = slice
+        ? side < 0 || start * step >= 1120
+        : paved || italy || start === 0 || start + 80 >= n || start % 320 === 0
+      if (fenced)
         edge(
-          fence,
+          slice ? sector.fence : fence,
           [
             [9.75, 0.69],
             [9.75, 3.54],
             [9.15, 4.14],
           ],
-          1.37,
-          2.5,
+          slice ? 2.45 : 1.37,
+          slice ? 1.54 : 2.5,
         )
       for (let j = start; j < end; j++) {
         const f = samples[j],
@@ -690,10 +719,12 @@ export function terrain(scene) {
         const extra = runoff(s, side)
         if (side > 0 && pitApron(station(s, length))) continue
         if (j % 2 === 0) {
-          const height = paved || italy || start === 0 || start + 80 >= n || start % 320 === 0 ? 3.56 : 1
+          const height = fenced ? 3.56 : 1
           item('post', barrier, f.at(side * (9.72 + extra), height / 2), [0.11, height, 0.112], f.yaw)
-          if (j % 8 === 0) item('marker', red, f.at(side * (9.26 + extra), 0.66), [0.09, 0.24, 0.34], f.yaw)
+          if (!slice && j % 8 === 0)
+            item('marker', red, f.at(side * (9.26 + extra), 0.66), [0.09, 0.24, 0.34], f.yaw)
         }
+        if (slice) continue
         const bend = curvature(s)
         if (!paved && Math.abs(bend) > 0.008 && side * bend < 0 && j % 9 === 0)
           item(
@@ -787,6 +818,7 @@ export function terrain(scene) {
     }
     emit()
   }
+  if (spa) landmarks(item, emit, sector, banner)
   // Cantilevered grandstands. Each bay follows the local grade and tangent.
   if (real) {
     // One long alpha-tested texture per seating row keeps the spectators
@@ -889,7 +921,7 @@ export function terrain(scene) {
         const s = center + (j - (total - 1) / 2) * 8,
           f = frame(s)
         if (clearance(s, side) < 33) continue
-        const base = 12.8 + runoff(s, side)
+        const base = spa && center === 596 ? 31 : 12.8 + runoff(s, side)
         const part = (key, mat, x, y, w, h, d = 8.15, shade = 1) =>
           item(key, mat, f.at(side * (base + x), y), [w, h, d], f.yaw, false, shade, Math.asin(f.dir.y))
         part('concrete', concrete, 4.2, 1.05, 9.3, 2.4)

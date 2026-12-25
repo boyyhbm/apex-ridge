@@ -292,6 +292,7 @@ export class Race {
         lap: 1,
         model: i ? i % 3 : model,
         circuit: length,
+        spa: activeTrack.id === "spa",
         ...chassis(),
       }
     })

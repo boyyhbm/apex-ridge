@@ -1,3 +1,4 @@
+import { spaKerb } from './spa.js'
 // In metres, relative to the statically loaded car. Positive hub travel points
 // upward. A raised right side produces positive roll.
 const limit = (x, bound) => Math.max(-bound, Math.min(bound, x))
@@ -23,7 +24,7 @@ export function kerb(x) {
 // Use complete periods around a lap, including where the distance wraps.
 const phase = (frequency, s, lap) =>
   lap ? (Math.round((frequency * lap) / (2 * Math.PI)) * 2 * Math.PI * s) / lap : frequency * s
-export function roadHeight(s, x, apron = false, excitation = 1, lap = 0) {
+export function roadHeight(s, x, apron = false, excitation = 1, lap = 0, sector = false) {
   if (apron && x > 0) return 0
   // Average over the tread. The rear wheel encounters the same bump one
   // wheelbase later, independent of tick rate and speed.
@@ -34,7 +35,7 @@ export function roadHeight(s, x, apron = false, excitation = 1, lap = 0) {
     Math.sin(phase(3.21, s, lap) + x) * 0.34 +
     Math.cos(phase(5.43, s, lap) - 2.8 * x) * 0.18
   return (
-    curb * (1 + 0.052 * Math.sin(phase(10.3, s, lap))) +
+    curb * (sector ? spaKerb(s, x) : 1) * (1 + 0.052 * Math.sin(phase(10.3, s, lap))) +
     (0.00095 * excitation + 0.012 * shoulder) * rough -
     0.008 * shoulder
   )
@@ -78,7 +79,7 @@ export function ride(c, spec, mass, dt, grade, verticalCurve, co, si, frontAero,
       z = base * ((i < 2 ? 1 : 0) - share)
     w.roadX = c.x + x * co + z * si
     w.roadS = c.s + z * co - x * si
-    w.road = roadHeight(w.roadS, w.roadX, c.apron, Math.min(1, c.v / 4), c.circuit)
+    w.road = roadHeight(w.roadS, w.roadX, c.apron, Math.min(1, c.v / 4), c.circuit, c.spa)
     w.load = 0
   }
   for (let j = 0; j < count; j++) {

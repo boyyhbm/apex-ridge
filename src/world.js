@@ -56,7 +56,7 @@ export function world(canvas) {
         if (obj.isInstancedMesh) obj.dispose()
         if (!obj.geometry) return
         owned.add(obj.geometry)
-        owned.add(obj.material)
+        for (const mat of [obj.material].flat()) owned.add(mat)
         for (const v of Object.values(obj.material)) if (v?.isTexture && !shared.has(v)) owned.add(v)
       })
       for (const item of owned) item.dispose()
@@ -250,6 +250,11 @@ export function world(canvas) {
     if (cars[0]?.model !== (race.model || 0)) selectVehicle(race.model || 0)
     const me = race.me,
       f = frame(me.s)
+    const sectorLight =
+      activeTrack.id === 'spa'
+        ? T.MathUtils.smoothstep(me.s, 510, 710) * (1 - T.MathUtils.smoothstep(me.s, 1190, 1360))
+        : 0
+    scene.fog.density = !q ? 0.008 : 0.00235 - 0.00094 * sectorLight
     const serviceLift =
       race.pit.phase === 'service' && race.pit.plan.tyres
         ? 0.098 * Math.min(1, race.pit.remaining * 2, (race.pit.duration - race.pit.remaining) * 2)

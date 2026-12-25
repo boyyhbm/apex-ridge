@@ -283,7 +283,7 @@ function controls(close) {
       row('Пауза', '<b>Esc / P</b>') +
       '<p>Геймпад — левый стик и курки RT / LT. На сенсорном экране используйте кнопки внизу.</p>' +
       '<p class="attribution">3D-модели · JK3Dstudios, Todor Malakchiev, GRIP420, SDC PERFORMANCE, layne · <a target="_blank" rel="noopener" href="licenses/cars.txt">CC BY 4.0 и источники</a></p>' +
-      '<p class="attribution">Конфигурации трасс · Tomislav Bacinger. Высоты · Open-Meteo, Copernicus DEM. <a target="_blank" rel="noopener" href="licenses/circuits.txt">Источники</a></p>' +
+      '<p class="attribution">Конфигурации трасс · Tomislav Bacinger. Высоты · Open-Meteo, Copernicus DEM, SPW. <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. <a target="_blank" rel="noopener" href="licenses/circuits.txt">Источники</a></p>' +
       button('calibrate', 'Настроить руль · MOZA R3', true) +
       (prefs.wheel ? button('forget', 'Сбросить привязку руля', true) : ''),
     close,
