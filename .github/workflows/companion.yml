@@ -1,0 +1,26 @@
+name: Windows wheel diagnostics
+on:
+  push:
+    branches: [dev/spa-visual-lab]
+    paths: ['companion/**', '.github/workflows/companion.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Compile the read-only inspector and exercise CSV playback
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=x64
+          cl /EHsc /std:c++17 /W4 /MT /Fe:ApexWheel.exe companion\inspect.cpp dinput8.lib dxguid.lib user32.lib
+          if errorlevel 1 exit /b 1
+          echo time_s,speed_kmh,device,torqueEstimateNm>probe.csv
+          echo 0.1,50,3,1.3 >>probe.csv
+          ApexWheel.exe --test
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ApexWheel-diagnostics
+          path: ApexWheel.exe

@@ -1,0 +1,23 @@
+{
+  "revision": "985a27349d0e744b543dbfa7d26439f28e8c7c39",
+  "node": "v24.22.3",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "metric": "p50 p95 p99 microseconds per processed input, 200 blocks of 120 ticks, synthetic. Excludes USB, browser event queue and presentation.",
+  "metrics": {
+    "keyboard": [
+      2.3111750000007683,
+      18.08265833333375,
+      72.11637500000023
+    ],
+    "gamepad": [
+      10.14260833333367,
+      16.401416666666552,
+      297.2466666666671
+    ],
+    "wheel": [
+      6.04720000000043,
+      21.504449999999526,
+      152.5188666666679
+    ]
+  }
+}

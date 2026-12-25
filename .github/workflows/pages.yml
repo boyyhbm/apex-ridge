@@ -2,6 +2,7 @@ name: Test and promote Pages
 on:
   push:
     branches: [dev/spa-visual-lab]
+    paths-ignore: ["**.md", "evidence/**", "ACCEPTANCE_STATUS.json"]
   workflow_dispatch:
     inputs:
       publish:
@@ -14,8 +15,8 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -23,7 +24,7 @@ jobs:
       - run: git diff --exit-code game.js index.html style.css release.json
       - run: pip install playwright==1.55.0 && google-chrome --version
       - run: bash scripts/delivery/smoke.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: candidate-smoke
@@ -37,7 +38,7 @@ jobs:
       pages: write
     concurrency: production-pages
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
       - env:
@@ -45,7 +46,7 @@ jobs:
         run: bash scripts/delivery/promote.sh
       - run: python scripts/delivery/assets.py > checksums.json
       - run: pip install playwright==1.55.0 && python -u scripts/delivery/drive.py https://boyyhbm.github.io/apex-ridge/ published
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: pages-drive
           path: |
