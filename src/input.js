@@ -1,3 +1,4 @@
+import { TorqueMonitor } from './steering-torque.js'
 import { clamp } from './race.js'
 export function devices() {
   try {
@@ -76,7 +77,11 @@ export const InputProfiles = {
     buttons: { up: 5, down: 4, hand: 0, reverse: 1, clutch: 2 },
   },
 }
-export const profile = (prefs, kind) => ({ ...InputProfiles[kind], ...prefs.profiles?.[kind] })
+export const profile = (prefs, kind, id) => ({
+  ...InputProfiles[kind],
+  ...prefs.profiles?.[kind],
+  ...prefs.hardwareProfiles?.[JSON.stringify([kind, id])],
+})
 const unit = (x) => clamp(Number.isFinite(x) ? x : 0, 0, 1)
 export function curve(x, p) {
   const dz = p.dead || 0
@@ -95,8 +100,10 @@ export class KeyboardInput {
   sample(time) {
     // Retain a press for at least one substep when down and up share a frame.
     const pressed = new Set()
+    this.eventTime = undefined
     while (this.events.length && this.events[0].time <= time) {
-      const { code, down } = this.events.shift()
+      const { code, down, time: stamp } = this.events.shift()
+      this.eventTime = stamp
       if (down) {
         this.keys.add(code)
         pressed.add(code)
@@ -104,6 +111,7 @@ export class KeyboardInput {
     }
     const key = (...codes) => codes.some((k) => this.keys.has(k) || pressed.has(k))
     return {
+      stamp: this.eventTime,
       steer: +key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft'),
       gas: +key('KeyW', 'ArrowUp'),
       brake: +key('KeyS', 'ArrowDown'),
@@ -202,18 +210,18 @@ export class DeviceManager {
           ),
         )
         sources.wheel = p
-        readings.wheel = this.wheel.sample(m, values, p, profile(prefs, 'wheel'))
+        readings.wheel = this.wheel.sample(m, values, p, profile(prefs, 'wheel', p?.id))
       }
       for (const pad of pads) {
         if (identifyDevice(pad) !== 'gamepad' || sources.wheel === pad) continue
-        const u = this.pad.sample(pad, profile(prefs, 'gamepad'))
+        const u = this.pad.sample(pad, profile(prefs, 'gamepad', pad.id))
         if (!readings.gamepad || active(u)) {
           readings.gamepad = u
           sources.gamepad = pad
         }
       }
     }
-    const locked = prefs.device && prefs.device !== 'auto'
+    const locked = prefs.device && prefs.device !== 'auto' && readings[prefs.device]
     const requested = locked
       ? prefs.device
       : ['touch', 'keyboard', this.owner, 'wheel', 'gamepad'].find((k) => active(readings[k]))
@@ -276,14 +284,20 @@ export class InputTelemetry {
   }
 }
 export class ForceFeedbackInterface {
+  monitor = new TorqueMonitor()
   reset() {
-    this.motor?.reset?.()?.catch?.(() => {})
+    this.monitor.stop()
+    try {
+      this.motor?.reset?.()?.catch?.(() => {})
+    } catch {}
     this.motor = null
     this.last = -Infinity
   }
   update(race, prefs, devices, time) {
     const actuator =
-      devices.owner === 'gamepad' && prefs.profiles?.gamepad?.rumble && devices.device?.vibrationActuator
+      devices.owner === 'gamepad' &&
+      profile(prefs, 'gamepad', devices.device?.id).rumble &&
+      devices.device?.vibrationActuator
     if (actuator !== this.motor) {
       this.reset()
       this.motor = actuator
@@ -323,13 +337,14 @@ export class InputManager {
   }
   tick(prefs, c, dt, pads = devices(), time = Infinity) {
     const old = this.devices.owner
+    const oldId = this.devices.device?.id
     const {
       kind,
       reading: r,
       missing,
     } = this.devices.select(prefs, pads, this.keyboard.sample(time), this.touch.sample(time))
-    if (missing || old !== kind) this.resetFilters()
-    const p = profile(prefs, kind)
+    if (missing || old !== kind || oldId !== this.devices.device?.id) this.resetFilters()
+    const p = profile(prefs, kind, this.devices.device?.id)
     const roadAngle = this.steering.process(r.steer, c, kind, p, prefs.assist, dt)
     const u = {
       ...r,
@@ -346,6 +361,8 @@ export class InputManager {
       damage: prefs.damage,
     }
     this.telemetry.record(r.raw || r, u, dt)
+    const stamp = r.stamp ?? this.devices.device?.timestamp
+    this.telemetry.sample.sourceMs = stamp > 0 ? stamp : 0
     return (this.last = u)
   }
 }

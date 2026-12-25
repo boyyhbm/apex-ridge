@@ -9,3 +9,4 @@ curl --retry 5 --retry-connrefused -fsS "$url" >/dev/null
 kill -0 "$server"
 python -u scripts/delivery/controls.py "$url" "${OUT:-/tmp/apex-smoke}"
 python -u scripts/visual/smoke.py "$url" "${OUT:-/tmp/apex-smoke}"
+python -u scripts/delivery/drive.py "$url" "${OUT:-/tmp/apex-smoke}/drive"

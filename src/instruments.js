@@ -2,7 +2,19 @@ import { rpm } from './dynamics.js'
 import { models } from './models.js'
 import { activeTrack } from './race.js'
 
-const inputFields = ['rawSteer', 'rawGas', 'rawBrake', 'steer', 'device', 'dt', 'frameMs']
+const inputFields = [
+  'rawSteer',
+  'rawGas',
+  'rawBrake',
+  'steer',
+  'device',
+  'dt',
+  'frameMs',
+  'inputCpuMs',
+  'eventAgeMs',
+  'torqueEstimateNm',
+  'monitorNm',
+]
 const headers = [
   'time_s',
   'lap',

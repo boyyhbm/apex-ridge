@@ -23,6 +23,11 @@ jobs:
       - run: git diff --exit-code game.js index.html style.css release.json
       - run: pip install playwright==1.55.0 && google-chrome --version
       - run: bash scripts/delivery/smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-smoke
+          path: /tmp/apex-smoke/
   release:
     needs: verify
     if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/dev/spa-visual-lab'
@@ -38,3 +43,11 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/delivery/promote.sh
+      - run: python scripts/delivery/assets.py > checksums.json
+      - run: pip install playwright==1.55.0 && python -u scripts/delivery/drive.py https://boyyhbm.github.io/apex-ridge/ published
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-drive
+          path: |
+            published/
+            checksums.json

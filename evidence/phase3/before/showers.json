@@ -1,0 +1,107 @@
+{
+  "scene": {
+    "id": "showers",
+    "s": 764,
+    "cam": 3,
+    "speed": 37,
+    "wet": true,
+    "sunset": true
+  },
+  "meta": {
+    "eye": [
+      214.42778360311803,
+      -21.07996520129279,
+      221.2049030957733
+    ],
+    "quaternion": [
+      -0.00947728985786254,
+      -0.9950792835513774,
+      -0.042911772791249025,
+      0.08880304150050061
+    ],
+    "fov": 60,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 17.049875137006136,
+    "camera": 3,
+    "time": 5,
+    "model": 0,
+    "s": 764,
+    "x": -0.48,
+    "v": 37,
+    "gear": 3,
+    "wet": true,
+    "sunset": true,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      768,
+      432
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 6.21,
+    "sunDirection": [
+      0.2320600875969372,
+      0.21712059697910854,
+      -0.9481596712115199
+    ],
+    "plain": true,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 764,
+        "x": -0.48,
+        "v": 37,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": [
+      "ardennes_nor_gl.webp",
+      "ardennes.webp",
+      "aerial_grass_rockDiffuse.webp",
+      "ardennes-lod.webp",
+      "plastered_wall_04Diffuse.webp",
+      "asphalt_pit_laneDiffuse.webp",
+      "mesh.webp"
+    ]
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 764,
+      "v": 37,
+      "submitMs": 12411.400000000373,
+      "syncMs": 64785.800000000745,
+      "gpuMs": 64453.528412,
+      "calls": 1604,
+      "triangles": 1370657,
+      "geometries": 307,
+      "textures": 93,
+      "heap": 157904485,
+      "mainThreadMs": 970.0180000000005
+    },
+    {
+      "i": 0,
+      "s": 764,
+      "v": 37,
+      "submitMs": 295.30000000074506,
+      "syncMs": 18542.800000000745,
+      "gpuMs": 18121.018944,
+      "calls": 663,
+      "triangles": 697278,
+      "geometries": 307,
+      "textures": 93,
+      "heap": 157086377,
+      "mainThreadMs": 54.90899999999943
+    }
+  ]
+}

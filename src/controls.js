@@ -41,7 +41,13 @@ export function controlsView(prefs, save, show, help, button, row) {
   const brain = new InputManager()
   const selected = prefs.device || 'auto'
   const kind = selected === 'auto' ? prefs.editProfile || 'keyboard' : selected
-  const p = profile(prefs, kind)
+  const usb = devices().find(
+    (pad) =>
+      identifyDevice(pad) === kind ||
+      (kind === 'wheel' && prefs.wheel?.left.key.startsWith(JSON.stringify([pad.id]).slice(0, -1) + ',')),
+  )
+  const deviceKey = usb ? JSON.stringify([kind, usb.id]) : null
+  const p = profile(prefs, kind, usb?.id)
   const params = Object.keys(settings).filter((k) => k in p)
   const aids = [
     ['assist', 'Помощь рулём · меньше угол'],
@@ -93,7 +99,7 @@ export function controlsView(prefs, save, show, help, button, row) {
     help +
     '</details></section><section><div class="settingLabel">' +
     labels[kind] +
-    ' · профиль</div>' +
+    (usb ? ' · USB-профиль</div>' : ' · профиль</div>') +
     params
       .map((k) => {
         const [title, min, max, step] = settings[k]
@@ -159,7 +165,8 @@ export function controlsView(prefs, save, show, help, button, row) {
           refresh()
         }
     const persist = () => {
-      prefs.profiles = { ...prefs.profiles, [kind]: p }
+      if (deviceKey) prefs.hardwareProfiles = { ...prefs.hardwareProfiles, [deviceKey]: p }
+      else prefs.profiles = { ...prefs.profiles, [kind]: p }
       save()
     }
     for (const k of params)
@@ -186,7 +193,8 @@ export function controlsView(prefs, save, show, help, button, row) {
           persist()
         }
     $('resetProfile').onclick = () => {
-      if (prefs.profiles) delete prefs.profiles[kind]
+      if (deviceKey && prefs.hardwareProfiles) delete prefs.hardwareProfiles[deviceKey]
+      else if (prefs.profiles) delete prefs.profiles[kind]
       refresh()
     }
     const panel = $('inputGrid')

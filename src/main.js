@@ -1,3 +1,4 @@
+import { steeringTorque } from './steering-torque.js'
 import { recorder } from './replay.js'
 import { estimate, station, PIT } from './pit.js'
 import { logger, instruments } from './instruments.js'
@@ -312,6 +313,8 @@ function controls(close) {
     $('forget').onclick = () => {
       delete prefs.wheel
       delete prefs.wheels
+      for (const k of Object.keys(prefs.hardwareProfiles || {}))
+        if (JSON.parse(k)[0] === 'wheel') delete prefs.hardwareProfiles[k]
       save()
       back()
     }
@@ -690,7 +693,9 @@ window.addEventListener('keydown', (e) => {
     }
   } else if (state === 'paused' && e.code === 'KeyP' && $('resume')) resume()
 })
-window.addEventListener('keyup', (e) => inputs.keyboard.enqueue(e.code, false, e.timeStamp))
+window.addEventListener('keyup', (e) => {
+  if (state === 'race') inputs.keyboard.enqueue(e.code, false, e.timeStamp)
+})
 window.addEventListener('blur', () => {
   inputs.reset()
   if (state === 'race') pause()
@@ -698,8 +703,12 @@ window.addEventListener('blur', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && state === 'race') pause()
 })
-window.addEventListener('gamepaddisconnected', () => {
-  if (state === 'race') pause()
+window.addEventListener('gamepaddisconnected', (e) => {
+  if (
+    state === 'race' &&
+    (inputs.devices.owner === 'wheel' || inputs.devices.device?.index === e.gamepad.index)
+  )
+    pause()
 })
 for (const el of document.querySelectorAll('[data-key]')) {
   el.onpointerdown = (e) => {
@@ -898,18 +907,38 @@ function loop(t) {
   else {
     accumulator += dt
     while (accumulator >= 1 / 120) {
+      const sampleStart = prefs.telemetry ? performance.now() : 0
       const controls = inputs.tick(prefs, race.me, 1 / 120, pads, t - accumulator * 1000 + 1000 / 120)
+      const sampleEnd = prefs.telemetry ? performance.now() : 0
       if (prefs.manual && !race.pit.active) {
         const shift = +!!controls.up - +!!controls.down
         if (shift && shift !== race.lastShift) changeGear(race.me, shift)
         race.lastShift = shift
       }
-      race.inputs = { ...inputs.telemetry.sample, frameMs: elapsed }
+
       const lap = race.splits.length
       if (accumulator < 2 / 120) display.save()
       race.step(1 / 120, controls)
       tape.tick(race)
-      if (prefs.telemetry) history.tick(race)
+      if (prefs.telemetry) {
+        const sample = inputs.telemetry.sample
+        const queue = sample.sourceMs ? Math.max(0, sampleEnd - sample.sourceMs) : null
+        const torque = steeringTorque(race.me)
+        const bounded = inputs.feedback.monitor.update(
+          torque,
+          performance.now(),
+          controls.direct && !race.pit.active,
+        )
+        race.inputs = {
+          ...sample,
+          frameMs: elapsed,
+          inputCpuMs: sampleEnd - sampleStart,
+          eventAgeMs: queue ?? race.inputs?.eventAgeMs ?? -1,
+          torqueEstimateNm: torque,
+          monitorNm: bounded,
+        }
+        history.tick(race)
+      }
       if (race.splits.length > lap && !practice) {
         prefs.records[prefs.track] = Math.min(prefs.records[prefs.track] || Infinity, race.splits.at(-1))
         save()
