@@ -398,6 +398,7 @@ export function terrain(scene) {
         mesh.setMatrixAt(i, m)
         mesh.setColorAt(i, new T.Color(v, v, v))
       })
+      if (key.startsWith('ea')) mesh.userData.landmark = mesh.userData.sector = true
       mesh.castShadow = !flat || species.includes(mat)
       mesh.receiveShadow = true
       scene.add(mesh)
@@ -571,6 +572,7 @@ export function terrain(scene) {
       const mesh = new T.Mesh(geo, flatKerb ? [mat, flatKerb] : slice && mat === grass ? sector.verge : mat)
       mesh.receiveShadow = true
       if (raw || [road, white, curb, grass, gravel, turf, escape, apron].includes(mat)) mesh.layers.set(1)
+      if (slice) mesh.userData.sector = true
       mesh.castShadow = casts
       scene.add(mesh)
     }

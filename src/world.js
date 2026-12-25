@@ -1,3 +1,4 @@
+import { sectorSun } from './sector-sun.js'
 import { bodyShadows } from './body-shadows.js'
 import { guide } from './guide.js'
 import { driverView } from './driver.js'
@@ -46,10 +47,11 @@ export function world(canvas, viewport = window, observe) {
     }
     sun.position.copy(focus).addScaledVector(sunDir, 128)
   }
-  let course, currentTrack, capture, foliage, contacts, pitUpdate
+  let course, farSun, currentTrack, capture, foliage, contacts, pitUpdate
   const shared = new Set(Object.values(assets))
   function buildTrack() {
     if (course) {
+      farSun?.dispose()
       scene.remove(course)
       const owned = new Set()
       course.traverse((obj) => {
@@ -67,6 +69,7 @@ export function world(canvas, viewport = window, observe) {
     ;({ capture, foliage, contacts, pitUpdate } = terrain(course))
     lastCamera = undefined
     currentTrack = activeTrack
+    farSun = activeTrack.id === 'spa' && renderer.capabilities.maxTextures >= 16 ? sectorSun(course) : null
     const alpine = activeTrack.id === 'alpine'
     sky.hills.value = alpine
       ? -1
@@ -259,6 +262,11 @@ export function world(canvas, viewport = window, observe) {
         ? T.MathUtils.smoothstep(me.s, 510, 710) * (1 - T.MathUtils.smoothstep(me.s, 1190, 1360))
         : 0
     scene.fog.density = !q ? 0.008 : 0.00235 - 0.00094 * sectorLight
+    farSun?.update(renderer, sunDir, f.p, q === 2 ? sectorLight : 0)
+    // Keep the solar key and IBL, reduce the duplicate diffuse sky term
+    // under the woodland canopy and the covered terraces.
+    ambient.intensity = (race.sunset ? 0.87 : 1.16) * (1 - 0.31 * sectorLight)
+    scene.environmentIntensity = (race.sunset ? 1.06 : 1.34) * (1 - 0.14 * sectorLight)
     const serviceLift =
       race.pit.phase === 'service' && race.pit.plan.tyres
         ? 0.098 * Math.min(1, race.pit.remaining * 2, (race.pit.duration - race.pit.remaining) * 2)
