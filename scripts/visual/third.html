@@ -11,28 +11,28 @@ label{position:relative;display:grid;grid-template-columns:1fr 4fr 1fr;gap:12px;
 </style>
 <header><div><small>APEX RIDGE &nbsp; / &nbsp; SPA-FRANCORCHAMPS</small><h1>Сравнение игровых кадров</h1></div><a href="https://boyyhbm.github.io/apex-ridge/?sector=raidillon&rain&sunset">Заезд в дождь ↗</a></header>
 <nav aria-label="Ракурс"></nav>
-<main><img id="new" alt="Версия 1.2.0"><img id="old" alt="Исходный кадр"><span id="split"></span></main>
-<label><span id="left">До</span><input id="pos" type="range" min="0" max="100" value="44" aria-label="Граница сравнения">v1.2.0</label>
+<main><img id="new" alt="Последняя версия"><img id="old" alt="Исходный кадр"><span id="split"></span></main>
+<label><span id="left">До</span><input id="pos" type="range" min="0" max="100" value="44" aria-label="Граница сравнения"><span id="right"></span></label>
 <aside id="meta"></aside>
 <p id="note"></p>
 <button id="step">Сравнить с промежуточной версией</button>
 <footer><a id="gt" href="#">Референс GT7 ↗</a><a id="real" href="#">Фотография ↗</a><small>Диагностика WebGL 2 · SwiftShader · 768 × 432 · без HUD и декоративной обработки. Референсы открываются отдельно.</small></footer>
 <script>
 const frames=/*REGISTERED*/,el=id=>document.getElementById(id)
-let current,mid=false
+let current,mid=0
 function split(){let p=el('pos').value;el('split').style.left=p+'%';el('old').style.clipPath='inset(0 '+(100-p)+'% 0 0)'}
-function show(key,second=false){
+function show(key,second=0){
  current=key;mid=second
  const f=frames[key],m=f.meta
  el('old').src=f.frames[+mid];el('new').src=f.frames.at(-1)
  el('step').hidden=f.frames.length<3
- el('left').textContent=mid?'8d07ee5':'До'
- el('step').textContent=mid?'Вернуться к исходному кадру':'Сравнить с промежуточной версией'
+ el('left').textContent=f.labels[mid];el('right').textContent=f.labels.at(-1)
+ el('step').textContent=mid===f.frames.length-2?'Вернуться к исходному кадру':'Сравнить с '+f.labels[mid+1]
  el('note').textContent=f.note;el('real').href=f.real;el('gt').href=f.gt
  el('meta').textContent=[m.s+' м',Math.round(m.v*3.6)+' км/ч','FOV '+m.fov.toFixed(1)+'°',m.sunset?'Закат':'День',m.wet?'Дождь':'Сухо'].join('   ·   ')
  for(const n of document.querySelectorAll('nav button'))n.setAttribute('aria-pressed',String(n.dataset.key===key))
  split()
 }
 for(const [key,f] of Object.entries(frames)){const b=document.createElement('button');b.textContent=f.title;b.dataset.key=key;b.onclick=()=>show(key);document.querySelector('nav').append(b)}
-el('pos').oninput=split;el('step').onclick=()=>show(current,!mid);show('showers')
+el('pos').oninput=split;el('step').onclick=()=>show(current,(mid+1)%(frames[current].frames.length-1));show('showers')
 </script></html>

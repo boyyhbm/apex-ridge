@@ -8,6 +8,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--url", default="http://127.0.0.1:3000/")
 parser.add_argument("--out", type=Path, default=Path("evidence/phase2/ui"))
 parser.add_argument("--software", action="store_true")
+parser.add_argument("--rain", action="store_true")
 args = parser.parse_args()
 args.out.mkdir(exist_ok=True, parents=True)
 seed = json.dumps(
@@ -46,7 +47,18 @@ with sync_playwright() as pw:
         lambda r: errors.append([r.status, r.url[:128]]) if r.status >= 400 else None,
     )
     page.add_init_script("localStorage.apex=" + json.dumps(seed))
-    page.goto(args.url.rstrip("/") + "/?sector=raidillon")
+    url = (
+        args.url.rstrip("/")
+        + "/?sector=raidillon"
+        + ("&rain&sunset" if args.rain else "")
+    )
+    page.goto(url)
+    release = json.loads(Path("release.json").read_text())
+    version = page.inner_text("#version")
+    assert version == "v" + release["version"] + " · " + release["revision"][:7]
+    page.tap("#settings")
+    assert page.input_value("#surface") == ("1" if args.rain else "0")
+    page.tap("#done")
     assert page.inner_text("#carName").find("911 C4S") >= 0
     assert page.input_value("#rivals") == "0"
     assert page.locator("#menu").get_attribute("data-track") == "spa"
@@ -79,7 +91,9 @@ with sync_playwright() as pw:
         revision=subprocess.check_output(
             ["git", "rev-parse", "HEAD"], text=True
         ).strip(),
-        url="?sector=raidillon",
+        url=url,
+        version=version,
+        wet=args.rain,
         emulation=True,
         quality=0,
         corner="Eau Rouge",

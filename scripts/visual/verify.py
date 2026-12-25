@@ -246,12 +246,15 @@ print(
 # earlier visual audits. Never silently rebase their reference frames.
 third = Path("evidence/phase3")
 delivery = third / "v1.2.0"
-manifest = read("release.json")
+manifest = read(delivery / "release.json")
 public = read(delivery / "assets2.json")
-assert public["version"] == manifest["version"] == status["phaseIII"]["version"]
-assert public["source"] == manifest["revision"] == status["gameRevision"]
+assert public["version"] == manifest["version"] == "1.2.0"
+assert public["source"] == manifest["revision"]
 assert public["site"] == status["phaseIII"]["site"]
-assert status["productionRevision"] in (delivery / "publish2.log").read_text()
+assert (
+    "985a27349d0e744b543dbfa7d26439f28e8c7c39"
+    in (delivery / "publish2.log").read_text()
+)
 assert len(public["checked"]) == 64
 assert public["checked"] == {k: v["sha256"] for k, v in assets.items()}
 assert {k: v[:12] for k, v in public["checked"].items()} == manifest["assets"]
@@ -296,3 +299,25 @@ assert read(third / "events.json")["identical"]
 print(
     "Phase III: five registered pairs, motion, 120 drives, public controls and asset digests"
 )
+
+
+# The QA archive often advances beyond the last stable game. Check the
+# matching publication record rather than claiming the lab is live.
+version = status["phaseIII"]["version"]
+current = third / ("v" + version)
+shipped = read(current / "release.json")
+assert shipped["revision"] == status["gameRevision"] and shipped["version"] == version
+assert (
+    status["productionRevision"]
+    in (
+        current / ("publish2.log" if current == delivery else "publish.log")
+    ).read_text()
+)
+if current != delivery:
+    checks = read(current / "assets.json")
+    assert checks["checked"] == public["checked"]
+    assert checks["version"] == version and checks["source"] == shipped["revision"]
+    touch = read(current / "touch/practice-touch.json")
+    assert not touch["errors"] and touch["wet"] and touch["preferencesPreserved"]
+    assert touch["url"].startswith(public["site"])
+    assert touch["version"] == "v" + version + " · " + shipped["revision"][:7]

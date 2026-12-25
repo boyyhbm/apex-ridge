@@ -1,0 +1,50 @@
+{
+  "rain": {
+    "bounds": [
+      336,
+      201,
+      441,
+      226
+    ],
+    "current": {
+      "mean": 0.36293,
+      "horizontalRms": 0.06106
+    },
+    "saturation": {
+      "mean": 0.4369,
+      "horizontalRms": 0.03227
+    }
+  },
+  "showers": {
+    "bounds": [
+      355,
+      213,
+      418,
+      231
+    ],
+    "current": {
+      "mean": 0.1347,
+      "horizontalRms": 0.02711
+    },
+    "saturation": {
+      "mean": 0.14757,
+      "horizontalRms": 0.00759
+    }
+  },
+  "endurance": {
+    "bounds": [
+      91,
+      184,
+      257,
+      225
+    ],
+    "current": {
+      "mean": 0.12196,
+      "horizontalRms": 0.05266
+    },
+    "saturation": {
+      "mean": 0.13569,
+      "horizontalRms": 0.03181
+    }
+  }
+}

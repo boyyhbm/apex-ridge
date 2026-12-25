@@ -13,9 +13,14 @@ with sync_playwright() as pw:
     for key in ["driver", "rain", "porsche", "endurance", "showers"]:
         page.click(f'[data-key="{key}"]')
         if page.is_visible("#step"):
-            page.click("#step")
-            assert page.inner_text("#left") == "8d07ee5"
-            page.click("#step")
+            expected = []
+            if key in ("showers", "endurance", "porsche"):
+                expected.append("8d07ee5")
+            if key in ("rain", "showers", "endurance"):
+                expected.append("1.2.0")
+            for label in expected + ["До"]:
+                page.click("#step")
+                assert page.inner_text("#left") == label
         page.eval_on_selector(
             "#pos", "(el)=>{el.value=55;el.dispatchEvent(new Event('input'))}"
         )

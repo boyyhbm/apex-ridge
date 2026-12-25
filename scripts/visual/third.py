@@ -38,7 +38,7 @@ def export(root, html, evaluate, data):
         ),
         "rain": (
             "Подъём в дождь",
-            "На мокрой дороге ушло прямое солнце. Отражения всё ещё распадаются на пятна, видны повторяющиеся группы деревьев.",
+            "На мокрой дороге ушло прямое солнце. На подъёме лучше видна траектория. Остаются повторяющиеся кроны и слишком ровный край насыпи.",
             "gtSpaClimb",
             "circuit",
         ),
@@ -51,6 +51,11 @@ def export(root, html, evaluate, data):
         if (dest / "beam" / (key + ".png")).exists():
             stages.append(dest / "beam" / key)
         stages.append(dest / "current" / key)
+        labels = ["До"] + [path.parent.name for path in stages[1:]]
+        labels = [{"beam": "8d07ee5", "current": "1.2.0"}.get(l, l) for l in labels]
+        if (dest / "saturation" / (key + ".png")).exists():
+            stages.append(dest / "saturation" / key)
+            labels.append("1.2.1")
         frames = [json.loads(path.with_suffix(".json").read_text()) for path in stages]
         meta = frames[0]["meta"]
         for f in frames[1:]:
@@ -104,6 +109,7 @@ def export(root, html, evaluate, data):
             gt=refs[gt],
             real=refs[real],
             frames=[data(p) for p in paths],
+            labels=labels,
             meta=meta,
         )
     (dest / "comparison.json").write_text(

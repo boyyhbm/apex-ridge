@@ -1,6 +1,6 @@
 # Apex Ridge · Spa Lab
 
-## Phase III · 1.2.0
+## Phase III · 1.2.1
 
 [Играть на основном сайте](https://boyyhbm.github.io/apex-ridge/) · [Тренировка у Eau Rouge](https://boyyhbm.github.io/apex-ridge/?sector=raidillon) · [Мокрая трасса](https://boyyhbm.github.io/apex-ridge/?sector=raidillon&rain&sunset) · [Ход проверки и выпуск](PHASE_III.md)
 
