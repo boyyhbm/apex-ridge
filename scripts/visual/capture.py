@@ -19,6 +19,8 @@ parser.add_argument("--frames", type=int, default=1)
 parser.add_argument("--mobile", action="store_true")
 parser.add_argument("--live", action="store_true")
 parser.add_argument("--drive", action="store_true")
+parser.add_argument("--playback-hz", type=int, default=60,
+                    help="Offline --drive samples per second, must divide 120.")
 parser.add_argument(
     "--paced",
     action="store_true",
@@ -27,6 +29,10 @@ parser.add_argument(
 parser.add_argument("--plain", action="store_true")
 parser.add_argument("--browser", default=shutil.which("chromium"))
 cfg = parser.parse_args()
+if cfg.playback_hz <= 0 or 120 % cfg.playback_hz:
+    parser.error("--playback-hz must be a positive divisor of 120")
+if cfg.playback_hz != 60 and (not cfg.drive or cfg.live):
+    parser.error("--playback-hz requires offline --drive")
 if cfg.paced and (not cfg.live or cfg.drive):
     parser.error("--paced requires --live and is mutually exclusive with --drive")
 if cfg.frames < 1 or cfg.warmup < 0:
@@ -107,6 +113,8 @@ with http.server.ThreadingHTTPServer(
     )
     page.goto("http://127.0.0.1:%s/lab.html" % srv.server_port)
     options = dict(quality=cfg.quality, drive=cfg.drive, plain=cfg.plain)
+    if cfg.drive and not cfg.live:
+        options["playbackHz"] = cfg.playback_hz
     if cfg.paced:
         options["paced"] = True
         page.route(

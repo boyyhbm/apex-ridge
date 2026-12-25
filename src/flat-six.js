@@ -151,6 +151,12 @@ export function flatSix({ steering, cluster, add, box, knob, pipe, black, steel,
     ].map(([r, z]) => new T.Vector2(r, z)),
     72,
   )
+  // The lathe's default longitudinal UV collapses into a spoke at the axis.
+  // Cut the leather from one flat piece before bending its outer shoulder.
+  const padXYZ = pad.attributes.position
+  for (let i = 0; i < padXYZ.count; i++) {
+    pad.attributes.uv.setXY(i, 0.5 + 6 * padXYZ.getX(i), 0.5 - 9.6 * padXYZ.getZ(i))
+  }
   add(wheel, pad, hide, 0, 0, 0, pi / 2)
   for (const s of [-1, 1]) {
     pipe(wheel, anodized, 0.00064, [
@@ -209,6 +215,7 @@ export function flatSix({ steering, cluster, add, box, knob, pipe, black, steel,
   let last
   return {
     wheel,
+    hide,
     update(c, rev, lapTime) {
       const speed = Math.round(c.v * 3.6),
         gear = c.reverse ? 'R' : c.ratio

@@ -81,15 +81,16 @@
       ),
     ],
   })
+  const playbackHz = options.playbackHz || 60
   window.renderFrame = async ([i, first]) => {
     const query = timer && gl.createQuery()
     renderer.info.reset()
     if (query) gl.beginQuery(timer.TIME_ELAPSED_EXT, query)
     const a = performance.now()
     if (options.drive && !first)
-      for (let k = 0; k < 2; k++)
+      for (let k = 0; k < 120 / playbackHz; k++)
         r.step(1 / 120, { gas: 0.74, brake: 0, steer: 0, assist: true, tc: true, abs: true })
-    draw(r, d.cam, options.quality, first ? 0 : 1 / 60)
+    draw(r, d.cam, options.quality, first ? 0 : 1 / playbackHz)
     const submitted = performance.now()
     if (query) gl.endQuery(timer.TIME_ELAPSED_EXT)
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))

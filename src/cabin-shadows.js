@@ -55,7 +55,13 @@ export function cabinShadows(root, flexible, turn) {
     root.updateWorldMatrix(false, true)
     for (const obj of scene.children) {
       const o = obj.userData.source
-      obj.visible = o.visible && o.parent.visible
+      // Hidden trim can be several groups down inside another model.
+      obj.visible = o.visible
+      for (let parent = o.parent; parent && obj.visible; parent = parent.parent) {
+        obj.visible = parent.visible
+        if (parent === root) break
+      }
+      if (!obj.visible) continue
       obj.matrix.multiplyMatrices(inverse, o.matrixWorld)
       obj.matrixWorldNeedsUpdate = true
     }

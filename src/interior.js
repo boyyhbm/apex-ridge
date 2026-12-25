@@ -1,3 +1,4 @@
+import { steeringTrim, roadMirror } from './driver-trim.js'
 import { instruments992 } from './instruments-992.js'
 import { mountCabin } from './spa-seat.js'
 import { roadCabin } from './road-cabin.js'
@@ -664,6 +665,8 @@ export function cockpit(scene, camera, assets, sunDir) {
     rubber,
     anodized,
   })
+  const trim = steeringTrim(coupe.wheel, add, box, steel)
+  const touringMirror = roadMirror(road, add, box, display, black, anodized)
   for (const [parent, batch] of parts)
     for (const [mat, geos] of batch) {
       const obj = new T.Mesh(mergeGeometries(geos), mat)
@@ -691,6 +694,27 @@ export function cockpit(scene, camera, assets, sunDir) {
         o.layers.enable(5)
     }
   })
+  // The scanned hide maps use different repeats from the fine rubber normal.
+  coupe.hide.customProgramCacheKey = () => 'driver-hide'
+  coupe.hide.onBeforeCompile = (shader) => {
+    light.shade(shader)
+    shader.uniforms.hideGrain = { value: leather.map }
+    shader.uniforms.hideFinish = { value: leather.roughnessMap }
+    shader.fragmentShader =
+      'uniform sampler2D hideGrain,hideFinish;\n' +
+      shader.fragmentShader.replace(
+        '#include <roughnessmap_fragment>',
+        `
+      #include <roughnessmap_fragment>
+      if(touring){
+        vec2 st=vNormalMapUv*vec2(.127,.18);
+        float dye=texture2D(hideGrain,st).g;
+        float polish=texture2D(hideFinish,st).g;
+        diffuseColor.rgb*=vec3(1.05,1.,.92)*clamp(.86+3.3*(dye-.106),.44,1.44);
+        roughnessFactor=clamp(.33+.36*polish,.39,.69);
+      }`,
+      )
+  }
   for (const mat of [fleece, leather]) {
     mat.customProgramCacheKey = () => (mat === fleece ? 'dash-suede' : 'trim-leather')
     mat.onBeforeCompile = (shader) => {
@@ -738,6 +762,11 @@ export function cockpit(scene, camera, assets, sunDir) {
           '#include <color_fragment>',
           `
         #include <color_fragment>
+        // Dark suede on the palm and knuckles. Preserve light seams and cuffs.
+        if(touring){
+          float dyed=smoothstep(.04,.23,diffuseColor.r-diffuseColor.g);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.039,.035,.032)*sqrt(diffuseColor.r),dyed*.97);
+        }
         vec3 gloveP=vec3(abs(handPoint.x),handPoint.yz);
         float wrist=gloveP.z-.25*(gloveP.x-.2);
         // Rolled edges and woven ridges around the wrist.
@@ -818,7 +847,10 @@ export function cockpit(scene, camera, assets, sunDir) {
       monitor.position.y = 0.019
     } else monitor.position.y = road.visible ? -0.035 : 0
 
-    light.update(root.matrixWorld, sunDir, renderer, q, dt)
+    monitor.visible = !road.visible
+    trim.visible = road.visible
+    touringMirror.position.set(0.337 + monitor.position.x, 0.223 + monitor.position.y, -0.638)
+    light.update(root.matrixWorld, sunDir, renderer, q, dt, road.visible)
     wipe(race.time, race.wet && !race.drying)
     const clean = sectorOptics(c, id)
     reflectGlass(renderer, q, dt, sunDir, 1 - 0.75 * clean)

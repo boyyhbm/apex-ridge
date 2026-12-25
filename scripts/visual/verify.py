@@ -306,9 +306,9 @@ print(
 version = status["phaseIII"]["version"]
 current = third / ("v" + version)
 shipped = read(current / "release.json")
-assert shipped["revision"] == status["gameRevision"] and shipped["version"] == version
+assert shipped["revision"] == status["phaseIII"].get("gameRevision",status["gameRevision"]) and shipped["version"] == version
 assert (
-    status["productionRevision"]
+    status["phaseIII"].get("productionRevision",status["productionRevision"])
     in (
         current / ("publish2.log" if current == delivery else "publish.log")
     ).read_text()
