@@ -112,6 +112,60 @@ async (options) => {
       heap: performance.memory?.usedJSHeapSize,
     }
   }
+  // Continuous profile: let the browser schedule presentation and gather
+  // completed queries without synchronizing the CPU with the GL pipeline.
+  window.profileFrames = async ([warmup, count]) => {
+    const frames = [],
+      pending = []
+    const next = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const drain = () => {
+      if (!pending.length) return
+      const disjoint = gl.getParameter(timer.GPU_DISJOINT_EXT)
+      while (pending.length) {
+        const { query, row } = pending[0]
+        if (!disjoint && !gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) break
+        if (!disjoint) row.gpuMs = gl.getQueryParameter(query, gl.QUERY_RESULT) / 1e6
+        gl.deleteQuery(query)
+        pending.shift()
+      }
+    }
+    await next()
+    for (let i = -warmup; i < count; i++) {
+      drain()
+      const query = timer && pending.length < 20 ? gl.createQuery() : null
+      renderer.info.reset()
+      if (query) gl.beginQuery(timer.TIME_ELAPSED_EXT, query)
+      const start = performance.now()
+      if (options.drive && i !== -warmup)
+        for (let j = 0; j < 2; j++)
+          r.step(1 / 120, { gas: 0.74, brake: 0, steer: 0, assist: true, tc: true, abs: true })
+      draw(r, d.cam, options.quality, i === -warmup ? 0 : 1 / 60)
+      const submitMs = performance.now() - start
+      if (query) gl.endQuery(timer.TIME_ELAPSED_EXT)
+      const row = {
+        i,
+        s: r.me.s,
+        v: r.me.v,
+        submitMs,
+        gpuMs: null,
+        calls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
+        ...renderer.info.memory,
+        heap: performance.memory?.usedJSHeapSize,
+      }
+      if (query) pending.push({ query, row })
+      frames.push(row)
+      await next()
+      row.intervalMs = performance.now() - start
+      if (gl.isContextLost()) throw new Error('Context lost')
+    }
+    for (let i = 0; i < 60 && pending.length; i++) {
+      drain()
+      if (pending.length) await sleep()
+    }
+    for (const entry of pending) gl.deleteQuery(entry.query)
+    return frames
+  }
   await document.fonts.ready
   return {
     gpu,

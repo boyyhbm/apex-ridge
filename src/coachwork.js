@@ -2,6 +2,9 @@ import { BufferAttribute, Vector3, Shape, ExtrudeGeometry, CylinderGeometry } fr
 
 // Position in metres after decoding the C4S quantization transform. The
 // dimensions correspond to the existing joint masks in panels.js.
+// Disable the geometric groove before subpixel MSAA extrapolation can
+// sparkle. The procedural panel mask remains active at every distance.
+export const panelDetail = (pixels, active) => pixels > (active ? 1.14 : 1.42)
 const sat = (x) => Math.min(1, Math.max(0, x))
 function door(x, y, z) {
   const drop = 1 - sat((y - 0.257) / 0.663)
@@ -101,7 +104,7 @@ export function pressJoints(geo) {
       const amount = weight[i] * (0.00052 * sat((0.0055 - d) / 0.0024) + 0.0023 * sat((0.0031 - d) / 0.00145))
       p.addScaledVector(normal, -amount).toArray(pos, 3 * i)
       normal.toArray(norm, 3 * i)
-      for (let k = 0; k < 3; k++) color[i * 3 + k] *= 1 - (0.76 * amount) / 0.00282
+      for (let k = 0; k < 3; k++) color[i * 3 + k] *= 1 - (0.36 * amount) / 0.00282
     }
   }
   const out = [],

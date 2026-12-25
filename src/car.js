@@ -1,4 +1,4 @@
-import { pressJoints, wingTips } from './coachwork.js'
+import { pressJoints, wingTips, panelDetail } from './coachwork.js'
 import { finishSurface } from './surface.js'
 import { panels } from './panels.js'
 import { lamps } from './lamps.js'
@@ -61,6 +61,7 @@ export function haze(x, y = 1) {
   )
 }
 const fleet = new Map()
+const stampedShell = new WeakMap()
 const label = (id, full) => ['ar-91', 'ar-28', 'ar-46'][id] + (full ? '' : '-lod') + '.glb'
 export const cockpitParts = () => fleet.get('cockpit.glb')
 export function decodePart(m, file) {
@@ -94,7 +95,8 @@ export function decodePart(m, file) {
   decoded.applyMatrix4(m.matrixWorld)
   if (visibility && file.startsWith('ar-') && ['paint', 'glass', 'red', 'lens'].includes(m.name))
     finishSurface(decoded)
-  if (file === 'ar-91.glb' && m.name === 'paint') pressJoints(decoded)
+  // Keep the original continuous surface for subpixel projected gaps.
+  if (file === 'ar-91.glb' && m.name === 'paint') stampedShell.set(decoded, pressJoints(decoded.clone()))
   return decoded
 }
 export async function vehicleAssets() {
@@ -279,6 +281,14 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
   function exterior(parent, name, mat) {
     const base = parts.get(name)
     const mesh = add(parent, base, mat)
+    if (hero && stampedShell.has(base)) {
+      const formed = stampedShell.get(base)
+      group.selectPanels = (camera, height, inside) => {
+        const distance = camera.position.distanceTo(group.position)
+        const pixels = (0.0062 * height * camera.projectionMatrix.elements[5]) / (2 * Math.max(distance, 1))
+        mesh.geometry = !inside && panelDetail(pixels, mesh.geometry === formed) ? formed : base
+      }
+    }
     if (!hero && full.has(name)) {
       const high = full.get(name)
       shadeVertices(high, mat)

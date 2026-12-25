@@ -274,6 +274,7 @@ export function world(canvas) {
       g.update(c, me, lift, q)
     })
     const shot = updateCamera(camera, cars, race, cam, dt, lastCamera, head)
+    cars[0].selectPanels?.(camera, renderer.domElement.height, cam === 3)
     lastCamera = cam
     lightAt(f)
     flares.forEach((o) => {

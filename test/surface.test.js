@@ -103,7 +103,14 @@ test('The door return is recessed below the shell with shared intersections and 
   let min = 3
   for (let i = 0; i < p.count; i++) {
     min = Math.min(min, p.getX(i))
-    if (p.getX(i) < 0.898) assert.ok(color.getX(i) < 0.36)
+    if (p.getX(i) < 0.898) assert.ok(color.getX(i) < 0.65)
   }
   assert.ok(Math.abs(min - 0.89718) < 1e-6)
+})
+test('The shell falls back to the filtered seam below a pixel and avoids chatter near the cut', async () => {
+  const { panelDetail } = await import('../src/coachwork.js')
+  assert.equal(panelDetail(0.79, true), false)
+  assert.equal(panelDetail(1.25, false), false)
+  assert.equal(panelDetail(1.25, true), true)
+  assert.equal(panelDetail(1.6, false), true)
 })

@@ -1,6 +1,6 @@
 """Instrument the actual Race and world modules in an isolated loopback browser."""
 
-import argparse, contextlib, functools, http.server, json, os, shutil, subprocess, threading, time
+import argparse, functools, http.server, json, shutil, subprocess, threading, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -16,6 +16,7 @@ parser.add_argument("--software", action="store_true")
 parser.add_argument("--warmup", type=int, default=1)
 parser.add_argument("--frames", type=int, default=1)
 parser.add_argument("--mobile", action="store_true")
+parser.add_argument("--live", action="store_true")
 parser.add_argument("--drive", action="store_true")
 parser.add_argument("--plain", action="store_true")
 parser.add_argument("--browser", default=shutil.which("chromium"))
@@ -101,6 +102,7 @@ with http.server.ThreadingHTTPServer(
         viewport=size,
         flags=args,
         config=options,
+        live=cfg.live,
         mobile=cfg.mobile,
         warmup=cfg.warmup,
         frames=cfg.frames,
@@ -118,7 +120,9 @@ with http.server.ThreadingHTTPServer(
         start = time.time()
         page.evaluate("d=>setup(d)", scene)
         samples = []
-        for i in range(-cfg.warmup, cfg.frames):
+        if cfg.live:
+            samples = page.evaluate("o=>profileFrames(o)", [cfg.warmup, cfg.frames])
+        for i in ([] if cfg.live else range(-cfg.warmup, cfg.frames)):
             a = threadtime()
             sample = page.evaluate("i=>renderFrame(i)", [i, i == -cfg.warmup])
             if errors:
@@ -133,6 +137,23 @@ with http.server.ThreadingHTTPServer(
         if errors:
             raise RuntimeError(str(errors)[:2100])
         record = dict(scene=scene, meta=page.evaluate("()=>meta()"), samples=samples)
+        if cfg.live:
+            import numpy as np
+
+            rows = [s for s in samples if s["i"] >= 0]
+            record["fps"] = 1000 / float(np.mean([s["intervalMs"] for s in rows]))
+            record["p50_p95_p99"] = {
+                key: np.percentile(values, [50, 95, 99]).tolist()
+                for key in [
+                    "intervalMs",
+                    "submitMs",
+                    "gpuMs",
+                    "calls",
+                    "triangles",
+                    "heap",
+                ]
+                if (values := [s[key] for s in rows if s.get(key) != None])
+            }
         (out / (name + ".json")).write_text(json.dumps(record, indent=2))
         print(name, round(time.time() - start, 1), samples[-1], flush=True)
     b.close()
