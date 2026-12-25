@@ -22,7 +22,8 @@ for (const [id, metres, height] of [
       min = Math.min(min, f.p.y)
       max = Math.max(max, f.p.y)
       distance += f.p.distanceTo(frame(i + 1).p)
-      assert.ok(Math.abs(f.dir.y) < 0.14)
+      // SPW MNT samples at Raidillon rise by 6.08 m over 40 m.
+      assert.ok(Math.abs(f.dir.y) < (id === 'spa' && i > 952 && i < 1110 ? 0.159 : 0.14))
       assert.ok(Math.abs(curvature(i)) < 0.085)
       for (const side of [-1, 1]) {
         assert.ok(runoff(i, side) >= 0)
@@ -90,4 +91,21 @@ test('yaw follows the shortest arc through the world angle seam', () => {
   r.me.heading += 2 * Math.PI - 0.04
   const next = head(r, 1 / 60).yaw
   assert.ok(next > before && next < before + 0.04)
+})
+
+test('Spa grade, banking and lateral surface agree with the SPW sections', () => {
+  setTrack('spa')
+  const a = frame(1000),
+    b = frame(1040)
+  near(b.p.y - a.p.y, 6.08, 0.14)
+  near(b.at(4).y - b.at(-4).y, -0.39, 0.015)
+  assert.ok(frame(880).bank > 0 && frame(1040).bank < 0 && frame(1160).bank > 0)
+  for (let i = 0; i < length; i++) {
+    const here = frame(i)
+    assert.ok(Math.abs(here.bank) < 0.052)
+    assert.ok(Math.abs(here.bank - frame(i + 1).bank) < 0.003)
+  }
+  near(frame(0).bank, 0)
+  setTrack('monza')
+  near(frame(1040).bank, 0)
 })

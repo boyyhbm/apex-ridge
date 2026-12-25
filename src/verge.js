@@ -1,3 +1,4 @@
+import { spaPaved } from './spa.js'
 import { apron, station } from './pit.js'
 import * as T from 'three'
 import { frame, length, wrap, activeTrack } from './race.js'
@@ -10,7 +11,8 @@ export function verge(scene, rock) {
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const tuft = new T.BufferGeometry(),
     verts = [],
-    colors = []
+    colors = [],
+    indices = []
   for (let i = 0; i < 18; i++) {
     const a = random() * Math.PI * 2,
       x = Math.cos(a),
@@ -19,20 +21,35 @@ export function verge(scene, rock) {
       h = 0.102 + random() * 0.21
     const spread = random() * 0.18,
       lean = spread + 0.025 + random() * 0.11
-    verts.push(
-      x * spread - z * w,
-      0,
-      z * spread + x * w,
-      x * spread + z * w,
-      0,
-      z * spread - x * w,
-      x * lean,
-      h,
-      z * lean,
-    )
+    const j = verts.length / 3
+    // A folded blade with a stiff base, slender tip and two-sided lighting.
+    for (const t of [0, 0.62]) {
+      const mid = spread + (lean - spread) * t * t
+      const half = w * (1 - 0.64 * t)
+      for (const side of [-1, 1]) verts.push(x * mid + side * z * half, t * h, z * mid - side * x * half)
+    }
+    verts.push(x * lean, h, z * lean)
+    indices.push(j, j + 1, j + 2, j + 2, j + 1, j + 3, j + 2, j + 3, j + 4)
     const k = 0.48 + random() * 0.56
-    colors.push(0.052, 0.05, 0.01, 0.07, 0.07, 0.02, k * 0.56, k * 0.53, k * 0.17)
+    colors.push(
+      0.052,
+      0.05,
+      0.01,
+      0.07,
+      0.07,
+      0.02,
+      k * 0.21,
+      k * 0.26,
+      k * 0.051,
+      k * 0.29,
+      k * 0.31,
+      k * 0.088,
+      k * 0.61,
+      k * 0.59,
+      k * 0.2,
+    )
   }
+  tuft.setIndex(indices)
   tuft.setAttribute('position', new T.Float32BufferAttribute(verts, 3))
   tuft.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   const normal = new Float32Array(verts.length)
@@ -51,7 +68,11 @@ export function verge(scene, rock) {
    vec3 anchor=instanceMatrix[3].xyz;
    float fade=1.-smoothstep(44.,74.,distance(anchor,cameraPosition));
    float wave=sin(anchor.x*.78+anchor.z*.56+wind*2.)+.5*sin(anchor.z*2.7+wind*3.);
-   transformed.x+=wave*.18*position.y;
+   float gust=.66+.42*sin(wind*1.6+.18*anchor.x+.11*anchor.z);
+   transformed.x+=wave*gust*.94*position.y*position.y;
+   transformed.z+=gust*.096*position.y;
+   vColor.rgb*=1.+.82*position.y*pow(max(0.,dot(normalize(anchor-cameraPosition),vec3(.49,.35,-.797))),3.);
+
    transformed.y*=fade;
   `,
       )
@@ -92,6 +113,7 @@ export function verge(scene, rock) {
         const s = start + j / 36,
           f = frame(s)
         if (side > 0 && apron(station(s, length))) continue
+        if (activeTrack.id === 'spa' && spaPaved(s)) continue
         const x = real
           ? (activeTrack.id === 'monza' ? 8.41 : 8.03) + random() ** 1.8 * 1.11
           : 7.47 + random() ** 1.8 * 2.15

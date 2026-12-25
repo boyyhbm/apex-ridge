@@ -60,3 +60,22 @@ https://polyhaven.com/a/tree_small_02
 Aerial Asphalt 01 and Concrete Wall 008, Poly Haven (CC0)
 https://polyhaven.com/a/aerial_asphalt_01
 https://polyhaven.com/a/concrete_wall_008
+
+Cinematic quality uses the 4096 × 4096 diffuse, OpenGL normal and
+roughness maps of Asphalt Track and the 4096 × 4096 diffuse map of Grass
+Ground. Both are Poly Haven CC0 assets, converted from JPEG to WebP.
+https://polyhaven.com/a/asphalt_track
+https://polyhaven.com/a/grass_ground
+
+Spa-Francorchamps elevation profile and local cross sections
+Source : Service public de Wallonie (SPW) - Relief de la Wallonie - Modèle
+Numérique de Terrain (MNT) 2021-2022 (2024-01-23)
+https://geodata.wallonie.be/id/a004e570-99d6-4fe5-b83d-49b774409278
+https://metawal.wallonie.be/geonetwork/srv/api/records/a004e570-99d6-4fe5-b83d-49b774409278/formatters/xml
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+310 point samples obtained from the RELIEF/WALLONIE_MNT_2021_2022
+ArcGIS MapServer identify service on the Bacinger-based game centreline
+and at lateral offsets. Heights were made relative, filtered, interpolated
+and converted to an approximate crossfall and terrain profile. This is a
+game adaptation of a regional terrain model, not a survey of the asphalt.
+Asphalt Track displacement map from Poly Haven, CC0.

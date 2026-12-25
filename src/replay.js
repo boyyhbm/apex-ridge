@@ -7,7 +7,9 @@ const rate = 30,
 function snapshot(race) {
   return {
     model: race.model,
+    plain: race.plain,
     wet: race.wet,
+    drying: race.drying,
     sunset: race.sunset,
     time: race.time,
     lapStart: race.lapStart,

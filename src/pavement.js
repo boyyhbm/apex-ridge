@@ -8,13 +8,16 @@ export function pavement(assets) {
     generateMipmaps: true,
   })
   const mirror = new T.PerspectiveCamera()
+  mirror.layers.enable(7)
   const uniforms = {
+    heightField: { value: assets.asphalt_track_disp_2k },
     reflection: { value: target.texture },
     projection: { value: new T.Matrix4() },
     binder: { value: assets.aerial_asphalt_01_Diffuse },
     abrasion: { value: assets.aerial_asphalt_01_Rough },
     cracked: { value: assets.asphalt_02Diffuse },
     moisture: { value: 0 },
+    dryTime: { value: 0 },
     mirrorOn: { value: 0 },
     vehicles: { value: Array.from({ length: 8 }, () => new T.Vector4()) },
     carCount: { value: 0 },
@@ -44,9 +47,9 @@ export function pavement(assets) {
       )
     shader.fragmentShader =
       `
-  uniform sampler2D reflection, cracked, binder, abrasion;
+  uniform sampler2D reflection, cracked, binder, abrasion, heightField;
   varying vec2 racing;
-  uniform float mirrorOn,circuit,moisture;
+  uniform float mirrorOn,circuit,moisture,dryTime;
   uniform int carCount;
   uniform vec4 vehicles[8], hubs[8];
   uniform float rackLift;
@@ -69,7 +72,13 @@ export function pavement(assets) {
     #include <map_fragment>
     vec2 uv0=vMapUv;
     float dist=length(vViewPosition);
-    float aggregate=texture2D(map,uv0*3.23).g;
+    // Blend two non-commensurate aggregate scales using the same weights
+    // for relief and exposed stone. Continuous UVs preserve mip derivatives.
+    vec2 uvDetail=uv0*3.23;
+    vec2 uvAlt=uv0*2.39+vec2(.41,.19);
+    float blendRock=smoothstep(.22,.74,noise2d(uv0*1.67));
+    float aggregate=mix(texture2D(map,uvDetail).g,texture2D(map,uvAlt).g,blendRock);
+    float relief=mix(texture2D(heightField,uvDetail).r,texture2D(heightField,uvAlt).r,blendRock)-.5;
     float stone=texture2D(cracked,uv0*vec2(4.62,2.56)).r;
     float coarse=texture2D(cracked,uv0*vec2(1.52,1.02)).g;
     float sparkle=clamp(7.5*(stone-.152),-.52,1.)*(1.-smoothstep(4.,28.,dist));
@@ -79,10 +88,12 @@ export function pavement(assets) {
     float low=noise2d(uv0*vec2(3.2,1.3))*.53+noise2d(uv0*8.6)*.25+noise2d(uv0*21.2)*.12+noise2d(uv0*58.)*.10;
     float x=(uv0.x-1.)*6.5;
     float s=uv0.y*6.;
-    float water=moisture*clamp(.51+.28*sin(.245*s+x*1.43)+.19*sin(.565*s-x*1.65)+.13*sin(.092*s+2.6*x),0.,1.);
-    float depthMask=mix(low,water,.44)+.073*grit;
-    float wet=moisture*smoothstep(.36,.636,depthMask);
-    float pool=moisture*smoothstep(.555,.676,depthMask-.085*grit);
+    float channel=smoothstep(.95,2.25,abs(x-racing.x));
+    float damp=moisture*exp(-dryTime/(78.+192.*channel));
+    float water=damp*clamp(.51+.28*sin(.245*s+x*1.43)+.19*sin(.565*s-x*1.65)+.13*sin(.092*s+2.6*x),0.,1.);
+    float depthMask=mix(low,water,.44)+.073*grit-.084*relief;
+    float wet=damp*smoothstep(.36,.636,depthMask);
+    float pool=damp*smoothstep(.555,.676,depthMask-.085*grit);
     float marbling=texture2D(cracked,uv0*vec2(2.87,.45)).r;
     float edgeDeposit=smoothstep(.75,.99,abs(x/6.5))*smoothstep(.064,.285,marbling);
     float runoff=abs(uv0.x-1.);
@@ -120,7 +131,7 @@ export function pavement(assets) {
     float ton=dot(surface,vec3(.23,.64,.13));
     vec3 dry=mix(vec3(ton),surface,.46)*vec3(1.25,1.245,1.21);
     dry*=1.+.15*(mill-.5)+.185*(ribbon-.5)+.175*(streak-.5);
-    surface=mix(dry,surface,moisture);
+    surface=mix(dry,surface,damp);
     diffuseColor.rgb=mix(surface,surface*vec3(1.23,1.12,.98),lane);
    `,
         )
@@ -128,8 +139,8 @@ export function pavement(assets) {
           '#include <roughnessmap_fragment>',
           `
     #include <roughnessmap_fragment>
-    float grainRough=roughnessFactor-.416;
-    roughnessFactor=clamp(.68+.155*(1.-moisture)-.322*wet+.17*grit+2.65*(abrasionRough-.775)-.083*rubber*(1.-wet)+.08*lane-.113*pool+grainRough*1.13+pellet*.19,.195,.94);
+    float grainRough=roughnessFactor-.416+.105*relief;
+    roughnessFactor=clamp(.68+.155*(1.-damp)-.322*wet+.17*grit+2.65*(abrasionRough-.775)-.083*rubber*(1.-wet)+.08*lane-.113*pool+grainRough*1.13+pellet*.19,.195,.94);
    `,
         )
         .replace(
@@ -137,8 +148,8 @@ export function pavement(assets) {
           `
     #include <normal_fragment_maps>
     // Finer exposed aggregate, a flatter specular lobe under standing water.
-    vec2 fine=texture2D(normalMap,uv0*4.31).xy-.5;
-    normal=normalize(normal+vec3(fine*.179,0.)*(1.-wet));
+    vec2 fine=mix(texture2D(normalMap,uvDetail).xy,texture2D(normalMap,uvAlt).xy,blendRock)-.5;
+    normal=normalize(normal+tbn*vec3(fine*.24,0.)*(1.-wet)*(1.-smoothstep(8.,45.,dist)));
     normal=normalize(mix(normal,nonPerturbedNormal,.56*pool));
    `,
         )
@@ -154,7 +165,7 @@ export function pavement(assets) {
      vec3 reflectCol=textureLod(reflection,st,level).rgb;
      float incidence=clamp(dot(normalize(vViewPosition),normalize(vNormal)),.0,1.);
      float fres=pow(1.-incidence,4.);
-     float gloss=(.064+.274*wet+.132*pool)*(.196+.804*fres);
+     float gloss=(.064*damp+.274*wet+.132*pool)*(.196+.804*fres);
      float weight=gloss*(1.-smoothstep(25.,72.,dist))*(1.-rubber*.56);
      outgoingLight=mix(outgoingLight,reflectCol*.91,weight);
     }
@@ -192,6 +203,7 @@ export function pavement(assets) {
       }
     }
     #include <opaque_fragment>
+    gl_FragColor.a=mix(1.,.22+.35*roughnessFactor,clamp(.65*wet+.58*pool,0.,1.));
    `,
         )
   }
@@ -239,6 +251,7 @@ export function pavement(assets) {
     renderer.shadowMap.autoUpdate = true
   }
   function contacts(cars, wet, models, lift) {
+    uniforms.dryTime.value = cars[0].dryTime
     uniforms.moisture.value = +wet
     // Rear camera has its own projection. Disable forward reflections during its pass.
     uniforms.mirrorOn.value = 0

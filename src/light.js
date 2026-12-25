@@ -1,3 +1,4 @@
+import { skyLight } from './sky-light.js'
 import * as T from 'three'
 
 // Sample the panorama directly to avoid an extra cubemap conversion in the distant mountains.
@@ -6,6 +7,7 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
     new T.SphereGeometry(1, 48, 32),
     new T.ShaderMaterial({
       uniforms: {
+        scattering: { value: skyLight() },
         clouds: { value: clouds },
         dusk: { value: -1 },
         landscape: { value: landscape },
@@ -23,7 +25,7 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
       gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*ray,1.)).xyww;
     }`,
       fragmentShader: `
-    uniform sampler2D sky,ridges,clouds,landscape;
+    uniform sampler2D sky,ridges,clouds,landscape,scattering;
     uniform float hills,dusk;
     uniform vec3 sun;
     varying vec3 ray;
@@ -39,6 +41,15 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
      evening=pow(max(evening,vec3(0.)),vec3(1.34))*vec3(1.57,1.44,1.43);
      evening+=vec3(.39,.169,.059)*pow(sunDot,10.);
      if(dusk>.5)air=mix(vec3(.422,.354,.342),vec3(.86,.566,.303),pow(sunDot,6.));
+     // Integrated air columns from the horizon to the zenith. Apply the
+     // angular Rayleigh and Henyey-Greenstein phase functions per view ray.
+     float mu=clamp(dot(rd,sun),-1.,1.);
+     vec4 column=texture2D(scattering,vec2(sqrt(max(0.,rd.y)),.25+.5*dusk));
+     float aerosol=.36*pow(max(.04,1.64-1.6*mu),-1.5);
+     vec3 hazeColour=mix(vec3(1.,.945,.84),vec3(1.,.57,.29),dusk);
+     vec3 skylight=column.rgb*(.75/1.55)*(1.+mu*mu)+column.a*.2*aerosol*hazeColour;
+     skylight*=mix(vec3(1.09,1.27,1.72),vec3(1.12,.92,.89),dusk);
+     air=mix(air,skylight,.45);
      vec3 c;
      if(hills<0.){
      // Combine the alpine horizon with a high resolution photographic cloud layer.
@@ -77,6 +88,8 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
        skyColour=mix(skyColour,evening,dusk);
        c=mix(hill,skyColour,max(skyMask,smoothstep(.75,.966,y)));
      }
+     float cloudEdge=smoothstep(.018,.19,rd.y)*(1.-smoothstep(.42,.91,c.g));
+     c=mix(c,skylight,.245*cloudEdge);
      c+=vec3(1.,.86,.68)*(.092*pow(sunDot,13.)+.29*pow(sunDot,146.)+2.6*pow(sunDot,2900.));
      c+=vec3(9.,8.,6.8)*smoothstep(.99991,.99998,sunDot);
      if(dusk>.5)c+=vec3(1.,.488,.147)*(.26*pow(sunDot,42.)+.89*pow(sunDot,247.)+5.*pow(sunDot,1341.));
@@ -92,8 +105,8 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
   return dome.material.uniforms
 }
 
-// A shared, rolling reflection probe for the field. Omit the cars during
-// capture to keep the nearest rival from reflecting its own silhouette.
+// A rolling probe at roof height. The player sees nearby cars in the paint.
+// Disconnect the cube sampler while rendering its faces to avoid GPU feedback.
 export function reflections(renderer, scene, cars) {
   const target = new T.WebGLCubeRenderTarget(256, {
     // Keep the sun and bright panels above 1.0 until the final film pass.
@@ -103,6 +116,8 @@ export function reflections(renderer, scene, cars) {
   })
   const probe = new T.CubeCamera(0.23, 68, target)
   const enabled = { value: 0 }
+  const nearby = { value: null }
+  const rain = { value: 0 }
   const centre = { value: probe.position }
   const trackUp = { value: new T.Vector3(0, 1, 0) }
   const configured = new WeakSet()
@@ -115,7 +130,8 @@ export function reflections(renderer, scene, cars) {
       mat.customProgramCacheKey = () => 'polish' + i + '-' + hero.model
       mat.onBeforeCompile = (shader) => {
         finish(shader)
-        shader.uniforms.nearby = { value: target.texture }
+        shader.uniforms.rain = rain
+        shader.uniforms.nearby = nearby
         shader.uniforms.probeOn = enabled
         shader.uniforms.probeCentre = centre
         shader.uniforms.trackUp = trackUp
@@ -126,10 +142,11 @@ export function reflections(renderer, scene, cars) {
             '#include <begin_vertex>\n panelPosition=position;',
           )
         shader.fragmentShader =
-          'varying vec3 panelPosition; uniform samplerCube nearby; uniform float probeOn; uniform vec3 probeCentre,trackUp;\n' +
+          'varying vec3 panelPosition; uniform samplerCube nearby; uniform float probeOn,rain; uniform vec3 probeCentre,trackUp;\n' +
           shader.fragmentShader.replace(
             '#include <opaque_fragment>',
             `
+    vec3 intact=outgoingLight;
     vec3 viewer=normalize(vViewPosition);
     ${
       i === 0
@@ -151,7 +168,26 @@ export function reflections(renderer, scene, cars) {
     `
         : ''
     }
-    vec3 rc=inverseTransformDirection(reflect(-viewer,normal),viewMatrix);
+    vec3 clearNormal=normal;
+    #ifdef USE_CLEARCOAT
+      // Slight orange peel on the lacquer only. Filter at the projected paint footprint.
+      vec2 ripple=vec2(panelPosition.x+.57*panelPosition.y,panelPosition.z-.75*panelPosition.y)*458.;
+      vec2 peel=sin(ripple+sin(ripple.yx*.72));
+      clearNormal=normalize(clearcoatNormal+vec3(peel*.0042,0.)*(1.-smoothstep(.6,3.,length(fwidth(ripple)))));
+    #endif
+    // A distribution of small beads fixed to the skin of a wet car.
+    // Fade their normals out before the pattern becomes subpixel.
+    vec2 grid=(panelPosition.xy+panelPosition.zz*vec2(.51,-.82))*62.;
+    float footprint=length(fwidth(grid));
+    float coverageBead=0.;
+    if(rain>.001){
+      vec2 h=fract(floor(grid)*vec2(.417,.821));
+      h=fract((h.xy+dot(h,h.yx+31.7))*h.yx);
+      vec2 bead=fract(grid)-.23-.54*h;
+      coverageBead=(1.-smoothstep(.064,.221,length(bead)))*rain*(1.-smoothstep(.19,.81,footprint));
+      clearNormal=normalize(clearNormal+vec3(bead*1.35*coverageBead,0.));
+    }
+    vec3 rc=inverseTransformDirection(reflect(-viewer,clearNormal),viewMatrix);
     // Intersect the reflected ray with the track plane in world space.
     // The local horizon then follows the road grade, even over a crest.
     vec3 dp=cameraPosition-probeCentre-inverseTransformDirection(viewer,viewMatrix)*length(vViewPosition);
@@ -165,7 +201,10 @@ export function reflections(renderer, scene, cars) {
     float variance=max(length(dFdx(reflectedDir)),length(dFdy(reflectedDir)));
     float lod=clamp(log2(1.+variance*64.),0.,4.);
     vec3 coat=textureLod(nearby,reflectedDir,${[0.17, 0.07, 1.29, 0.21, 0.36][i]}+.66*lod).rgb;
-    float facing=clamp(dot(viewer,normal),0.,1.);
+    // A rival should never see its own silhouette reflected towards the driver.
+    float excludeSelf=smoothstep(2.5,4.,length(dp))*smoothstep(.74,.97,dot(reflectedDir,normalize(dp)));
+    float localProbe=probeOn*(1.-excludeSelf);
+    float facing=clamp(dot(viewer,clearNormal),0.,1.);
     float fresnel=pow(1.-facing,4.5);
     #ifdef USE_COLOR
       coat *= .18 + .82*vColor.rgb;
@@ -178,26 +217,33 @@ export function reflections(renderer, scene, cars) {
         ? `
      vec3 under=textureLod(nearby,reflectedDir,3.55+.47*lod).rgb;
      float strength=(1.-.91*gap)*(1.-.9*clamp(soil+scar,0.,1.));
-     vec3 base=outgoingLight*mix(.48,1.,rise);
-     base=mix(base,base*.805+.275*under*diffuseColor.rgb,probeOn*strength);
-     outgoingLight=mix(base,coat,probeOn*(.115+.687*fresnel)*strength);
+     vec3 base=outgoingLight*mix(.32,1.,rise);
+     vec3 dye=sqrt(clamp(diffuseColor.rgb,vec3(.001),vec3(1.)));
+     base*=mix(vec3(1.),.43+.75*dye,.53);
+     base*=1.-.115*rain;
+     base=mix(base,base*.82+.31*under*diffuseColor.rgb,localProbe*strength);
+     outgoingLight=mix(base,coat,localProbe*(.069+.044*rain+.739*fresnel+.13*coverageBead)*strength);
     `
         : i === 1
           ? `
      // Two interfaces in laminated glass. Filter direct glare with the tint.
-     float panes=(.146+.72*fresnel)*(1.-.55*dirtLevel);
-     outgoingLight=mix(outgoingLight*.86,coat*vec3(.86,.95,1.),probeOn*panes);
+     float panes=(.201+.68*fresnel+.077*coverageBead)*(1.-.55*dirtLevel);
+     outgoingLight=mix(outgoingLight*.65,coat*vec3(.86,.95,1.),localProbe*panes);
     `
           : i === 2
             ? `
-     outgoingLight=mix(outgoingLight*mix(.51,1.,rise),coat,probeOn*(.036+.29*fresnel));
+     outgoingLight=mix(outgoingLight*mix(.51,1.,rise),coat,localProbe*(.036+.29*fresnel));
     `
             : `
      // A second reflection over the projector and brake optics.
-     outgoingLight+=probeOn*coat*(.071+.39*fresnel);
+     outgoingLight+=localProbe*coat*(.071+.39*fresnel);
     `
     }
+    if(any(isnan(outgoingLight))||any(isinf(outgoingLight))||any(lessThan(outgoingLight,vec3(-.001))))outgoingLight=intact;
     #include <opaque_fragment>
+    #ifdef OPAQUE
+      gl_FragColor.a=${i === 0 ? '.11' : i === 2 ? '.32' : '1.'};
+    #endif
    `,
           )
       }
@@ -206,16 +252,19 @@ export function reflections(renderer, scene, cars) {
   // The planar mirror is disabled by pavement.contacts before this pass,
   // so asphalt, curbs, gravel and grass may safely enter the car probe.
   probe.layers.enable(1)
+  probe.layers.enable(7)
   let face = -1,
     skip = false
-  const capture = (q) => {
+  const capture = (profile, wet) => {
+    const q = profile.tier
+    rain.value = wet
     enabled.value = 0
     if (q < 1 || !cars.some((car) => car.visible)) {
       face = -1
       return
     }
-    if (target.width !== (q === 2 ? 384 : 256)) {
-      const resolution = q === 2 ? 384 : 256
+    const resolution = profile.probe
+    if (target.width !== resolution) {
       target.setSize(resolution, resolution)
       face = -1
     }
@@ -224,9 +273,12 @@ export function reflections(renderer, scene, cars) {
     if (q === 1 && face >= 0 && skip) return
     const hero = cars[0]
     const visible = cars.map((car) => car.visible)
+    nearby.value = null
+    enabled.value = 0
     for (const car of cars) {
       configure(car)
-      car.visible = false
+      car.visible =
+        car.visible && car !== hero && q >= 2 && car.position.distanceToSquared(hero.position) < 32 * 32
     }
     probe.position.copy(hero.position)
     trackUp.value.set(0, 1, 0).applyQuaternion(hero.quaternion)
@@ -238,14 +290,17 @@ export function reflections(renderer, scene, cars) {
       face = 0
     } else {
       probe.updateMatrixWorld()
-      renderer.setRenderTarget(target, face)
-      renderer.render(scene, probe.children[face])
+      for (let j = 0; j < profile.faces; j++) {
+        renderer.setRenderTarget(target, face)
+        renderer.render(scene, probe.children[face])
+        face = (face + 1) % 6
+      }
       renderer.setRenderTarget(null)
-      face = (face + 1) % 6
     }
     cars.forEach((car, i) => {
       car.visible = visible[i]
     })
+    nearby.value = target.texture
     renderer.shadowMap.autoUpdate = true
     enabled.value = 1
   }

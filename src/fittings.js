@@ -109,7 +109,7 @@ export function fittings({
     for (let i = 0; i < 6; i++)
       screw(x + 0.056 * Math.cos((i * pi) / 3), y + 0.056 * Math.sin((i * pi) / 3), z - 0.0025)
   }
-  // Windscreen seal, parked single-arm wiper, knuckle and blade carrier.
+  // Windscreen seal. The articulated blade follows the curved pane.
   pipe(root, black, 0.009, [
     [-0.538, -0.174, -0.99],
     [-0.31, -0.149, -1.071],
@@ -117,35 +117,6 @@ export function fittings({
     [0.75, -0.153, -1.088],
     [1.035, -0.173, -1.018],
   ])
-  knob(root, black, 0.52, -0.146, -1.122, 0.021, 0.033)
-  knob(root, steel, 0.52, -0.146, -1.101, 0.01, 0.013)
-  pipe(root, charcoal, 0.0054, [
-    [0.519, -0.144, -1.119],
-    [0.436, -0.109, -1.106],
-    [0.387, -0.107, -1.114],
-    [0.133, -0.117, -1.119],
-  ])
-  pipe(root, black, 0.0028, [
-    [0.513, -0.143, -1.109],
-    [0.434, -0.115, -1.103],
-    [0.373, -0.113, -1.107],
-    [0.159, -0.121, -1.112],
-  ])
-  pipe(root, black, 0.004, [
-    [-0.245, -0.126, -1.082],
-    [-0.054, -0.121, -1.118],
-    [0.165, -0.117, -1.127],
-    [0.504, -0.121, -1.106],
-  ])
-  for (const side of [-1, 1]) {
-    pipe(root, anodized, 0.0027, [
-      [0.135, -0.114, -1.12],
-      [0.135 + side * 0.158, -0.111, -1.116],
-      [0.135 + side * 0.237, -0.12, -1.112],
-    ])
-  }
-  box(root, charcoal, 0.136, -0.116, -1.111, 0.052, 0.014, 0.026, 0.004)
-  knob(root, steel, 0.136, -0.116, -1.097, 0.004, 0.003)
   // Painted cage, harness attachment, wrapped signal cable, ties and fittings.
   pipe(root, paint, 0.022, [
     [-0.47, -0.219, -0.962],
@@ -185,6 +156,27 @@ export function fittings({
         0,
         -0.284,
       )
+  // Removable instrument hoods and vent mouldings on the common tub.
+  const binnacles = Array.from({ length: 3 }, () => new T.Group())
+  root.add(...binnacles)
+  const [arched, touring, square] = binnacles
+  const rim = []
+  for (let i = 0; i <= 36; i++) {
+    const t = (i * pi) / 36
+    rim.push([0.129 * Math.cos(t), -0.137 + 0.059 * Math.sin(t), -0.68 - 0.022 * Math.sin(t)])
+  }
+  pipe(arched, carbon, 0.009, rim)
+  for (const sign of [-1, 1]) {
+    box(touring, carbon, sign * 0.109, -0.121, -0.69, 0.019, 0.084, 0.173, 0.006, 0.02, 0, sign * 0.29)
+    box(touring, nickel, sign * 0.111, -0.108, -0.602, 0.005, 0.041, 0.002, 0.001, 0.02, 0, sign * 0.29)
+    box(square, charcoal, sign * 0.109, -0.119, -0.729, 0.017, 0.065, 0.132, 0.007)
+    box(square, carbon, 0.315 + sign * 0.044, -0.147, -0.687, 0.083, 0.01, 0.063, 0.003)
+    for (let k = -2; k <= 2; k++)
+      box(square, black, 0.315 + sign * 0.044, -0.14, -0.687 + k * 0.009, 0.076, 0.008, 0.004, 0.001, 0.33)
+  }
+  box(touring, carbon, 0, -0.081, -0.692, 0.207, 0.008, 0.165, 0.003, -0.04)
+  box(square, fleece, 0, -0.089, -0.723, 0.235, 0.014, 0.135, 0.006, 0.13)
+  box(square, black, 0, -0.09, -0.655, 0.215, 0.008, 0.004, 0.001)
   // Shielded shift lamp strip.
   box(root, black, 0, -0.112, -0.741, 0.191, 0.031, 0.052, 0.009, -0.16)
   box(root, carbon, 0, -0.111, -0.716, 0.177, 0.024, 0.012, 0.005, -0.15)
@@ -222,5 +214,5 @@ export function fittings({
     g.textAlign = 'center'
     g.fillText('PULL', 0, 90)
   })
-  return { paint, leds }
+  return { paint, leds, binnacles }
 }

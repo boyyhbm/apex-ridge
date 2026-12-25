@@ -17,9 +17,20 @@ export function film(s, x) {
       0.13 * Math.sin(0.092 * s + 2.6 * x),
   )
 }
+// Accelerated drying after showers. Water clears from the driven corridor
+// first. The same time constants drive tyre grip and the road material.
+export function moisture(seconds, offset) {
+  if (!seconds) return 1
+  const channel = saturation((Math.abs(offset) - 0.95) / 1.3)
+  return Math.exp(-seconds / (78 + 192 * channel * channel * (3 - 2 * channel)))
+}
+function waterAt(c, s, x) {
+  return c.surfaceWet ? film(s, x) * moisture(c.dryTime, x - c.groove) : 0
+}
 export function chassis() {
   return {
     ...condition(),
+    bank: 0,
     pressure: 0,
     verticalG: 1,
     gas: 0,
@@ -27,6 +38,8 @@ export function chassis() {
     backward: false,
     reverse: false,
     wet: 0,
+    dryTime: 0,
+    groove: 0,
     steer: 0,
     heading: 0,
     omega: 0,
@@ -197,9 +210,9 @@ export function dynamics(c, dt, u, bend, grade, verticalCurve = 0) {
     const z = isFront ? front : -rear,
       x = side * spec.track * 0.5
     const roadX = w.roadX
-    const water = c.surfaceWet ? film(station(c, z * co - x * si), roadX) : 0
+    const water = waterAt(c, station(c, z * co - x * si), roadX)
     const curb = c.apron && roadX > 0 ? 0 : saturation((Math.abs(roadX) - 6.18) * 6)
-    const dirt = c.apron && roadX > 0 ? 0 : saturation((Math.abs(roadX) - 7.07) * 4.3)
+    const dirt = c.apron && roadX > 0 ? 0 : saturation((Math.abs(roadX) - 7.07) * 4.3) * (c.paved ? 0.12 : 1)
     off += dirt * 0.25
     wet += water * 0.25
     const toe = d ? (d.left - d.right) * 0.013 * (isFront ? 1 : -0.33) : 0
@@ -292,8 +305,9 @@ export function dynamics(c, dt, u, bend, grade, verticalCurve = 0) {
     forceX / mass -
     ((resistance + (Math.abs(esc) * dynamic * (1 - off)) / (mass * 0.93)) * longitudinal) /
       Math.max(speed, 0.1) -
-    g * grade * co
-  const ay = forceY / mass - (resistance * lateral) / Math.max(speed, 0.1) + g * grade * si
+    g * (grade * co + (c.bank || 0) * si)
+  const ay =
+    forceY / mass - (resistance * lateral) / Math.max(speed, 0.1) + g * (grade * si - (c.bank || 0) * co)
   let nextX = longitudinal + ax * dt,
     nextY = lateral + ay * dt
   // At walking speed tyre slip is ill-conditioned. Blend towards rolling
@@ -314,7 +328,7 @@ export function dynamics(c, dt, u, bend, grade, verticalCurve = 0) {
 }
 export function suspension(c, dt, bend) {
   if (c.i) {
-    c.wet = c.surfaceWet ? film(station(c), c.x) : 0
+    c.wet = waterAt(c, station(c), c.x)
     c.ay = c.v * c.v * bend
     c.ax = -c.brake * 10
     c.delta = Math.atan(models[c.model || 0].wheelbase * bend)

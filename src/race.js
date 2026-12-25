@@ -1,3 +1,4 @@
+import { spaHeight, spaBank, spaEscape, spaPaved } from './spa.js'
 import { resetCorner } from './ride.js'
 import { PitLane, PIT, station, apron, laneWall } from './pit.js'
 import { createLine } from './line.js'
@@ -121,11 +122,24 @@ export function setTrack(id) {
   const real = layouts[track.id]
   const curve = real
     ? new CatmullRomCurve3(
-        real.points.map((p) => new Vector3(...p)),
+        real.points.map((p, i) => {
+          const point = new Vector3(...p)
+          if (track.id === 'spa') point.y = spaHeight((i * length) / real.points.length)
+          return point
+        }),
         true,
       )
     : alpine
   if (real) curve.arcLengthDivisions = N * 2
+  if (track.id === 'spa') {
+    // Preserve the published lap distance after inserting the vertical profile.
+    const ratio = length / curve.getLength()
+    for (const v of curve.points) {
+      v.x *= ratio
+      v.z *= ratio
+    }
+    curve.updateArcLengths()
+  }
   path = Array.from({ length: N }, (_, i) => {
     const t = i / N,
       p = curve.getPointAt(t),
@@ -199,7 +213,10 @@ function widthAt(s, side) {
   const distance = Math.min(wrap(s, length), wrap(-s, length))
   const outside = -side * (curvature(s - 16) + curvature(s) + curvature(s + 16))
   const width = clamp(2 + outside * 170, 0, 9) * clamp((distance - 135) / 68, 0, 1)
-  return Math.min(width, Math.max(0, clearance(s, side) - 10.6))
+  return Math.min(
+    Math.max(width, activeTrack.id === 'spa' ? spaEscape(s, side) : 0),
+    Math.max(0, clearance(s, side) - 10.6),
+  )
 }
 setTrack('alpine')
 export function frame(s) {
@@ -212,16 +229,18 @@ export function frame(s) {
     .sub(path[(k + N - 3) % N].clone().lerp(path[(k + N - 2) % N], i - Math.floor(i)))
     .normalize()
   const right = new Vector3(-dir.z, 0, dir.x).normalize()
+  const bank = activeTrack.id === 'spa' ? spaBank(wrap(s, length)) : 0
   return {
     p,
     dir,
     right,
+    bank,
     yaw: Math.atan2(-dir.x, -dir.z),
     at: (x = 0, h = 0) =>
       p
         .clone()
         .addScaledVector(right, x)
-        .add(new Vector3(0, h, 0)),
+        .add(new Vector3(0, h + clamp(x, -10, 10) * bank, 0)),
   }
 }
 export function curvature(s) {
@@ -293,10 +312,13 @@ export class Race {
   get position() {
     return 1 + this.cars.slice(1).filter((c) => c.s > this.me.s).length
   }
-  setSurface(wet) {
+  setSurface(wet, drying = false) {
+    if (drying && !this.drying) this.dryStart = this.time || 0
+    this.drying = !!wet && drying
     this.wet = !!wet
     for (const c of this.cars) {
       c.surfaceWet = this.wet
+      if (!this.drying) c.dryTime = 0
       if (!wet) c.wet = 0
     }
     this.line?.update(this.me, this.time, true)
@@ -319,7 +341,8 @@ export class Race {
     const damage = c.damageEnabled ? c.damage : null
     const engine = 1 - 0.68 * (damage?.engine || 0)
     const stability = 1 - 0.17 * (damage?.suspension || 0)
-    let target = limit(c.s, 11.35) * skill * stability * (this.wet ? 0.91 : 1)
+    let target =
+      limit(c.s, 11.35) * skill * stability * (this.wet ? 1 - 0.09 * Math.exp(-c.dryTime / 105) : 1)
     // Keep the grid order on launch, then move toward the racing line when
     // the adjacent lane is clear. Leave space for cars alongside and lapped cars.
     const blend = clamp((this.time - 3) / 4, 0, 1)
@@ -363,9 +386,15 @@ export class Race {
     this.time += dt
     this.impact = Math.max(0, this.impact - dt * 3)
     for (const c of this.cars) {
+      if (this.drying) {
+        c.dryTime = this.time - this.dryStart
+        c.groove = this.ideal.offset(c.s)
+      }
       const bend = curvature(c.s),
         old = c.s
       const at = station(c.s, length)
+      c.bank = activeTrack.id === 'spa' ? spaBank(wrap(c.s, length)) : 0
+      c.paved = activeTrack.id === 'spa' && spaPaved(wrap(c.s, length))
       c.apron = apron(at)
       c.damageEnabled = damage
       if (c.i) {

@@ -4,7 +4,7 @@ import { lamps } from './lamps.js'
 import { tub } from './tub.js'
 import { models } from './models.js'
 import { tyreStiffness } from './ride.js'
-import { flexibleTyre, runningGear } from './wheels.js'
+import { flexibleTyre, runningGear, thermalRotor } from './wheels.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -311,7 +311,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     pivot.add(brake)
     rotor.add(wheel, far)
     pivot.position.x += Math.sign(x) * [0.033, 0, 0.005][id]
-    wheels.push({ pivot, rotor, far, x, y, z, wheel, brake, flex })
+    wheels.push({ heat: hero ? thermalRotor(wheel) : null, pivot, rotor, far, x, y, z, wheel, brake, flex })
   }
   // Thin optical guides and trim are separate from the body so the stop lights can bloom on braking.
   const partsByMaterial = new Map()
@@ -555,7 +555,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     }
     cabin(c, distance)
     tag.visible = hero || distance < 48
-    wheels.forEach(({ pivot, rotor, x, y, z, far, wheel, brake, flex }, i) => {
+    wheels.forEach(({ heat, pivot, rotor, x, y, z, far, wheel, brake, flex }, i) => {
       // Retain tyre silhouettes in the distance without drawing subpixel brake hardware.
       const detailed = hero || distance < (q === 2 ? 28 : 17) + (wheel.visible ? 3 : 0)
       wheel.visible = brake.visible = detailed
@@ -563,6 +563,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
       pivot.rotation.y = hero ? -c.wheels[i].angle : z < 0 ? -c.delta : 0
       rotor.rotation.x = hero ? c.wheels[i].rotation : c.wheelAngle
       pivot.rotation.z = hero && c.damageEnabled ? Math.sign(x) * damage.suspension * 0.057 : 0
+      if (heat) heat(c.wheels[i].brakeTemp)
       if (flex) flex(rotor.rotation.x, c.wheels[i].hub, c.wheels[i].road, lift)
       // The chassis origin in world.js is 8 mm above the spline.
       pivot.position.y =

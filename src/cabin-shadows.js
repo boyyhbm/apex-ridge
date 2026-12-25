@@ -55,7 +55,7 @@ export function cabinShadows(root, flexible, turn) {
     root.updateWorldMatrix(false, true)
     for (const obj of scene.children) {
       const o = obj.userData.source
-      obj.visible = o.visible
+      obj.visible = o.visible && o.parent.visible
       obj.matrix.multiplyMatrices(inverse, o.matrixWorld)
       obj.matrixWorldNeedsUpdate = true
     }

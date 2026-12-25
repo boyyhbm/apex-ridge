@@ -1,3 +1,4 @@
+import { blade } from './rain.js'
 import { cabinShadows } from './cabin-shadows.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -30,6 +31,36 @@ function dialFace(g, c, time, accent) {
     g.font = '800 ' + size + 'px Arial,sans-serif'
     g.fillStyle = color
     g.fillText(str, x, y)
+  }
+  if (c.model === 1) {
+    g.fillStyle = '#0b0d12'
+    g.fillRect(0, 0, 640, 304)
+    g.lineWidth = 28
+    for (let i = 0; i < 34; i++) {
+      const a = pi * (0.91 + i * 0.034)
+      g.strokeStyle = i > engine / 237 ? '#382d30' : i < 26 ? '#eee8df' : accent
+      g.beginPath()
+      g.ellipse(177, 178, 142, 146, 0, a, a + 0.089)
+      g.stroke()
+    }
+    text(c.reverse ? 'R' : c.ratio, 175, 232, 174)
+    text(speed, 474, 128, 112)
+    text('KM/H', 475, 166, 35, accent)
+    text(engine + ' RPM', 471, 241, 50)
+    text('LAP ' + String(c.lap).padStart(2, '0'), 170, 285, 32, accent)
+    return
+  }
+  if (c.model === 2) {
+    g.fillStyle = '#04121e'
+    g.fillRect(0, 59, 640, 245)
+    g.fillStyle = '#c9e6f4'
+    g.fillRect(12, 65, 191, 228)
+    text(c.reverse ? 'R' : c.ratio, 109, 245, 199, '#0c1826')
+    text(speed, 354, 183, 120)
+    text('KM/H', 537, 170, 41, accent)
+    text(engine + ' RPM', 359, 265, 50)
+    text('L' + c.lap, 550, 264, 51, accent)
+    return
   }
   text(c.reverse ? 'R' : c.ratio, 292, 248, 206)
   text(speed, 105, 154, 84)
@@ -308,6 +339,7 @@ export function cockpit(scene, camera, assets, sunDir) {
   const rearTarget = new T.WebGLRenderTarget(512, 150)
   const rear = new T.PerspectiveCamera(26, 512 / 150, 0.15, 158)
   rear.layers.enable(1)
+  rear.layers.enable(7)
   const display = new T.MeshBasicMaterial({ map: rearTarget.texture })
   rearTarget.texture.repeat.x = -1
   rearTarget.texture.offset.x = 1
@@ -316,6 +348,7 @@ export function cockpit(scene, camera, assets, sunDir) {
   const sideTarget = new T.WebGLRenderTarget(296, 128)
   const sideEye = new T.PerspectiveCamera(22, 296 / 128, 0.12, 118)
   sideEye.layers.enable(1)
+  sideEye.layers.enable(7)
   sideTarget.texture.repeat.x = -1
   sideTarget.texture.offset.x = 1
   const sideDisplay = new T.MeshBasicMaterial({ map: rearTarget.texture, color: 0xd9e4e9 })
@@ -626,7 +659,7 @@ export function cockpit(scene, camera, assets, sunDir) {
       mat.envMapIntensity = 0.77
       mat.onBeforeCompile = light.shade
       if (
-        o.parent === root &&
+        (o.parent === root || detail.binnacles.includes(o.parent)) &&
         (mat === fleece || mat === rubber || mat === carbon || mat === anodized || mat === black)
       )
         o.layers.enable(5)
@@ -660,6 +693,7 @@ export function cockpit(scene, camera, assets, sunDir) {
       )
     }
   }
+  const wipe = blade(root)
   const reflectGlass = windscreen(scene, camera, root)
   for (const mat of [sleeves, controls.gloves]) {
     const light = mat.onBeforeCompile
@@ -728,6 +762,9 @@ export function cockpit(scene, camera, assets, sunDir) {
       id = race.model || 0,
       m = models[id]
     if (previous !== id) {
+      detail.binnacles.forEach((g, i) => {
+        g.visible = i === id
+      })
       accent.color.setHex(m.accent)
       detail.paint.color.setHex(m.color)
       rearAge = sideAge = displayAge = 1
@@ -748,6 +785,7 @@ export function cockpit(scene, camera, assets, sunDir) {
     } else monitor.position.y = 0
 
     light.update(root.matrixWorld, sunDir, renderer, q, dt)
+    wipe(race.time, race.wet && !race.drying)
     reflectGlass(renderer, q, dt, sunDir)
     if (!dt || displayAge >= 1 / 40) {
       displayAge = 0
@@ -806,5 +844,6 @@ export function cockpit(scene, camera, assets, sunDir) {
       renderer.setRenderTarget(null)
       renderer.shadowMap.autoUpdate = true
     }
+    return root.matrix
   }
 }

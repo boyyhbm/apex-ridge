@@ -31,8 +31,15 @@ export function shutter() {
 export function driverOptics() {
   const capture = shutter()
   const position = new Vector3()
+  const last = Array.from({ length: 7 }, () => new Matrix4())
+  const present = Array(7).fill(false)
+  const pv = new Matrix4()
+  let previous = -Infinity
   const uniforms = {
     previousClip: { value: new Matrix4() },
+    toVehicle: { value: new Matrix4() },
+    trafficClip: { value: Array.from({ length: 7 }, () => new Matrix4()) },
+    objectTime: { value: 0 },
     exposureTime: { value: 0 },
     projectionScale: { value: new Vector4() },
     traffic: { value: Array.from({ length: 7 }, () => new Vector4()) },
@@ -45,14 +52,32 @@ export function driverOptics() {
     uniforms.exposureTime.value = frame.scale
     const scale = cam.projectionMatrix.elements
     uniforms.projectionScale.value.set(2 / scale[0], 2 / scale[5], 0, 0)
+    uniforms.toVehicle.value.copy(cars[0].matrixWorld).invert().multiply(cam.matrixWorld)
+    pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
+    const dt = time - previous
+    previous = time
+    uniforms.objectTime.value = !cut && dt > 0 && dt < 0.125 ? 1 / (120 * dt) : 0
     let count = 0
     for (let i = 1; i < cars.length; i++) {
+      const seen = present[i - 1]
+      present[i - 1] = false
       if (!cars[i].visible) continue
       position.copy(cars[i].position)
       position.y += 0.65
       position.applyMatrix4(cam.matrixWorldInverse)
       if (position.z > 1 || position.z < -48) continue
       const car = race.cars[i]
+      const current = cars[i].matrixWorld
+      const transform = uniforms.trafficClip.value[count]
+      if (seen) {
+        transform
+          .copy(current)
+          .invert()
+          .multiply(cam.matrixWorld)
+          .premultiply(last[i - 1])
+      } else transform.copy(cam.projectionMatrix)
+      last[i - 1].multiplyMatrices(pv, current)
+      present[i - 1] = true
       uniforms.traffic.value[count++].set(
         position.x,
         position.y,
@@ -66,7 +91,8 @@ export function driverOptics() {
 }
 
 export const shutterShader = `
-  uniform mat4 previousClip;
+  uniform mat4 previousClip,toVehicle,trafficClip[7];
+  uniform float objectTime;
   uniform vec4 projectionScale;
   uniform vec4 traffic[7];
   uniform int visibleCars;
@@ -75,7 +101,7 @@ export const shutterShader = `
     vec3 base=textureLod(source,coord,0.).rgb;
     float radial=dot(coord-.5,coord-.5);
     // Focus is down the road. Keep fine instrument legends and LEDs legible.
-    if(z<1.38){
+    if(z<1.38 && inside>.5){
       float defocus=clamp(.042+.28*radial+.39*(1.-smoothstep(.31,.57,z)),0.,.49);
       return mix(base,textureLod(source,coord,1.15).rgb,defocus);
     }
@@ -85,11 +111,19 @@ export const shutterShader = `
     // The paintwork of a car travelling alongside has little relative motion.
     if(z<51.){
       vec3 at=vec3((coord-.5)*projectionScale.xy,-1.)*z;
+      vec3 local=(toVehicle*vec4(at,1.)).xyz;
+      if(all(lessThan(abs(local-vec3(0.,.77,0.)),vec3(1.09,.748,2.52))))return base;
       for(int i=0;i<7;i++){
         if(i>=visibleCars)break;
         vec3 delta=(at-traffic[i].xyz)/vec3(1.38,.83,2.77);
         float body=1.-smoothstep(.91,1.39,length(delta));
-        shift*=1.-body*clamp(traffic[i].w,0.,1.5);
+        if(body>.0){
+          if(objectTime>0.){
+            vec4 then=trafficClip[i]*vec4(at,1.);
+            vec2 relative=(ndc.xy-then.xy/max(.05,then.w))*.5*objectTime;
+            shift=mix(shift,relative,body);
+          }else shift*=1.-body*clamp(traffic[i].w,0.,1.5);
+        }
       }
     }
     float travel=length(shift/pixel);

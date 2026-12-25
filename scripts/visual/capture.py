@@ -30,6 +30,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Local,dir
  b=pw.chromium.launch(executable_path=cfg.browser,args=args)
  size=dict(width=cfg.width,height=cfg.height or round(cfg.width*9/16))
  page=b.new_page(viewport=size,is_mobile=cfg.mobile,has_touch=cfg.mobile,device_scale_factor=1)
+ session=page.context.new_cdp_session(page)
+ session.send('Performance.enable',{'timeDomain':'threadTicks'})
+ def threadtime():
+  return next((t['value'] for t in session.send('Performance.getMetrics')['metrics'] if t['name']=='ThreadTime'),None)
  page.set_default_timeout(360000)
  errors=[]
  page.on('console',lambda m:errors.append(m.text) if m.type=='error' or 'INVALID_' in m.text or 'feedback loop' in m.text.lower() else None)
@@ -56,8 +60,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Local,dir
   page.evaluate('d=>setup(d)',scene)
   samples=[]
   for i in range(-cfg.warmup,cfg.frames):
+   a=threadtime()
    sample=page.evaluate('i=>renderFrame(i)',[i,i==-cfg.warmup])
    if errors:raise RuntimeError(str(errors)[:2100])
+   end=threadtime()
+   if a is not None and end is not None: sample['mainThreadMs']=(end-a)*1000
    samples.append(sample)
   page.screenshot(path=out/(name+'.png'),timeout=360000)
   if errors:raise RuntimeError(str(errors)[:2100])

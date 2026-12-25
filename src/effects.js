@@ -1,3 +1,5 @@
+import { rainShader } from './rain.js'
+import { temporalResolve } from './temporal.js'
 import { wheelShader, wheelExposure } from './exposure.js'
 import * as T from 'three'
 import { driverOptics, shutterShader } from './optics.js'
@@ -70,6 +72,7 @@ export function speedPass(renderer) {
   })
   const pass = new T.Scene(),
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+  const temporal = temporalResolve(renderer)
   const optics = driverOptics()
   const wheels = wheelExposure()
   const travel = new T.Vector3(),
@@ -77,14 +80,19 @@ export function speedPass(renderer) {
   const material = new T.ShaderMaterial({
     uniforms: {
       ...optics.uniforms,
+      toPane: { value: new T.Matrix4() },
+      water: { value: 0 },
+      airspeed: { value: 0 },
       ...wheels.uniforms,
       projection: { value: new T.Vector2() },
       orbitFocus: { value: 0 },
       travel: { value: new T.Vector3() },
       source: { value: target.texture },
+      exposure: { value: null },
       depthMap: { value: target.depthTexture },
       lens: { value: new T.Vector3() },
       clip: { value: new T.Vector2() },
+      plain: { value: 0 },
       ultra: { value: 0 },
       strength: { value: 0 },
       inside: { value: 0 },
@@ -97,10 +105,10 @@ export function speedPass(renderer) {
    void main(){coord=uv; gl_Position=vec4(position.xy,0.,1.);}
   `,
     fragmentShader: `
-   uniform sampler2D source,depthMap;
+   uniform sampler2D source,depthMap,exposure;
    uniform vec2 clip;
    uniform vec3 lens;
-   uniform float ultra;
+   uniform float ultra,plain;
    float metres(vec2 pos){
     float z=textureLod(depthMap,pos,0.).x;
     return clip.x*clip.y/mix(clip.y,clip.x,z);
@@ -111,6 +119,7 @@ export function speedPass(renderer) {
    varying vec2 coord;
    ${shutterShader}
    ${wheelShader}
+   ${rainShader}
    uniform float orbitFocus;
    uniform vec3 travel;
    vec3 diffusion(float level){
@@ -145,6 +154,14 @@ export function speedPass(renderer) {
     float amount=smoothstep(.22,.62,length(d*vec2(1.3,.77)));
     amount*=mix(1.,smoothstep(.42,.58,coord.y)*(1.-smoothstep(.68,.77,coord.y)),inside);
     float depth=metres(coord);
+    if(plain>.5){
+     vec3 linearFrame=textureLod(source,coord,0.).rgb;
+     if(water>.5)linearFrame=glassWater(linearFrame,depth);
+     gl_FragColor=vec4(linearFrame*texture2D(exposure,vec2(.5)).r,1.);
+     #include <tonemapping_fragment>
+     #include <colorspace_fragment>
+     return;
+    }
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     vec3 rgb=vec3(0.);
     if(lens.z>0.||orbitFocus>0.) {
@@ -173,7 +190,7 @@ export function speedPass(renderer) {
         iris=mat2(-.737,.675,-.675,-.737)*iris;
       }
       rgb/=max(.1,total);
-    }else if(inside>.5){
+    }else if(inside>.5||ultra>.5){
       rgb=expose(depth,seed);
     }else{
       // Depth-aware shutter. Keep nearby trim and instrument graphics readable.
@@ -209,18 +226,15 @@ export function speedPass(renderer) {
     }
     rgb+=vec3(.085,.049,.021)*glow*(.09+.91*air);
     rgb*=1.035-amount*.104;
+    if(water>.5)rgb=glassWater(rgb,depth);
+    rgb*=texture2D(exposure,vec2(.5)).r;
     if(inside>.5){
-      // Meter the road and the sky above it in linear space. Bound the gain
-      // so signs, brake lights and a dark dashboard cannot pump exposure.
-      float level=clamp(log2(1./pixel.y)-2.4,4.,9.);
-      vec3 meter=textureLod(source,vec2(.5,.546),level).rgb;
-      float gain=1.186-.274*smoothstep(.105,.5,dot(meter,vec3(.21,.72,.07)));
       float clear=smoothstep(1.34,2.72,depth);
       float radius=dot(coord-.5,coord-.5);
       // Gentle highlight diffusion and optical falloff near the corners.
       vec3 scatter=.021*large+.045*max(small-.67,0.);
       rgb+=vec3(.95,.91,.85)*scatter*mix(.36,1.,clear);
-      rgb*=gain*(1.-.49*radius)*mix(1.29,1.,clear);
+      rgb*=(1.-.49*radius)*mix(1.29,1.,clear);
       rgb*=mix(vec3(1.035,1.,.971),vec3(1.008,1.,1.012),clear);
     }
     // Roll the hottest portion of the sky into the response curve without
@@ -244,12 +258,12 @@ export function speedPass(renderer) {
     gl_FragColor.rgb=max(c,vec3(.0));
     #include <colorspace_fragment>
     float grain=fract(52.982*fract(dot(gl_FragCoord.xy+fract(t)*17.,vec2(.06711056,.00583715))));
-    gl_FragColor.rgb+=(grain-.5)*.014;
+    gl_FragColor.rgb+=(grain-.5)*.006;
    }
   `,
   })
   pass.add(new T.Mesh(new T.PlaneGeometry(2, 2), material))
-  return (scene, cam, v, q, sun, time, inside, lens, race, cars, cockpitStep, orbitFocus = 0) => {
+  return (scene, cam, v, q, sun, time, inside, lens, race, cars, orbitFocus, mode, dt, cabin) => {
     const w = renderer.domElement.width,
       h = renderer.domElement.height
     const samples = q === 2 ? 4 : 2
@@ -258,10 +272,11 @@ export function speedPass(renderer) {
       target.samples = samples
     }
     target.setSize(w, h)
-    renderer.setRenderTarget(target)
-    renderer.render(scene, cam)
-    renderer.setRenderTarget(null)
+    const resolved = temporal(scene, cam, target, cars[0], mode, inside, dt)
     const uniforms = material.uniforms
+    uniforms.plain.value = +!!race.plain
+    uniforms.source.value = resolved.source
+    uniforms.exposure.value = resolved.exposure
     wheels.update(cam, cars[0], race.me, inside)
     const m = cam.projectionMatrix.elements
     uniforms.projection.value.set(2 / m[0], 2 / m[5])
@@ -286,7 +301,10 @@ export function speedPass(renderer) {
       0.5 + 0.5 * pos.y,
       Math.max(0, cam.getWorldDirection(new T.Vector3()).dot(sun)) ** 5,
     )
-    if (inside) optics.update(cam, time, race, cars, !cockpitStep)
+    optics.update(cam, time, race, cars, !dt)
+    uniforms.water.value = +(inside && race.wet && !race.drying)
+    uniforms.airspeed.value = Math.min(1, Math.abs(v) / 49)
+    if (inside) uniforms.toPane.value.copy(cabin).invert()
     uniforms.inside.value = +inside
     uniforms.t.value = time
     renderer.render(pass, camera)

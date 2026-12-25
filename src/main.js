@@ -14,6 +14,7 @@ const prefs = {
   rivals: 5,
   level: 1,
   quality: -1,
+  plain: false,
   manual: false,
   assist: false,
   abs: true,
@@ -146,6 +147,7 @@ const toggles = [
   ['line', 'Оптимальная траектория', 'L', 'Зелёный — газ, жёлтый — сброс, красный — торможение'],
   ['telemetry', 'Телеметрия', 'T', 'Педали, перегрузки, мощность и запись CSV'],
   ['condition', 'Состояние машины', 'V', 'Топливо, износ и температуры по колёсам'],
+  ['plain', 'Чистое изображение', '', 'Без свечения, зерна, размытия и виньетки'],
   ['damage', 'Повреждения', '', 'Влияют на аэродинамику, мотор и подвеску'],
   ['assist', 'Помощь в поворотах', '', 'Подруливание и стабилизация курса'],
   ['abs', 'Антиблокировка', 'ABS', 'Защита колёс от блокировки'],
@@ -178,7 +180,8 @@ function applyOptions() {
   if (state !== 'paused' && state !== 'race' && state !== 'loading') return
   if (!race) return
   for (const car of race.cars) car.damageEnabled = prefs.damage
-  race.setSurface(prefs.surface === 1)
+  race.setSurface(prefs.surface !== 0, prefs.surface === 2)
+  race.plain = !!prefs.plain
   race.sunset = prefs.light === 1
   if (prefs.line) {
     race.line = race.ideal
@@ -189,17 +192,20 @@ function settings(close) {
   dialog(
     'Настройки',
     '<div id="settingsGrid"><section><div class="settingLabel">Индикация и заезд</div>' +
-      toggles.slice(0, 4).map(toggle).join('') +
+      toggles.slice(0, 5).map(toggle).join('') +
       '</section><section><div class="settingLabel">Управление</div>' +
-      toggles.slice(4).map(toggle).join('') +
+      toggles.slice(5).map(toggle).join('') +
       '</section></div><div class="viewSettings">' +
       row(
         'Графика',
         select('quality', [
           [-1, 'Авто'],
           [0, 'Экономичная'],
+          [5, 'Средняя'],
           [1, 'Высокая'],
           [2, 'Ультра'],
+          [3, 'Кинематографическая'],
+          [4, 'Reference'],
         ]),
       ) +
       row(
@@ -218,6 +224,7 @@ function settings(close) {
         select('surface', [
           [0, 'Сухое'],
           [1, 'Мокрое'],
+          [2, 'После дождя'],
         ]),
       ) +
       row(

@@ -257,6 +257,7 @@ function build(id, rear, radius, width) {
     metalness: 0.69,
   })
   const metalwork = new T.Mesh(mergeGeometries(pieces), finish)
+  metalwork.name = 'forged'
   spin.add(metalwork)
   const caliper = new T.Mesh(
     new RoundedBoxGeometry(0.066, 0.151, 0.068, 2, 0.017).translate(-disc + 0.019, 0, -0.09),
@@ -330,5 +331,39 @@ export function flexibleTyre(wheel, side, radius, width, sag) {
           0.46 * compression * shoulder * bead * T.MathUtils.clamp(1 + (2 * base[i + 2]) / width, -1, 1)
       }
     p.needsUpdate = true
+  }
+}
+
+// The braking surface shares a draw call with the rim. Only the player's four
+// private materials carry temperature because AI wheels do not simulate heat.
+export function brakeGlow(celsius) {
+  return 3.25 * T.MathUtils.smoothstep(celsius, 460, 940) ** 2
+}
+export function thermalRotor(wheel) {
+  const mesh = wheel.getObjectByName('forged')
+  const mat = (mesh.material = mesh.material.clone())
+  const heat = { value: 0 }
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.heat = heat
+    shader.vertexShader =
+      'varying vec3 hub;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n hub=position;')
+    shader.fragmentShader =
+      'varying vec3 hub; uniform float heat;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+      float r=length(hub.xy);
+      if(heat>0. && hub.z<=-.0908 && hub.z>=-.126 && r<.197){
+        float band=smoothstep(.103,.144,r);
+        float turn=.86+.14*cos(r*872.);
+        outgoingLight+=heat*turn*band*vec3(1.,.017+.054*heat,.002);
+      }
+      #include <opaque_fragment>
+    `,
+      )
+  }
+  return (celsius) => {
+    heat.value = brakeGlow(celsius)
   }
 }
