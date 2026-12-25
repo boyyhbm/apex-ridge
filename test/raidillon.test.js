@@ -75,3 +75,11 @@ test('The service side is grass while the opposite shoulder grades into gravel',
   assert.equal(sectorDirt(999, -edge - 1, 31), 1)
   assert.equal(sectorDirt(999, -edge + 1, 31), 0.12)
 })
+test('The Endurance service lane has no hard lateral kink across two-metre samples', () => {
+  setTrack('spa')
+  for (let s = 642; s <= 1278; s += 2) {
+    const second = service(s - 2) - 2 * service(s) + service(s + 2)
+    assert.ok(Math.abs(second) < 0.05, 'Offending station ' + s)
+    assert.ok(service(s) - 2 - (9.42 + runoff(s, 1)) >= 0.82 - 1e-8)
+  }
+})

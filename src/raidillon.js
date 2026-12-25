@@ -7,8 +7,20 @@ import { spaKerb, sectorApron, sectorPaving, outerBand } from './spa.js'
 // on this stretch is visual. The existing active GP pits remain at start/finish.
 const rail = (s, side) => 9.42 + runoff(s, side)
 export function service(s) {
-  const x = rail(s, 1)
-  return Math.max(x + 3.1, lookup(pitCentre, s))
+  // Smooth the actual constrained path. Interpolating the survey points
+  // alone left a cusp wherever the lane met its minimum rail clearance.
+  let weighted = 0,
+    total = 0
+  for (let dx = -28; dx <= 28; dx += 2) {
+    const at = s + dx
+    const weight = Math.exp(-0.5 * (dx / 10) ** 2)
+    weighted += Math.max(rail(at, 1) + 3.1, lookup(pitCentre, at)) * weight
+    total += weight
+  }
+  const fitted = weighted / total
+  const limit = rail(s, 1) + 2.82
+  const blend = Math.max(0, 0.68 - Math.abs(fitted - limit))
+  return Math.max(fitted, limit) + (blend * blend) / (4 * 0.68)
 }
 export function sectorMaterials(a) {
   const mat = (color, map, roughness = 0.85) =>

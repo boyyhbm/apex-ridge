@@ -1,3 +1,4 @@
+import { sectorOptics } from './spa.js'
 import { rainShader } from './rain.js'
 import { temporalResolve } from './temporal.js'
 import { wheelShader, wheelExposure } from './exposure.js'
@@ -83,6 +84,7 @@ export function speedPass(renderer) {
       toPane: { value: new T.Matrix4() },
       water: { value: 0 },
       airspeed: { value: 0 },
+      paneFit: { value: 0 },
       ...wheels.uniforms,
       projection: { value: new T.Vector2() },
       orbitFocus: { value: 0 },
@@ -316,6 +318,7 @@ export function speedPass(renderer) {
     )
     optics.update(cam, time, race, cars, !dt)
     uniforms.water.value = +(inside && race.wet && !race.drying)
+    uniforms.paneFit.value = sectorOptics(race.me, race.model)
     uniforms.airspeed.value = Math.min(1, Math.abs(v) / 49)
     if (inside) uniforms.toPane.value.copy(cabin).invert()
     uniforms.inside.value = +inside

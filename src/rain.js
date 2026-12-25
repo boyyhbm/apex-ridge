@@ -67,7 +67,7 @@ export function blade(root) {
 
 export const rainShader = `
 uniform mat4 toPane;
-uniform float water,airspeed;
+uniform float water,airspeed,paneFit;
 vec3 bead(vec2 pos,float size,float drift,float available){
   float seconds=mod(t,3600.);
   vec2 flow=vec2(.002*pos.x,mix(-.019,.044,airspeed))*drift;
@@ -106,6 +106,10 @@ vec3 glassWater(vec3 color,float depth){
     *smoothstep(.064,.08,theta)*(1.-smoothstep(2.63,2.65,theta));
   float streak=.5+.5*sin(r*1250.+2.*sin(r*231.));
   float film=mix(1.,.026+smoothstep(.03,.81,age)*(.45+.38*airspeed),cleared);
+  // Delay rewetting behind the blade and accumulate runnels along the
+  // swept arc. In this sector the same slider also gates the droplet optics.
+  float sweptAge=smoothstep(.058,.72,age);
+  film=mix(film,mix(1.,.008+sweptAge*(.41+.36*airspeed),cleared),paneFit);
   vec3 large=bead(q,.025,1.,film);
   vec3 tiny=bead(q+.53,.012,.12,film);
   vec3 drop=large.z>tiny.z?large:tiny;
@@ -116,6 +120,19 @@ vec3 glassWater(vec3 color,float depth){
   vec3 lens=refraction*(.76-.28*bend.y)+vec3(.61,.71,.83)*(.11+glint*2.7);
   float residue=cleared*exp(-age*8.)*(.032+.046*streak);
   vec3 blur=textureLod(source,coord,2.6).rgb;
-  return mix(color,blur+.065,residue+.075*film)*(1.-wet*.89)+wet*.89*lens;
+  vec3 baseLens=mix(color,blur+.065,residue+.075*film)*(1.-wet*.89)+wet*.89*lens;
+  if(paneFit<.001)return baseLens;
+  // Water/air F0 about 2 percent. A curved bead samples its surroundings
+  // along the tilted normal. Shield highlights under the tree canopy.
+  float incidence=sqrt(max(0.,1.-min(dot(bend,bend),1.)));
+  float fresnel=.0204+.9796*pow(1.-incidence,5.);
+  vec2 sceneUV=clamp(coord+vec2(bend.x*.042,.034+bend.y*.078),pixel,1.-pixel);
+  vec3 radiance=textureLod(source,sceneUV,2.).rgb;
+  vec3 transmission=refraction*(.98-.14*bend.y);
+  vec3 lit=mix(transmission,radiance,fresnel)+radiance*glint*(.48+sunPos.z*.74);
+  vec3 afterWipe=mix(color,blur,residue*.63+.014*film);
+  float bladeLine=exp(-age*39.)*cleared;
+  afterWipe=mix(afterWipe,radiance,bladeLine*(.007+.031*streak));
+  return mix(baseLens,mix(afterWipe,lit,wet),paneFit);
 }
 `

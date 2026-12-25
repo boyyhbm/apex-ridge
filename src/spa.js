@@ -91,3 +91,9 @@ export function sectorDirt(s, x, leftWall) {
   if (x < 0 && s >= 960) return blend(paved, 1, smooth((u - outerBand(s, x, leftWall) + 0.1) / 0.2))
   return paved
 }
+
+// Both cockpit passes share the same blend at the ends of the test sector.
+export function sectorOptics(c, model) {
+  if (!c.spa || model) return 0
+  return smooth((c.s - 610) / 80) * (1 - smooth((c.s - 1240) / 70))
+}

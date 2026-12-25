@@ -1,3 +1,4 @@
+import { sectorOptics } from './spa.js'
 import { flatSix } from './flat-six.js'
 import { blade } from './rain.js'
 import { cabinShadows } from './cabin-shadows.js'
@@ -802,7 +803,8 @@ export function cockpit(scene, camera, assets, sunDir) {
 
     light.update(root.matrixWorld, sunDir, renderer, q, dt)
     wipe(race.time, race.wet && !race.drying)
-    reflectGlass(renderer, q, dt, sunDir)
+    const clean = sectorOptics(c, id)
+    reflectGlass(renderer, q, dt, sunDir, 1 - 0.75 * clean)
     if (!dt || displayAge >= 1 / 40) {
       displayAge = 0
       const val = rpm(c)

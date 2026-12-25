@@ -139,6 +139,7 @@ export function windscreen(scene, camera, root) {
   const uniforms = {
     cabin: { value: target.texture },
     grit: { value: dustMap() },
+    worn: { value: 1 },
     projection: { value: new T.Matrix4() },
     amount: { value: 0 },
     direction: { value: new T.Vector3() },
@@ -174,7 +175,7 @@ export function windscreen(scene, camera, root) {
     varying vec3 point;
     varying vec4 image;
     uniform sampler2D cabin,grit;
-    uniform float amount;
+    uniform float amount,worn;
     uniform vec3 direction;
     void main(){
       vec2 uvMirror=image.xy/image.w*.5+.5;
@@ -193,7 +194,7 @@ export function windscreen(scene, camera, root) {
       float dotSize=.535*(1.-smoothstep(.008,.058,edge));
       float frit=1.-smoothstep(dotSize-.16,dotSize+.16,length(fract(dots)-.5));
       float ink=max(frit*(1.-smoothstep(.02,.055,edge)),1.-smoothstep(.0,.01,edge));
-      float scatter=dust*(.082+glint*1.66+.23*gradient);
+      float scatter=dust*worn*(.082+glint*1.66+.23*gradient);
       float alpha=.015+.24*gradient+.68*ink;
       vec3 tint=mix(vec3(.073,.123,.14),vec3(.012,.065,.096),gradient);
       vec3 layer=mix(tint,vec3(.002,.003,.005),ink);
@@ -209,7 +210,8 @@ export function windscreen(scene, camera, root) {
   glass.renderOrder = 20
   root.add(glass)
   let elapsed = 1
-  return (renderer, q, dt, sun) => {
+  return (renderer, q, dt, sun, worn = 1) => {
+    uniforms.worn.value = worn
     uniforms.direction.value.copy(sun).transformDirection(new T.Matrix4().copy(root.matrixWorld).invert())
     uniforms.amount.value = q === 0 ? 0 : 0.26
     elapsed += dt
