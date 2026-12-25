@@ -4935,15 +4935,15 @@ void main(){
      vec3 fine=texture2D(map,st*1.83+grass.rg*.18).rgb;
      vec3 soil=mix(grass,fine,.34)*diffuseColor.rgb;
      diffuseColor.rgb=mix(soil,leaf*vec3(.53,.87,.61),.38)*(.42+2.3*leaf.g);
-    `)};let r=e(15000024,n.plastered_wall_04Diffuse),a=e(9340783,n.gravel_ground_01Diffuse);a.normalMap=n.gravel_ground_01nor_gl,a.normalScale.setScalar(.43);let o=e(11223616,n.concrete_wall_008_Diffuse);o.normalMap=n.painted_concretenor_gl,o.normalScale.set(.27,.27),o.onBeforeCompile=h=>{h.uniforms.aggregate={value:n.asphalt_02Diffuse},h.uniforms.patch={value:n.aerial_asphalt_01_Diffuse},h.vertexShader=`varying vec2 apronXZ;
+    `)};let r=e(15000024,n.plastered_wall_04Diffuse),a=e(9340783,n.gravel_ground_01Diffuse);a.normalMap=n.gravel_ground_01nor_gl,a.normalScale.setScalar(.43);let o=e(11223616,n.concrete_wall_008_Diffuse);o.normalMap=n.painted_concretenor_gl,o.normalScale.set(.27,.27),o.onBeforeCompile=h=>{h.uniforms.aggregate={value:n.asphalt_02Diffuse},h.uniforms.surfaceAgeMap={value:n.aerial_asphalt_01_Diffuse},h.vertexShader=`varying vec2 apronXZ;
 `+h.vertexShader.replace("#include <project_vertex>",`
       #include <project_vertex>
       apronXZ=(modelMatrix*vec4(transformed,1.)).xz;
-    `),h.fragmentShader=`varying vec2 apronXZ; uniform sampler2D aggregate,patch;
+    `),h.fragmentShader=`varying vec2 apronXZ; uniform sampler2D aggregate,surfaceAgeMap;
 `+h.fragmentShader.replace("#include <map_fragment>",`
        #include <map_fragment>
        vec3 grain=texture2D(aggregate,apronXZ*.26).rgb;
-       float aged=texture2D(patch,apronXZ*.048).r;
+       float aged=texture2D(surfaceAgeMap,apronXZ*.048).r;
        float foot=texture2D(aggregate,apronXZ*.073).g;
        float pores=smoothstep(.04,.18,grain.g);
        float wear=clamp(.24*(1.-pores)+.11*(1.-smoothstep(.064,.19,foot)),0.,.53);

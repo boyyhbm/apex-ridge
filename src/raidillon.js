@@ -47,7 +47,7 @@ export function sectorMaterials(a) {
   brick.normalScale.set(0.27, 0.27)
   brick.onBeforeCompile = (shader) => {
     shader.uniforms.aggregate = { value: a.asphalt_02Diffuse }
-    shader.uniforms.patch = { value: a.aerial_asphalt_01_Diffuse }
+    shader.uniforms.surfaceAgeMap = { value: a.aerial_asphalt_01_Diffuse }
     shader.vertexShader =
       'varying vec2 apronXZ;\n' +
       shader.vertexShader.replace(
@@ -58,13 +58,13 @@ export function sectorMaterials(a) {
     `,
       )
     shader.fragmentShader =
-      'varying vec2 apronXZ; uniform sampler2D aggregate,patch;\n' +
+      'varying vec2 apronXZ; uniform sampler2D aggregate,surfaceAgeMap;\n' +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `
        #include <map_fragment>
        vec3 grain=texture2D(aggregate,apronXZ*.26).rgb;
-       float aged=texture2D(patch,apronXZ*.048).r;
+       float aged=texture2D(surfaceAgeMap,apronXZ*.048).r;
        float foot=texture2D(aggregate,apronXZ*.073).g;
        float pores=smoothstep(.04,.18,grain.g);
        float wear=clamp(.24*(1.-pores)+.11*(1.-smoothstep(.064,.19,foot)),0.,.53);
