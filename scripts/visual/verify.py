@@ -11,6 +11,11 @@ def read(name):
     return json.loads(Path(name).read_text())
 
 
+# Texture loading order follows asynchronous completion. Require the same multiset.
+def pose(meta):
+    return {**meta, "loadedWebP": sorted(meta["loadedWebP"])}
+
+
 status = read("ACCEPTANCE_STATUS.json")
 stages = ["before", "after", "seams", "final", "woodland"]
 scenes = read("scripts/visual/scenes.json")
@@ -108,7 +113,7 @@ retained = 0
 for scene in read("scripts/visual/sector.json"):
     key = scene["id"]
     row = timeline["shots"][key]
-    assert all(k in row for k in ("before", "optics", "trim", "current"))
+    assert all(k in row for k in ("before", "optics", "trim", "foliage", "current"))
     prev = None
     for stage, env in timeline["stages"].items():
         if stage not in row:
@@ -128,11 +133,30 @@ for scene in read("scripts/visual/sector.json"):
             assert -1 <= delta["ssim"] <= 1 and (
                 delta["lpips"] is None or delta["lpips"] >= 0
             )
+        assert (
+            sha256((path / (key + ".png")).read_bytes()).hexdigest()
+            == row[stage]["sha256"]
+        )
         with Image.open(path / (key + ".png")) as im:
             assert list(im.size) == row["meta"]["buffer"] == [768, 432]
             im.verify()
         prev = stage
         retained += 1
+for stage, key in [("hd", "foliage"), ("hd-lane", "current")]:
+    base = sector / stage
+    assert (
+        read(base / "environment.json")["revision"]
+        == timeline["stages"][key]["revision"]
+    )
+    with Image.open(base / "driver.png") as im:
+        assert im.size == (1920, 1080)
+        im.verify()
+    record = read(base / "driver.json")
+    assert record["meta"]["buffer"] == [1920, 1080] and record["scene"]["s"] == 885
+    if key == "foliage":
+        original = record["meta"]
+    else:
+        assert pose(original) == pose(record["meta"])
 lap = read(sector / "lap.json")
 assert lap["revision"] == status["gameRevision"] and lap["identicalSampledStates"]
 move = read(sector / "move/chase.json")
@@ -145,6 +169,11 @@ assert len(
         for s in samples
     }
 ) == len(samples)
+initial = read(sector / "move-initial/chase.json")
+assert [(a["s"], a["v"]) for a in initial["samples"]] == [
+    (a["s"], a["v"]) for a in move["samples"]
+]
+assert pose(initial["meta"]) == pose(move["meta"])
 kit = read(sector / "kit/report.json")
 assert kit["revision"] == status["gameRevision"] and not kit["errors"]
 assert kit["acceleration"] == "software" and not kit["comparable"]

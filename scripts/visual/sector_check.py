@@ -44,6 +44,25 @@ with TemporaryDirectory() as root:
                         page.locator("#last").evaluate("(img)=>img.naturalWidth") == 768
                     )
                     assert "SSIM" in page.inner_text("#metrics")
+                    if tab.get_attribute("data-key") == "driver":
+                        page.select_option("#stage", "hd")
+                        page.evaluate(
+                            '() => Promise.all([document.querySelector("#first").decode(),document.querySelector("#last").decode()])'
+                        )
+                        for selector in ("#first", "#last"):
+                            assert (
+                                page.locator(selector).evaluate("img=>img.naturalWidth")
+                                == 1920
+                            )
+                    if tab.get_attribute("data-key") == "chase":
+                        page.locator("#series summary").click()
+                        for n in range(4):
+                            if n:
+                                page.locator("#frame").press("ArrowRight")
+                            page.evaluate(
+                                '() => Promise.all([document.querySelector("#motionA").decode(),document.querySelector("#motionB").decode()])'
+                            )
+                            assert page.inner_text("#step") == str(n + 1) + " / 4"
                     if tab.get_attribute("data-key") == "porsche":
                         page.locator("#ray summary").click()
                         page.evaluate('()=>document.querySelector("#trace").decode()')
@@ -68,5 +87,5 @@ with TemporaryDirectory() as root:
                 srv.shutdown()
         browser.close()
         print(
-            "8 pairs, stage selector, local images, offline Cycles panel, overlay and phone layout passed on both versions"
+            "8 pairs, 1080p pair, 4 motion pairs, stage selector, local images, offline Cycles panel, overlay and phone layout passed on both versions"
         )

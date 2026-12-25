@@ -12,6 +12,11 @@ ap.add_argument("--root", type=Path, default=here.parents[1])
 ap.add_argument("--html", type=Path)
 ap.add_argument("--lpips", action="store_true")
 ap.add_argument("--sector", action="store_true")
+ap.add_argument(
+    "--pack-sector",
+    type=Path,
+    help="Reuse stored measurements with verified PNG hashes",
+)
 args = ap.parse_args()
 out = args.root
 e = out / "evidence"
@@ -29,6 +34,12 @@ def store(p, d):
 def data(p):
     return "data:image/png;base64," + base64.b64encode(p.read_bytes()).decode("ascii")
 
+
+if args.pack_sector:
+    from sector_report import package
+
+    package(out, args.pack_sector, data)
+    raise SystemExit(0)
 
 if args.lpips:
     import torch, lpips

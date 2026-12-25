@@ -2,7 +2,7 @@
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
   "productionRevision": "2cf62b895955f265675f0cf4d4a8c03162c6128e",
-  "gameRevision": "7c81c7a049457ff7307293de28798c91550d8533",
+  "gameRevision": "1074f549d1004c4a160c5801c7984a31564aedba",
   "track": "Spa-Francorchamps",
   "vehicle": "911 C4S Aerokit",
   "reference": "Gran Turismo 7 (PS5)",
@@ -21,8 +21,8 @@
         "evidence/phase2/current/rear.png"
       ],
       "references": [
-        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-03-en-20nov26?$800px$",
-        "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
+        "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
       ],
       "reason": "Сохранились ступеньки на передней арке и грубые зазоры у воздухозаборника. В профиль неверно читается переход между решёткой и боковой вставкой."
     },
@@ -38,8 +38,8 @@
         "evidence/phase2/current/rear.png"
       ],
       "references": [
-        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-04-en-20nov26?$800px$",
-        "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
+        "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
       ],
       "reason": "Глубина оптики и металла различается, но фара и тормозные механизмы в тени теряют фактуру, на спицах дисков слабый блик."
     },
@@ -172,11 +172,13 @@
         "evidence/phase2/before/driver.png",
         "evidence/phase2/current/driver.png",
         "evidence/phase2/before/rain.png",
-        "evidence/phase2/current/rain.png"
+        "evidence/phase2/current/rain.png",
+        "evidence/phase2/hd/driver.png",
+        "evidence/phase2/hd-lane/driver.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
-        "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg"
+        "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg"
       ],
       "reason": "Круглый руль и пять приборов установлены в гоночную основу с сеткой и общим пультом. Полного салона 992 и его UV нет."
     },
@@ -208,7 +210,8 @@
         "evidence/phase2/move/chase.json",
         "evidence/phase2/move/chase-0000.png",
         "evidence/phase2/move/chase-0003.png",
-        "evidence/phase2/kit/sector.webm"
+        "evidence/phase2/kit/sector.webm",
+        "evidence/phase2/move-initial/chase.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
@@ -223,13 +226,15 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/phase2/before/rain.png",
-        "evidence/phase2/current/rain.png"
+        "evidence/phase2/current/rain.png",
+        "src/rain.js",
+        "evidence/phase2/foliage/rain.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-04-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/8f9eceac-e94d-4ae9-a0e4-6e03610f12bf/25-22-revesz-ahead-elite-ferrari.jpg"
       ],
-      "reason": "Капли переотражают свет на тёмных предметах, мокрая дорога слишком яркая, след дворника слабый."
+      "reason": "Яркость капель зависит от ближайшего фона, за щёткой они появляются с задержкой. На дороге слишком ярко отражаются отдельные облака, сток воды и аэрозоль остаются приближёнными."
     },
     "scene_coherence": {
       "category": "Согласованность",
@@ -331,7 +336,7 @@
     },
     "spa": {
       "status": "PARTIAL",
-      "reason": "Из карты OSM перенесены отступы стен и построек, правый выезд отделён рельсом. Размеры аппроксимированы, старый выезд служит окружением.",
+      "reason": "Расстояние от ограждения до выезда Endurance проверено после сглаживания. Отступы стен и построек по OSM, рельеф интерполирован. Служебная полоса остаётся декорацией за рельсом.",
       "evidence": [
         "evidence/spw-samples.csv",
         "evidence/lap-woodland.json",
@@ -343,7 +348,10 @@
         "src/sector-map.js",
         "src/raidillon.js",
         "test/raidillon.test.js",
-        "test/render-core.test.js"
+        "test/render-core.test.js",
+        "evidence/phase2/hd/driver.png",
+        "evidence/phase2/hd-lane/driver.png",
+        "evidence/phase2/lap.json"
       ]
     },
     "pavement": {
@@ -377,7 +385,9 @@
       "evidence": [
         "src/rain.js",
         "src/dynamics.js",
-        "evidence/woodland/wet.png"
+        "evidence/woodland/wet.png",
+        "evidence/phase2/foliage/rain.png",
+        "evidence/phase2/current/rain.png"
       ]
     },
     "optics_and_motion": {
@@ -467,7 +477,7 @@
     },
     "regression": {
       "status": "PARTIAL",
-      "reason": "Восемь зарегистрированных позиций, промежуточные стадии, SSIM и LPIPS. Недостаточно временных выборок для проверки TAA и плавности.",
+      "reason": "Восемь зарегистрированных позиций, промежуточные стадии, SSIM и LPIPS. Дополнительно одна пара 1080p и четыре пары в движении. Недостаточно временных выборок для проверки TAA и плавности.",
       "evidence": [
         "VISUAL_REGRESSION_REPORT.md",
         "scripts/visual/capture.py",
@@ -479,7 +489,13 @@
         "scripts/visual/report_check.py",
         "evidence/phase2/summary.json",
         "scripts/visual/sector_report.py",
-        "phase2.html"
+        "phase2.html",
+        "evidence/phase2/hd/driver.png",
+        "evidence/phase2/hd-lane/driver.png",
+        "evidence/phase2/move-initial/chase.json",
+        "evidence/phase2/move/chase.json",
+        "scripts/visual/sector_check.py",
+        "evidence/phase2/viewer.txt"
       ]
     },
     "branch_isolation": {
@@ -493,7 +509,7 @@
     },
     "build_tests": {
       "status": "PASS",
-      "reason": "Сборка 7c81c7a, 93 проверки Node, оболочка камеры и запуск автономного HTML через loopback в Chromium прошли. Приложение не запросило дополнительные файлы.",
+      "reason": "Сборка 1074f54, 94 проверки Node, запуск автономного HTML через loopback в Chromium, пауза и выход прошли. Приложение не запросило дополнительные файлы. Смена камер с двумя соперниками проверена в 7c81c7a.",
       "evidence": [
         "evidence/tests-after.txt",
         "evidence/ui/smoke.txt",
@@ -517,20 +533,22 @@
         "evidence/phase2/cycles.png"
       ],
       "status": "PARTIAL",
-      "reason": "Cycles 12 выборок, 1975 узлов при экспорте, шесть отскоков. Приближённые материалы и другой тональный оператор ограничивают сравнение."
+      "reason": "Cycles по геометрии 7c81c7a. 12 выборок, 1975 узлов при экспорте, шесть отскоков. Приближённые материалы и другой тональный оператор ограничивают сравнение."
     },
     "kit": {
       "evidence": [
         "scripts/validation/run.js",
         "evidence/phase2/kit/report.json",
-        "evidence/phase2/kit/probe.json"
+        "evidence/phase2/kit/probe.json",
+        "evidence/phase2/kit/sector.webm",
+        "evidence/phase2/kit-initial/probe.json"
       ],
       "status": "PARTIAL",
-      "reason": "Диагностика в Chromium на Linux через loopback. Нужен запуск на Windows с реальной видеокартой."
+      "reason": "В Chromium на Linux в программном режиме проверены ZIP, JSON, кадры PNG и движение в VP9. Из восьми запросов в записи осталось шесть кадров. Нужен запуск на Windows с реальной видеокартой."
     }
   },
   "next": "NEXT_ACTIONS.md",
-  "matrixRevision": "7c81c7a049457ff7307293de28798c91550d8533",
+  "matrixRevision": "1074f549d1004c4a160c5801c7984a31564aedba",
   "phaseI": {
     "matrixRevision": "065c755fd745e8b3525c6bcbbeb2fda235192428",
     "gameRevision": "d79589d66eb111c6cd74d796e545d3eb6d65aadf"
@@ -547,7 +565,8 @@
       "sun": "292c33bc5bc99bef0bf75abe60abe502d9e2f4fd",
       "cabin": "04bce3dbef11137c3842023ab7f9480c6cc3ab38",
       "trim": "56e5da23f27850cc5aee016b18377a5a7a106a39",
-      "current": "7c81c7a049457ff7307293de28798c91550d8533"
+      "foliage": "7c81c7a049457ff7307293de28798c91550d8533",
+      "current": "1074f549d1004c4a160c5801c7984a31564aedba"
     },
     "report": "phase2.html",
     "references": "evidence/phase2/references.json",
@@ -565,8 +584,8 @@
           "evidence/phase2/current/rear.png"
         ],
         "references": [
-          "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-03-en-20nov26?$800px$",
-          "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
+          "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
+          "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
         ],
         "reason": "Сохранились ступеньки на передней арке и грубые зазоры у воздухозаборника. В профиль неверно читается переход между решёткой и боковой вставкой."
       },
@@ -668,8 +687,8 @@
           "evidence/phase2/current/rear.png"
         ],
         "references": [
-          "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-04-en-20nov26?$800px$",
-          "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
+          "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
+          "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
         ],
         "reason": "Глубина оптики и металла различается, но фара и тормозные механизмы в тени теряют фактуру, на спицах дисков слабый блик."
       },
@@ -682,11 +701,13 @@
           "evidence/phase2/before/driver.png",
           "evidence/phase2/current/driver.png",
           "evidence/phase2/before/rain.png",
-          "evidence/phase2/current/rain.png"
+          "evidence/phase2/current/rain.png",
+          "evidence/phase2/hd/driver.png",
+          "evidence/phase2/hd-lane/driver.png"
         ],
         "references": [
           "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
-          "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg"
+          "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg"
         ],
         "reason": "Круглый руль и пять приборов установлены в гоночную основу с сеткой и общим пультом. Полного салона 992 и его UV нет."
       },
@@ -701,7 +722,8 @@
           "evidence/phase2/move/chase.json",
           "evidence/phase2/move/chase-0000.png",
           "evidence/phase2/move/chase-0003.png",
-          "evidence/phase2/kit/sector.webm"
+          "evidence/phase2/kit/sector.webm",
+          "evidence/phase2/move-initial/chase.json"
         ],
         "references": [
           "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",

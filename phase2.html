@@ -222,8 +222,9 @@
     </header>
     <h1>Eau Rouge — Raidillon</h1>
     <p class="muted">
-      Porsche 911 C4S Aerokit &nbsp; · &nbsp; Ultra &nbsp; · &nbsp; 768 × 432 &nbsp; · &nbsp; WebGL 2 на
-      SwiftShader &nbsp; · &nbsp; Без декоративной обработки
+      Porsche 911 C4S Aerokit &nbsp; · &nbsp; Ultra &nbsp; · &nbsp;
+      <span id="resolution">768 × 432</span> &nbsp; · &nbsp; WebGL 2 на SwiftShader &nbsp; · &nbsp; Без
+      декоративной обработки
     </p>
     <nav aria-label="Ракурс" id="tabs"></nav>
     <div class="bar">
@@ -251,6 +252,24 @@
       <p id="comment"></p>
       <span id="metrics" class="tag"></span>
     </section>
+    <details hidden id="series">
+      <summary>Четыре последовательных кадра за машиной</summary>
+      <p class="muted">
+        Шаг между кадрами 1/60 с игрового времени. Скорость 209 км/ч. На аппаратной видеокарте частота не
+        измерялась.
+      </p>
+      <div class="pair">
+        <figure>
+          <figcaption>Предыдущая сборка</figcaption>
+          <img id="motionA" alt="Предыдущий проезд" />
+        </figure>
+        <figure>
+          <figcaption>Текущая сборка <span id="step"></span></figcaption>
+          <img id="motionB" alt="Текущий проезд" />
+        </figure>
+      </div>
+      <input id="frame" type="range" min="0" max="3" value="0" aria-label="Кадр последовательности" />
+    </details>
     <details open>
       <summary>Внешние ориентиры</summary>
       <p class="muted">
@@ -325,6 +344,7 @@
         sun: 'Солнечные тени',
         cabin: 'Посадка за рулём',
         trim: 'Облицовка и приборы',
+        foliage: 'Освещение ветвей',
         current: 'Сейчас',
       }
       const names = {
@@ -361,11 +381,13 @@
         function compare() {
           const k = $('stage').value,
             row = d.shots[key]
-          $('old').textContent = stages[k]
-          $('revA').textContent = d.stages[k].revision.slice(0, 7)
+          const hd = k === 'hd'
+          $('resolution').textContent = hd ? '1920 × 1080' : '768 × 432'
+          $('old').textContent = hd ? 'До правки выезда' : 'Игра · ' + stages[k]
+          $('revA').textContent = d.stages[hd ? 'foliage' : k].revision.slice(0, 7)
           $('revB').textContent = d.stages.current.revision.slice(0, 7)
           $('first').src = $('under').src = url(k + '/' + key)
-          $('last').src = $('over').src = url('current/' + key)
+          $('last').src = $('over').src = url(hd ? 'hd-lane/driver' : 'current/' + key)
           const m = k === 'before' ? row.current.baseline : k === row.current.from ? row.current.delta : null
           $('metrics').textContent = m
             ? 'SSIM ' + m.ssim.toFixed(3) + (m.lpips === null ? '' : '   /   LPIPS ' + m.lpips.toFixed(3))
@@ -398,6 +420,14 @@
             $('realPic').src = $('real').href
           }
         }
+        function showFrame() {
+          const n = $('frame').value
+          const suffix = '/chase-' + n.padStart(4, '0')
+          $('motionA').src = url('move-initial' + suffix)
+          $('motionB').src = url('move' + suffix)
+          $('step').textContent = Number(n) + 1 + ' / 4'
+        }
+        $('frame').oninput = showFrame
         function choose(k) {
           key = k
           const row = d.shots[k],
@@ -408,6 +438,7 @@
           sel.replaceChildren()
           for (const name in stages)
             if (name !== 'current' && row[name]) sel.add(new Option(stages[name], name))
+          if (k === 'driver') sel.add(new Option('Стык дороги · 1080p', 'hd'))
           sel.value = previous && row[previous] ? previous : 'before'
           $('meta').textContent =
             m.s +
@@ -419,6 +450,8 @@
             (m.wet ? 'Дождь' : m.sunset ? 'Закат' : 'День')
           $('details').textContent = JSON.stringify(row, null, 2)
           $('comment').textContent = notes[k]
+          $('series').hidden = k !== 'chase'
+          if (k === 'chase') showFrame()
           $('ray').hidden = k !== 'porsche'
           if (k === 'porsche') {
             $('live').src = url('current/porsche')
@@ -447,6 +480,10 @@
         }
         $('slider').oninput = (e) => $('slice').style.setProperty('--at', e.target.value + '%')
         choose(Object.hasOwn(names, location.hash.slice(1)) ? location.hash.slice(1) : 'driver')
+        if (location.hash === '#hd') {
+          $('stage').value = 'hd'
+          compare()
+        }
       }
       run().catch((e) => {
         $('meta').textContent =
