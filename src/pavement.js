@@ -103,12 +103,8 @@ export function pavement(assets) {
     float water=damp*clamp(.51+.28*sin(.245*s+x*1.43)+.19*sin(.565*s-x*1.65)+.13*sin(.092*s+2.6*x),0.,1.);
     float depthMask=mix(low,water,.44)+.073*grit-.084*relief;
     float wet=damp*smoothstep(.36,.636,depthMask);
-    // Specular reflection varies continuously under a saturated wheel
-    // path. The deep pools are a smaller subset of the continuous film.
     float valley=spa*smoothstep(535.,690.,s)*(1.-smoothstep(1220.,1340.,s));
-    wet=mix(wet,damp*(.31+.53*smoothstep(.21,.79,depthMask)),valley);
     float pool=damp*smoothstep(.555,.676,depthMask-.085*grit);
-    pool*=1.-.49*valley;
     float marbling=texture2D(cracked,uv0*vec2(2.87,.45)).r;
     float edgeDeposit=smoothstep(.75,.99,abs(x/6.5))*smoothstep(.064,.285,marbling);
     float runoff=abs(uv0.x-1.);
@@ -127,6 +123,22 @@ export function pavement(assets) {
     float streak=noise2d(vec2(path*14.3,s*.39));
     float rubber=(1.-smoothstep(.068,.65,grooveWidth))*(.32+.34*racing.y)*(.35+.83*streak);
     rubber+=(1.-smoothstep(.72,2.1,abs(path)))*(.17+.16*racing.y);
+    // Water depth is not the fraction of the surface reflecting the sky.
+    // Once pores fill, more water has little effect on that fraction.
+    // Use the tyre model's depth for saturation, then register local
+    // roughness with the scanned binder and the two swept wheel tracks.
+    float swept=(1.-smoothstep(.085,.42,grooveWidth))*(.54+.32*racing.y+.14*streak);
+    float course=clamp(roadGrain-1.,-.66,.7);
+    float cover=smoothstep(.03,.34,water);
+    float saturated=clamp(.65+.11*cover-.12*swept-.092*course+.065*(low-.5),.3,.91);
+    wet=mix(wet,damp*saturated,valley);
+    // Standing water requires both supply and a local depression.
+    // Average sub-pixel undulations on the crest instead of amplifying
+    // the same macro-depth waves in the GGX and planar reflection terms.
+    float basin=.56*low+.27*(1.-course)+.17*water-.09*relief-.09*swept;
+    float footprint=fwidth(s);
+    float pond=smoothstep(.735,.88,basin)*smoothstep(.19,.62,water);
+    pool=mix(pool,damp*mix(.44*pond,.025,smoothstep(.35,2.4,footprint)),valley);
     vec3 surface=diffuseColor.rgb*(1.+.8*grit)*mix(.91,1.11,noise2d(uv0*vec2(230.,.8)));
     surface*=mix(1.,clamp(repairs*6.,.32,1.45),worn*.64);
     surface*=clamp(.555+2.7*coarse,.43,1.32)*(1.+sparkle*.44);
@@ -174,7 +186,7 @@ export function pavement(assets) {
     #include <roughnessmap_fragment>
     float grainRough=roughnessFactor-.416+.105*relief;
     roughnessFactor=clamp(.68+.155*(1.-damp)-.322*wet+.17*grit+2.65*(abrasionRough-.775)-.083*rubber*(1.-wet)+.08*lane-.113*pool+grainRough*1.13+pellet*.19,.195,.94);
-    roughnessFactor=mix(roughnessFactor,clamp(.646-.337*wet-.125*pool+.12*grit+.29*grainRough+.07*lane,.22,.85),damp*valley*.79);
+    roughnessFactor=mix(roughnessFactor,clamp(.56-.23*wet-.15*pool+.093*grit+.27*grainRough+.057*lane+.035*swept,.22,.85),damp*valley*.93);
    `,
         )
         .replace(
