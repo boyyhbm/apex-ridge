@@ -1,0 +1,67 @@
+{
+  "scene": {
+    "id": "raidillon",
+    "cam": 2,
+    "s": 988,
+    "speed": 59
+  },
+  "meta": {
+    "eye": [
+      276.8375541778026,
+      -20.846549357660574,
+      434.56783517261414
+    ],
+    "quaternion": [
+      -0.007102120246777223,
+      0.9886697923867526,
+      -0.04962734547567677,
+      -0.14148755454446826
+    ],
+    "fov": 71.62,
+    "near": 0.1,
+    "far": 420,
+    "time": 5,
+    "model": 0,
+    "s": 988,
+    "x": -0.48,
+    "v": 59,
+    "gear": 4,
+    "wet": false,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      640,
+      360
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95
+  },
+  "samples": [
+    {
+      "i": -1,
+      "submitMs": 21.800000000046566,
+      "syncMs": 6912.5,
+      "gpuMs": 6882.855327,
+      "calls": 524,
+      "triangles": 664505,
+      "geometries": 391,
+      "textures": 93,
+      "heap": 129583165,
+      "mainThreadMs": 26.958999999999733
+    },
+    {
+      "i": 0,
+      "submitMs": 12.899999999906868,
+      "syncMs": 5513.800000000047,
+      "gpuMs": 5497.347997,
+      "calls": 266,
+      "triangles": 526885,
+      "geometries": 391,
+      "textures": 93,
+      "heap": 129286877,
+      "mainThreadMs": 13.558999999999877
+    }
+  ]
+}

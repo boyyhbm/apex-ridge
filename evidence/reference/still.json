@@ -1,0 +1,104 @@
+{
+  "scene": {
+    "id": "still",
+    "cam": 4,
+    "s": 51,
+    "angle": -0.8,
+    "height": 0.84,
+    "range": 5.78
+  },
+  "meta": {
+    "eye": [
+      -4.620702845836638,
+      1.6947174294793355,
+      -46.95386257145982
+    ],
+    "quaternion": [
+      0.003695973691229771,
+      -0.40113217419060637,
+      0.0016185105630209518,
+      0.9160112985281068
+    ],
+    "fov": 35.6,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 30.659691390865806,
+    "camera": 4,
+    "time": 5,
+    "model": 0,
+    "s": 51,
+    "x": -0.48,
+    "v": 0,
+    "gear": 1,
+    "wet": false,
+    "sunset": false,
+    "quality": 4,
+    "hdr": true,
+    "buffer": [
+      1344,
+      756
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95,
+    "sunDirection": [
+      0.52559124895067,
+      0.4956145617481604,
+      -0.6914622514712236
+    ],
+    "plain": true,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 51,
+        "x": -0.48,
+        "v": 0,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": [
+      "asphalt_track_Diffuse_4k.webp",
+      "asphalt_track_Rough_4k.webp",
+      "asphalt_track_nor_gl_4k.webp",
+      "grass_ground_Diffuse_4k.webp"
+    ]
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 51,
+      "v": 0,
+      "submitMs": 46391.09999999986,
+      "syncMs": 126413.3999999999,
+      "gpuMs": 110707.383386,
+      "calls": 1059,
+      "triangles": 1459656,
+      "geometries": 173,
+      "textures": 66,
+      "heap": 143776321,
+      "mainThreadMs": 5185.8279999999995
+    },
+    {
+      "i": 0,
+      "s": 51,
+      "v": 0,
+      "submitMs": 326,
+      "syncMs": 68535.30000000005,
+      "gpuMs": 68173.822158,
+      "calls": 1038,
+      "triangles": 1459404,
+      "geometries": 173,
+      "textures": 68,
+      "heap": 130994254,
+      "mainThreadMs": 79.59000000000049
+    }
+  ]
+}

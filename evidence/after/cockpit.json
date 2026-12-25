@@ -1,0 +1,69 @@
+{
+  "scene": {
+    "id": "cockpit",
+    "cam": 3,
+    "s": 71,
+    "speed": 31,
+    "cars": 2,
+    "sunset": true
+  },
+  "meta": {
+    "eye": [
+      -0.7868900814339337,
+      2.428597234698684,
+      -70.68096310790023
+    ],
+    "quaternion": [
+      -0.010892627970708606,
+      0.00048491399836702253,
+      5.282301783272614e-06,
+      0.9999405559764056
+    ],
+    "fov": 60,
+    "near": 0.1,
+    "far": 420,
+    "time": 5,
+    "model": 0,
+    "s": 71,
+    "x": -0.48,
+    "v": 31,
+    "gear": 3,
+    "wet": false,
+    "sunset": true,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      640,
+      360
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 6.21
+  },
+  "samples": [
+    {
+      "i": -1,
+      "submitMs": 49,
+      "syncMs": 16570.90000000014,
+      "gpuMs": 16504.926353,
+      "calls": 1599,
+      "triangles": 2274390,
+      "geometries": 577,
+      "textures": 127,
+      "heap": 131584971,
+      "mainThreadMs": 42.35100000000003
+    },
+    {
+      "i": 0,
+      "submitMs": 11.300000000046566,
+      "syncMs": 17505.90000000014,
+      "gpuMs": 17485.100527,
+      "calls": 590,
+      "triangles": 1364816,
+      "geometries": 577,
+      "textures": 127,
+      "heap": 132038339,
+      "mainThreadMs": 14.25700000000063
+    }
+  ]
+}

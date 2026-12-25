@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX RIDGE · Сравнение Spa</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px clamp(14px,3vw,60px);max-width:1600px;background:#0d1013;color:#f1f3f5;font:15px/1.49 system-ui,sans-serif}
+header,.info,.nav,.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #34393d;padding-bottom:17px}
+strong{font-style:italic;letter-spacing:-.7px;font-size:21px}
+strong i{color:#ff644b} .info{justify-content:space-between;margin:16px 0}
+h1{font-size:clamp(23px,3vw,42px);line-height:1.13;letter-spacing:-.04em;margin:10px 0}
+small,footer,summary,p,.legend{color:#acb6bd}small{font:12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+button,select{cursor:pointer;background:#1a2025;color:#f1f3f5;border:1px solid #3b4146;border-radius:6px;padding:10px 13px;font:inherit}
+button:hover,select:hover{border-color:white}button[aria-pressed=true]{background:#e5ebe8;color:#121719}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0}
+img{display:block;width:100%;height:auto;background:black}figcaption{padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:5px}
+a{color:#82cfbf;text-underline-offset:4px}small.status{color:#ffae84}
+main.split{display:block;position:relative;max-width:1100px;margin:auto}main.split figure:first-child{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--mask)) 0 0);z-index:2}main.split figcaption{position:absolute;bottom:0;background:#000b;padding:8px}main.split figure:nth-child(2) figcaption{right:0}
+main.split figcaption small{display:none}main.split:after{content:"";position:absolute;top:0;bottom:0;left:var(--mask);width:2px;background:#fff;z-index:3}
+input{width:100%;margin:12px 0;accent-color:#ff6247}article{display:flex;gap:23px;flex-wrap:wrap;padding:16px 0;border-top:1px solid #363b40;margin-top:8px}
+article b{display:block;font:600 19px ui-monospace,monospace;margin-top:4px}
+aside{background:#171c20;padding:14px 18px;border-radius:7px;margin:12px 0}aside div{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+aside section{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}section img{max-height:360px;object-fit:contain}
+summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}footer{margin-top:24px;font-size:13px}
+@media(max-width:770px){main,aside section{grid-template-columns:1fr}button,select{padding:7px;font-size:13px}.nav,.toolbar{gap:7px}article{gap:14px}}
+</style>
+<header><strong><i>///</i> APEX RIDGE</strong><small>SPA-FRANCORCHAMPS &nbsp; / &nbsp; 911 C4S</small><small class="status">INCOMPLETE · SwiftShader</small></header>
+<div class="info"><div><small id="count"></small><h1></h1><div class="legend"></div></div>
+<div class="nav"><button id="prev" aria-label="Предыдущий кадр">←</button><select aria-label="Сцена" id="scene"></select><button id="next" aria-label="Следующий кадр">→</button></div></div>
+<div class="toolbar"><button id="a">Исходная и текущая</button><button id="b">Итерация и текущая</button><button id="c">До правки стыков и текущая</button><button id="split">Наложить кадры</button></div>
+<div style="height:14px"></div>
+<main style="--mask:50%">
+<figure><img alt="Предыдущий игровой кадр"><figcaption></figcaption></figure>
+<figure><img alt="Текущий игровой кадр"><figcaption></figcaption></figure>
+</main>
+<input type="range" min="0" max="100" value="50" hidden aria-label="Граница сравнения">
+<article></article>
+<aside><div><b>Внешние референсы</b> <a id="gt" target="_blank" rel="noreferrer">Gran Turismo 7 ↗</a><a id="real" target="_blank" rel="noreferrer">Фотография Spa ↗</a><button id="refs">Загрузить для сравнения</button></div>
+<section></section></aside>
+<details><summary>Камера, состояние машины и измерения</summary><pre></pre></details>
+<footer>Все кадры APEX RIDGE получены в игровом движке без HUD. Изображения PlayStation и Circuit de Spa-Francorchamps открываются с сайтов владельцев. Они не входят в сборку. SSIM и LPIPS сравнивают только версии APEX RIDGE. Изменилась высота дорожного полотна, а с ней и положение камеры. Измерения на программном рендерере не подтверждают производительность видеокарт.</footer>
+<script>
+const rows=/*DATA*/, rev=/*REVS*/
+const el=s=>document.querySelector(s),btn=(s,fn)=>el('#'+s).onclick=fn
+const titles=['Исходная','Итерация','До правки стыков','Текущая']
+const scene=el('#scene'), range=el('input')
+let i=1, stage=0, show=false
+for(const r of rows)scene.add(new Option(r.title,r.id))
+function press(s,value){el('#'+s).setAttribute('aria-pressed',String(value))}
+function loadRefs(){
+ const refs=el('section')
+ refs.replaceChildren()
+ const r=rows[i]
+ for(const [key,name] of [['gt','PlayStation · GT7'],['real','Circuit de Spa-Francorchamps']]){
+   el('#'+key).href=r[key]
+   if(!show)continue
+   const frame=document.createElement('figure'),caption=document.createElement('figcaption')
+   caption.textContent=name
+   const pic=new Image()
+   pic.referrerPolicy='no-referrer'
+   pic.alt='Сервер источника недоступен. Откройте ссылку выше.'
+   pic.src=r[key]
+   frame.append(caption,pic)
+   refs.append(frame)
+ }
+ el('#refs').textContent=show?'Скрыть референсы':'Загрузить для сравнения'
+}
+function select(n){
+ i=(n+rows.length)%rows.length
+ scene.selectedIndex=i
+ const r=rows[i],m=r.meta,stats=r.stats[3],diff=stage===2?r.metrics.shell:stage?r.metrics.iteration:r.metrics.current
+ el('h1').textContent=r.title
+ el('#count').textContent='Кадр '+String(i+1).padStart(2,'0')+' / '+rows.length+'   ·   ULTRA 640 × 360'
+ el('.legend').textContent=[m.sunset?'Закат':'День',m.wet?'Мокрое покрытие':'Сухое покрытие',m.s+' м',Math.round(m.v*3.6)+' км/ч','FOV '+m.fov.toFixed(1)+'°'].join('   ·   ')
+ document.querySelectorAll('main figure').forEach((f,j)=>{
+   const k=j?3:stage
+   f.querySelector('img').src=r.images[k]
+   f.querySelector('figcaption').innerHTML=titles[k]+' <small>'+rev[k]+'</small>'
+ })
+ press('a',!stage);press('b',stage===1);press('c',stage===2)
+ const metric=(title,val)=>'<div><small>'+title+'</small><b>'+val+'</b></div>'
+ el('article').innerHTML=metric('SSIM',diff.ssim.toFixed(3))+metric('LPIPS',diff.lpips?.toFixed(3)??'—')+metric('Отрисовки',stats.calls)+metric('Треугольники',stats.triangles.toLocaleString('ru-RU'))+metric('JS heap',Math.round(stats.heap/1048576)+' МиБ')+metric('CPU потока',stats.mainThreadMs.toFixed(1)+' мс')
+ el('pre').textContent=JSON.stringify({camera:m,samples:r.stats},null,2)
+ loadRefs()
+}
+btn('prev',()=>select(i-1));btn('next',()=>select(i+1));scene.onchange=()=>select(scene.selectedIndex)
+btn('a',()=>{stage=0;select(i)});btn('b',()=>{stage=1;select(i)})
+btn('c',()=>{stage=2;select(i)})
+btn('refs',()=>{show=!show;loadRefs()})
+btn('split',()=>{range.hidden=!range.hidden;el('main').classList.toggle('split',!range.hidden);press('split',!range.hidden)})
+range.oninput=()=>el('main').style.setProperty('--mask',range.value+'%')
+select(i)
+</script></html>

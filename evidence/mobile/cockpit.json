@@ -1,0 +1,111 @@
+{
+  "scene": {
+    "id": "cockpit",
+    "cam": 3,
+    "s": 71,
+    "speed": 31,
+    "cars": 2,
+    "sunset": true
+  },
+  "meta": {
+    "eye": [
+      -0.7868900814339337,
+      2.428597234698684,
+      -70.68096310790023
+    ],
+    "quaternion": [
+      -0.010892627970708606,
+      0.00048491399836702253,
+      5.282301783272614e-06,
+      0.9999405559764056
+    ],
+    "fov": 70,
+    "near": 0.1,
+    "far": 184,
+    "focalMM": 24.992590117987007,
+    "camera": 3,
+    "time": 5,
+    "model": 0,
+    "s": 71,
+    "x": -0.48,
+    "v": 31,
+    "gear": 3,
+    "wet": false,
+    "sunset": true,
+    "quality": 0,
+    "hdr": true,
+    "buffer": [
+      253,
+      548
+    ],
+    "exposure": 1.03,
+    "shadows": false,
+    "sun": 6.21,
+    "sunDirection": [
+      0.23206008759693714,
+      0.21712059697910854,
+      -0.9481596712115199
+    ],
+    "plain": false,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 71,
+        "x": -0.48,
+        "v": 31,
+        "model": 0
+      },
+      {
+        "s": 85,
+        "x": 2,
+        "v": 31,
+        "model": 1
+      },
+      {
+        "s": 78,
+        "x": -2,
+        "v": 31,
+        "model": 2
+      }
+    ],
+    "shadowResolution": 0,
+    "loadedWebP": []
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 71,
+      "v": 31,
+      "submitMs": 38307.30000000005,
+      "syncMs": 55221.60000000009,
+      "gpuMs": 44494.48621,
+      "calls": 500,
+      "triangles": 483613,
+      "geometries": 300,
+      "textures": 89,
+      "heap": 164496330,
+      "mainThreadMs": 4135.062
+    },
+    {
+      "i": 0,
+      "s": 71,
+      "v": 31,
+      "submitMs": 79,
+      "syncMs": 9223,
+      "gpuMs": 9079.652575,
+      "calls": 261,
+      "triangles": 398505,
+      "geometries": 300,
+      "textures": 89,
+      "heap": 164889426,
+      "mainThreadMs": 57.09799999999987
+    }
+  ]
+}

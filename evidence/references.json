@@ -1,0 +1,62 @@
+{
+  "day": {
+    "title": "Ясный день",
+    "gt": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
+    "real": "https://www.spa-francorchamps.be/assets/cache/166b3aac-0295-4eec-a315-3c18d33b276b/dsc-6805-1.jpg"
+  },
+  "eau-rouge": {
+    "title": "Eau Rouge",
+    "gt": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
+    "real": "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg"
+  },
+  "raidillon": {
+    "title": "Raidillon",
+    "gt": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
+    "real": "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg"
+  },
+  "speed": {
+    "title": "Прямая Kemmel",
+    "gt": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
+    "real": "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
+  },
+  "tv": {
+    "title": "Телекамера",
+    "gt": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
+    "real": "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg"
+  },
+  "close": {
+    "title": "911 · передняя часть",
+    "gt": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-03-en-20nov26?$800px$",
+    "real": "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
+  },
+  "still": {
+    "title": "911 · статика",
+    "gt": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
+    "real": "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
+  },
+  "sunset": {
+    "title": "Закат",
+    "gt": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
+    "real": "https://www.spa-francorchamps.be/assets/cache/0012c5eb-ae30-48b6-8adc-5983c81a8266/rp-12h-spa-saturday-0154.jpg"
+  },
+  "grid": {
+    "title": "Стартовая решётка",
+    "gt": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
+    "real": "https://www.spa-francorchamps.be/assets/cache/0012c5eb-ae30-48b6-8adc-5983c81a8266/rp-12h-spa-saturday-0154.jpg"
+  },
+  "cockpit": {
+    "title": "Из кокпита",
+    "gt": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
+    "real": "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg"
+  },
+  "wet": {
+    "title": "Мокрый подъём",
+    "gt": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-04-en-20nov26?$800px$",
+    "real": "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg"
+  },
+  "wet-body": {
+    "title": "911 · после торможения",
+    "gt": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-04-en-20nov26?$800px$",
+    "real": "https://www.spa-francorchamps.be/assets/cache/8f9eceac-e94d-4ae9-a0e4-6e03610f12bf/25-22-revesz-ahead-elite-ferrari.jpg"
+  }
+}

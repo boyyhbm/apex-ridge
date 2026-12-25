@@ -1,0 +1,65 @@
+{
+  "scene": {
+    "id": "eau-rouge",
+    "cam": 3,
+    "s": 738,
+    "speed": 57
+  },
+  "meta": {
+    "eye": [
+      209.81898119085602,
+      -19.777317923301588,
+      195.65155809886554
+    ],
+    "quaternion": [
+      -0.002947124466605032,
+      -0.9950282476419775,
+      -0.04508914995182547,
+      0.08875285577678813
+    ],
+    "fov": 60,
+    "near": 0.1,
+    "far": 420,
+    "time": 5,
+    "model": 0,
+    "s": 738,
+    "x": -0.48,
+    "v": 57,
+    "gear": 4,
+    "wet": false,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      640,
+      360
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95
+  },
+  "samples": [
+    {
+      "i": -1,
+      "submitMs": 2904.5,
+      "syncMs": 24276.5,
+      "gpuMs": 23772.725574,
+      "calls": 1039,
+      "triangles": 4457313,
+      "geometries": 354,
+      "textures": 93,
+      "heap": 132022748
+    },
+    {
+      "i": 0,
+      "submitMs": 15.400000000023283,
+      "syncMs": 15693,
+      "gpuMs": 15666.872803,
+      "calls": 441,
+      "triangles": 2231074,
+      "geometries": 354,
+      "textures": 93,
+      "heap": 132627592
+    }
+  ]
+}

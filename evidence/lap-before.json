@@ -1,0 +1,37 @@
+{
+  "revision": "2cf62b895955f265675f0cf4d4a8c03162c6128e",
+  "track": "spa",
+  "travel": 7003.891419657226,
+  "height": 102.00009269806935,
+  "maximumGrade": 0.1300527934235228,
+  "maximumBank": 0,
+  "sectionRise": 1.6616270238012234,
+  "identicalSampledStates": true,
+  "statesComparedPerRun": 204,
+  "results": [
+    {
+      "hz": 30,
+      "tick": 24503,
+      "lapSeconds": 204.1916666666453,
+      "maxX": 1.999999066374443,
+      "peakLoadN": 17938.02596257155,
+      "minLoadN": 14370.957236486436
+    },
+    {
+      "hz": 60,
+      "tick": 24503,
+      "lapSeconds": 204.1916666666453,
+      "maxX": 1.999999066374443,
+      "peakLoadN": 17938.02596257155,
+      "minLoadN": 14370.957236486436
+    },
+    {
+      "hz": 144,
+      "tick": 24503,
+      "lapSeconds": 204.1916666666453,
+      "maxX": 1.999999066374443,
+      "peakLoadN": 17938.02596257155,
+      "minLoadN": 14370.957236486436
+    }
+  ]
+}

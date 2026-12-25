@@ -1,10 +1,13 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import sys
+import shutil
+
+output = Path(sys.argv[2] if len(sys.argv) > 2 else "../ui-check")
 
 with sync_playwright() as p:
     b = p.chromium.launch(
-        executable_path="/usr/bin/chromium",
+        executable_path=shutil.which("chromium"),
         args=["--no-sandbox", "--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
     )
     page = b.new_page(viewport=dict(width=1024, height=690))
@@ -27,7 +30,7 @@ with sync_playwright() as p:
     assert page.locator("#quality option").count() == 7
     page.check("#plain")
     assert page.is_checked("#plain")
-    Path("evidence/ui").mkdir(exist_ok=True, parents=True)
+    output.mkdir(exist_ok=True, parents=True)
     page.select_option("#quality", "0")
     page.select_option("#cam", "4")
     page.click("#done")
@@ -42,7 +45,7 @@ with sync_playwright() as p:
     page.mouse.move(423, 188)
     page.mouse.up()
     page.mouse.wheel(0, -65)
-    page.screenshot(path="evidence/ui/live-orbit2.png")
+    page.screenshot(path=output / "live-orbit2.png")
     print("HUD hidden, orbit and zoom")
     page.keyboard.press("c")
     page.wait_for_function(
@@ -53,7 +56,7 @@ with sync_playwright() as p:
     page.wait_for_function(
         "!document.querySelector('#race').classList.contains('clean')"
     )
-    page.screenshot(path="evidence/ui/live-chase.png")
+    page.screenshot(path=output / "live-chase.png")
     page.keyboard.press("Escape")
     page.wait_for_selector("#resume")
     page.click("#change")

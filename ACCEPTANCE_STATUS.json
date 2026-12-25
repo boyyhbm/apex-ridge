@@ -1,0 +1,474 @@
+{
+  "status": "INCOMPLETE",
+  "branch": "dev/spa-visual-lab",
+  "productionRevision": "2cf62b895955f265675f0cf4d4a8c03162c6128e",
+  "gameRevision": "28371ee9930b2a09d27b8f5eaa282278d99d328b",
+  "track": "Spa-Francorchamps",
+  "vehicle": "911 C4S Aerokit",
+  "reference": "Gran Turismo 7 (PS5)",
+  "minimumScoreEach": 9,
+  "independentReview": false,
+  "visualCriteria": {
+    "vehicle_geometry": {
+      "category": "Геометрия",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/close.png",
+        "evidence/final/close.png",
+        "evidence/final/still.png",
+        "evidence/final/close.json",
+        "evidence/seams/close.png",
+        "evidence/reference/still.png",
+        "evidence/meshes.json"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-03-en-20nov26?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
+      ],
+      "reason": "В проёмах бампера читаются плоские вставки. Геометрия C4S с обвесом отличается от кузовов гоночных Porsche на [фото трассы](https://www.spa-francorchamps.be/en/). Нужны привязки деталей и измеренные сечения."
+    },
+    "vehicle_materials": {
+      "category": "Материалы",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/wet-body.png",
+        "evidence/final/wet-body.png",
+        "evidence/final/close.png",
+        "evidence/final/wet-body.json"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-04-en-20nov26?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
+      ],
+      "reason": "Микрофактура и зазоры недостаточно стабильны. Нет полного UV-набора с касательными, замеров отражения лака, резины и стекла."
+    },
+    "lighting": {
+      "category": "Освещение",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/day.png",
+        "evidence/final/day.png",
+        "evidence/final/sunset.png",
+        "evidence/final/day.json"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/0012c5eb-ae30-48b6-8adc-5983c81a8266/rp-12h-spa-saturday-0154.jpg"
+      ],
+      "reason": "В дальней части прямой цвет и контраст выравниваются. Освещённость не привязана к люксам, а источники в панораме не всегда совпадают с солнцем сцены."
+    },
+    "shadows": {
+      "category": "Тени",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/grid.png",
+        "evidence/final/grid.png",
+        "evidence/final/speed.png",
+        "evidence/final/grid.json"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
+      ],
+      "reason": "Узоры повторяются, вблизи колёс есть приближённое затемнение. Нужна проверка смещения карты, тени на бордюре и при подъёме машины в боксах в движении."
+    },
+    "reflections": {
+      "category": "Отражения",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/still.png",
+        "evidence/final/still.png",
+        "evidence/final/cockpit.png",
+        "evidence/final/still.json"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg"
+      ],
+      "reason": "Одна локальная карта не восстанавливает точный параллакс всех барьеров. На частично обновляемой карте возможен временной шов, а часть экранных лучей теряется на силуэтах."
+    },
+    "asphalt": {
+      "category": "Асфальт",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/tv.png",
+        "evidence/final/tv.png",
+        "evidence/final/day.png",
+        "evidence/final/tv.json"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/166b3aac-0295-4eec-a315-3c18d33b276b/dsc-6805-1.jpg"
+      ],
+      "reason": "Следы привязаны к расчётной линии. Повторяемость краёв, пятен и продольных швов требует проверки длинным проездом. У реального покрытия встречаются индивидуальные участки ремонта."
+    },
+    "environment": {
+      "category": "Окружение",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/eau-rouge.png",
+        "evidence/final/eau-rouge.png",
+        "evidence/final/raidillon.png",
+        "evidence/final/eau-rouge.json"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg"
+      ],
+      "reason": "Действительные трибуны, мост, технические посты, здания, старая пит-лейн и вылеты имеют другую форму и расстановку. Положение стенок приблизительное."
+    },
+    "vegetation": {
+      "category": "Растительность",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/speed.png",
+        "evidence/final/speed.png",
+        "evidence/final/eau-rouge.png",
+        "evidence/final/speed.json"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg"
+      ],
+      "reason": "На границе леса повторяются силуэты и группы одинаковой высоты. Фотокарточки кроны дают плоский край. Нужны объёмные деревья переднего плана и переходы по дистанции."
+    },
+    "atmosphere": {
+      "category": "Атмосфера",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/raidillon.png",
+        "evidence/final/raidillon.png",
+        "evidence/final/sunset.png",
+        "evidence/final/raidillon.json"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/0012c5eb-ae30-48b6-8adc-5983c81a8266/rp-12h-spa-saturday-0154.jpg"
+      ],
+      "reason": "Фоновый ландшафт и погодная система не привязаны к одному измеренному состоянию неба. На гребне видна разница в цвете и глубине планов."
+    },
+    "cockpit": {
+      "category": "Кокпит",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/cockpit.png",
+        "evidence/final/cockpit.png",
+        "evidence/final/wet.png",
+        "evidence/final/cockpit.json",
+        "evidence/mobile/cockpit.png"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg"
+      ],
+      "reason": "Салон содержит общие детали, отсутствует полная модель конкретной машины. Различимы прямолинейные края панели. На Low выражены ступеньки."
+    },
+    "camera": {
+      "category": "Камеры",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/tv.png",
+        "evidence/final/tv.png",
+        "evidence/final/still.png",
+        "evidence/final/tv.json"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
+      ],
+      "reason": "Параметры оптики подобраны. Нет реального калибровочного проезда и проверки стабилизации головы на всех скоростях."
+    },
+    "temporal_stability": {
+      "category": "Движение",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/speed.png",
+        "evidence/final/speed.png",
+        "evidence/final/close.png",
+        "evidence/final/speed.json",
+        "evidence/drive/speed.json",
+        "evidence/drive/speed-0000.png",
+        "evidence/drive/speed-0002.png"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
+      ],
+      "reason": "Короткая серия на программном адаптере недостаточна для проверки ghosting, мерцания и перехода между уровнями детализации. Движение растительности, стекла и соперников не полностью учитывается в TAA."
+    },
+    "wet_track": {
+      "category": "Вода",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/wet.png",
+        "evidence/final/wet.png",
+        "evidence/final/wet-body.png",
+        "evidence/final/wet.json"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-04-en-20nov26?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/8f9eceac-e94d-4ae9-a0e4-6e03610f12bf/25-22-revesz-ahead-elite-ferrari.jpg"
+      ],
+      "reason": "На гребне локальная плоскость зеркала расходится с рельефом. Капли на низком разрешении похожи на белые точки. Слой воды не учитывает сток по всем измеренным уклонам."
+    },
+    "scene_coherence": {
+      "category": "Согласованность",
+      "status": "INCOMPLETE",
+      "score": null,
+      "assessment": "preliminary",
+      "evidence": [
+        "evidence/before/grid.png",
+        "evidence/final/grid.png",
+        "evidence/final/day.png",
+        "evidence/final/grid.json"
+      ],
+      "references": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
+        "https://www.spa-francorchamps.be/assets/cache/166b3aac-0295-4eec-a315-3c18d33b276b/dsc-6805-1.jpg"
+      ],
+      "reason": "Переход от подробного кузова к плоской растительности и повторяющимся фасадам остаётся видимым. Для единой оценки нужен непрерывный заезд с соперниками на целевой видеокарте."
+    }
+  },
+  "technicalCriteria": {
+    "baseline": {
+      "status": "PARTIAL",
+      "reason": "Измерены исходные программные кадры. Аппаратный контекст недоступен. Нет CDP ThreadTime для исходной серии и прямого счётчика VRAM.",
+      "evidence": [
+        "BASELINE_AUDIT.md",
+        "evidence/before/environment.json",
+        "evidence/assets-before.json",
+        "evidence/modules-before.json"
+      ]
+    },
+    "independent_review": {
+      "status": "BLOCKED",
+      "reason": "Нет независимого оценивания с контрольным захватом GT7 на согласованном маршруте. Числовые баллы не присвоены.",
+      "evidence": [
+        "VISUAL_GAP_ANALYSIS.md",
+        "evidence/references.json"
+      ]
+    },
+    "renderer": {
+      "status": "PARTIAL",
+      "reason": "Рендер-граф и управление качеством выделены. Адаптеры камеры и трассы зависят от игрового состояния.",
+      "evidence": [
+        "ENGINE_ARCHITECTURE.md",
+        "evidence/modules-final.json"
+      ]
+    },
+    "webgpu": {
+      "status": "BLOCKED",
+      "reason": "Два запуска TSL с запросом WebGPU закончились потерей устройства. Аппаратное сравнение с WebGL 2 отсутствует.",
+      "evidence": [
+        "evidence/prototype/backend.json",
+        "evidence/prototype/alternate.json",
+        "evidence/prototype/webgl.png"
+      ]
+    },
+    "webgl2": {
+      "status": "PASS",
+      "reason": "Проверен программный путь WebGL 2 в Chromium.",
+      "evidence": [
+        "evidence/final/environment.json",
+        "evidence/ui/smoke.txt"
+      ]
+    },
+    "lighting_and_gi": {
+      "status": "PARTIAL",
+      "reason": "Есть HDR, адаптация, экранное переотражение и окружение. Нет калибровки в люксах, полного непрямого освещения и подтверждения внеэкранного результата.",
+      "evidence": [
+        "RENDERING_PIPELINE.md",
+        "evidence/final/sunset.png"
+      ]
+    },
+    "vehicle_assets": {
+      "status": "PARTIAL",
+      "reason": "Существующие модели с атрибуцией проверены. У внешних GLB нет UV и касательных. Обвес и салон не верифицированы по заводским данным.",
+      "evidence": [
+        "ASSET_INVENTORY.md",
+        "licenses/cars.txt",
+        "evidence/meshes.json"
+      ]
+    },
+    "hybrid_reflections": {
+      "status": "PARTIAL",
+      "reason": "Есть карта окружения, локальное зеркало и короткие экранные лучи. Динамические швы и затенённые области не прошли аппаратную проверку.",
+      "evidence": [
+        "src/light.js",
+        "src/pavement.js",
+        "src/temporal.js",
+        "evidence/reference/still.png"
+      ]
+    },
+    "spa": {
+      "status": "PARTIAL",
+      "reason": "Длина, продольный профиль и локальный поперечный уклон проверены. Контуры вылетов и сооружения требуют съёмки, план движения ограничен осью.",
+      "evidence": [
+        "evidence/spw-samples.csv",
+        "evidence/lap-final.json",
+        "licenses/circuits.txt",
+        "test/circuits.test.js"
+      ]
+    },
+    "pavement": {
+      "status": "PARTIAL",
+      "reason": "Обновлены карты и их цветовые пространства. Нет проверки мерцания на полном быстром круге.",
+      "evidence": [
+        "src/pavement.js",
+        "evidence/final/raidillon.png"
+      ]
+    },
+    "terrain_and_foliage": {
+      "status": "PARTIAL",
+      "reason": "Используются объёмные стволы и инстансы. Кроны состоят из пересекающихся плоскостей.",
+      "evidence": [
+        "src/terrain.js",
+        "src/verge.js",
+        "evidence/final/speed.png"
+      ]
+    },
+    "weather": {
+      "status": "PARTIAL",
+      "reason": "Доступны сухое и мокрое покрытие и высыхание траектории. Дренаж и объёмный аэрозоль упрощены.",
+      "evidence": [
+        "src/rain.js",
+        "src/dynamics.js",
+        "evidence/final/wet.png"
+      ]
+    },
+    "optics_and_motion": {
+      "status": "PARTIAL",
+      "reason": "Есть оптика и история по глубине. Поле скоростей охватывает не все движущиеся элементы.",
+      "evidence": [
+        "src/optics.js",
+        "src/temporal.js",
+        "evidence/drive/speed.json"
+      ]
+    },
+    "fixed_step": {
+      "status": "PASS",
+      "reason": "При шаге 1/120 с контрольные состояния полного круга совпали при 30, 60 и 144 Гц выборки.",
+      "evidence": [
+        "scripts/visual/simulation.mjs",
+        "evidence/lap-before.json",
+        "evidence/lap-final.json"
+      ]
+    },
+    "simulation": {
+      "status": "PARTIAL",
+      "reason": "Действуют кинематика колёс, вертикальные нагрузки и уклоны. Нет свободной пространственной модели и валидации по телеметрии реального автомобиля.",
+      "evidence": [
+        "evidence/physics-before.txt",
+        "evidence/physics-after.txt",
+        "ENGINE_ARCHITECTURE.md"
+      ]
+    },
+    "input_and_ffb": {
+      "status": "PARTIAL",
+      "reason": "Имеется калибровка Gamepad API. Реальные MOZA R3 и FFB не проверены, реализация FFB отсутствует.",
+      "evidence": [
+        "src/input.js",
+        "evidence/tests-after.txt"
+      ]
+    },
+    "audio": {
+      "status": "PARTIAL",
+      "reason": "Проверен существующий Web Audio. Нет лицензированных записей двигателя и проверенной пространственной сцены соперников.",
+      "evidence": [
+        "src/sound.js",
+        "ASSET_INVENTORY.md"
+      ]
+    },
+    "presets": {
+      "status": "PASS",
+      "reason": "Реализованы шесть ручных профилей и автоматический выбор. Производительность оценивается отдельно.",
+      "evidence": [
+        "src/render-core.js",
+        "test/render-core.test.js",
+        "evidence/ui/smoke.txt"
+      ]
+    },
+    "rtx4070_1080p_ultra_60fps": {
+      "status": "BLOCKED",
+      "reason": "Вычислительная среда предоставляет только программный адаптер. Замеры 640×360 непригодны для экстраполяции на RTX.",
+      "evidence": [
+        "PERFORMANCE_BENCHMARKS.md",
+        "evidence/final/environment.json"
+      ]
+    },
+    "mobile": {
+      "status": "PARTIAL",
+      "reason": "Проверена эмуляция портретного экрана 390×844 в Chromium. Реальный мобильный GPU и управление касаниями в движении не проверялись.",
+      "evidence": [
+        "evidence/mobile/environment.json",
+        "evidence/mobile/cockpit.png"
+      ]
+    },
+    "profiling_and_memory": {
+      "status": "PARTIAL",
+      "reason": "Доступны счётчики сцены, JS heap и таймеры. Нет VRAM, аппаратных кадров и измерения целесообразности KTX2, occlusion culling или Worker.",
+      "evidence": [
+        "evidence/percentiles.json",
+        "PERFORMANCE_BENCHMARKS.md",
+        "evidence/live/day.json"
+      ]
+    },
+    "regression": {
+      "status": "PARTIAL",
+      "reason": "Сохранены снимки, параметры и метрики одинаковых сценариев. Короткий прогрев недостаточен для оценки сходимости TAA и плавности движения.",
+      "evidence": [
+        "VISUAL_REGRESSION_REPORT.md",
+        "scripts/visual/capture.py",
+        "evidence/visual.json"
+      ]
+    },
+    "branch_isolation": {
+      "status": "PASS",
+      "reason": "Работы выполнены в отдельной ветке с воспроизводимым HTML-экспортом. Публикация main не менялась.",
+      "evidence": [
+        "README.md",
+        "scripts/export.mjs",
+        "evidence/ui/smoke.txt"
+      ]
+    },
+    "build_tests": {
+      "status": "PASS",
+      "reason": "Все 83 теста пройдены. В экспортированной сборке по локальному HTTP проверены загрузка исходно сухого заезда, камера в кокпите, пауза и выход в меню.",
+      "evidence": [
+        "evidence/tests-after.txt",
+        "evidence/ui/smoke.txt",
+        "evidence/ui/export.txt",
+        "evidence/ui/web/live-orbit2.png",
+        "evidence/ui/web/live-chase.png",
+        "evidence/ui/web/smoke.txt"
+      ]
+    }
+  },
+  "next": "NEXT_ACTIONS.md"
+}

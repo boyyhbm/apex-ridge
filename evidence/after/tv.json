@@ -1,0 +1,67 @@
+{
+  "scene": {
+    "id": "tv",
+    "cam": 5,
+    "s": 890,
+    "speed": 54
+  },
+  "meta": {
+    "eye": [
+      237.9773841607137,
+      -22.162049456304086,
+      385.23507653429374
+    ],
+    "quaternion": [
+      -0.05199643741874224,
+      0.01547222996268935,
+      0.0008056875494939987,
+      0.9985270809864464
+    ],
+    "fov": 10.434564814045896,
+    "near": 0.1,
+    "far": 420,
+    "time": 5,
+    "model": 0,
+    "s": 890,
+    "x": -0.48,
+    "v": 54,
+    "gear": 4,
+    "wet": false,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      640,
+      360
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95
+  },
+  "samples": [
+    {
+      "i": -1,
+      "submitMs": 18,
+      "syncMs": 8339,
+      "gpuMs": 8315.698627,
+      "calls": 519,
+      "triangles": 823724,
+      "geometries": 441,
+      "textures": 93,
+      "heap": 129917821,
+      "mainThreadMs": 22.184000000000204
+    },
+    {
+      "i": 0,
+      "submitMs": 15,
+      "syncMs": 6947,
+      "gpuMs": 6924.457153,
+      "calls": 286,
+      "triangles": 692768,
+      "geometries": 441,
+      "textures": 93,
+      "heap": 129644121,
+      "mainThreadMs": 16.932999999999865
+    }
+  ]
+}
