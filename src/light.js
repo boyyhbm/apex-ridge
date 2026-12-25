@@ -221,14 +221,14 @@ export function reflections(renderer, scene, cars) {
      vec3 dye=sqrt(clamp(diffuseColor.rgb,vec3(.001),vec3(1.)));
      base*=mix(vec3(1.),.43+.75*dye,.53);
      base*=1.-.115*rain;
-     base=mix(base,base*.82+.31*under*diffuseColor.rgb,localProbe*strength);
-     outgoingLight=mix(base,coat,localProbe*(.069+.044*rain+.739*fresnel+.13*coverageBead)*strength);
+     base=mix(base,base*${hero.model === 0 ? '.75+.41' : '.82+.31'}*under*diffuseColor.rgb,localProbe*strength);
+     outgoingLight=mix(base,coat,localProbe*(${hero.model === 0 ? '.115' : '.069'}+.044*rain+.739*fresnel+.13*coverageBead)*strength);
     `
         : i === 1
           ? `
      // Two interfaces in laminated glass. Filter direct glare with the tint.
      float panes=(.201+.68*fresnel+.077*coverageBead)*(1.-.55*dirtLevel);
-     outgoingLight=mix(outgoingLight*.65,coat*vec3(.86,.95,1.),localProbe*panes);
+     outgoingLight=mix(outgoingLight*.65,coat*${hero.model === 0 ? 'vec3(.91,.94,.87)' : 'vec3(.86,.95,1.)'},localProbe*panes);
     `
           : i === 2
             ? `

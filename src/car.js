@@ -1,4 +1,4 @@
-import { pressJoints, wingTips, panelDetail } from './coachwork.js'
+import { pressJoints, aerokit, panelDetail } from './coachwork.js'
 import { finishSurface } from './surface.js'
 import { panels } from './panels.js'
 import { lamps } from './lamps.js'
@@ -95,6 +95,7 @@ export function decodePart(m, file) {
   decoded.applyMatrix4(m.matrixWorld)
   if (visibility && file.startsWith('ar-') && ['paint', 'glass', 'red', 'lens'].includes(m.name))
     finishSurface(decoded)
+  if (file.startsWith('ar-91') && m.name === 'carbon') aerokit(decoded)
   // Keep the original continuous surface for subpixel projected gaps.
   if (file === 'ar-91.glb' && m.name === 'paint') stampedShell.set(decoded, pressJoints(decoded.clone()))
   return decoded
@@ -139,7 +140,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     clearcoatRoughness: 0.083,
     side: T.DoubleSide,
   })
-  paint.color.multiplyScalar([0.865, 0.9, 0.918][id])
+  paint.color.multiplyScalar([0.739, 0.9, 0.918][id])
   paint.envMapIntensity = 0.58
   const glass = standard(0x12171a, 0.09, 0.125),
     carbon = standard(0x202126, 0.53, 0.264),
@@ -154,7 +155,28 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
   const red = standard(0x490105, 0.46, 0.149)
   red.emissive.setHex(0x290000)
   const lens = standard(0x12171b, 0.16, 0.127)
+  // Original projector and four LED islands sit inside the moulded covers.
+  const emitter = new T.MeshStandardMaterial({
+    color: 0xc2c5c6,
+    metalness: 0.4,
+    roughness: 0.19,
+    emissive: 0xcbdfff,
+    emissiveIntensity: 1.75,
+  })
+  if (id === 0) {
+    Object.assign(lens, {
+      transparent: true,
+      opacity: 0.225,
+      metalness: 0.04,
+      roughness: 0.068,
+      depthWrite: false,
+      side: T.FrontSide,
+    })
+    Object.assign(glass, { metalness: 0, roughness: 0.057, side: T.FrontSide })
+    glass.color.setHex(0x0d1210)
+  }
   const mats = {
+    lamp: emitter,
     paint,
     glass,
     carbon,
@@ -192,7 +214,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
    transformed.x-=sign(position.x)*zone*sideHit*(.084+.032*buckling);
    transformed.y+=zone*endHit*(.035+.034*buckling);
   `
-  for (const mat of [paint, glass, carbon, black, brakeLED, red, lens]) {
+  for (const mat of [paint, glass, carbon, black, brakeLED, red, lens, emitter]) {
     const before = mat.onBeforeCompile
     const painted = mat === paint || mat === carbon
     mat.customProgramCacheKey = () =>
@@ -203,7 +225,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
           : mat === lens
             ? 'front' + id
             : mat === glass
-              ? 'glass'
+              ? 'glass' + id
               : painted
                 ? 'damaged-paint'
                 : 'damaged-trim'
@@ -217,7 +239,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
           '#include <begin_vertex>',
           deformation + '\nwearMask=vec4(position,zone*max(endHit,sideHit));',
         )
-      if (mat === red || mat === lens) lamps(shader, id, mat === red, braking)
+      if (mat === red || (mat === lens && id !== 0)) lamps(shader, id, mat === red, braking)
       if (mat === glass) {
         // Laminated rear glass. Heater wires run across the car in local
         // coordinates. Integrate their coverage once they get subpixel.
@@ -236,7 +258,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
           // Two coated glass surfaces absorb the cabin light. Reflectance
           // grows at grazing angles, retaining a view through the side pane.
           float glancing=pow(1.-facingGlass,3.);
-          diffuseColor.a=clamp(.57+.36*glancing+.09*span+.105*dirtLevel,.49,.97);
+          diffuseColor.a=clamp(${id === 0 ? '.66' : '.57'}+.36*glancing+.09*span+.105*dirtLevel,.49,.97);
           outgoingLight*=(.53-.31*transmission)*vec3(.76,.91,.92);
           outgoingLight+=vec3(.066,.041,.013)*wire*span;
           #include <opaque_fragment>
@@ -305,7 +327,8 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     return mesh
   }
   for (const name of parts.keys())
-    if (name !== 'caliper' && name !== 'lamp' && !/[FR][LR]$/.test(name)) exterior(body, name, mats[name])
+    if (name !== 'caliper' && (id === 0 || name !== 'lamp') && !/[FR][LR]$/.test(name))
+      exterior(body, name, mats[name])
   for (const key of ['FL', 'FR', 'RL', 'RR']) {
     const tyre = full.get('tyre' + key)
     tyre.computeBoundingBox()
@@ -337,6 +360,38 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     part(mat, g.rotateX(ax).rotateY(ay).rotateZ(az).translate(x, y, z))
   }
   function outlet(x, y, z, r) {
+    if (id === 0) {
+      // Rolled lip, tapering inner wall, recessed soot and a shadowed baffle.
+      const shell = (material, profile) =>
+        part(
+          material,
+          new T.LatheGeometry(
+            profile.map(([a, b]) => new T.Vector2(a, b)),
+            48,
+          )
+            .rotateX(Math.PI / 2)
+            .scale(1.055, 1, 1)
+            .translate(x, y, z),
+        )
+      shell(metal, [
+        [r + 0.004, -0.053],
+        [r + 0.003, 0],
+        [r + 0.001, 0.002],
+        [r - 0.003, 0.002],
+        [r - 0.005, 0],
+        [r - 0.006, -0.007],
+      ])
+      shell(dark, [
+        [r - 0.006, -0.007],
+        [r - 0.01, -0.033],
+      ])
+      shell(inset, [
+        [r - 0.01, -0.033],
+        [r - 0.014, -0.054],
+        [0, -0.055],
+      ])
+      return
+    }
     const g = new T.TorusGeometry(r, 0.006, 6, 24)
     part(metal, g.translate(x, y, z))
     const pipe = new T.CylinderGeometry(r + 0.002, r + 0.009, 0.135, 24, 1, true)
@@ -354,7 +409,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
       box(inset, s * 0.656, 0.401, -2.09, 0.27, 0.188, 0.039, 0, -s * 0.52)
       for (let j = 0; j < 3; j++)
         box(black, s * 0.642, 0.338 + j * 0.061, -2.135, 0.238, 0.012, 0.03, -0.163, -s * 0.44)
-      outlet(0.509 * s, 0.366, 2.197, 0.06)
+      outlet(0.509 * s, 0.366, 2.21, 0.064)
     } else if (id === 1) {
       box(mesh, s * 0.612, 0.517, 1.852, 0.435, 0.249, 0.019, 0, 0.289 * s)
       box(carbon, s * 0.615, 0.237, 1.896, 0.388, 0.133, 0.178, 0.13, 0.243 * s)
@@ -396,58 +451,10 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
         .translate(0, y, -1.71 * (1 - scale))
       part(material, shape)
     }
-    lip(carbon, 1, 0.022, 0.142)
-    lip(black, 0.96, 0.027, 0.164)
-    lip(carbon, 0.937, 0.054, 0.191)
-    // Undertray follows the rear corners of the widebody.
-    const contour = [
-      [0, 0.147, 2.264],
-      [0.32, 0.153, 2.236],
-      [0.523, 0.146, 2.201],
-      [0.734, 0.148, 2.116],
-      [0.836, 0.163, 1.96],
-      [0.934, 0.174, 1.726],
-    ]
-    for (const s of [-1, 1]) {
-      let vertices = []
-      for (const [x, y, z] of contour) {
-        vertices.push(
-          s * x,
-          y - 0.038,
-          z - 0.264,
-          s * x,
-          y - 0.035,
-          z + 0.016,
-          s * x,
-          y,
-          z + 0.016,
-          s * x,
-          y + 0.013,
-          z - 0.024,
-          s * x,
-          y + 0.144,
-          z - 0.038,
-          s * x,
-          y + 0.219,
-          z - 0.122,
-        )
-      }
-      const idx = []
-      for (let i = 1; i < contour.length; i++)
-        for (let j = 1; j < 6; j++) {
-          const n = i * 6 + j
-          idx.push(n - 7, n - 6, n, n - 7, n, n - 1)
-        }
-      const geo = new T.BufferGeometry()
-      geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
-      geo.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array((vertices.length / 3) * 2), 2))
-      geo.setIndex(idx)
-      geo.computeVertexNormals()
-      part(carbon, geo)
-    }
+    lip(black, 0.919, 0.024, 0.169)
+    lip(carbon, 0.914, 0.026, 0.192)
+    // Let the sculpted stock bumper, grille and lower valance define the silhouette.
     box(mesh, 0, 0.378, 2.18, 0.692, 0.116, 0.029)
-    box(black, 0, 0.103, 2.17, 1.01, 0.026, 0.188, -0.08)
-    wingTips(part, carbon, metal, dark)
   } else if (id === 1) {
     box(mesh, 0, 0.353, -2.328, 0.657, 0.355, 0.013)
     for (let k = -3; k <= 3; k++) box(black, k * 0.093, 0.353, -2.344, 0.007, 0.356, 0.023)
@@ -462,8 +469,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     box(brakeLED, 0, 0.193, 2.559, 0.081, 0.072, 0.014)
     box(mesh, 0, 0.284, -2.036, 0.692, 0.149, 0.033)
   }
-  if (!id || id === 2)
-    for (let k = -3; k <= 3; k++) box(black, k * 0.135, 0.157, id ? 2.425 : 2.145, 0.012, 0.157, 0.307, -0.15)
+  if (id === 2) for (let k = -3; k <= 3; k++) box(black, k * 0.135, 0.157, 2.425, 0.012, 0.157, 0.307, -0.15)
   for (const [mat, geometries] of partsByMaterial) add(body, mergeGeometries(geometries), mat)
   // Scrutineering plate, fixed to the rear recess. The backing and numbers
   // use the same deformation as the bumper when the rear is damaged.

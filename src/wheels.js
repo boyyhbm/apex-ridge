@@ -177,7 +177,7 @@ function build(id, rear, radius, width) {
   const spin = new T.Group()
   spin.add(compound(id, rear, radius, width))
   const pieces = []
-  const metal = [0x62686c, 0x82858a, 0x535965][id]
+  const metal = [0x949390, 0x82858a, 0x535965][id]
   function add(g, c) {
     pieces.push(tint(g, c))
   }

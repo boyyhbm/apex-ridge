@@ -1,4 +1,4 @@
-import { BufferAttribute, Vector3, Shape, ExtrudeGeometry, CylinderGeometry } from 'three'
+import { BufferAttribute, Vector3 } from 'three'
 
 // Position in metres after decoding the C4S quantization transform. The
 // dimensions correspond to the existing joint masks in panels.js.
@@ -137,37 +137,34 @@ export function pressJoints(geo) {
   return geo
 }
 
-// Taper the end plates around the actual wing tips at z=1.896..2.112 m.
-// Shape coordinates become (-z,y) after rotating the extrusion into place.
-export function wingTips(part, carbon, metal, dark) {
-  const outline = new Shape()
-  outline.moveTo(-1.861, 1.255)
-  outline.quadraticCurveTo(-1.867, 1.289, -1.908, 1.29)
-  outline.bezierCurveTo(-2.01, 1.299, -2.116, 1.317, -2.175, 1.298)
-  outline.quadraticCurveTo(-2.195, 1.289, -2.18, 1.253)
-  outline.lineTo(-2.122, 1.157)
-  outline.quadraticCurveTo(-2.11, 1.141, -2.079, 1.144)
-  outline.bezierCurveTo(-1.973, 1.151, -1.879, 1.214, -1.861, 1.255)
-  const shape = new ExtrudeGeometry(outline, {
-    depth: 0.006,
-    bevelSegments: 2,
-    bevelThickness: 0.001,
-    bevelSize: 0.001,
-    curveSegments: 9,
-  })
-  shape.rotateY(Math.PI / 2)
-  for (const side of [-1, 1]) {
-    part(carbon, shape.clone().translate(side * 0.96 - 0.003, 0, 0))
-    for (const z of [1.926, 2.064]) {
-      part(
-        dark,
-        new CylinderGeometry(0.009, 0.009, 0.009, 14).rotateZ(Math.PI / 2).translate(side * 0.961, 1.244, z),
-      )
-      part(
-        metal,
-        new CylinderGeometry(0.005, 0.005, 0.012, 6).rotateZ(Math.PI / 2).translate(side * 0.961, 1.244, z),
-      )
+// Undo the race-extension transform that was applied before compressing
+// ar-91.glb. Flood the connected wing surfaces down to their mounting feet.
+// The nearby 1.024 m high engine grille shares this material.
+export function aerokit(geo) {
+  const p = geo.attributes.position,
+    t = geo.index.array
+  const selected = new Uint8Array(p.count)
+  for (let i = 0; i < p.count; i++) selected[i] = +(p.getY(i) > 1.03)
+  let change
+  do {
+    change = false
+    for (let i = 0; i < t.length; i += 3) {
+      const a = t[i],
+        b = t[i + 1],
+        c = t[i + 2]
+      const count = selected[a] + selected[b] + selected[c]
+      if (count === 0 || count === 3) continue
+      selected[a] = selected[b] = selected[c] = 1
+      change = true
     }
-  }
-  shape.dispose()
+  } while (change)
+  for (let i = 0; i < p.count; i++)
+    if (selected[i]) {
+      const y = p.getY(i)
+      const ramp = sat((y - 0.964) / (0.098 + 0.145))
+      const h = y - 0.145 * ramp
+      p.setXYZ(i, p.getX(i) / (1 + 0.253 * sat((h - 1.063) / 0.012)), h, p.getZ(i) - 0.08 * ramp)
+    }
+  geo.computeVertexNormals()
+  return geo
 }

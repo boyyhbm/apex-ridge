@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { length, wrap } from './race.js'
+import { length, wrap, activeTrack } from './race.js'
 // The road follows a graded spline. Reflect around the tangent at the player,
 // relinquishing to the distant environment where the grade is no longer valid.
 export function pavement(assets) {
@@ -24,6 +24,7 @@ export function pavement(assets) {
     hubs: { value: Array.from({ length: 8 }, () => new T.Vector4()) },
     rackLift: { value: 0 },
     circuit: { value: length },
+    spa: { value: +(activeTrack.id === 'spa') },
   }
   const road = new T.MeshStandardMaterial({
     // Decode the scan as sRGB. Target a dry linear reflectance of
@@ -51,7 +52,7 @@ export function pavement(assets) {
       `
   uniform sampler2D reflection, cracked, binder, abrasion, heightField;
   varying vec2 racing;
-  uniform float mirrorOn,circuit,moisture,dryTime;
+  uniform float spa,mirrorOn,circuit,moisture,dryTime;
   uniform int carCount;
   uniform vec4 vehicles[8], hubs[8];
   uniform float rackLift;
@@ -134,6 +135,23 @@ export function pavement(assets) {
     vec3 dry=mix(vec3(ton),surface,.46)*vec3(1.25,1.245,1.21);
     dry*=1.+.15*(mill-.5)+.185*(ribbon-.5)+.175*(streak-.5);
     surface=mix(dry,surface,damp);
+    float sector=spa*smoothstep(625.,670.,s)*(1.-smoothstep(1240.,1280.,s));
+    if(sector>0.){
+      // Laid in parallel strips. The older binder along the edges is paler,
+      // with narrow rubber traces on both sides of the actual racing line.
+      float lateral=x+.025*noise2d(vec2(s*.3,1.));
+      float joint=min(abs(lateral+2.37),abs(lateral-1.92));
+      float filterWidth=max(.006,fwidth(x));
+      float seam=(1.-smoothstep(.006,.013+filterWidth,joint))*.012/(.012+filterWidth);
+      float streaks=noise2d(vec2((x-racing.x)*9.,s*.063));
+      float tyres=1.-smoothstep(.06,.32+.1*streaks,abs(abs(x-racing.x)-.802));
+      float exposure=mix(1.,1.16,smoothstep(3.1,6.,abs(x)));
+      float tape=smoothstep(-2.39,-2.34,lateral)*(1.-smoothstep(1.91,1.94,lateral));
+      float repair=mix(.91,1.04,noise2d(vec2(floor(.25*(lateral+2.18)),s*.021)));
+      vec3 mixStone=mix(surface,vec3(ton)*vec3(1.17,1.22,1.25),.48);
+      mixStone*=exposure*(1.-.49*seam-.071*tape-.15*tyres*streaks)*repair;
+      surface=mix(surface,mixStone,sector);
+    }
     diffuseColor.rgb=mix(surface,surface*vec3(1.23,1.12,.98),lane);
    `,
         )

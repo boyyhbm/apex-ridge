@@ -122,6 +122,7 @@ export function verge(scene, rock) {
         dummy.position.copy(f.at(x * side, h))
         dummy.rotation.set(0, random() * 6.28, 0)
         dummy.scale.set(1, scale * (0.44 + (x - 7.4) * 0.69), 1)
+        if (activeTrack.id === 'spa' && s > 640 && s < 800) dummy.scale.y *= 0.31
         dummy.updateMatrix()
         blades.setMatrixAt(count, dummy.matrix)
         const t = 0.52 + random() * 0.43

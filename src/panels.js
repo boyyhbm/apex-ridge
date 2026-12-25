@@ -35,10 +35,10 @@ export function panels(shader, id) {
       float fascia=abs(z-(${[1.75, 1.798, 1.872][id]})+.31*(y-.66));
       joint=min(joint,fascia+max(0.,max(.79-x,max(y-.752,.24-y))));
       ${
-        id === 1
+        id !== 2
           ? ''
           : `
-        float cap=length(p.yz-vec2(${id === 0 ? '.791,-1.085' : '.83,1.072'}));
+        float cap=length(p.yz-vec2(.83,1.072));
         joint=min(joint,abs(cap-.071)+max(0.,.816-p.x));
       `
       }

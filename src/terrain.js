@@ -249,7 +249,7 @@ export function terrain(scene) {
   const wind = { value: 0 }
   const stands = spectators(scene, wind)
   const forest = spa && woodland(scene, [assets.tree, assets.sapling, assets.canopy], wind)
-  if (spa) ardennes(scene, assets.ardennes, wind)
+  if (spa) ardennes(scene, assets.ardennes, wind, assets['ardennes-lod'])
   const cloth = new T.PlaneGeometry(1, 1, 16, 24)
   const flag = new T.MeshLambertMaterial({
     side: T.DoubleSide,
@@ -568,7 +568,7 @@ export function terrain(scene) {
       geo.setIndex(inds)
       geo.computeVertexNormals()
       for (const g of groups) geo.addGroup(g.start, g.count, g.index)
-      const mesh = new T.Mesh(geo, flatKerb ? [mat, flatKerb] : mat)
+      const mesh = new T.Mesh(geo, flatKerb ? [mat, flatKerb] : slice && mat === grass ? sector.verge : mat)
       mesh.receiveShadow = true
       if (raw || [road, white, curb, grass, gravel, turf, escape, apron].includes(mat)) mesh.layers.set(1)
       mesh.castShadow = casts

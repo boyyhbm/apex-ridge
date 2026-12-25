@@ -97,9 +97,13 @@ Source area https://api.openstreetmap.org/api/0.6/map?bbox=5.9685,50.4380,5.9822
 Reprojected to local stations and lateral metres. Fits are approximate.
 
 Poly Haven CC0 https://polyhaven.com/license
-ardennes.webp, orthographic depth layers baked from textured models
+ardennes.webp and ardennes-lod.webp, orthographic depth layers baked from textured models
 https://polyhaven.com/a/fir_tree_01
 https://polyhaven.com/a/pine_tree_01
 https://polyhaven.com/a/fir_sapling_medium
 mesh.webp, combined wire colour and opacity
 https://polyhaven.com/a/modular_chainlink_fence
+Additional CC0 albedo maps, converted from the 1K JPGs to WebP
+https://polyhaven.com/a/aerial_grass_rock
+https://polyhaven.com/a/asphalt_pit_lane
+https://polyhaven.com/a/plastered_wall_04

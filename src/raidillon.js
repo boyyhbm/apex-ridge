@@ -13,10 +13,33 @@ export function service(s) {
 export function sectorMaterials(a) {
   const mat = (color, map, roughness = 0.85) =>
     new T.MeshStandardMaterial({ color, map, roughness, side: T.DoubleSide })
-  const asphalt = mat(0xffffff, a.asphalt_trackDiffuse)
-  asphalt.color.setRGB(3.7, 4.1, 4.6)
+  const asphalt = mat(0xffffff, a.asphalt_pit_laneDiffuse)
+  asphalt.color.setRGB(0.67, 0.81, 1.02)
   const concrete = mat(0xf4f3ef, a.concrete_wall_008_Diffuse)
-  const verge = mat(0x9ea977, a.grass_groundDiffuse)
+  const verge = mat(0xffffff, a.aerial_grass_rockDiffuse)
+  verge.color.setRGB(0.42, 0.93, 0.6)
+  verge.normalMap = a.grass_groundnor_gl
+  verge.normalScale.set(0.27, 0.27)
+  verge.onBeforeCompile = (shader) => {
+    shader.uniforms.leaves = { value: a.grass_groundDiffuse }
+    shader.fragmentShader =
+      'uniform sampler2D leaves;\n' +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+     vec2 st=vMapUv;
+     vec3 grass=texture2D(map,st*.19).rgb;
+     vec3 leaf=texture2D(leaves,st*2.13).rgb;
+     vec3 fine=texture2D(map,st*1.83+grass.rg*.18).rgb;
+     vec3 soil=mix(grass,fine,.34)*diffuseColor.rgb;
+     diffuseColor.rgb=mix(soil,leaf*vec3(.6,1.04,.68),.38)*(.59+2.55*leaf.g);
+    `,
+      )
+  }
+  const plaster = mat(0xe4e1d8, a.plastered_wall_04Diffuse)
+  const gravel = mat(0x8e876f, a.gravel_ground_01Diffuse)
+  gravel.normalMap = a.gravel_ground_01nor_gl
+  gravel.normalScale.setScalar(0.43)
   const brick = mat(0xab4240, a.concrete_wall_008_Diffuse)
   const border = mat(0xdfded4, null)
   border.normalMap = a.painted_concretenor_gl
@@ -40,7 +63,7 @@ export function sectorMaterials(a) {
   diffuseColor.rgb*=mix(vec3(.39),sampleWire.rgb,smoothstep(.35,.8,sampleWire.a));`,
     )
   }
-  return { asphalt, concrete, verge, border, brick, fence }
+  return { asphalt, concrete, verge, border, brick, fence, plaster, gravel }
 }
 export function shoulders(strip, side, m, curb, profile, start) {
   const lane = (mat, a, b, h = 0, repeat = 5, across = 1) =>
@@ -73,7 +96,8 @@ export function shoulders(strip, side, m, curb, profile, start) {
     const outer = (s) => apron(s) + 0.76 * (edge(s) - apron(s))
     lane(m.brick, apron, inner, -0.004, 4, 2)
     lane(m.asphalt, inner, outer, -0.004, 4, 2)
-    lane(m.brick, outer, edge, -0.004, 4, 1.8)
+    if (start >= 960 && side < 0) lane(m.gravel, outer, edge, -0.004, 4, 1.8)
+    else lane(m.brick, outer, edge, -0.004, 4, 1.8)
     lane(m.border, inner, (s) => inner(s) + 0.105, 0.004)
   } else lane(m.verge, apron, edge, -0.01, 6, side < 0 ? 2.3 : 1)
   if (side === 1) {
@@ -122,35 +146,71 @@ export function landmarks(item, emit, m, ad) {
     return (key, material, x, y, z, w, h, d, shade = 1, tilt = 0, flat = false) => {
       const pt = p.clone().addScaledVector(lateral, x).addScaledVector(forward, z)
       pt.y += y
-      item('ea' + key, material, pt, [w, h, d], orientation + (flat ? Math.PI / 2 : 0), flat, shade, 0, tilt)
+      item(
+        'ea' + key,
+        material,
+        pt,
+        [w, h, d],
+        orientation + (flat ? (-Math.sign(base) * Math.PI) / 2 : 0),
+        flat,
+        shade,
+        0,
+        tilt,
+      )
     }
   }
   for (let s = endurance[0] + 3; s < endurance[1]; s += 6) {
     const box = bay(s, endurance[2])
     box('pad', m.concrete, 5, 1.06, 0, 10, 3.98, 6.11, 0.84)
-    box('door', doors, -0.055, 1.59, 0, 0.13, 3.18, 5.7, 0.74 + 0.21 * Math.sin(s * 0.37))
+    box('door', doors, -0.055, 1.59, 0, 0.13, 3.18, 5.7, 0.36 + 0.19 * Math.sin(s * 0.37))
     for (let j = 0; j < 8; j++) box('joint', iron, -0.125, 0.36 + j * 0.36, 0, 0.04, 0.038, 5.63)
-    box('column', porcelain, -0.22, 1.76, -2.84, 0.5, 3.64, 0.36)
-    box('roof', porcelain, 4, 3.41, 0, 12.6, 0.38, 6.09)
+    box('column', m.plaster, -0.22, 1.76, -2.84, 0.5, 3.64, 0.36)
+    box('roof', aluminium, 4, 3.41, 0, 12.6, 0.38, 6.09)
     box('deck', iron, 4, 5.16, 0, 8.11, 3.19, 6.08)
     box('glass', glazing, -0.09, 5.16, 0, 0.18, 2.52, 5.96, 0.79 + 0.2 * Math.cos(s))
     for (let j = 0; j < 5; j++) box('mullion', aluminium, -0.21, 5.12, -2.95 + j * 1.2, 0.09, 2.7, 0.069)
     box('eave', felt, 3.6, 6.69, 0, 11, 0.34, 6.17)
-    box('facing', porcelain, -1.89, 6.71, 0, 0.15, 0.44, 6.14)
+    box('facing', aluminium, -1.89, 6.71, 0, 0.15, 0.44, 6.14)
     for (let j = 0; j < 3; j++) box('bar', aluminium, -1.99, 3.83 + j * 0.4, 0, 0.058, 0.052, 6.09)
-    box('column', porcelain, -1.99, 5, 2.8, 0.12, 3, 0.12)
+    box('column', m.plaster, -1.99, 5, 2.8, 0.12, 3, 0.12)
+    box('channel', iron, -2.16, 3.54, 0, 0.19, 0.39, 6.1)
+    box('coping', felt, -1.89, 6.98, 0, 0.21, 0.13, 6.16)
+    box('band', aluminium, -0.236, 4.76, 0, 0.116, 0.11, 6)
+    box('strut', iron, -1.79, 5.04, -2.91, 0.16, 3.45, 0.16, 0.71, 0.12)
+    box('joint', iron, -0.29, 1.46, 2.38, 0.12, 2.93, 0.16)
+    if (s % 24 === 19) {
+      box('cabinet', doors, 2.56, 7.36, 0, 2.84, 0.93, 2.65)
+      box('flue', iron, 1.13, 7.36, 0, 0.06, 0.75, 2.35)
+      box('mast', iron, -0.14, 8.73, 2.55, 0.069, 4.53, 0.069)
+    }
     if (s % 18 === 13) box('ad', ad, -2.33, 3.49, 0, 5.8, 1, 1, 1, 0, true)
   }
   emit()
   // Staggered gabled hotel and the lower hospitality gallery by the river.
   const g = bay(salons[0] + 9, salons[2], frame(851).yaw)
+  const slate = metal(0x303437, 0.78, 0.13)
   for (const [x, z, len, storeys] of [
     [6, -3, 15, 3],
     [6, 14, 18, 2],
     [18, 10, 32, 2],
   ]) {
     const y = 3.12 * storeys
-    g('wall', m.concrete, x, y / 2 - 0.6, z, 11, y + 1.2, len)
+    g('wall', m.plaster, x, y / 2 - 0.6, z, 11, y + 1.2, len)
+    g('basement', iron, x, 0.28, z, 11.19, 0.67, len + 0.15)
+    for (let k = 0; k < storeys; k++) g('sill', slate, x, 0.86 + 3.12 * k, z, 11.42, 0.16, len + 0.33)
+    g('lintel', iron, x, y - 0.14, z, 11.48, 0.24, len + 0.17)
+    for (const dir of [-1, 1]) {
+      g('drain', felt, x + 5.52 * dir, y / 2, z - len / 2, 0.176, y, 0.18)
+      g('eave', felt, x + 5.64 * dir, y, z, 0.32, 0.35, len + 1.15)
+      for (const i of [-4, -2, 0, 2, 4])
+        for (let k = 0; k < storeys; k++) {
+          g('surround', iron, x + i, 1.78 + 3.12 * k, z + dir * (len * 0.5), 1.52, 2.05, 0.116)
+          g('muntin', aluminium, x + i, 1.78 + 3.12 * k, z + dir * (len * 0.5 + 0.08), 0.068, 1.86, 0.037)
+          g('sash', aluminium, x + i, 2.1 + 3.12 * k, z + dir * (len * 0.5 + 0.08), 1.36, 0.06, 0.037)
+        }
+    }
+    g('chimney', m.brick, x + 1, y + 2.74, z - 3, 0.98, 2.8, 0.82)
+    g('cap', iron, x + 1, y + 4.14, z - 3, 1.12, 0.15, 1.03)
     for (const side of [-1, 1]) {
       g('roof', felt, x + side * 2.85, y + 1.38, z, 6.67, 0.31, len + 1, 1, -side * 0.5)
       for (let j = 1; j < len; j += 2.45)
@@ -160,7 +220,7 @@ export function landmarks(item, emit, m, ad) {
         for (let k = 0; k < storeys; k++)
           g('window', glazing, x + i, 1.78 + 3.12 * k, z + side * len * 0.5, 1.36, 1.82, 0.14)
     }
-    for (let k = 0; k < 6; k++) g('wall', m.concrete, x, y + 0.24 + 0.46 * k, z, 11 - 1.82 * k, 0.48, len)
+    for (let k = 0; k < 6; k++) g('wall', m.plaster, x, y + 0.24 + 0.46 * k, z, 11 - 1.82 * k, 0.48, len)
   }
   emit()
   // One long straight sightline from the opposite bank, rather than a
@@ -171,7 +231,7 @@ export function landmarks(item, emit, m, ad) {
     delta = b.clone().sub(a)
   const length = Math.hypot(delta.x, delta.z),
     yaw = Math.atan2(-delta.x, -delta.z)
-  const box = bay(s0, -x0, yaw, 4.8)
+  const box = bay(s0, -x0, yaw, 5.9)
   const width = length / 18
   for (let i = 0; i < 18; i++) {
     const z = (i + 0.5) * width
@@ -181,7 +241,7 @@ export function landmarks(item, emit, m, ad) {
       box('frame', porcelain, 0.32, 2.53, z + width * (k / 6 - 0.5), 0.11, 2.6, 0.105)
     box('lip', porcelain, 0.24, 4, z, 0.91, 0.62, width + 0.1)
     for (let k = 0; k < 21; k++) {
-      box('steps', m.concrete, -1 - 0.82 * k, 4.15 + 0.216 * k, z, 0.84, 0.35 + 0.432 * k, width + 0.03, 0.73)
+      box('steps', m.concrete, -1 - 0.82 * k, 4.15 + 0.216 * k, z, 0.84, 0.35 + 0.432 * k, width + 0.03, 0.29)
       box(
         'seat',
         porcelain,
@@ -191,14 +251,21 @@ export function landmarks(item, emit, m, ad) {
         0.46,
         0.44,
         width - 0.92,
-        0.74 + 0.09 * Math.sin(k * 21 + i * 14),
+        0.36 + 0.08 * Math.sin(k * 21 + i * 14),
       )
     }
+    box('back', felt, -18.62, 10.05, z, 0.42, 13.21, width + 0.13, 0.45)
+    box('brow', iron, 0.64, 4.19, z, 0.39, 0.39, width + 0.08)
+    box('piles', iron, 0.29, 1.04, z - width / 2, 0.6, 6, 0.41)
+    box('vault', iron, -5, -3.49, z, 10.08, 4, width + 0.07)
+    box('balustrade', iron, 0.35, 5.27, z, 0.081, 0.067, width + 0.03)
+    for (let k = 0; k < 5; k++)
+      box('baluster', iron, 0.35, 4.83, z - width * 0.5 + (width * k) / 5, 0.064, 0.89, 0.06)
     box('spine', iron, -17.9, 10, z, 0.72, 13.36, 0.63)
     box('ceiling', felt, -8, 17.51, z, 22, 0.58, width + 0.1, 1, 0.066)
     box('fascia', porcelain, 3, 18.2, z, 0.24, 0.84, width + 0.1)
-    box('beam', aluminium, -7.43, 16.93, z, 20.54, 0.56, 0.25, 0.71, 0.07)
-    box('brace', aluminium, -12.1, 15, z, 12, 0.33, 0.31, 1, 0.31)
+    box('beam', aluminium, -7.43, 16.93, z, 20.54, 0.56, 0.25, 0.23, 0.07)
+    box('brace', aluminium, -12.1, 15, z, 12, 0.33, 0.31, 0.26, 0.31)
     box('light', porcelain, 1, 17.55, z, 1.41, 0.2, 3.72)
     if (i % 3 === 0) box('ad', ad, 0.18, -0.12, z, 7, 1.42, 1, 1, 0, true)
   }

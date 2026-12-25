@@ -5,7 +5,7 @@ import { rows, step, x0, z0 } from './valley-data.js'
 
 // Two orthogonal sets of near/middle/far planes per tree, baked from
 // individual Poly Haven meshes. No camera rotation or per-frame atlas swaps.
-export function crown(row) {
+export function crown(row, distant = false) {
   const p = [],
     uv = [],
     norm = [],
@@ -13,6 +13,7 @@ export function crown(row) {
     idx = []
   for (let a = 0; a < 2; a++)
     for (let d = -1; d <= 1; d++) {
+      if (distant && d !== 0) continue
       const i = p.length / 3
       for (const y of [0, 1])
         for (const x of [-1, 1]) {
@@ -22,7 +23,8 @@ export function crown(row) {
           norm.push(n.x, n.y, n.z)
           const gain = (d === 0 ? 0.71 : 1) * (0.59 + y * 0.57)
           col.push(gain, gain * 1.03, gain * 0.97)
-          uv.push((a * 3 + d + 1.5 + x * 0.494) / 6, 1 - (row + 0.996 - y * 0.992) / 6)
+          if (distant) uv.push((a + 0.5 + x * 0.494) / 2, 1 - (row + 0.996 - y * 0.992) / 5)
+          else uv.push((a * 3 + d + 1.5 + x * 0.494) / 6, 1 - (row + 0.996 - y * 0.992) / 6)
         }
       idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2)
     }
@@ -37,15 +39,24 @@ export function crown(row) {
   g.setIndex(idx)
   return g
 }
-export function ardennes(scene, map, wind) {
+export function ardennes(scene, map, wind, merged) {
+  map.anisotropy = merged.anisotropy = 1
   const material = new T.MeshLambertMaterial({
     map,
-    alphaTest: 0.265,
+    alphaTest: 0.205,
     vertexColors: true,
     side: T.DoubleSide,
   })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.wind = wind
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      // Backlit needles pass diffuse light even in the middle layers.
+      outgoingLight+=diffuseColor.rgb*vec3(.44,.55,.49);
+      #include <opaque_fragment>
+    `,
+    )
     shader.vertexShader =
       'uniform float wind;\n' +
       shader.vertexShader.replace(
@@ -58,7 +69,10 @@ export function ardennes(scene, map, wind) {
   }
   let seed = 1793
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const shapes = [0, 1, 3, 4, 5].map(crown)
+  const distant = material.clone()
+  distant.map = merged
+  distant.onBeforeCompile = material.onBeforeCompile
+  const shapes = [0, 1, 3, 4, 5].map((i) => crown(i)).concat([0, 1, 2, 3, 4].map((i) => crown(i, true)))
   const o = new T.Object3D()
   for (let s0 = 640; s0 < 1280; s0 += 128)
     for (const side of [-1, 1]) {
@@ -91,20 +105,20 @@ export function ardennes(scene, map, wind) {
         o.rotation.y = rand() * Math.PI * 2
         o.scale.set(height * (0.93 + rand() * 0.28), height, height * (0.96 + rand() * 0.26))
         o.updateMatrix()
-        const tone = (0.46 + rand() * 0.57) * (x < 58 ? 1.18 : 1)
-        groups[id].push([
+        const tone = (0.86 + rand() * 0.65) * (x < 58 ? 1.06 : 1.19)
+        groups[id + (x > 59 ? 5 : 0)].push([
           o.matrix.clone(),
           new T.Color(tone * (0.84 + 0.27 * rand()), tone, tone * (0.84 + rand() * 0.53)),
         ])
       }
       groups.forEach((g, i) => {
         if (!g.length) return
-        const trees = new T.InstancedMesh(shapes[i], material, g.length)
+        const trees = new T.InstancedMesh(shapes[i], i < 5 ? material : distant, g.length)
         g.forEach(([m, c], k) => {
           trees.setMatrixAt(k, m)
           trees.setColorAt(k, c)
         })
-        trees.castShadow = trees.receiveShadow = true
+        trees.castShadow = trees.receiveShadow = i < 5
         trees.name = 'Ardennes ' + s0
         scene.add(trees)
       })
