@@ -76,3 +76,18 @@ export function spaKerb(s, side) {
     if (s >= a && s <= b) return Math.min(1, (s - a) / 6, (b - s) / 6)
   return 0
 }
+
+// Bands use absolute offsets from the centre of the asphalt. Widths here
+// are shared between the ribbon builder and individual tyre contact points.
+export const sectorPaving = (s, side) => (side < 0 ? s >= 800 : s >= 1120)
+export const sectorApron = (s, side) => 7.93 + unit((s - 860) / 38) * (side < 0 ? 1.13 : 0.04)
+export const outerBand = (s, side, wall) => blend(sectorApron(s, side), wall, 0.76)
+
+export function sectorDirt(s, x, leftWall) {
+  const u = Math.abs(x)
+  if (u <= 7.07) return 0
+  const paved = 0.12 * unit((u - 7.07) * 4.3)
+  if (!sectorPaving(s, x)) return blend(paved, 1, smooth((u - sectorApron(s, x) + 0.1) / 0.2))
+  if (x < 0 && s >= 960) return blend(paved, 1, smooth((u - outerBand(s, x, leftWall) + 0.1) / 0.2))
+  return paved
+}

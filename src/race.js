@@ -414,6 +414,7 @@ export class Race {
         const grade = frame(c.s).dir.y
         const pedals = this.pit.controls(c, at, bend, grade, dt, controls)
         const verticalCurve = (frame(c.s + 9).dir.y - frame(c.s - 9).dir.y) / 18
+        if (c.spa && c.s >= 955 && c.s < 1285) c.leftWall = 9.42 + runoff(c.s, -1)
         dynamics(c, dt, pedals, bend, grade, verticalCurve)
       }
       suspension(c, dt, bend)

@@ -1,3 +1,4 @@
+import { spaKerb, sectorDirt } from './spa.js'
 import { ride } from './ride.js'
 import { tyre } from './tyre.js'
 import { condition, gripFactor, brakeFactor, heatWheel, service } from './condition.js'
@@ -211,8 +212,19 @@ export function dynamics(c, dt, u, bend, grade, verticalCurve = 0) {
       x = side * spec.track * 0.5
     const roadX = w.roadX
     const water = waterAt(c, station(c, z * co - x * si), roadX)
-    const curb = c.apron && roadX > 0 ? 0 : saturation((Math.abs(roadX) - 6.18) * 6)
-    const dirt = c.apron && roadX > 0 ? 0 : saturation((Math.abs(roadX) - 7.07) * 4.3) * (c.paved ? 0.12 : 1)
+    const local = c.spa && w.roadS >= 640 && w.roadS < 1280
+    const curb = local
+      ? spaKerb(w.roadS, roadX) *
+        saturation((Math.abs(roadX) - 6.18) * 6) *
+        saturation((7.29 - Math.abs(roadX)) * 6)
+      : c.apron && roadX > 0
+        ? 0
+        : saturation((Math.abs(roadX) - 6.18) * 6)
+    const dirt = local
+      ? sectorDirt(w.roadS, roadX, c.leftWall ?? 32)
+      : c.apron && roadX > 0
+        ? 0
+        : saturation((Math.abs(roadX) - 7.07) * 4.3) * (c.paved ? 0.12 : 1)
     off += dirt * 0.25
     wet += water * 0.25
     const toe = d ? (d.left - d.right) * 0.013 * (isFront ? 1 : -0.33) : 0
@@ -336,7 +348,11 @@ export function suspension(c, dt, bend) {
   }
   if (!c.i) return
   const curb = (x) =>
-    c.apron && x > 0 ? 0 : Math.abs(x) > 6.26 && Math.abs(x) < 7.27 ? 0.053 + 0.016 * Math.sin(c.s * 6) : 0
+    c.apron && x > 0
+      ? 0
+      : Math.abs(x) > 6.26 && Math.abs(x) < 7.27
+        ? (c.spa ? spaKerb(c.s, x) : 1) * (0.053 + 0.016 * Math.sin(c.s * 6))
+        : 0
   const l = curb(c.x - 0.9),
     r = curb(c.x + 0.9)
   const rough = (0.0018 + c.off * 0.015) * Math.sin(c.s * 3.71) * Math.cos(c.s * 1.37)

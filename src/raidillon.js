@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { pitCentre, structures, lookup } from './sector-map.js'
 import { frame, runoff } from './race.js'
-import { spaKerb } from './spa.js'
+import { spaKerb, sectorApron, sectorPaving, outerBand } from './spa.js'
 
 // The support lane is separated from gameplay by the outer rail. Its role
 // on this stretch is visual. The existing active GP pits remain at start/finish.
@@ -87,13 +87,12 @@ export function shoulders(strip, side, m, curb, profile, start) {
   )
   // Longitudinal bands have a physical width, independent of the radius of
   // the corner. Keep road paint away from grass and expansion joints.
-  const apron = (s) =>
-    Math.min(edge(s) - 0.12, 7.93 + Math.min(1, Math.max(0, (s - 860) / 38)) * (side < 0 ? 1.13 : 0.04))
+  const apron = (s) => sectorApron(s, side)
   lane(m.asphalt, () => 7.28, apron, -0.002, 4)
-  const escape = (side === -1 && start >= 800) || (side === 1 && start >= 1120)
+  const escape = sectorPaving(start, side)
   if (escape) {
     const inner = (s) => apron(s) + 0.35 * (edge(s) - apron(s))
-    const outer = (s) => apron(s) + 0.76 * (edge(s) - apron(s))
+    const outer = (s) => outerBand(s, side, edge(s))
     lane(m.brick, apron, inner, -0.004, 4, 2)
     lane(m.asphalt, inner, outer, -0.004, 4, 2)
     if (start >= 960 && side < 0) lane(m.gravel, outer, edge, -0.004, 4, 1.8)

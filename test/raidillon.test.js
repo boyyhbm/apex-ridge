@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { setTrack, runoff, frame, Race } from '../src/race.js'
-import { spaKerb } from '../src/spa.js'
+import { spaKerb, sectorDirt, sectorApron, outerBand } from '../src/spa.js'
 import { kerb, roadHeight } from '../src/ride.js'
 import { service } from '../src/raidillon.js'
 import { crown } from '../src/ardennes.js'
@@ -63,4 +63,15 @@ test('Hardware pilot reaches Raidillon from Endurance without wall contact', () 
     assert.equal(race.impact, 0)
   }
   assert.ok(c.s >= 1210)
+})
+test('The service side is grass while the opposite shoulder grades into gravel', () => {
+  setTrack('spa')
+  for (let s = 640; s < 1280; s++) {
+    for (const side of [-1, 1]) assert.ok(sectorApron(s, side) < 9.42 + runoff(s, side))
+  }
+  assert.ok(sectorDirt(999, 8.35, 31) > 0.99)
+  assert.ok(sectorDirt(999, -8.35, 31) < 0.13)
+  const edge = outerBand(999, -1, 31)
+  assert.equal(sectorDirt(999, -edge - 1, 31), 1)
+  assert.equal(sectorDirt(999, -edge + 1, 31), 0.12)
 })
