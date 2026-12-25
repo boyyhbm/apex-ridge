@@ -100,7 +100,7 @@ export function pressJoints(geo) {
       const d = Math.abs(values[i])
       if (d > 0.0055 || !weight[i]) continue
       const p = point(i)
-      normal.fromArray(norm, i).normalize()
+      normal.fromArray(norm, 3 * i).normalize()
       const amount = weight[i] * (0.00052 * sat((0.0055 - d) / 0.0024) + 0.0023 * sat((0.0031 - d) / 0.00145))
       p.addScaledVector(normal, -amount).toArray(pos, 3 * i)
       normal.toArray(norm, 3 * i)

@@ -102,6 +102,12 @@ test('The door return is recessed below the shell with shared intersections and 
   assert.equal(p.count, color.count)
   let min = 3
   for (let i = 0; i < p.count; i++) {
+    // Every sample on this plane has exactly the same normal. A scalar
+    // vertex offset instead of a packed vec3 stride would rotate two
+    // thirds of the inserted normals and pull them across the groove.
+    assert.equal(g.attributes.normal.getX(i), 1)
+    assert.equal(g.attributes.normal.getY(i), 0)
+    assert.equal(g.attributes.normal.getZ(i), 0)
     min = Math.min(min, p.getX(i))
     if (p.getX(i) < 0.898) assert.ok(color.getX(i) < 0.65)
   }
