@@ -1,5 +1,12 @@
 # Apex Ridge · Spa Lab
 
+## Сравнительный аудит · 1.3.1
+
+[Тренировка днём](https://boyyhbm.github.io/apex-ridge/?sector=raidillon) · [Мокрая трасса](https://boyyhbm.github.io/apex-ridge/?sector=raidillon&rain&sunset) · [Что изменилось и как это проверяли](COMPETITIVE_RENDERING_AUDIT.md)
+
+Porsche на Спа получил другую посадку за рулём, объёмный щиток с живыми приборами и обновлённую отделку. [Дневной кадр 1080p](evidence/competitive/hd3/driver.png) и [сравнение проезда до и после изменения посадки](evidence/competitive/compare.mp4). Ролик показывает переход с 1.2.1 на 1.3.0. Для 1.3.1 дополнительно проверены приборы и фасады у Eau Rouge. Независимая визуальная приёмка остаётся открытой.
+
+<!-- end competitive -->
 ## Phase III · 1.2.1
 
 [Играть на основном сайте](https://boyyhbm.github.io/apex-ridge/) · [Тренировка у Eau Rouge](https://boyyhbm.github.io/apex-ridge/?sector=raidillon) · [Мокрая трасса](https://boyyhbm.github.io/apex-ridge/?sector=raidillon&rain&sunset) · [Ход проверки и выпуск](PHASE_III.md)

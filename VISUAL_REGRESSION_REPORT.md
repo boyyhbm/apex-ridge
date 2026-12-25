@@ -1,5 +1,14 @@
 # Проверка игровых кадров Spa
 
+## Сравнительный аудит · 1.3.1
+
+[Таблица всех промежуточных стадий](COMPETITIVE_RENDERING_AUDIT.md) · [заезд 1.2.1 и 1.3.0](evidence/competitive/compare.mp4) · [основной дневной кадр 1.3.1](evidence/competitive/hd3/driver.png).
+
+Во время проверки 1.3.1 обнаружилось слияние нуля тахометра с сотнями спидометра, хотя сборка прошла CI. Публикация этого варианта пропущена. Изменены углы центральной шкалы и радиусы крайних цифр. [До](evidence/competitive/hotel/run.png) · [после](evidence/competitive/approved/run.png) · [геометрический тест](test/spa-seat.test.js). Для воспроизведения проверки архива запустить `python evidence/competitive/verify.py` из корня проекта с Pillow и ffprobe.
+
+[Первая публикация](evidence/competitive/publish.log) и [финальная](evidence/competitive/publish2.log) сверены с основным URL. [Сенсорный запуск днём](evidence/competitive/touch/practice-touch.json) и [под дождём](evidence/competitive/touch2/practice-touch.json) выполнены с эмуляцией в Chromium. [Заезды](evidence/competitive/driving.json.gz) повторяют траектории 1.2.1. Вторая правка меняла только отрисовку.
+
+<!-- end competitive -->
 ## Phase III · 1.2.1
 
 [Пять сравнений по стадиям](evidence/phase3/comparison.json) · [Пример](evidence/phase3/compare.png) · [Параметры съёмки](evidence/phase3/saturation/environment.json). Ракурсы со сценами без дождя остались на 1.2.0. Отдельно проверена [последовательность движения](evidence/phase3/move/chase.json) по тем же позициям и скоростям, что в [Phase II](evidence/phase2/move/chase.json). Четыре кадра от 815,97 до 818,87 м получены с тестовым водителем. Этого недостаточно для оценки мерцания на полном круге.

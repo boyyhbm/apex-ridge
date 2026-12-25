@@ -1,0 +1,10 @@
+verify	Run npm ci && npm run build && npm test	2026-12-25T23:47:26.0198662Z ✔ USB wheel is linear in degrees from the first tick. Clutch opens driveline and unplug cannot leave throttle latched (2.008538ms)
+verify	Run npm ci && npm run build && npm test	2026-12-25T23:47:30.1173707Z ✔ ABS avoids locked front tyres and TC controls spin under power (17.082948ms)
+verify	Run npm ci && npm run build && npm test	2026-12-25T23:47:30.1409841Z ℹ tests 119
+verify	Run npm ci && npm run build && npm test	2026-12-25T23:47:30.1410317Z ℹ pass 119
+verify	Run npm ci && npm run build && npm test	2026-12-25T23:47:30.1410557Z ℹ fail 0
+verify	Run bash scripts/delivery/smoke.sh	2026-12-25T23:48:06.3768457Z Started a dry race in cinema with 2 opponents
+verify	Run bash scripts/delivery/smoke.sh	2026-12-25T23:49:51.7467978Z Accelerated
+verify	Run bash scripts/delivery/smoke.sh	2026-12-25T23:50:17.0399174Z {'speed_kmh': 13.7006, 'rawSteer': 1.0, 'rawGas': 1.0, 'rawBrake': 1.0, 'road_angle_deg': 16.4238, 'brake_force_n': 17475.2511, 'frameMs': 3699.8, 'inputCpuMs': 0.6, 'eventAgeMs': 47274.6}
+verify	Run bash scripts/delivery/smoke.sh	2026-12-25T23:50:18.7172254Z {'peaks': {'speed_kmh': 13.7006, 'rawSteer': 1.0, 'rawGas': 1.0, 'rawBrake': 1.0, 'road_angle_deg': 16.4238, 'brake_force_n': 17475.2511, 'frameMs': 3699.8, 'inputCpuMs': 0.6, 'eventAgeMs': 47274.6}, 'url': 'http://127.0.0.1:3861/', 'version': 'v1.3.1 · a5ea340', 'browser': '15
+verify	Run actions/upload-artifact@v7.0.2	2026-12-25T23:50:19.7053796Z Finished uploading artifact content to blob storage!

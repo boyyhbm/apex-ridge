@@ -1,5 +1,10 @@
 # Ассеты тестовой ветки
 
+## Сравнительный аудит · 1.3.1
+
+Повторно использованы существующие карты fabric_leather_01 и leather_white, штукатурка и материал стекла. Новая геометрия шкал, зеркала, строчки и окон создана для APEX. Корпуса и приборы приближённые. [64 файла опубликованной сборки](evidence/competitive/assets2.json) совпали с локальными. Код, текстуры, модели, звук и скриншоты −34° не поставляются с игрой. [Разбор реализации и лицензия](COMPETITIVE_RENDERING_AUDIT.md).
+
+<!-- end competitive -->
 ## Phase III · 1.2.0
 
 Проверены [пять исходных файлов CC0](evidence/phase3/assets.json) Poly Haven. У Kloofendal Overcast (Pure Sky) автор Greg Zaal. Панорама служит источником света. Карты OpenGL-нормалей и шероховатости Asphalt Pit Lane и Plastered Wall 04 привязаны к существующим картам цвета. [Лицензии](licenses/circuits.txt) · [загрузка и сверка](scripts/validation/scans.py) · [состав выпуска](release.json).

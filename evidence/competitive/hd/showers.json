@@ -1,0 +1,107 @@
+{
+  "scene": {
+    "id": "showers",
+    "s": 764,
+    "cam": 3,
+    "speed": 37,
+    "wet": true,
+    "sunset": true
+  },
+  "meta": {
+    "eye": [
+      214.42224230553177,
+      -21.064411639948073,
+      221.1730851644993
+    ],
+    "quaternion": [
+      -0.0100069954366102,
+      -0.9947979078387007,
+      -0.0488817018034149,
+      0.08881194644234204
+    ],
+    "fov": 51.717549615293905,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 20.309580137332144,
+    "camera": 3,
+    "time": 5,
+    "model": 0,
+    "s": 764,
+    "x": -0.48,
+    "v": 37,
+    "gear": 3,
+    "wet": true,
+    "sunset": true,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      1920,
+      1080
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 0.46,
+    "sunDirection": [
+      0.2320600875969372,
+      0.21712059697910854,
+      -0.9481596712115199
+    ],
+    "plain": true,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 764,
+        "x": -0.48,
+        "v": 37,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": [
+      "ardennes_nor_gl.webp",
+      "ardennes-lod.webp",
+      "ardennes.webp",
+      "aerial_grass_rockDiffuse.webp",
+      "plastered_wall_04Diffuse.webp",
+      "asphalt_pit_laneDiffuse.webp",
+      "mesh.webp"
+    ]
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 764,
+      "v": 37,
+      "submitMs": 67077.80000000075,
+      "syncMs": 193475.80000000075,
+      "gpuMs": 163969.31196,
+      "calls": 1702,
+      "triangles": 1431283,
+      "geometries": 263,
+      "textures": 82,
+      "heap": 203870955,
+      "mainThreadMs": 3645.0349999999994
+    },
+    {
+      "i": 0,
+      "s": 764,
+      "v": 37,
+      "submitMs": 561.1000000014901,
+      "syncMs": 103469.5,
+      "gpuMs": 103306.643232,
+      "calls": 674,
+      "triangles": 714456,
+      "geometries": 263,
+      "textures": 84,
+      "heap": 168581302,
+      "mainThreadMs": 92.23099999999995
+    }
+  ]
+}

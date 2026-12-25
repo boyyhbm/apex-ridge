@@ -1,0 +1,29 @@
+{
+  "gpu": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+  "software": true,
+  "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "three": "180",
+  "timer": true,
+  "browser": "156.0.8078.79",
+  "revision": "effaaf5676e76ed5ea66372e045aa0db4cac91fb",
+  "viewport": {
+    "width": 768,
+    "height": 432
+  },
+  "flags": [
+    "--enable-gpu",
+    "--enable-precise-memory-info",
+    "--use-gl=angle",
+    "--use-angle=gl-egl",
+    "--ignore-gpu-blocklist"
+  ],
+  "config": {
+    "quality": 2,
+    "drive": false,
+    "plain": true
+  },
+  "live": false,
+  "mobile": false,
+  "warmup": 1,
+  "frames": 1
+}

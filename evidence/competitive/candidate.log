@@ -1,0 +1,7 @@
+verify	Run npm ci && npm run build && npm test	2026-12-25T23:43:43.1112681Z ✔ USB wheel is linear in degrees from the first tick. Clutch opens driveline and unplug cannot leave throttle latched (1.619111ms)
+verify	Run npm ci && npm run build && npm test	2026-12-25T23:43:46.2837527Z ✔ ABS avoids locked front tyres and TC controls spin under power (10.26757ms)
+verify	Run npm ci && npm run build && npm test	2026-12-25T23:43:46.3019668Z ℹ tests 118
+verify	Run npm ci && npm run build && npm test	2026-12-25T23:43:46.3020221Z ℹ pass 118
+verify	Run npm ci && npm run build && npm test	2026-12-25T23:43:46.3020488Z ℹ fail 0
+verify	Run bash scripts/delivery/smoke.sh	2026-12-25T23:44:17.5870668Z Started a dry race in cinema with 2 opponents
+verify	Run actions/upload-artifact@v7.0.2	2026-12-25T23:46:03.7227604Z Finished uploading artifact content to blob storage!

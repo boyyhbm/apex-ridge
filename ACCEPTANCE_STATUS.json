@@ -1,8 +1,8 @@
 {
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
-  "productionRevision": "f376845793542c9e33f261922f7d80705d16da76",
-  "gameRevision": "dd9d4f2209a5f6efb3854565084f984e72e31209",
+  "productionRevision": "4b53bd22faf4c9527e0dc4e2297daccb2358b302",
+  "gameRevision": "a5ea340ac50ce8e7557e9cf1dfe350e04eff5e70",
   "track": "Spa-Francorchamps",
   "vehicle": "911 C4S Aerokit",
   "reference": "Gran Turismo 7 (PS5)",
@@ -81,13 +81,15 @@
         "evidence/phase2/current/driver.png",
         "evidence/phase2/before/dusk.png",
         "evidence/phase2/current/dusk.png",
-        "evidence/phase3/current/endurance.png"
+        "evidence/phase3/current/endurance.png",
+        "evidence/competitive/hd3/driver.png",
+        "evidence/competitive/hd/showers.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
       ],
-      "reason": "Лес и навес затеняют трассу. В дальней маске ветви неподвижны, на кромках видны ступени."
+      "reason": "В 992 исключена невидимая сетка и скрытые детали, видимость солнца через окна приближена. Кромки теней от деревьев ещё грубы."
     },
     "reflections": {
       "category": "Отражения",
@@ -139,14 +141,16 @@
         "evidence/phase2/current/driver.png",
         "evidence/phase2/before/endurance.png",
         "evidence/phase2/current/endurance.png",
-        "evidence/phase3/current/showers.png"
+        "evidence/phase3/current/showers.png",
+        "evidence/competitive/approved/run.png",
+        "evidence/competitive/hd3/driver.png"
       ],
       "references": [
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
         "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$"
       ],
-      "reason": "Границы и основные объёмы привязаны к открытой карте. У зданий повторяются секции, на трибуне пустые ряды."
+      "reason": "Рельеф и новые вложенные оконные проёмы на трёх корпусах. Трибуна, повтор деревьев и однородность газона заметны."
     },
     "vegetation": {
       "category": "Растительность",
@@ -158,13 +162,14 @@
         "evidence/phase2/current/crest.png",
         "evidence/phase2/before/rear.png",
         "evidence/phase2/current/rear.png",
-        "evidence/phase3/current/driver.png"
+        "evidence/phase3/current/driver.png",
+        "evidence/competitive/touch2/practice-touch.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg"
       ],
-      "reason": "Неоднородная крона и нормали из glTF не убирают плоские края веток и просветы под стволами над трибуной."
+      "reason": "Неоднородная крона и нормали из glTF не убирают плоские края веток и просветы под стволами над трибуной. На Low при дожде у боксов заметны выбеленные силуэты дальних деревьев."
     },
     "atmosphere": {
       "category": "Атмосфера",
@@ -203,13 +208,16 @@
         "evidence/phase2/coupe/driver.png",
         "evidence/phase3/current/driver.png",
         "evidence/phase3/hd/driver.png",
-        "evidence/phase3/v1.2.1/hd/showers.png"
+        "evidence/phase3/v1.2.1/hd/showers.png",
+        "evidence/competitive/hd3/driver.png",
+        "evidence/competitive/hd/showers.png",
+        "evidence/competitive/approved/run.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
         "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg"
       ],
-      "reason": "Восстановлены закрытые стойки, козырёк, экран, секундомер и горизонтальная консоль. Геометрия на глаз по фото, основание секундомера утоплено, верх зеркала перекрыт, не хватает точной поверхностной модели 992."
+      "reason": "У 992 новые шкалы, утопленная навигация и фигурное зеркало. Обод частично закрывает крайние шкалы. Материалы и размеры ещё не подтверждены обмером."
     },
     "camera": {
       "category": "Камеры",
@@ -221,13 +229,15 @@
         "evidence/phase2/current/driver.png",
         "evidence/phase2/before/chase.png",
         "evidence/phase2/current/chase.png",
-        "evidence/phase3/current/driver.png"
+        "evidence/phase3/current/driver.png",
+        "evidence/competitive/hd3/driver.json",
+        "evidence/competitive/compare.mp4"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
       ],
-      "reason": "Руль больше не закрывает цифры скорости прямо перед водителем. Не проверены реальные размеры и видимость в полном диапазоне поворота руля."
+      "reason": "Новая точка глаза и преобразование подрессоренного салона на Spa. Проверить боковое зеркало на узком экране и ход головы на кольце."
     },
     "temporal_stability": {
       "category": "Движение",
@@ -243,13 +253,15 @@
         "evidence/phase2/kit/sector.webm",
         "evidence/phase2/move-initial/chase.json",
         "evidence/phase2/move-lane/chase.json",
-        "evidence/phase3/move/chase-0003.png"
+        "evidence/phase3/move/chase-0003.png",
+        "evidence/competitive/compare.mp4",
+        "evidence/competitive/paired.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
       ],
-      "reason": "Заметно изменение резкости разметки и края листвы в начале серии. Четыре кадра и короткий WebM не доказывают отсутствие мерцания и шлейфов на полном быстром проезде."
+      "reason": "Короткий повтор на CPU, отсутствуют аппаратная запись и оценка шлейфов на полном круге."
     },
     "wet_track": {
       "category": "Вода",
@@ -999,6 +1011,86 @@
       "productionRevision": "985a27349d0e744b543dbfa7d26439f28e8c7c39",
       "matrixRevision": "5fe8ea33b8509e94a8a910d226f8016b32f54682"
     },
-    "wetRevision": "b5576303a14b5453e160c35fa5aec2c86406c8e6"
+    "wetRevision": "b5576303a14b5453e160c35fa5aec2c86406c8e6",
+    "productionRevision": "f376845793542c9e33f261922f7d80705d16da76",
+    "gameRevision": "dd9d4f2209a5f6efb3854565084f984e72e31209"
+  },
+  "competitive": {
+    "status": "INCOMPLETE",
+    "version": "1.3.1",
+    "site": "https://boyyhbm.github.io/apex-ridge/",
+    "baseline": "f376845793542c9e33f261922f7d80705d16da76",
+    "report": "COMPETITIVE_RENDERING_AUDIT.md",
+    "reference": "https://imperatoranton.github.io/severny-les/minus-34.html#rally=F5926E07",
+    "reviewedBlob": "dabd44e39971f0b7dcefa010f18d9f9fe0631ca2",
+    "criteria": {
+      "intermediate_visual_target": {
+        "status": "INCOMPLETE",
+        "reason": "Ночная контрольная сцена и солнечная Спа несопоставимы по свету. Точность отделки и оптика стекла требуют дальнейшей работы.",
+        "evidence": [
+          "evidence/competitive/hd3/driver.png",
+          "evidence/competitive/hd/showers.png"
+        ]
+      },
+      "day": {
+        "status": "PARTIAL",
+        "reason": "Кадры 1080p в одной позиции машины. Первоначальные размеры салона оценены по фото, нет заводского обмера.",
+        "evidence": [
+          "evidence/competitive/hd/driver.png",
+          "evidence/competitive/hd3/driver.png",
+          "evidence/competitive/hd3/driver.json"
+        ]
+      },
+      "trackside": {
+        "status": "PARTIAL",
+        "reason": "Оконные проёмы трёх корпусов и отливы смоделированы. Высоты и схема фасада приблизительные.",
+        "evidence": [
+          "evidence/competitive/motion1/run-0000.png",
+          "evidence/competitive/approved/run.png"
+        ]
+      },
+      "driving": {
+        "status": "PASS_SYNTHETIC",
+        "reason": "Результаты 120 сценариев совпали с 1.2.1, включая углы, нагрузки и координаты. Физические устройства не проверены.",
+        "evidence": [
+          "evidence/competitive/driving.json.gz",
+          "evidence/competitive/events.json",
+          "evidence/competitive/rack.json",
+          "evidence/competitive/paired.json"
+        ]
+      },
+      "video": {
+        "status": "PARTIAL",
+        "reason": "Покадровый повтор 1.2.1 и 1.3.0. Синхронизация по s и v для 48 кадров. Время выдачи реального адаптера не измерено.",
+        "evidence": [
+          "evidence/competitive/motion0/run.json",
+          "evidence/competitive/motion1/run.json",
+          "evidence/competitive/compare.mp4"
+        ]
+      },
+      "device": {
+        "status": "HARDWARE_VALIDATION_REQUIRED",
+        "reason": "Отсутствуют физические MOZA R3, геймпад, телефон и RTX 4070.",
+        "evidence": [
+          "evidence/competitive/touch/practice-touch.json",
+          "evidence/competitive/hd2/environment.json"
+        ]
+      },
+      "delivery": {
+        "status": "PASS",
+        "reason": "Обе публикации проверены по байтам точки входа, сборки и ресурсов. Архив содержит тестовые результаты и идентификаторы возврата.",
+        "evidence": [
+          "evidence/competitive/ci.json",
+          "evidence/competitive/ci2.json",
+          "evidence/competitive/publish.log",
+          "evidence/competitive/publish2.log",
+          "evidence/competitive/assets.json",
+          "evidence/competitive/assets2.json",
+          "evidence/competitive/release2.json",
+          "evidence/competitive/touch/practice-touch.json",
+          "evidence/competitive/touch2/practice-touch.json"
+        ]
+      }
+    }
   }
 }
