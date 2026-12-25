@@ -61,7 +61,9 @@ async function record(soft) {
     })
     window.setup(scenes.find((s) => s.id === 'approach'))
     recorder.start()
-    const frames = await window.profileFrames([0, soft ? 4 : 300])
+    const frames = await window.profileFrames([0, soft ? 8 : 300])
+    await next()
+    await new Promise((resolve) => setTimeout(resolve, 300))
     recorder.stop()
     await done
     const bytes = new Uint8Array(await new Blob(chunks).arrayBuffer())

@@ -1,0 +1,104 @@
+{
+  "scene": {
+    "id": "approach",
+    "s": 755,
+    "cam": 1,
+    "speed": 54
+  },
+  "meta": {
+    "eye": [
+      210.77665104711272,
+      -16.670742351685586,
+      202.8155131010164
+    ],
+    "quaternion": [
+      0.008237493160494479,
+      0.9917379958934439,
+      0.09395345669454133,
+      -0.0869519360499419
+    ],
+    "fov": 60.72,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 16.805134952422925,
+    "camera": 1,
+    "time": 5,
+    "model": 0,
+    "s": 755,
+    "x": -0.48,
+    "v": 54,
+    "gear": 4,
+    "wet": false,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      768,
+      432
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95,
+    "sunDirection": [
+      0.5255912489506699,
+      0.49561456174816043,
+      -0.6914622514712238
+    ],
+    "plain": true,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 755,
+        "x": -0.48,
+        "v": 54,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": [
+      "ardennes.webp",
+      "ardennes-lod.webp",
+      "aerial_grass_rockDiffuse.webp",
+      "asphalt_pit_laneDiffuse.webp",
+      "plastered_wall_04Diffuse.webp",
+      "mesh.webp"
+    ]
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 755,
+      "v": 54,
+      "submitMs": 11769.400000000373,
+      "syncMs": 24651.799999999814,
+      "gpuMs": 20312.599917,
+      "calls": 1010,
+      "triangles": 1278892,
+      "geometries": 200,
+      "textures": 55,
+      "heap": 162916033,
+      "mainThreadMs": 3685.0279999999993
+    },
+    {
+      "i": 0,
+      "s": 755,
+      "v": 54,
+      "submitMs": 25.100000000558794,
+      "syncMs": 6364.4000000003725,
+      "gpuMs": 6334.027916,
+      "calls": 552,
+      "triangles": 1007090,
+      "geometries": 200,
+      "textures": 57,
+      "heap": 164017213,
+      "mainThreadMs": 22.191000000000294
+    }
+  ]
+}
