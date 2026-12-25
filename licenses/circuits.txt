@@ -79,3 +79,11 @@ and at lateral offsets. Heights were made relative, filtered, interpolated
 and converted to an approximate crossfall and terrain profile. This is a
 game adaptation of a regional terrain model, not a survey of the asphalt.
 Asphalt Track displacement map from Poly Haven, CC0.
+
+Spa valley (same SPW source, acknowledgement and CC BY 4.0 as above)
+An additional 90 MNT samples at 102, 175 and 270 m on both sides of
+stations 520 to 1640 m are in evidence/spw-valley.csv. scripts/sector.py
+aligns and interpolates these with the first 310 points. The resulting
+visual ground grid has 10 m spacing, is lowered below the driveable
+ribbon and tapers at its perimeter. It is not a measured track surface.
+Near branch geometry uses the same Poly Haven CC0 cutouts listed above.

@@ -1,3 +1,5 @@
+import { valley } from './valley.js'
+import { woodland, bankRows, rootElevation } from './forest.js'
 import { spaGround, spaPaved } from './spa.js'
 import { spectators } from './spectators.js'
 import { createLine } from './line.js'
@@ -78,6 +80,7 @@ export function terrain(scene) {
     `,
       )
   }
+  if (spa) scene.add(valley(assets.grass_groundDiffuse))
   const foliage = verge(scene, rock)
   const turf = std(0x9dad55, {
     map: assets.grass_groundDiffuse,
@@ -243,6 +246,7 @@ export function terrain(scene) {
   )
   const wind = { value: 0 }
   const stands = spectators(scene, wind)
+  const forest = spa && woodland(scene, [assets.tree, assets.sapling, assets.canopy], wind)
   const cloth = new T.PlaneGeometry(1, 1, 16, 24)
   const flag = new T.MeshLambertMaterial({
     side: T.DoubleSide,
@@ -651,18 +655,7 @@ export function terrain(scene) {
         1,
         true,
       )
-      edge(
-        grass,
-        [
-          [9.53, -0.08],
-          [18, 0.09],
-          [23, 0.49],
-          [31, 1],
-          [52, 2],
-        ],
-        11,
-        4,
-      )
+      edge(grass, bankRows, 11, 4)
       const cliff = (s) => (real ? 0 : Math.max(0, Math.sin((8 * PI * s) / length + side) * 0.82 + 0.21))
       if (!real)
         ribbon(
@@ -731,7 +724,7 @@ export function terrain(scene) {
           if ((x < 22 && cliff(s) > 0.3) || (side < 0 && (s < 95 || s > length - 85) && x < 30)) continue
           const h = real ? (spa ? 9 : 6) + random() * (spa ? 18 : 12) : 4 + random() * 16,
             base = spa
-              ? spaGround(s, side * x, 0) - 0.56
+              ? rootElevation(s, side, x, extra, clearance(s, side)) - 0.29
               : real
                 ? -0.56
                 : x > 22
@@ -752,7 +745,7 @@ export function terrain(scene) {
           if (spa && s < 1510 && x > 22 && !nearStand(s, side)) {
             const margin = Math.max(x - 3.8, 14 + extra)
             const shrub = 2.2 + 2.6 * (0.5 + 0.5 * Math.sin(37 * x + s))
-            const foot = spaGround(s, side * margin, 0) - 0.69
+            const foot = rootElevation(s, side, margin, extra, clearance(s, side)) - 0.48
             const crown = f.at(side * margin, foot + 0.42 * shrub)
             for (let a = 0; a < 2; a++)
               item(
@@ -766,6 +759,7 @@ export function terrain(scene) {
               )
           }
           const pos = f.at(side * x, base + 0.5 * height)
+          if (forest) forest.plant(kind, f.at(side * x, base), height, rot, brightness)
           if (x < 34) {
             const d = height * (kind === 0 ? 0.025 : 0.032)
             item(
@@ -1012,7 +1006,8 @@ export function terrain(scene) {
     }
   return {
     capture,
-    foliage(s, time, q) {
+    foliage(s, time, q, camera) {
+      if (forest) forest.update(camera.position, q, camera)
       wind.value = time
       stands.update(frame(s).p, q)
       foliage(s, time, q)

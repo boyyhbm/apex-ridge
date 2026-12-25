@@ -323,7 +323,7 @@ export function world(canvas) {
     }
     smoke.instanceMatrix.needsUpdate = true
     if (smoke.instanceColor) smoke.instanceColor.needsUpdate = true
-    foliage(me.s, race.time, q)
+    foliage(me.s, race.time, q, camera)
     if (!race.replay) tracks(race)
     renderGuide(race, cam)
     pitUpdate(race)
