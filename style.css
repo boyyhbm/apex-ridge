@@ -1,28 +1,28 @@
 @font-face {
   font-family: Race;
-  src: url(assets/heading.woff2);
+  src: url(assets/heading.woff2?v=59b48100622b);
 }
 @font-face {
   font-family: Inter;
-  src: url(assets/inter-latin-600-normal.woff2);
+  src: url(assets/inter-latin-600-normal.woff2?v=f9a06e79cd3a);
   font-weight: 600;
   unicode-range: U+0000-03FF, U+2000-2FFF;
 }
 @font-face {
   font-family: Inter;
-  src: url(assets/inter-cyrillic-600-normal.woff2);
+  src: url(assets/inter-cyrillic-600-normal.woff2?v=6c2a37f82a67);
   font-weight: 600;
   unicode-range: U+0400-052F;
 }
 @font-face {
   font-family: Inter;
-  src: url(assets/inter-latin-800-normal.woff2);
+  src: url(assets/inter-latin-800-normal.woff2?v=a7d0a50f15d3);
   font-weight: 800;
   unicode-range: U+0000-03FF, U+2000-2FFF;
 }
 @font-face {
   font-family: Inter;
-  src: url(assets/inter-cyrillic-800-normal.woff2);
+  src: url(assets/inter-cyrillic-800-normal.woff2?v=e84cb164b47a);
   font-weight: 800;
   unicode-range: U+0400-052F;
 }
@@ -761,13 +761,13 @@ progress {
   width: clamp(92px, 12vw, 220px);
 }
 #menu {
-  --cover: url(assets/cover.png);
+  --cover: url(assets/cover.png?v=b00befc2cf8f);
 }
 #menu[data-car='1'] {
-  --cover: url(assets/r8.png);
+  --cover: url(assets/r8.png?v=ced511e53866);
 }
 #menu[data-car='2'] {
-  --cover: url(assets/m4.png);
+  --cover: url(assets/m4.png?v=864d5c35e862);
 }
 #garage {
   display: flex;
