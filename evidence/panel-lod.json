@@ -1,0 +1,77 @@
+{
+  "woodland/day": {
+    "projectedGapPx": 0.37752898580792343,
+    "activeFromBase": false,
+    "activeFromGroove": false
+  },
+  "woodland/eau-rouge": {
+    "projectedGapPx": 1.6243910512677189,
+    "activeFromBase": false,
+    "activeFromGroove": false
+  },
+  "woodland/raidillon": {
+    "projectedGapPx": 1.1269430013824773,
+    "activeFromBase": false,
+    "activeFromGroove": false
+  },
+  "woodland/speed": {
+    "projectedGapPx": 0.3445079770823626,
+    "activeFromBase": false,
+    "activeFromGroove": false
+  },
+  "woodland/tv": {
+    "projectedGapPx": 0.30384572604623833,
+    "activeFromBase": false,
+    "activeFromGroove": false
+  },
+  "woodland/close": {
+    "projectedGapPx": 0.6023251862801337,
+    "activeFromBase": false,
+    "activeFromGroove": false
+  },
+  "woodland/still": {
+    "projectedGapPx": 0.5951207262173107,
+    "activeFromBase": false,
+    "activeFromGroove": false
+  },
+  "woodland/sunset": {
+    "projectedGapPx": 0.3729326198204628,
+    "activeFromBase": false,
+    "activeFromGroove": false
+  },
+  "woodland/grid": {
+    "projectedGapPx": 0.414646101845905,
+    "activeFromBase": false,
+    "activeFromGroove": false
+  },
+  "woodland/cockpit": {
+    "projectedGapPx": 1.6243910512677149,
+    "activeFromBase": false,
+    "activeFromGroove": false
+  },
+  "woodland/wet": {
+    "projectedGapPx": 1.6243910512677273,
+    "activeFromBase": false,
+    "activeFromGroove": false
+  },
+  "woodland/wet-body": {
+    "projectedGapPx": 0.6099996490509587,
+    "activeFromBase": false,
+    "activeFromGroove": false
+  },
+  "hd/close": {
+    "projectedGapPx": 1.806975558840401,
+    "activeFromBase": true,
+    "activeFromGroove": true
+  },
+  "hd/cockpit": {
+    "projectedGapPx": 4.873173153803145,
+    "activeFromBase": false,
+    "activeFromGroove": false
+  },
+  "hd-joints/close": {
+    "projectedGapPx": 1.806975558840401,
+    "activeFromBase": true,
+    "activeFromGroove": true
+  }
+}

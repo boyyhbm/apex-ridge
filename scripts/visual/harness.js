@@ -1,8 +1,11 @@
-async (options) => {
+;async (options) => {
   let seed = 7123
   Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const game = await import('/src/world.js')
-  const { Race, setTrack } = await import('/src/race.js')
+  const sim = await import('/src/race.js')
+  const { Race, setTrack } = sim
+  const control = options.paced && (await import('/lab-pilot.mjs')).pacedRun
+  const interpolate = options.paced && (await import('/src/driver.js')).interpolator
   const T = await import('three')
   await game.preload()
   setTrack('spa')
@@ -129,7 +132,9 @@ async (options) => {
         pending.shift()
       }
     }
-    await next()
+    const pace = control && control(sim, r, interpolate(r))
+    let now = await next(),
+      prior = now
     for (let i = -warmup; i < count; i++) {
       drain()
       const query = timer && pending.length < 20 ? gl.createQuery() : null
@@ -139,7 +144,9 @@ async (options) => {
       if (options.drive && i !== -warmup)
         for (let j = 0; j < 2; j++)
           r.step(1 / 120, { gas: 0.74, brake: 0, steer: 0, assist: true, tc: true, abs: true })
-      draw(r, d.cam, options.quality, i === -warmup ? 0 : 1 / 60)
+      const motion = pace && pace((now - prior) * 0.001)
+      if (motion) r.line?.update(r.me, r.time)
+      draw(motion ? motion.view : r, d.cam, options.quality, motion ? motion.dt : i === -warmup ? 0 : 1 / 60)
       const submitMs = performance.now() - start
       if (query) gl.endQuery(timer.TIME_ELAPSED_EXT)
       const row = {
@@ -153,10 +160,18 @@ async (options) => {
         ...renderer.info.memory,
         heap: performance.memory?.usedJSHeapSize,
       }
+      if (motion)
+        Object.assign(row, {
+          ticks: motion.tick,
+          clampedSeconds: motion.lost,
+          lateralM: r.me.x,
+          impact: r.impact,
+        })
       if (query) pending.push({ query, row })
       frames.push(row)
-      await next()
-      row.intervalMs = performance.now() - start
+      prior = now
+      now = await next()
+      row.intervalMs = now - prior
       if (gl.isContextLost()) throw new Error('Context lost')
     }
     for (let i = 0; i < 60 && pending.length; i++) {

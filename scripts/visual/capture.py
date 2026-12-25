@@ -18,9 +18,22 @@ parser.add_argument("--frames", type=int, default=1)
 parser.add_argument("--mobile", action="store_true")
 parser.add_argument("--live", action="store_true")
 parser.add_argument("--drive", action="store_true")
+parser.add_argument(
+    "--paced",
+    action="store_true",
+    help="Real frame intervals, fixed 120 Hz simulation and automatic steering. Requires --live.",
+)
 parser.add_argument("--plain", action="store_true")
 parser.add_argument("--browser", default=shutil.which("chromium"))
 cfg = parser.parse_args()
+if cfg.paced and (not cfg.live or cfg.drive):
+    parser.error("--paced requires --live and is mutually exclusive with --drive")
+if cfg.frames < 1 or cfg.warmup < 0:
+    parser.error("Use at least one measured frame and non-negative warmup")
+scenes = json.loads((here / "scenes.json").read_text())
+unknown = set(cfg.scenes or []) - {s["id"] for s in scenes}
+if unknown:
+    parser.error("Unknown scenes: " + ", ".join(sorted(unknown)))
 root = cfg.tree.resolve()
 out = cfg.output.resolve()
 out.mkdir(exist_ok=True, parents=True)
@@ -89,6 +102,14 @@ with http.server.ThreadingHTTPServer(
     )
     page.goto("http://127.0.0.1:%s/lab.html" % srv.server_port)
     options = dict(quality=cfg.quality, drive=cfg.drive, plain=cfg.plain)
+    if cfg.paced:
+        options["paced"] = True
+        page.route(
+            "**/lab-pilot.mjs",
+            lambda r: r.fulfill(
+                path=here / "pilot.mjs", content_type="text/javascript"
+            ),
+        )
     env = page.evaluate((here / "harness.js").read_text(), options)
     try:
         rev = subprocess.check_output(
@@ -113,7 +134,7 @@ with http.server.ThreadingHTTPServer(
             "No hardware renderer, use --software to collect diagnostic samples"
         )
     (out / "environment.json").write_text(json.dumps(env, indent=2))
-    for scene in json.loads((here / "scenes.json").read_text()):
+    for scene in scenes:
         name = scene["id"]
         if cfg.scenes and name not in cfg.scenes:
             continue
@@ -142,6 +163,13 @@ with http.server.ThreadingHTTPServer(
 
             rows = [s for s in samples if s["i"] >= 0]
             record["fps"] = 1000 / float(np.mean([s["intervalMs"] for s in rows]))
+            if cfg.paced:
+                record["simulation"] = dict(
+                    ticks=rows[-1]["ticks"],
+                    clampedSeconds=rows[-1]["clampedSeconds"],
+                    wallMs=sum(s["intervalMs"] for s in rows),
+                    warmupIncludedInTicks=True,
+                )
             record["p50_p95_p99"] = {
                 key: np.percentile(values, [50, 95, 99]).tolist()
                 for key in [

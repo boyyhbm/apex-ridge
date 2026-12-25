@@ -1,0 +1,23 @@
+[
+  {
+    "hz": 30,
+    "ticks": 1800,
+    "secondsSampled": 15,
+    "maxAbsoluteComponentDifference": 0,
+    "lostAfterStall": 1
+  },
+  {
+    "hz": 60,
+    "ticks": 1800,
+    "secondsSampled": 15,
+    "maxAbsoluteComponentDifference": 1.1102230246251565e-15,
+    "lostAfterStall": 1
+  },
+  {
+    "hz": 144,
+    "ticks": 1799,
+    "secondsSampled": 15,
+    "maxAbsoluteComponentDifference": 6.370251548482031e-14,
+    "lostAfterStall": 1
+  }
+]

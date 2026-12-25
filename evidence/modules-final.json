@@ -210,6 +210,23 @@
       "MeshBasicMaterial"
     ]
   },
+  "forest.js": {
+    "lines": 232,
+    "imports": [
+      "three",
+      "./spa.js"
+    ],
+    "exports": [
+      "bankRows",
+      "rootElevation",
+      "branchGeometry",
+      "woodland"
+    ],
+    "shaderHooks": 1,
+    "materials": [
+      "MeshLambertMaterial"
+    ]
+  },
   "garages.js": {
     "lines": 321,
     "imports": [
@@ -622,8 +639,10 @@
     ]
   },
   "terrain.js": {
-    "lines": 1023,
+    "lines": 1018,
     "imports": [
+      "./valley.js",
+      "./forest.js",
       "./spa.js",
       "./spectators.js",
       "./line.js",
@@ -672,6 +691,30 @@
     ],
     "shaderHooks": 0,
     "materials": []
+  },
+  "valley-data.js": {
+    "lines": 130,
+    "imports": [],
+    "exports": [
+      "step",
+      "rows"
+    ],
+    "shaderHooks": 0,
+    "materials": []
+  },
+  "valley.js": {
+    "lines": 35,
+    "imports": [
+      "three",
+      "./valley-data.js"
+    ],
+    "exports": [
+      "valley"
+    ],
+    "shaderHooks": 0,
+    "materials": [
+      "MeshLambertMaterial"
+    ]
   },
   "verge.js": {
     "lines": 163,

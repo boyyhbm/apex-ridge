@@ -1,0 +1,111 @@
+{
+  "scene": {
+    "id": "cockpit",
+    "cam": 3,
+    "s": 71,
+    "speed": 31,
+    "cars": 2,
+    "sunset": true
+  },
+  "meta": {
+    "eye": [
+      -0.7868900814339337,
+      2.428597234698684,
+      -70.68096310790023
+    ],
+    "quaternion": [
+      -0.010892627970708606,
+      0.00048491399836702253,
+      5.282301783272614e-06,
+      0.9999405559764056
+    ],
+    "fov": 60,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 17.049875137006136,
+    "camera": 3,
+    "time": 5,
+    "model": 0,
+    "s": 71,
+    "x": -0.48,
+    "v": 31,
+    "gear": 3,
+    "wet": false,
+    "sunset": true,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      640,
+      360
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 6.21,
+    "sunDirection": [
+      0.23206008759693714,
+      0.21712059697910854,
+      -0.9481596712115199
+    ],
+    "plain": false,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 71,
+        "x": -0.48,
+        "v": 31,
+        "model": 0
+      },
+      {
+        "s": 85,
+        "x": 2,
+        "v": 31,
+        "model": 1
+      },
+      {
+        "s": 78,
+        "x": -2,
+        "v": 31,
+        "model": 2
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": []
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 71,
+      "v": 31,
+      "submitMs": 35.39999999990687,
+      "syncMs": 17723.5,
+      "gpuMs": 17674.638766,
+      "calls": 1613,
+      "triangles": 2463920,
+      "geometries": 581,
+      "textures": 127,
+      "heap": 140545114,
+      "mainThreadMs": 36.582000000000114
+    },
+    {
+      "i": 0,
+      "s": 71,
+      "v": 31,
+      "submitMs": 11.100000000093132,
+      "syncMs": 13295.200000000186,
+      "gpuMs": 13279.70244,
+      "calls": 595,
+      "triangles": 1424844,
+      "geometries": 581,
+      "textures": 127,
+      "heap": 141015582,
+      "mainThreadMs": 13.723000000000596
+    }
+  ]
+}

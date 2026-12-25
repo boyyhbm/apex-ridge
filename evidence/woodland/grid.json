@@ -1,0 +1,117 @@
+{
+  "scene": {
+    "id": "grid",
+    "cam": 0,
+    "s": -26,
+    "x": 2,
+    "cars": 3,
+    "sunset": true
+  },
+  "meta": {
+    "eye": [
+      1.9443093309580732,
+      1.1593415822662978,
+      32.31852729680307
+    ],
+    "quaternion": [
+      -0.007570330804491282,
+      0.005083382257066485,
+      3.8484485359070595e-05,
+      0.9999584230533206
+    ],
+    "fov": 44.8,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 23.88272766184718,
+    "camera": 0,
+    "time": 5,
+    "model": 0,
+    "s": -26,
+    "x": 2,
+    "v": 0,
+    "gear": 1,
+    "wet": false,
+    "sunset": true,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      640,
+      360
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 6.21,
+    "sunDirection": [
+      0.23206008759693714,
+      0.21712059697910854,
+      -0.9481596712115199
+    ],
+    "plain": false,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": -26,
+        "x": 2,
+        "v": 0,
+        "model": 0
+      },
+      {
+        "s": -5,
+        "x": -2,
+        "v": 0,
+        "model": 1
+      },
+      {
+        "s": -12,
+        "x": 2,
+        "v": 0,
+        "model": 2
+      },
+      {
+        "s": -19,
+        "x": -2,
+        "v": 0,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": []
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": -26,
+      "v": 0,
+      "submitMs": 5771.600000000093,
+      "syncMs": 34175.200000000186,
+      "gpuMs": 33348.624356,
+      "calls": 1501,
+      "triangles": 3108444,
+      "geometries": 581,
+      "textures": 127,
+      "heap": 142062286,
+      "mainThreadMs": 181.84700000000032
+    },
+    {
+      "i": 0,
+      "s": -26,
+      "v": 0,
+      "submitMs": 15.899999999906868,
+      "syncMs": 12482.399999999907,
+      "gpuMs": 12424.158356,
+      "calls": 694,
+      "triangles": 2148670,
+      "geometries": 581,
+      "textures": 127,
+      "heap": 139644934,
+      "mainThreadMs": 20.506000000000135
+    }
+  ]
+}

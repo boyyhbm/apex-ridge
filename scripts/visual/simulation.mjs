@@ -1,3 +1,4 @@
+import { pilot } from './pilot.mjs'
 // Fixed controls per simulation tick. Only the frequency of interpolation
 // changes between runs. No camera, GL context or GPU clock participates.
 import { resolve } from 'node:path'
@@ -6,7 +7,8 @@ import { execFileSync } from 'node:child_process'
 import { strict as assert } from 'node:assert'
 const cwd = resolve(process.argv[2] || '.')
 const load = (name) => import(pathToFileURL(resolve(cwd, 'src', name + '.js')))
-const { Race, setTrack, frame, curvature, limit, clamp } = await load('race')
+const game = await load('race')
+const { Race, setTrack, frame } = game
 const { interpolator } = await load('driver')
 setTrack('spa')
 const { length } = await load('race')
@@ -37,10 +39,8 @@ function run(hz) {
   while (!r.finished && r.time < 310) {
     const next = (++index * 120) / hz
     while (!r.finished && tick + 1 <= next) {
-      const throttle = limit(c.s, 9.5) > c.v
-      const steer = clamp((curvature(c.s + 6) * c.v ** 2 * 0.37 - c.x * 1.2 - c.dx * 0.4) / 20, -1, 1)
       view.save()
-      r.step(1 / 120, { gas: +throttle, brake: +!throttle, steer, hand: false, assist: true })
+      r.step(1 / 120, pilot(game, c))
       tick++
       assert.equal(r.impact, 0)
       maxX = Math.max(maxX, Math.abs(c.x))

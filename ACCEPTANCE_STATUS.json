@@ -2,7 +2,7 @@
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
   "productionRevision": "2cf62b895955f265675f0cf4d4a8c03162c6128e",
-  "gameRevision": "28371ee9930b2a09d27b8f5eaa282278d99d328b",
+  "gameRevision": "d79589d66eb111c6cd74d796e545d3eb6d65aadf",
   "track": "Spa-Francorchamps",
   "vehicle": "911 C4S Aerokit",
   "reference": "Gran Turismo 7 (PS5)",
@@ -16,18 +16,25 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/close.png",
-        "evidence/final/close.png",
-        "evidence/final/still.png",
-        "evidence/final/close.json",
+        "evidence/woodland/close.png",
+        "evidence/woodland/still.png",
+        "evidence/woodland/close.json",
         "evidence/seams/close.png",
         "evidence/reference/still.png",
-        "evidence/meshes.json"
+        "evidence/meshes.json",
+        "evidence/hd/close.png",
+        "evidence/hd-joints/close.png",
+        "evidence/hd-joints/close.json",
+        "evidence/panel-lod.json",
+        "test/surface.test.js",
+        "evidence/seam-comparison.json",
+        "scripts/visual/seam_check.py"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-03-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
       ],
-      "reason": "В проёмах бампера читаются плоские вставки. Геометрия C4S с обвесом отличается от кузовов гоночных Porsche на [фото трассы](https://www.spa-francorchamps.be/en/). Нужны привязки деталей и измеренные сечения."
+      "reason": "В проёмах бампера читаются плоские вставки. Геометрия C4S с обвесом отличается от кузовов гоночных Porsche на [фото трассы](https://www.spa-francorchamps.be/en/). Нужны привязки деталей и измеренные сечения. На белом 911 сохраняются слабый стык передней части капота и двойной контур лючка."
     },
     "vehicle_materials": {
       "category": "Материалы",
@@ -36,9 +43,9 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/wet-body.png",
-        "evidence/final/wet-body.png",
-        "evidence/final/close.png",
-        "evidence/final/wet-body.json"
+        "evidence/woodland/wet-body.png",
+        "evidence/woodland/close.png",
+        "evidence/woodland/wet-body.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-04-en-20nov26?$800px$",
@@ -53,9 +60,9 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/day.png",
-        "evidence/final/day.png",
-        "evidence/final/sunset.png",
-        "evidence/final/day.json"
+        "evidence/woodland/day.png",
+        "evidence/woodland/sunset.png",
+        "evidence/woodland/day.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
@@ -70,9 +77,9 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/grid.png",
-        "evidence/final/grid.png",
-        "evidence/final/speed.png",
-        "evidence/final/grid.json"
+        "evidence/woodland/grid.png",
+        "evidence/woodland/speed.png",
+        "evidence/woodland/grid.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
@@ -87,9 +94,9 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/still.png",
-        "evidence/final/still.png",
-        "evidence/final/cockpit.png",
-        "evidence/final/still.json"
+        "evidence/woodland/still.png",
+        "evidence/woodland/cockpit.png",
+        "evidence/woodland/still.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
@@ -104,9 +111,9 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/tv.png",
-        "evidence/final/tv.png",
-        "evidence/final/day.png",
-        "evidence/final/tv.json"
+        "evidence/woodland/tv.png",
+        "evidence/woodland/day.png",
+        "evidence/woodland/tv.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
@@ -121,9 +128,9 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/eau-rouge.png",
-        "evidence/final/eau-rouge.png",
-        "evidence/final/raidillon.png",
-        "evidence/final/eau-rouge.json"
+        "evidence/woodland/eau-rouge.png",
+        "evidence/woodland/raidillon.png",
+        "evidence/woodland/eau-rouge.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
@@ -138,15 +145,18 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/speed.png",
+        "evidence/woodland/speed.png",
+        "evidence/woodland/eau-rouge.png",
+        "evidence/woodland/speed.json",
         "evidence/final/speed.png",
-        "evidence/final/eau-rouge.png",
-        "evidence/final/speed.json"
+        "evidence/woodland/raidillon.png",
+        "evidence/final/raidillon.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg"
       ],
-      "reason": "На границе леса повторяются силуэты и группы одинаковой высоты. Фотокарточки кроны дают плоский край. Нужны объёмные деревья переднего плана и переходы по дистанции."
+      "reason": "Объёмные ярусы ветвей видны на Kemmel. Базовые плоскости местами угадываются, повторяются силуэты и группы одинаковой высоты. Затенение и отражения отдельных ветвей упрощены."
     },
     "atmosphere": {
       "category": "Атмосфера",
@@ -155,9 +165,9 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/raidillon.png",
-        "evidence/final/raidillon.png",
-        "evidence/final/sunset.png",
-        "evidence/final/raidillon.json"
+        "evidence/woodland/raidillon.png",
+        "evidence/woodland/sunset.png",
+        "evidence/woodland/raidillon.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
@@ -172,10 +182,12 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/cockpit.png",
-        "evidence/final/cockpit.png",
-        "evidence/final/wet.png",
-        "evidence/final/cockpit.json",
-        "evidence/mobile/cockpit.png"
+        "evidence/woodland/cockpit.png",
+        "evidence/woodland/wet.png",
+        "evidence/woodland/cockpit.json",
+        "evidence/mobile/cockpit.png",
+        "evidence/hd/cockpit.png",
+        "evidence/hd/cockpit.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
@@ -190,9 +202,9 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/tv.png",
-        "evidence/final/tv.png",
-        "evidence/final/still.png",
-        "evidence/final/tv.json"
+        "evidence/woodland/tv.png",
+        "evidence/woodland/still.png",
+        "evidence/woodland/tv.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
@@ -207,9 +219,9 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/speed.png",
-        "evidence/final/speed.png",
-        "evidence/final/close.png",
-        "evidence/final/speed.json",
+        "evidence/woodland/speed.png",
+        "evidence/woodland/close.png",
+        "evidence/woodland/speed.json",
         "evidence/drive/speed.json",
         "evidence/drive/speed-0000.png",
         "evidence/drive/speed-0002.png"
@@ -227,9 +239,9 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/wet.png",
-        "evidence/final/wet.png",
-        "evidence/final/wet-body.png",
-        "evidence/final/wet.json"
+        "evidence/woodland/wet.png",
+        "evidence/woodland/wet-body.png",
+        "evidence/woodland/wet.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-04-en-20nov26?$800px$",
@@ -244,15 +256,15 @@
       "assessment": "preliminary",
       "evidence": [
         "evidence/before/grid.png",
-        "evidence/final/grid.png",
-        "evidence/final/day.png",
-        "evidence/final/grid.json"
+        "evidence/woodland/grid.png",
+        "evidence/woodland/day.png",
+        "evidence/woodland/grid.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/166b3aac-0295-4eec-a315-3c18d33b276b/dsc-6805-1.jpg"
       ],
-      "reason": "Переход от подробного кузова к плоской растительности и повторяющимся фасадам остаётся видимым. Для единой оценки нужен непрерывный заезд с соперниками на целевой видеокарте."
+      "reason": "Переход от подробного кузова к упрощённой дальней растительности и повторяющимся фасадам остаётся видимым. Для единой оценки нужен непрерывный заезд с соперниками на целевой видеокарте."
     }
   },
   "technicalCriteria": {
@@ -295,7 +307,7 @@
       "status": "PASS",
       "reason": "Проверен программный путь WebGL 2 в Chromium.",
       "evidence": [
-        "evidence/final/environment.json",
+        "evidence/woodland/environment.json",
         "evidence/ui/smoke.txt"
       ]
     },
@@ -304,7 +316,7 @@
       "reason": "Есть HDR, адаптация, экранное переотражение и окружение. Нет калибровки в люксах, полного непрямого освещения и подтверждения внеэкранного результата.",
       "evidence": [
         "RENDERING_PIPELINE.md",
-        "evidence/final/sunset.png"
+        "evidence/woodland/sunset.png"
       ]
     },
     "vehicle_assets": {
@@ -331,9 +343,12 @@
       "reason": "Длина, продольный профиль и локальный поперечный уклон проверены. Контуры вылетов и сооружения требуют съёмки, план движения ограничен осью.",
       "evidence": [
         "evidence/spw-samples.csv",
-        "evidence/lap-final.json",
+        "evidence/lap-woodland.json",
         "licenses/circuits.txt",
-        "test/circuits.test.js"
+        "test/circuits.test.js",
+        "evidence/spw-valley.csv",
+        "scripts/sector.py",
+        "test/valley.test.js"
       ]
     },
     "pavement": {
@@ -341,16 +356,20 @@
       "reason": "Обновлены карты и их цветовые пространства. Нет проверки мерцания на полном быстром круге.",
       "evidence": [
         "src/pavement.js",
-        "evidence/final/raidillon.png"
+        "evidence/woodland/raidillon.png"
       ]
     },
     "terrain_and_foliage": {
       "status": "PARTIAL",
-      "reason": "Используются объёмные стволы и инстансы. Кроны состоят из пересекающихся плоскостей.",
+      "reason": "Деревья привязаны к сетке обочины. Возле камеры на высоких пресетах работают объёмные ярусы ветвей. Остаются упрощённые плоскости в тенях и на расстоянии. Видовой состав и размещение леса приблизительны.",
       "evidence": [
         "src/terrain.js",
         "src/verge.js",
-        "evidence/final/speed.png"
+        "evidence/woodland/speed.png",
+        "src/forest.js",
+        "src/valley.js",
+        "test/forest.test.js",
+        "test/valley.test.js"
       ]
     },
     "weather": {
@@ -359,7 +378,7 @@
       "evidence": [
         "src/rain.js",
         "src/dynamics.js",
-        "evidence/final/wet.png"
+        "evidence/woodland/wet.png"
       ]
     },
     "optics_and_motion": {
@@ -377,7 +396,10 @@
       "evidence": [
         "scripts/visual/simulation.mjs",
         "evidence/lap-before.json",
-        "evidence/lap-final.json"
+        "evidence/lap-woodland.json",
+        "scripts/visual/pilot.mjs",
+        "scripts/visual/clock_check.mjs",
+        "evidence/clock.json"
       ]
     },
     "simulation": {
@@ -419,7 +441,7 @@
       "reason": "Вычислительная среда предоставляет только программный адаптер. Замеры 640×360 непригодны для экстраполяции на RTX.",
       "evidence": [
         "PERFORMANCE_BENCHMARKS.md",
-        "evidence/final/environment.json"
+        "evidence/woodland/environment.json"
       ]
     },
     "mobile": {
@@ -436,16 +458,22 @@
       "evidence": [
         "evidence/percentiles.json",
         "PERFORMANCE_BENCHMARKS.md",
-        "evidence/live/day.json"
+        "evidence/live/day.json",
+        "evidence/paced/eau-rouge.json"
       ]
     },
     "regression": {
       "status": "PARTIAL",
-      "reason": "Сохранены снимки, параметры и метрики одинаковых сценариев. Короткий прогрев недостаточен для оценки сходимости TAA и плавности движения.",
+      "reason": "Сохранены снимки, параметры и метрики одинаковых сценариев. Короткий прогрев недостаточен для оценки сходимости TAA и плавности движения. Для d79589d отдельно снят изменившийся крупный план в 1080p. Основная матрица относится к 065c755.",
       "evidence": [
         "VISUAL_REGRESSION_REPORT.md",
         "scripts/visual/capture.py",
-        "evidence/visual.json"
+        "evidence/visual.json",
+        "scripts/visual/verify.py",
+        "evidence/woodland/environment.json",
+        "evidence/hd/environment.json",
+        "evidence/hd-joints/environment.json",
+        "scripts/visual/report_check.py"
       ]
     },
     "branch_isolation": {
@@ -459,16 +487,20 @@
     },
     "build_tests": {
       "status": "PASS",
-      "reason": "Все 83 теста пройдены. В экспортированной сборке по локальному HTTP проверены загрузка исходно сухого заезда, камера в кокпите, пауза и выход в меню.",
+      "reason": "Все 88 тестов пройдены. В изолированном HTML по локальному HTTP проверены загрузка исходно сухого заезда, камера в кокпите, пауза и выход в меню.",
       "evidence": [
         "evidence/tests-after.txt",
         "evidence/ui/smoke.txt",
         "evidence/ui/export.txt",
         "evidence/ui/web/live-orbit2.png",
         "evidence/ui/web/live-chase.png",
-        "evidence/ui/web/smoke.txt"
+        "evidence/ui/web/smoke.txt",
+        "evidence/ui/woodland-export.txt",
+        "scripts/visual/export_check.py",
+        "evidence/ui/joints-export.txt"
       ]
     }
   },
-  "next": "NEXT_ACTIONS.md"
+  "next": "NEXT_ACTIONS.md",
+  "matrixRevision": "065c755fd745e8b3525c6bcbbeb2fda235192428"
 }
