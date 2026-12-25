@@ -1,0 +1,8 @@
+[
+ {"id":"endurance","s":946,"cam":4,"angle":2.93,"height":1.51,"range":7.3,"speed":54,"wet":true,"sunset":true},
+ {"id":"porsche","s":847,"cam":4,"angle":2.52,"height":1.02,"range":5.68},
+ {"id":"garages","s":747,"cam":4,"angle":2.32,"height":1.6,"range":7.85,"speed":38},
+ {"id":"showers","s":764,"cam":3,"speed":37,"wet":true,"sunset":true},
+ {"id":"driver","s":885,"cam":3,"speed":60},
+ {"id":"rain","s":928,"cam":3,"speed":58,"wet":true}
+]

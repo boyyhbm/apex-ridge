@@ -37,10 +37,14 @@ const { outputFiles } = await build({
 })
 const assets = {}
 for (const name of readdirSync('assets')) {
-  if (!/\.(webp|jpg|png|glb)$/.test(name) || /_4k\.|^(cover|m4|r8)\./.test(name)) continue
-  const type = { glb: 'model/gltf-binary', jpg: 'image/jpeg', webp: 'image/webp', png: 'image/png' }[
-    name.split('.').pop()
-  ]
+  if (!/\.(webp|jpg|png|glb|hdr)$/.test(name) || /_4k\.|^(cover|m4|r8)\./.test(name)) continue
+  const type = {
+    glb: 'model/gltf-binary',
+    hdr: 'application/octet-stream',
+    jpg: 'image/jpeg',
+    webp: 'image/webp',
+    png: 'image/png',
+  }[name.split('.').pop()]
   assets[name] = 'data:' + type + ';base64,' + readFileSync('assets/' + name).toString('base64')
 }
 const licences = ['three', 'cars', 'circuits', 'meshoptimizer']

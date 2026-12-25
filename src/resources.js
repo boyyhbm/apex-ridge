@@ -1,3 +1,4 @@
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import { assetURL } from './asset-url.js'
 import * as T from 'three'
 import { vehicleAssets } from './car.js'
@@ -6,6 +7,11 @@ export const assets = {}
 export async function preload() {
   await Promise.all([
     vehicleAssets(),
+    new HDRLoader().loadAsync(assetURL('overcast.hdr')).then((t) => {
+      t.mapping = T.EquirectangularReflectionMapping
+      t.wrapS = T.RepeatWrapping
+      assets.overcast = t
+    }),
     Promise.all(
       [
         'aerial_asphalt_01_Diffuse.jpg',
@@ -25,6 +31,10 @@ export async function preload() {
         'aerial_grass_rockDiffuse.webp',
         'asphalt_pit_laneDiffuse.webp',
         'plastered_wall_04Diffuse.webp',
+        'asphalt_pit_lanenor_gl.jpg',
+        'asphalt_pit_laneRough.jpg',
+        'plastered_wall_04nor_gl.jpg',
+        'plastered_wall_04Rough.jpg',
         'mesh.webp',
         'daylight.jpg',
         'sunset.jpg',

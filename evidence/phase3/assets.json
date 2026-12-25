@@ -1,0 +1,32 @@
+{
+  "asphalt_pit_lanenor_gl.jpg": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_pit_lane/asphalt_pit_lane_nor_gl_1k.jpg",
+    "license": "https://polyhaven.com/license",
+    "bytes": 1066208,
+    "sha256": "a215356a1180664fbbf94076f3720a4620a1121e137780ce98059621bf8b444e"
+  },
+  "asphalt_pit_laneRough.jpg": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_pit_lane/asphalt_pit_lane_rough_1k.jpg",
+    "license": "https://polyhaven.com/license",
+    "bytes": 443992,
+    "sha256": "c6341db99340082f93b5f5252e9b0d320379d48783984618812feb238b940b67"
+  },
+  "plastered_wall_04nor_gl.jpg": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall_04/plastered_wall_04_nor_gl_1k.jpg",
+    "license": "https://polyhaven.com/license",
+    "bytes": 427268,
+    "sha256": "c0a41dc06e33072ec1156d89f3bd4b481a479616791d4e9df6c5ee7b3283db82"
+  },
+  "plastered_wall_04Rough.jpg": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall_04/plastered_wall_04_rough_1k.jpg",
+    "license": "https://polyhaven.com/license",
+    "bytes": 243061,
+    "sha256": "76587f1a3cf6bc009caaf3d1d7651ee52359e43ce91bf52e8a3ed07cff9db623"
+  },
+  "overcast.hdr": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_overcast_puresky_1k.hdr",
+    "license": "https://polyhaven.com/license",
+    "bytes": 1174053,
+    "sha256": "5f98aa01d43a49cd899299751a978b3e5559a76300198b5dd2d9c68ecc4ad130"
+  }
+}

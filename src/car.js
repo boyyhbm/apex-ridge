@@ -131,6 +131,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     body = new T.Group()
   group.add(body)
   group.model = id
+  group.shell = body
   const standard = (color, metalness = 0.1, roughness = 0.34) =>
     new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide })
   const paint = new T.MeshPhysicalMaterial({
@@ -154,6 +155,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
   const braking = { value: 0 }
   const brakeLED = new T.MeshBasicMaterial({ color: new T.Color(1.55, 0.006, 0.003) })
   const red = standard(0x490105, 0.46, 0.149)
+  if (id === 0) red.side = T.FrontSide
   red.emissive.setHex(0x290000)
   const lens = standard(0x12171b, 0.16, 0.127)
   // Original projector and four LED islands sit inside the moulded covers.
@@ -167,7 +169,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
   if (id === 0) {
     Object.assign(lens, {
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.21,
       metalness: 0.04,
       roughness: 0.068,
       depthWrite: false,
@@ -615,6 +617,14 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
         jack.position.set(x, 0, z)
         jacks.push(jack)
       }
+  }
+  if (id === 0) {
+    // True GLB LED islands, behind a clear cover. The centre projector
+    // remains dark in daylight, with a bright core for low beams.
+    group.dipped = (gain) => {
+      emitter.emissiveIntensity = 2.35 + gain * 0.9
+      optical.emissive.setRGB(1.35 * gain, 1.55 * gain, 1.86 * gain)
+    }
   }
   let near = false
   group.update = (c, me, lift = 0, q = 0) => {

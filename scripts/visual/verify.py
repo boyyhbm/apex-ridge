@@ -216,7 +216,7 @@ assert int(read(sector / "kit/probe.json")["streams"][0]["nb_read_frames"]) > 1
 print(
     "Sector frames", retained, "plus", len(samples), "motion frames and diagnostic WebM"
 )
-assets = read("evidence/assets-final.json") | read(sector / "assets.json")
+assets = read("evidence/assets-final.json") | read(sector / "assets.json") | read("evidence/phase3/assets.json")
 assert set(assets) == {p.name for p in Path("assets").iterdir() if p.is_file()}
 for name, info in assets.items():
     assert sha256(Path("assets", name).read_bytes()).hexdigest() == info["sha256"]

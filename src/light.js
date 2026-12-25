@@ -10,6 +10,7 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
         scattering: { value: skyLight() },
         clouds: { value: clouds },
         dusk: { value: -1 },
+        overcast: { value: 0 },
         landscape: { value: landscape },
         hills: { value: -1 },
         ridges: { value: rock },
@@ -26,7 +27,7 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
     }`,
       fragmentShader: `
     uniform sampler2D sky,ridges,clouds,landscape,scattering;
-    uniform float hills,dusk;
+    uniform float hills,dusk,overcast;
     uniform vec3 sun;
     varying vec3 ray;
     void main(){
@@ -86,13 +87,19 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
        vec3 hill=mix(trees*vec3(.69,.85,.82),air,.43+.25*pow(sunDot,10.));
        skyColour=mix(air*1.38,skyColour*vec3(1.45,1.54,1.72),smoothstep(.008,.123,rd.y));
        skyColour=mix(skyColour,evening,dusk);
+       if(overcast>.5){
+         skyColour=texture2D(clouds,vec2(fract(st.x+.251),max(.5,st.y))).rgb*mix(1.02,.61,dusk);
+         hill=mix(trees*vec3(.39,.48,.56),skyColour,.23);
+       }
        c=mix(hill,skyColour,max(skyMask,smoothstep(.75,.966,y)));
      }
+     if(overcast<.5){
      float cloudEdge=smoothstep(.018,.19,rd.y)*(1.-smoothstep(.42,.91,c.g));
      c=mix(c,skylight,.245*cloudEdge);
      c+=vec3(1.,.86,.68)*(.092*pow(sunDot,13.)+.29*pow(sunDot,146.)+2.6*pow(sunDot,2900.));
      c+=vec3(9.,8.,6.8)*smoothstep(.99991,.99998,sunDot);
      if(dusk>.5)c+=vec3(1.,.488,.147)*(.26*pow(sunDot,42.)+.89*pow(sunDot,247.)+5.*pow(sunDot,1341.));
+     }
      gl_FragColor=vec4(c,1.);
      #include <tonemapping_fragment>
      #include <colorspace_fragment>

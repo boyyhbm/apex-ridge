@@ -139,8 +139,9 @@ export function world(canvas, viewport = window, observe) {
     assets.daylight,
     assets.hills,
   )
-  function setLighting(dusk) {
-    if (sky.dusk.value === +dusk) return
+  function setLighting(dusk, cloud) {
+    if (sky.dusk.value === +dusk && sky.overcast.value === +cloud) return
+    sky.overcast.value = +cloud
     sky.dusk.value = +dusk
     sky.clouds.value = dusk ? assets.sunset : assets.daylight
     scene.environment = dusk ? twilight : reflectedSky
@@ -152,6 +153,15 @@ export function world(canvas, viewport = window, observe) {
     scene.fog.color.setHex(dusk ? 0xb8a499 : 0xabbccb)
     sun.color.setHex(dusk ? 0xffbe83 : 0xffedd6)
     sun.intensity = dusk ? 6.21 : 4.95
+    if (cloud) {
+      sky.clouds.value = scene.environment = assets.overcast
+      scene.environmentRotation.y = Math.PI / 2
+      ambient.color.setHex(0xc0d1ee)
+      ambient.groundColor.setHex(0x9b9791)
+      scene.fog.color.setHex(dusk ? 0x8895a4 : 0xaebccd)
+      sun.color.setHex(0xfff4e3)
+      sun.intensity = dusk ? 0.53 : 1.04
+    }
     if (dusk) sunDir.set(0.233, 0.218, -0.952)
     else sunDir.set(0.526, 0.496, -0.692)
     sunDir.normalize()
@@ -197,7 +207,7 @@ export function world(canvas, viewport = window, observe) {
   }
   let lastCamera, lastScale
   const graph = renderGraph({
-    contacts: { execute: ({ race, lift }) => contacts(race.cars, race.wet, cars, lift) },
+    contacts: { execute: ({ race, lift }) => contacts(race.cars, race.wet, cars, lift, race.sunset) },
     shadows: { execute: ({ q, cam }) => detailShadows.update(cars[0], q, cam) },
     reflections: {
       after: ['contacts', 'shadows'],
@@ -238,14 +248,16 @@ export function world(canvas, viewport = window, observe) {
     },
   })
   function draw(race, cam, q, dt) {
+    const cloud = activeTrack.id === 'spa' && race.wet && !race.drying
     const reset =
+      sky.overcast.value !== +cloud ||
       currentTrack !== activeTrack ||
       lastCamera !== cam ||
       sky.dusk.value !== +!!race.sunset ||
       cars[0]?.model !== (race.model || 0)
     if (currentTrack !== activeTrack) buildTrack()
     if (!dt || sky.dusk.value !== +!!race.sunset) coat.reset()
-    setLighting(!!race.sunset)
+    setLighting(!!race.sunset, cloud)
     const { mode, profile, scale } = choose(q, dt)
     q = profile.tier
     const resized =
@@ -267,6 +279,10 @@ export function world(canvas, viewport = window, observe) {
     // under the woodland canopy and the covered terraces.
     ambient.intensity = (race.sunset ? 0.87 : 1.16) * (1 - 0.31 * sectorLight)
     scene.environmentIntensity = (race.sunset ? 1.06 : 1.34) * (1 - 0.14 * sectorLight)
+    if (cloud) {
+      ambient.intensity = race.sunset ? 0.57 : 0.83
+      scene.environmentIntensity = race.sunset ? 0.62 : 0.91
+    }
     const serviceLift =
       race.pit.phase === 'service' && race.pit.plan.tyres
         ? 0.098 * Math.min(1, race.pit.remaining * 2, (race.pit.duration - race.pit.remaining) * 2)
@@ -290,12 +306,13 @@ export function world(canvas, viewport = window, observe) {
       )
       g.update(c, me, lift, q)
     })
+    cars[0].dipped?.(race.wet || race.sunset ? sectorLight : 0)
     const shot = updateCamera(camera, cars, race, cam, dt, lastCamera, head)
     cars[0].selectPanels?.(camera, renderer.domElement.height, cam === 3)
     lastCamera = cam
     lightAt(f)
     flares.forEach((o) => {
-      o.visible = !race.plain
+      o.visible = !race.plain && !cloud
       o.position.copy(camera.position).addScaledVector(sunPos, 350)
     })
     const dust = me.off > 0.2

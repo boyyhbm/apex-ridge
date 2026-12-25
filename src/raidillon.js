@@ -26,6 +26,10 @@ export function sectorMaterials(a) {
   const mat = (color, map, roughness = 0.85) =>
     new T.MeshStandardMaterial({ color, map, roughness, side: T.DoubleSide })
   const asphalt = mat(0xffffff, a.asphalt_pit_laneDiffuse)
+  asphalt.normalMap = a.asphalt_pit_lanenor_gl
+  asphalt.normalScale.setScalar(0.32)
+  asphalt.roughnessMap = a.asphalt_pit_laneRough
+  asphalt.roughness = 1
   asphalt.color.setRGB(0.67, 0.81, 1.02)
   const concrete = mat(0xf4f3ef, a.concrete_wall_008_Diffuse)
   const verge = mat(0xffffff, a.aerial_grass_rockDiffuse)
@@ -49,6 +53,10 @@ export function sectorMaterials(a) {
       )
   }
   const plaster = mat(0xe4e1d8, a.plastered_wall_04Diffuse)
+  plaster.normalMap = a.plastered_wall_04nor_gl
+  plaster.normalScale.setScalar(0.37)
+  plaster.roughnessMap = a.plastered_wall_04Rough
+  plaster.roughness = 1
   const gravel = mat(0x8e876f, a.gravel_ground_01Diffuse)
   gravel.normalMap = a.gravel_ground_01nor_gl
   gravel.normalScale.setScalar(0.43)

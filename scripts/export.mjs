@@ -14,6 +14,7 @@ const assets = {}
 for (const file of readdirSync('assets')) {
   const mime = {
     glb: 'model/gltf-binary',
+    hdr: 'application/octet-stream',
     svg: 'image/svg+xml',
     woff2: 'font/woff2',
     jpg: 'image/jpeg',
@@ -30,7 +31,7 @@ const inline = html
   .replace(/assets\/([\w.-]+)(?:\?v=[\w.-]+)?/g, (_, name) => assets[name])
 const textures = Object.fromEntries(
   Object.entries(assets).filter(
-    ([name]) => /\.(jpg|png|glb|webp)$/.test(name) && !['cover.png', 'r8.png', 'm4.png'].includes(name),
+    ([name]) => /\.(jpg|png|glb|hdr|webp)$/.test(name) && !['cover.png', 'r8.png', 'm4.png'].includes(name),
   ),
 )
 const credits = ['inter', 'barlow-condensed', 'three', 'meshoptimizer', 'cars', 'circuits']

@@ -1,3 +1,4 @@
+import { projectors, lowBeams } from './projectors.js'
 import * as T from 'three'
 import { length, wrap, activeTrack } from './race.js'
 // The road follows a graded spline. Reflect around the tangent at the player,
@@ -9,7 +10,9 @@ export function pavement(assets) {
   })
   const mirror = new T.PerspectiveCamera()
   mirror.layers.enable(7)
+  const lamps = projectors()
   const uniforms = {
+    ...lamps.uniforms,
     heightField: { value: assets.asphalt_track_disp_2k },
     reflection: { value: target.texture },
     projection: { value: new T.Matrix4() },
@@ -39,12 +42,13 @@ export function pavement(assets) {
   road.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader =
-      'attribute vec2 groove; varying vec2 racing; uniform mat4 projection; varying vec4 projected;\n' +
+      'varying vec3 pavementWorld; attribute vec2 groove; varying vec2 racing; uniform mat4 projection; varying vec4 projected;\n' +
       shader.vertexShader.replace(
         '#include <project_vertex>',
         `
    #include <project_vertex>
    racing=groove;
+   pavementWorld=(modelMatrix*vec4(transformed,1.)).xyz;
    projected = projection * modelMatrix * vec4(transformed,1.);
   `,
       )
@@ -55,6 +59,9 @@ export function pavement(assets) {
   uniform float spa,mirrorOn,circuit,moisture,dryTime;
   uniform int carCount;
   uniform vec4 vehicles[8], hubs[8];
+  varying vec3 pavementWorld;
+  uniform mat4 worldToLamp;
+  uniform float beamGain;
   uniform float rackLift;
   varying vec4 projected;
   float hash21(vec2 p){
@@ -173,6 +180,7 @@ export function pavement(assets) {
     normal=normalize(mix(normal,nonPerturbedNormal,.56*pool));
    `,
         )
+        .replace('#include <lights_fragment_begin>', lowBeams)
         .replace(
           '#include <opaque_fragment>',
           `
@@ -270,7 +278,11 @@ export function pavement(assets) {
     renderer.setRenderTarget(null)
     renderer.shadowMap.autoUpdate = true
   }
-  function contacts(cars, wet, models, lift) {
+  function contacts(cars, wet, models, lift, sunset) {
+    const s = wrap(cars[0].s, length)
+    const gate =
+      uniforms.spa.value * T.MathUtils.smoothstep(s, 510, 710) * (1 - T.MathUtils.smoothstep(s, 1190, 1360))
+    lamps.update(cars[0], models[0], gate, sunset, wet)
     uniforms.dryTime.value = cars[0].dryTime
     uniforms.moisture.value = +wet
     // Rear camera has its own projection. Disable forward reflections during its pass.

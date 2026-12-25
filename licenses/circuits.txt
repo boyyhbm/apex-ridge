@@ -107,3 +107,12 @@ Additional CC0 albedo maps, converted from the 1K JPGs to WebP
 https://polyhaven.com/a/aerial_grass_rock
 https://polyhaven.com/a/asphalt_pit_lane
 https://polyhaven.com/a/plastered_wall_04
+
+Phase III · OpenGL normals and roughness, original 1K JPG scans.
+Poly Haven CC0 https://polyhaven.com/license
+https://polyhaven.com/a/asphalt_pit_lane
+https://polyhaven.com/a/plastered_wall_04
+Direct URLs, sizes and digests in evidence/phase3/assets.json.
+Kloofendal Overcast (Pure Sky) · Greg Zaal · Poly Haven CC0
+https://polyhaven.com/a/kloofendal_overcast_puresky
+Original 1K Radiance HDR panorama, used for cloud lighting, not a photograph of Spa.
