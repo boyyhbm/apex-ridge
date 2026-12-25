@@ -64,11 +64,11 @@
     ],
     "shadowResolution": 4096,
     "loadedWebP": [
-      "ardennes_nor_gl.webp",
       "ardennes.webp",
-      "asphalt_pit_laneDiffuse.webp",
+      "ardennes_nor_gl.webp",
       "ardennes-lod.webp",
       "aerial_grass_rockDiffuse.webp",
+      "asphalt_pit_laneDiffuse.webp",
       "plastered_wall_04Diffuse.webp",
       "mesh.webp"
     ]
@@ -78,29 +78,29 @@
       "i": -1,
       "s": 843,
       "v": 60,
-      "submitMs": 3020.7999999998137,
-      "syncMs": 32429.39999999944,
-      "gpuMs": 31645.180426,
+      "submitMs": 5821,
+      "syncMs": 43943.79999999888,
+      "gpuMs": 43428.772042,
       "calls": 1161,
-      "triangles": 1096894,
-      "geometries": 349,
-      "textures": 90,
-      "heap": 149729836,
-      "mainThreadMs": 692.501
+      "triangles": 1100718,
+      "geometries": 342,
+      "textures": 88,
+      "heap": 157828998,
+      "mainThreadMs": 1548.241
     },
     {
       "i": 0,
       "s": 843,
       "v": 60,
-      "submitMs": 19,
-      "syncMs": 18696.5,
-      "gpuMs": 18631.333215,
+      "submitMs": 79.69999999925494,
+      "syncMs": 27402.900000000373,
+      "gpuMs": 27304.557701,
       "calls": 515,
-      "triangles": 770766,
-      "geometries": 349,
-      "textures": 90,
-      "heap": 149655736,
-      "mainThreadMs": 18.666999999999767
+      "triangles": 774590,
+      "geometries": 342,
+      "textures": 88,
+      "heap": 157834174,
+      "mainThreadMs": 20.996000000000237
     }
   ]
 }

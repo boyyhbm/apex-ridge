@@ -1,0 +1,105 @@
+{
+  "scene": {
+    "id": "chase",
+    "s": 815,
+    "cam": 0,
+    "speed": 58
+  },
+  "meta": {
+    "eye": [
+      222.03478701734224,
+      -22.36114311000889,
+      265.4243084704802
+    ],
+    "quaternion": [
+      0.0033578644396880866,
+      0.9952848760319734,
+      0.03736337189111188,
+      -0.08944673682896757
+    ],
+    "fov": 51.47,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 20.42186735386779,
+    "camera": 0,
+    "time": 5,
+    "model": 0,
+    "s": 815,
+    "x": -0.48,
+    "v": 58,
+    "gear": 4,
+    "wet": false,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      768,
+      432
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95,
+    "sunDirection": [
+      0.52559124895067,
+      0.4956145617481603,
+      -0.6914622514712236
+    ],
+    "plain": true,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 815,
+        "x": -0.48,
+        "v": 58,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": [
+      "ardennes_nor_gl.webp",
+      "ardennes.webp",
+      "asphalt_pit_laneDiffuse.webp",
+      "ardennes-lod.webp",
+      "aerial_grass_rockDiffuse.webp",
+      "plastered_wall_04Diffuse.webp",
+      "mesh.webp"
+    ]
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 815,
+      "v": 58,
+      "submitMs": 107.1000000005588,
+      "syncMs": 20292,
+      "gpuMs": 20029.011826,
+      "calls": 1048,
+      "triangles": 1072532,
+      "geometries": 200,
+      "textures": 60,
+      "heap": 148233662,
+      "mainThreadMs": 43.75000000000018
+    },
+    {
+      "i": 0,
+      "s": 815,
+      "v": 58,
+      "submitMs": 87.40000000037253,
+      "syncMs": 15473.599999999627,
+      "gpuMs": 15381.984544,
+      "calls": 503,
+      "triangles": 764106,
+      "geometries": 200,
+      "textures": 60,
+      "heap": 148139754,
+      "mainThreadMs": 20.68999999999921
+    }
+  ]
+}

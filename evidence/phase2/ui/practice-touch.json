@@ -1,0 +1,45 @@
+{
+  "viewport": [
+    736,
+    368
+  ],
+  "buffer": [
+    478,
+    239
+  ],
+  "coarse": true,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "hit": [
+    [
+      "ArrowLeft",
+      true
+    ],
+    [
+      "ArrowRight",
+      true
+    ],
+    [
+      "ArrowDown",
+      true
+    ],
+    [
+      "ArrowUp",
+      true
+    ]
+  ],
+  "browser": "156.0.8078.79",
+  "revision": "9631405d19e8e5582c44484608183f2390f38a79",
+  "url": "?sector=raidillon",
+  "emulation": true,
+  "quality": 0,
+  "corner": "Eau Rouge",
+  "view": "driver",
+  "actions": [
+    "start",
+    "tap throttle",
+    "pause",
+    "exit"
+  ],
+  "preferencesPreserved": true,
+  "errors": []
+}

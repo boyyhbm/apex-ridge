@@ -260,7 +260,12 @@
       </p>
       <div class="pair">
         <figure>
-          <figcaption>Предыдущая сборка</figcaption>
+          <figcaption>
+            <select id="priorMotion" aria-label="Проезд для сравнения">
+              <option value="move-lane">До замены салона</option>
+              <option value="move-initial">До правки выезда</option>
+            </select>
+          </figcaption>
           <img id="motionA" alt="Предыдущий проезд" />
         </figure>
         <figure>
@@ -268,6 +273,7 @@
           <img id="motionB" alt="Текущий проезд" />
         </figure>
       </div>
+      <div class="tag" id="motionMetrics"></div>
       <input id="frame" type="range" min="0" max="3" value="0" aria-label="Кадр последовательности" />
     </details>
     <details open>
@@ -280,7 +286,8 @@
         <div class="opt">
           <a id="gt" target="_blank" rel="noreferrer">Gran Turismo 7</a> ·
           <a id="real" target="_blank" rel="noreferrer"></a> ·
-          <a id="spa" target="_blank" rel="noreferrer">Spa-Francorchamps</a>
+          <a id="spa" target="_blank" rel="noreferrer">Spa-Francorchamps</a
+          ><a id="news" target="_blank" rel="noreferrer" hidden>Материал GT7 о Spa</a>
         </div>
         <button id="fetch" aria-pressed="false">Показать рядом</button>
       </div>
@@ -298,9 +305,9 @@
     <details id="ray" hidden>
       <summary>Сравнить свет с трассировкой лучей</summary>
       <p>
-        Отдельный расчёт Blender Cycles на CPU, 12 сэмплов. Та же поза, локальная геометрия, приближённые
-        материалы и другой тональный оператор. По теням под кузовом и направлению света можно судить о
-        разнице. Шумный офлайн-рендер в игре не используется.
+        Отдельный расчёт Blender Cycles по геометрии 7c81c7a на CPU, 12 сэмплов. Та же поза, локальная
+        геометрия, приближённые материалы и другой тональный оператор. По теням под кузовом и направлению
+        света можно судить о разнице. Шумный офлайн-рендер в игре не используется.
       </p>
       <div class="pair">
         <figure>
@@ -316,9 +323,9 @@
     <details>
       <summary>Параметры съёмки и изменения между версиями</summary>
       <p>
-        SSIM и LPIPS описывают отличие каждой итерации от предыдущего сохранённого кадра игры с той же
-        камерой. Метрики не измеряют близость к GT7. Принудительное чтение пикселя синхронизирует кадр с CPU.
-        Эти результаты непригодны для оценки FPS видеокарты.
+        SSIM и LPIPS вычислены для одинаковых условий и положения камеры. В проездах сопоставлен один и тот же
+        шаг симуляции в разных версиях. Метрики не измеряют близость к GT7. Принудительное чтение пикселя
+        синхронизирует кадр с CPU. Эти результаты непригодны для оценки FPS видеокарты.
       </p>
       <pre id="details"></pre>
     </details>
@@ -345,6 +352,8 @@
         cabin: 'Посадка за рулём',
         trim: 'Облицовка и приборы',
         foliage: 'Освещение ветвей',
+        lane: 'Выезд и капли',
+        coupe: 'Первая примерка панели',
         current: 'Сейчас',
       }
       const names = {
@@ -356,14 +365,17 @@
         rear: 'Корма',
         dusk: 'Закат',
         rain: 'Дождь',
+        endurance: 'К боксам',
       }
       const notes = {
+        endurance:
+          'Мокрый Eau Rouge в обратную сторону. Боксы появились слева. Световые элементы фар в исходной версии различимы лучше. У GT7 видны освещённые боксы, фары соперников и протяжённые отражения. Это официальный промокадр, другой автомобиль, погода и оптика. Фото трассы снято днём.',
         approach:
           'Старая пит-стена проходит справа. Слева видно открытую обочину. Вдали заметен переход от леса к фону, а гаражи повторяют один модуль.',
         chase:
           'За левым поворотом видны вылет, подъём и светлая трибуна. У реального поворота неоднороднее кромка покрытия. На фасадах всё ещё мало деталей.',
         driver:
-          'Скорость и передачу теперь видно внутри тахометра. Каркас, сетка, перчатки и консоль остались от гоночной конфигурации. Это смешанный интерьер.',
+          'Скорость и передачу теперь видно внутри тахометра. Стойки, кожух и консоль подогнаны по фото. Не подтверждены размеры и кривизна панели. Перчатки и крепления зеркал остались от гоночной конфигурации.',
         crest:
           'Слева читается навес трибуны. Под ним видны пустые ряды. Вершина склона и основания деревьев пока слишком ровные.',
         porsche:
@@ -381,15 +393,28 @@
         function compare() {
           const k = $('stage').value,
             row = d.shots[key]
-          const hd = k === 'hd'
+          const hd = k === 'hd' || k === 'hd-lane'
           $('resolution').textContent = hd ? '1920 × 1080' : '768 × 432'
-          $('old').textContent = hd ? 'До правки выезда' : 'Игра · ' + stages[k]
-          $('revA').textContent = d.stages[hd ? 'foliage' : k].revision.slice(0, 7)
+          $('old').textContent = hd
+            ? k === 'hd'
+              ? 'До правки выезда'
+              : 'До замены панели'
+            : 'Игра · ' + stages[k]
+          $('revA').textContent = d.stages[hd ? (k === 'hd' ? 'foliage' : 'lane') : k].revision.slice(0, 7)
           $('revB').textContent = d.stages.current.revision.slice(0, 7)
           $('first').src = $('under').src = url(k + '/' + key)
-          $('last').src = $('over').src = url(hd ? 'hd-lane/driver' : 'current/' + key)
-          const m = k === 'before' ? row.current.baseline : k === row.current.from ? row.current.delta : null
-          $('metrics').textContent = m
+          $('last').src = $('over').src = url(hd ? 'hd-road/driver' : 'current/' + key)
+          const m = hd
+            ? d.extra.hd[k][0]
+            : k === 'before'
+              ? row.current.baseline
+              : k === row.current.from
+                ? row.current.delta
+                : null
+          $('metrics').textContent = formatMetrics(m)
+        }
+        function formatMetrics(m) {
+          return m
             ? 'SSIM ' + m.ssim.toFixed(3) + (m.lpips === null ? '' : '   /   LPIPS ' + m.lpips.toFixed(3))
             : ''
         }
@@ -397,21 +422,30 @@
           const car = key === 'porsche' || key === 'rear',
             inside = key === 'driver' || key === 'rain'
           const source = d.sources
-          $('gt').href = inside ? source.gtDriver : car ? source.gtBody : source.gtDrive
+          $('gt').href =
+            key === 'endurance'
+              ? source.gtSpa
+              : inside
+                ? source.gtDriver
+                : car
+                  ? source.gtBody
+                  : source.gtDrive
           $('real').href = inside
             ? source.interior
             : car
               ? source.aerokit
-              : key === 'crest'
+              : ['crest', 'endurance'].includes(key)
                 ? source.counter
                 : source.circuit
           $('real').textContent = car
             ? 'Porsche Aerokit'
             : inside
               ? 'Салон 992'
-              : key === 'crest'
+              : ['crest', 'endurance'].includes(key)
                 ? 'Обратный план'
                 : 'Реальный подъём'
+          $('news').hidden = key !== 'endurance'
+          $('news').href = source.gtSpaArticle
           $('spa').href = source.circuit
           $('spa').hidden = !(car || inside)
           $('credit').textContent = car || inside ? 'Porsche Newsroom' : 'Circuit de Spa-Francorchamps'
@@ -423,11 +457,13 @@
         function showFrame() {
           const n = $('frame').value
           const suffix = '/chase-' + n.padStart(4, '0')
-          $('motionA').src = url('move-initial' + suffix)
+          $('motionA').src = url($('priorMotion').value + suffix)
           $('motionB').src = url('move' + suffix)
           $('step').textContent = Number(n) + 1 + ' / 4'
+          $('motionMetrics').textContent = formatMetrics(d.extra.motion[$('priorMotion').value][n])
         }
         $('frame').oninput = showFrame
+        $('priorMotion').onchange = showFrame
         function choose(k) {
           key = k
           const row = d.shots[k],
@@ -438,7 +474,10 @@
           sel.replaceChildren()
           for (const name in stages)
             if (name !== 'current' && row[name]) sel.add(new Option(stages[name], name))
-          if (k === 'driver') sel.add(new Option('Стык дороги · 1080p', 'hd'))
+          if (k === 'driver') {
+            sel.add(new Option('Выезд · 1080p', 'hd'))
+            sel.add(new Option('Панель · 1080p', 'hd-lane'))
+          }
           sel.value = previous && row[previous] ? previous : 'before'
           $('meta').textContent =
             m.s +
@@ -447,7 +486,7 @@
             ' км/ч   ·   FOV ' +
             m.fov.toFixed(1) +
             '°   ·   ' +
-            (m.wet ? 'Дождь' : m.sunset ? 'Закат' : 'День')
+            (m.wet ? (m.sunset ? 'Дождь на закате' : 'Дождь') : m.sunset ? 'Закат' : 'День')
           $('details').textContent = JSON.stringify(row, null, 2)
           $('comment').textContent = notes[k]
           $('series').hidden = k !== 'chase'
@@ -480,8 +519,8 @@
         }
         $('slider').oninput = (e) => $('slice').style.setProperty('--at', e.target.value + '%')
         choose(Object.hasOwn(names, location.hash.slice(1)) ? location.hash.slice(1) : 'driver')
-        if (location.hash === '#hd') {
-          $('stage').value = 'hd'
+        if (location.hash === '#hd' || location.hash === '#hd-lane') {
+          $('stage').value = location.hash.slice(1)
           compare()
         }
       }

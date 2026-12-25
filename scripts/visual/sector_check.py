@@ -34,7 +34,7 @@ with TemporaryDirectory() as root:
                 )
                 page.goto(f"http://127.0.0.1:{srv.server_port}" + path + "#driver")
                 page.wait_for_selector("#tabs button")
-                assert page.locator("#tabs button").count() == 8
+                assert page.locator("#tabs button").count() == 9
                 for tab in page.locator("#tabs button").all():
                     tab.click()
                     page.evaluate(
@@ -45,6 +45,15 @@ with TemporaryDirectory() as root:
                     )
                     assert "SSIM" in page.inner_text("#metrics")
                     if tab.get_attribute("data-key") == "driver":
+                        page.select_option("#stage", "hd-lane")
+                        page.evaluate(
+                            '() => Promise.all([document.querySelector("#first").decode(),document.querySelector("#last").decode()])'
+                        )
+                        assert page.inner_text("#revA") == "1074f54"
+                        assert (
+                            page.locator("#last").evaluate("img=>img.naturalWidth")
+                            == 1920
+                        )
                         page.select_option("#stage", "hd")
                         page.evaluate(
                             '() => Promise.all([document.querySelector("#first").decode(),document.querySelector("#last").decode()])'
@@ -56,6 +65,9 @@ with TemporaryDirectory() as root:
                             )
                     if tab.get_attribute("data-key") == "chase":
                         page.locator("#series summary").click()
+                        page.select_option("#priorMotion", "move-initial")
+                        page.evaluate('()=>document.querySelector("#motionA").decode()')
+                        page.select_option("#priorMotion", "move-lane")
                         for n in range(4):
                             if n:
                                 page.locator("#frame").press("ArrowRight")
@@ -66,6 +78,12 @@ with TemporaryDirectory() as root:
                     if tab.get_attribute("data-key") == "porsche":
                         page.locator("#ray summary").click()
                         page.evaluate('()=>document.querySelector("#trace").decode()')
+                    if tab.get_attribute("data-key") == "endurance":
+                        assert "gran-turismo.com/images" in page.locator(
+                            "#gt"
+                        ).get_attribute("href")
+                        assert page.locator("#news").is_visible()
+                        continue
                     page.select_option("#stage", "trim")
                     assert page.inner_text("#revA") == "56e5da2"
                     page.select_option("#stage", "before")
@@ -87,5 +105,5 @@ with TemporaryDirectory() as root:
                 srv.shutdown()
         browser.close()
         print(
-            "8 pairs, 1080p pair, 4 motion pairs, stage selector, local images, offline Cycles panel, overlay and phone layout passed on both versions"
+            "9 pairs, 1080p cockpit comparisons, 4 motion pairs and previous run, stage selector, local images, offline Cycles panel, overlay and phone layout passed on both versions"
         )

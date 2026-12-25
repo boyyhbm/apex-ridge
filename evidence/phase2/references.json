@@ -5,5 +5,8 @@
   "circuit": "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg",
   "counter": "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
   "interior": "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg",
-  "aerokit": "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
+  "aerokit": "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg",
+  "gtSpa": "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
+  "gtSpaArticle": "https://www.gran-turismo.com/us/news/00_3585755.html",
+  "gtSpaClimb": "https://www.gran-turismo.com/images/c/i1qevq0CeekgB.jpg"
 }

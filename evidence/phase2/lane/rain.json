@@ -1,0 +1,106 @@
+{
+  "scene": {
+    "id": "rain",
+    "s": 928,
+    "cam": 3,
+    "speed": 58,
+    "wet": true
+  },
+  "meta": {
+    "eye": [
+      250.79745535637633,
+      -26.084575420058965,
+      379.8540001188678
+    ],
+    "quaternion": [
+      -0.01142173081571612,
+      -0.9678257084139491,
+      0.0017174420495183922,
+      0.2513563060498338
+    ],
+    "fov": 60,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 17.049875137006136,
+    "camera": 3,
+    "time": 5,
+    "model": 0,
+    "s": 928,
+    "x": -0.48,
+    "v": 58,
+    "gear": 4,
+    "wet": true,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      768,
+      432
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95,
+    "sunDirection": [
+      0.5255912489506698,
+      0.4956145617481603,
+      -0.6914622514712239
+    ],
+    "plain": true,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 928,
+        "x": -0.48,
+        "v": 58,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": [
+      "ardennes_nor_gl.webp",
+      "ardennes.webp",
+      "asphalt_pit_laneDiffuse.webp",
+      "ardennes-lod.webp",
+      "aerial_grass_rockDiffuse.webp",
+      "plastered_wall_04Diffuse.webp",
+      "mesh.webp"
+    ]
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 928,
+      "v": 58,
+      "submitMs": 178.6000000005588,
+      "syncMs": 32808.200000000186,
+      "gpuMs": 32592.113207,
+      "calls": 1410,
+      "triangles": 1197467,
+      "geometries": 360,
+      "textures": 91,
+      "heap": 149813456,
+      "mainThreadMs": 51.305000000000156
+    },
+    {
+      "i": 0,
+      "s": 928,
+      "v": 58,
+      "submitMs": 30.199999999254942,
+      "syncMs": 25539.39999999944,
+      "gpuMs": 25490.195621,
+      "calls": 546,
+      "triangles": 596750,
+      "geometries": 360,
+      "textures": 91,
+      "heap": 150213128,
+      "mainThreadMs": 18.757999999999164
+    }
+  ]
+}

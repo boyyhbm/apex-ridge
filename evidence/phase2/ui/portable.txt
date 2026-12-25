@@ -1,4 +1,4 @@
-HTML SHA-256 6149d38803edec96d54db605b876e8ffad9e6fd2d5c35792e03691211748dbcd
+HTML SHA-256 2dc490fa49ae867a3c968ba6d0af1eee3d293e8e935e709fd9fe4d4d5c06d29d
 Chromium 156.0.8078.79 ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 Spa dry cockpit · start, pause and exit passed
 No additional network requests or browser errors

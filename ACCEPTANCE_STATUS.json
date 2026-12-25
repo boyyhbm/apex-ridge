@@ -2,7 +2,7 @@
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
   "productionRevision": "2cf62b895955f265675f0cf4d4a8c03162c6128e",
-  "gameRevision": "1074f549d1004c4a160c5801c7984a31564aedba",
+  "gameRevision": "9631405d19e8e5582c44484608183f2390f38a79",
   "track": "Spa-Francorchamps",
   "vehicle": "911 C4S Aerokit",
   "reference": "Gran Turismo 7 (PS5)",
@@ -35,13 +35,15 @@
         "evidence/phase2/before/porsche.png",
         "evidence/phase2/current/porsche.png",
         "evidence/phase2/before/rear.png",
-        "evidence/phase2/current/rear.png"
+        "evidence/phase2/current/rear.png",
+        "evidence/phase2/before/endurance.png",
+        "evidence/phase2/current/endurance.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
         "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
       ],
-      "reason": "Глубина оптики и металла различается, но фара и тормозные механизмы в тени теряют фактуру, на спицах дисков слабый блик."
+      "reason": "В обратном ракурсе на 946 м светодиоды читаются хуже, чем в исходном кадре. За стеклом заметна красная полоса. Тормозные механизмы в тени теряют фактуру, на спицах слабый блик."
     },
     "lighting": {
       "category": "Освещение",
@@ -53,9 +55,13 @@
         "evidence/phase2/current/dusk.png",
         "evidence/phase2/before/porsche.png",
         "evidence/phase2/current/porsche.png",
-        "evidence/phase2/cycles.png"
+        "evidence/phase2/cycles.png",
+        "evidence/phase2/before/endurance.png",
+        "evidence/phase2/current/endurance.png"
       ],
       "references": [
+        "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
+        "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/0012c5eb-ae30-48b6-8adc-5983c81a8266/rp-12h-spa-saturday-0154.jpg"
       ],
@@ -121,11 +127,14 @@
         "evidence/phase2/before/approach.png",
         "evidence/phase2/current/approach.png",
         "evidence/phase2/before/driver.png",
-        "evidence/phase2/current/driver.png"
+        "evidence/phase2/current/driver.png",
+        "evidence/phase2/before/endurance.png",
+        "evidence/phase2/current/endurance.png"
       ],
       "references": [
-        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
-        "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg"
+        "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
+        "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$"
       ],
       "reason": "Границы и основные объёмы привязаны к открытой карте. У зданий повторяются секции, на трибуне пустые ряды."
     },
@@ -174,13 +183,18 @@
         "evidence/phase2/before/rain.png",
         "evidence/phase2/current/rain.png",
         "evidence/phase2/hd/driver.png",
-        "evidence/phase2/hd-lane/driver.png"
+        "evidence/phase2/hd-lane/driver.png",
+        "src/road-cabin.js",
+        "src/tub.js",
+        "test/road-cabin.test.js",
+        "evidence/phase2/hd-road/driver.png",
+        "evidence/phase2/coupe/driver.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
         "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg"
       ],
-      "reason": "Круглый руль и пять приборов установлены в гоночную основу с сеткой и общим пультом. Полного салона 992 и его UV нет."
+      "reason": "Восстановлены закрытые стойки, козырёк, экран, секундомер и горизонтальная консоль. Геометрия на глаз по фото, основание секундомера утоплено, верх зеркала перекрыт, не хватает точной поверхностной модели 992."
     },
     "camera": {
       "category": "Камеры",
@@ -211,13 +225,14 @@
         "evidence/phase2/move/chase-0000.png",
         "evidence/phase2/move/chase-0003.png",
         "evidence/phase2/kit/sector.webm",
-        "evidence/phase2/move-initial/chase.json"
+        "evidence/phase2/move-initial/chase.json",
+        "evidence/phase2/move-lane/chase.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
       ],
-      "reason": "Короткая серия с ходом симуляции и диагностический WebM не доказывают отсутствие мерцания и шлейфов на полном быстром проезде."
+      "reason": "Заметно изменение резкости разметки и края листвы в начале серии. Четыре кадра и короткий WebM не доказывают отсутствие мерцания и шлейфов на полном быстром проезде."
     },
     "wet_track": {
       "category": "Вода",
@@ -228,9 +243,13 @@
         "evidence/phase2/before/rain.png",
         "evidence/phase2/current/rain.png",
         "src/rain.js",
-        "evidence/phase2/foliage/rain.png"
+        "evidence/phase2/foliage/rain.png",
+        "evidence/phase2/before/endurance.png",
+        "evidence/phase2/current/endurance.png"
       ],
       "references": [
+        "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
+        "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-04-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/8f9eceac-e94d-4ae9-a0e4-6e03610f12bf/25-22-revesz-ahead-elite-ferrari.jpg"
       ],
@@ -247,9 +266,13 @@
         "evidence/phase2/before/driver.png",
         "evidence/phase2/current/driver.png",
         "evidence/phase2/before/rear.png",
-        "evidence/phase2/current/rear.png"
+        "evidence/phase2/current/rear.png",
+        "evidence/phase2/before/endurance.png",
+        "evidence/phase2/current/endurance.png"
       ],
       "references": [
+        "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
+        "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/166b3aac-0295-4eec-a315-3c18d33b276b/dsc-6805-1.jpg"
       ],
@@ -459,10 +482,13 @@
     },
     "mobile": {
       "status": "PARTIAL",
-      "reason": "Проверена эмуляция портретного экрана 390×844 в Chromium. Реальный мобильный GPU и управление касаниями в движении не проверялись.",
+      "reason": "В эмуляции Chromium 736×368, Low, подтверждены старт из салона в Eau Rouge, четыре зоны касания, нажатие газа, пауза, выход и сохранность настроек. Физический телефон, устойчивая нагрузка и нагрев не проверены.",
       "evidence": [
         "evidence/mobile/environment.json",
-        "evidence/mobile/cockpit.png"
+        "evidence/mobile/cockpit.png",
+        "scripts/visual/touch_check.py",
+        "evidence/phase2/ui/practice-touch.png",
+        "evidence/phase2/ui/practice-touch.json"
       ]
     },
     "profiling_and_memory": {
@@ -477,7 +503,7 @@
     },
     "regression": {
       "status": "PARTIAL",
-      "reason": "Восемь зарегистрированных позиций, промежуточные стадии, SSIM и LPIPS. Дополнительно одна пара 1080p и четыре пары в движении. Недостаточно временных выборок для проверки TAA и плавности.",
+      "reason": "Восемь базовых позиций и дополнительный ракурс на боксы в дождь. Три кадра 1080p и три четырёхкадровые последовательности. SSIM и LPIPS только между кадрами с одной камерой и статическим состоянием или одинаковым тактом. Мало данных для оценки временной устойчивости.",
       "evidence": [
         "VISUAL_REGRESSION_REPORT.md",
         "scripts/visual/capture.py",
@@ -495,7 +521,10 @@
         "evidence/phase2/move-initial/chase.json",
         "evidence/phase2/move/chase.json",
         "scripts/visual/sector_check.py",
-        "evidence/phase2/viewer.txt"
+        "evidence/phase2/viewer.txt",
+        "evidence/phase2/move-lane/chase.json",
+        "scripts/visual/endurance.json",
+        "evidence/phase2/hd-road/driver.png"
       ]
     },
     "branch_isolation": {
@@ -509,7 +538,7 @@
     },
     "build_tests": {
       "status": "PASS",
-      "reason": "Сборка 1074f54, 94 проверки Node, запуск автономного HTML через loopback в Chromium, пауза и выход прошли. Приложение не запросило дополнительные файлы. Смена камер с двумя соперниками проверена в 7c81c7a.",
+      "reason": "Сборка 9631405, 96 тестов Node, запуск автономного HTML через loopback в Chromium, пауза и выход прошли. Приложение не запросило дополнительные файлы. Смена камер с двумя соперниками проверена в 7c81c7a.",
       "evidence": [
         "evidence/tests-after.txt",
         "evidence/ui/smoke.txt",
@@ -541,14 +570,15 @@
         "evidence/phase2/kit/report.json",
         "evidence/phase2/kit/probe.json",
         "evidence/phase2/kit/sector.webm",
-        "evidence/phase2/kit-initial/probe.json"
+        "evidence/phase2/kit-initial/probe.json",
+        "evidence/phase2/kit-lane/probe.json"
       ],
       "status": "PARTIAL",
-      "reason": "В Chromium на Linux в программном режиме проверены ZIP, JSON, кадры PNG и движение в VP9. Из восьми запросов в записи осталось шесть кадров. Нужен запуск на Windows с реальной видеокартой."
+      "reason": "На Linux в программном режиме проверены ZIP, JSON, кадры PNG и движение в VP9. Запрошено восемь кадров, декодировано 7. Нужен запуск на Windows с реальной видеокартой."
     }
   },
   "next": "NEXT_ACTIONS.md",
-  "matrixRevision": "1074f549d1004c4a160c5801c7984a31564aedba",
+  "matrixRevision": "9631405d19e8e5582c44484608183f2390f38a79",
   "phaseI": {
     "matrixRevision": "065c755fd745e8b3525c6bcbbeb2fda235192428",
     "gameRevision": "d79589d66eb111c6cd74d796e545d3eb6d65aadf"
@@ -566,7 +596,9 @@
       "cabin": "04bce3dbef11137c3842023ab7f9480c6cc3ab38",
       "trim": "56e5da23f27850cc5aee016b18377a5a7a106a39",
       "foliage": "7c81c7a049457ff7307293de28798c91550d8533",
-      "current": "1074f549d1004c4a160c5801c7984a31564aedba"
+      "lane": "1074f549d1004c4a160c5801c7984a31564aedba",
+      "coupe": "ebfc59eb14e14bff7ff43f58590efbe2b35cac8e",
+      "current": "9631405d19e8e5582c44484608183f2390f38a79"
     },
     "report": "phase2.html",
     "references": "evidence/phase2/references.json",
@@ -650,9 +682,13 @@
           "evidence/phase2/current/dusk.png",
           "evidence/phase2/before/porsche.png",
           "evidence/phase2/current/porsche.png",
-          "evidence/phase2/cycles.png"
+          "evidence/phase2/cycles.png",
+          "evidence/phase2/before/endurance.png",
+          "evidence/phase2/current/endurance.png"
         ],
         "references": [
+          "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
+          "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
           "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
           "https://www.spa-francorchamps.be/assets/cache/0012c5eb-ae30-48b6-8adc-5983c81a8266/rp-12h-spa-saturday-0154.jpg"
         ],
@@ -684,13 +720,15 @@
           "evidence/phase2/before/porsche.png",
           "evidence/phase2/current/porsche.png",
           "evidence/phase2/before/rear.png",
-          "evidence/phase2/current/rear.png"
+          "evidence/phase2/current/rear.png",
+          "evidence/phase2/before/endurance.png",
+          "evidence/phase2/current/endurance.png"
         ],
         "references": [
           "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
           "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
         ],
-        "reason": "Глубина оптики и металла различается, но фара и тормозные механизмы в тени теряют фактуру, на спицах дисков слабый блик."
+        "reason": "В обратном ракурсе на 946 м светодиоды читаются хуже, чем в исходном кадре. За стеклом заметна красная полоса. Тормозные механизмы в тени теряют фактуру, на спицах слабый блик."
       },
       "cockpit": {
         "category": "Кокпит",
@@ -703,13 +741,18 @@
           "evidence/phase2/before/rain.png",
           "evidence/phase2/current/rain.png",
           "evidence/phase2/hd/driver.png",
-          "evidence/phase2/hd-lane/driver.png"
+          "evidence/phase2/hd-lane/driver.png",
+          "src/road-cabin.js",
+          "src/tub.js",
+          "test/road-cabin.test.js",
+          "evidence/phase2/hd-road/driver.png",
+          "evidence/phase2/coupe/driver.png"
         ],
         "references": [
           "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
           "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg"
         ],
-        "reason": "Круглый руль и пять приборов установлены в гоночную основу с сеткой и общим пультом. Полного салона 992 и его UV нет."
+        "reason": "Восстановлены закрытые стойки, козырёк, экран, секундомер и горизонтальная консоль. Геометрия на глаз по фото, основание секундомера утоплено, верх зеркала перекрыт, не хватает точной поверхностной модели 992."
       },
       "motion": {
         "category": "Движение",
@@ -723,13 +766,14 @@
           "evidence/phase2/move/chase-0000.png",
           "evidence/phase2/move/chase-0003.png",
           "evidence/phase2/kit/sector.webm",
-          "evidence/phase2/move-initial/chase.json"
+          "evidence/phase2/move-initial/chase.json",
+          "evidence/phase2/move-lane/chase.json"
         ],
         "references": [
           "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
           "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
         ],
-        "reason": "Короткая серия с ходом симуляции и диагностический WebM не доказывают отсутствие мерцания и шлейфов на полном быстром проезде."
+        "reason": "Заметно изменение резкости разметки и края листвы в начале серии. Четыре кадра и короткий WebM не доказывают отсутствие мерцания и шлейфов на полном быстром проезде."
       },
       "coherence": {
         "category": "Согласованность",
@@ -742,9 +786,13 @@
           "evidence/phase2/before/driver.png",
           "evidence/phase2/current/driver.png",
           "evidence/phase2/before/rear.png",
-          "evidence/phase2/current/rear.png"
+          "evidence/phase2/current/rear.png",
+          "evidence/phase2/before/endurance.png",
+          "evidence/phase2/current/endurance.png"
         ],
         "references": [
+          "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
+          "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
           "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
           "https://www.spa-francorchamps.be/assets/cache/166b3aac-0295-4eec-a315-3c18d33b276b/dsc-6805-1.jpg"
         ],

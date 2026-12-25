@@ -108,12 +108,17 @@ assert (
     == status["matrixRevision"]
 )
 assert timeline["stages"]["before"]["revision"] == status["phaseII"]["baseline"]
-assert len(timeline["shots"]) == 8
+assert len(timeline["shots"]) == 9
 retained = 0
-for scene in read("scripts/visual/sector.json"):
+for scene in read("scripts/visual/sector.json") + read("scripts/visual/endurance.json"):
     key = scene["id"]
     row = timeline["shots"][key]
-    assert all(k in row for k in ("before", "optics", "trim", "foliage", "current"))
+    required = (
+        ("before", "current")
+        if key == "endurance"
+        else ("before", "optics", "trim", "foliage", "lane", "current")
+    )
+    assert all(k in row for k in required)
     prev = None
     for stage, env in timeline["stages"].items():
         if stage not in row:
@@ -142,7 +147,7 @@ for scene in read("scripts/visual/sector.json"):
             im.verify()
         prev = stage
         retained += 1
-for stage, key in [("hd", "foliage"), ("hd-lane", "current")]:
+for stage, key in [("hd", "foliage"), ("hd-lane", "lane"), ("hd-road", "current")]:
     base = sector / stage
     assert (
         read(base / "environment.json")["revision"]
@@ -157,6 +162,18 @@ for stage, key in [("hd", "foliage"), ("hd-lane", "current")]:
         original = record["meta"]
     else:
         assert pose(original) == pose(record["meta"])
+extra = timeline["extra"]
+assert len(extra["images"]) == 15
+for name, digest in extra["images"].items():
+    assert sha256((sector / (name + ".png")).read_bytes()).hexdigest() == digest
+for group, frames in [("hd", 1), ("motion", 4)]:
+    assert len(extra[group]) == 2
+    for values in extra[group].values():
+        assert len(values) == frames
+        assert all(
+            -1 <= v["ssim"] <= 1 and (v["lpips"] is None or v["lpips"] >= 0)
+            for v in values
+        )
 lap = read(sector / "lap.json")
 assert lap["revision"] == status["gameRevision"] and lap["identicalSampledStates"]
 move = read(sector / "move/chase.json")
@@ -169,11 +186,28 @@ assert len(
         for s in samples
     }
 ) == len(samples)
-initial = read(sector / "move-initial/chase.json")
-assert [(a["s"], a["v"]) for a in initial["samples"]] == [
-    (a["s"], a["v"]) for a in move["samples"]
-]
-assert pose(initial["meta"]) == pose(move["meta"])
+for directory, stage in [
+    ("move-initial", "foliage"),
+    ("move-lane", "lane"),
+    ("move", "current"),
+]:
+    base = sector / directory
+    assert (
+        read(base / "environment.json")["revision"]
+        == timeline["stages"][stage]["revision"]
+    )
+    initial = read(base / "chase.json")
+    assert [(a["s"], a["v"]) for a in initial["samples"]] == [
+        (a["s"], a["v"]) for a in move["samples"]
+    ]
+    assert pose(initial["meta"]) == pose(move["meta"])
+    for i in range(len(samples)):
+        with Image.open(base / f"chase-{i:04d}.png") as im:
+            assert im.size == (640, 360)
+            im.verify()
+assert status["phaseII"]["steps"] == {
+    k: v["revision"] for k, v in timeline["stages"].items()
+}
 kit = read(sector / "kit/report.json")
 assert kit["revision"] == status["gameRevision"] and not kit["errors"]
 assert kit["acceleration"] == "software" and not kit["comparable"]

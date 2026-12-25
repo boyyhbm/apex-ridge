@@ -224,7 +224,7 @@
       "warmup": 1,
       "frames": 1
     },
-    "current": {
+    "lane": {
       "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
       "software": true,
       "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
@@ -232,6 +232,62 @@
       "timer": true,
       "browser": "156.0.8078.79",
       "revision": "1074f549d1004c4a160c5801c7984a31564aedba",
+      "viewport": {
+        "width": 768,
+        "height": 432
+      },
+      "flags": [
+        "--enable-gpu",
+        "--enable-precise-memory-info",
+        "--enable-unsafe-swiftshader",
+        "--use-angle=swiftshader"
+      ],
+      "config": {
+        "quality": 2,
+        "drive": false,
+        "plain": true
+      },
+      "live": false,
+      "mobile": false,
+      "warmup": 1,
+      "frames": 1
+    },
+    "coupe": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "software": true,
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "three": "180",
+      "timer": true,
+      "browser": "156.0.8078.79",
+      "revision": "ebfc59eb14e14bff7ff43f58590efbe2b35cac8e",
+      "viewport": {
+        "width": 768,
+        "height": 432
+      },
+      "flags": [
+        "--enable-gpu",
+        "--enable-precise-memory-info",
+        "--enable-unsafe-swiftshader",
+        "--use-angle=swiftshader"
+      ],
+      "config": {
+        "quality": 2,
+        "drive": false,
+        "plain": true
+      },
+      "live": false,
+      "mobile": false,
+      "warmup": 1,
+      "frames": 1
+    },
+    "current": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "software": true,
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "three": "180",
+      "timer": true,
+      "browser": "156.0.8078.79",
+      "revision": "9631405d19e8e5582c44484608183f2390f38a79",
       "viewport": {
         "width": 768,
         "height": 432
@@ -430,7 +486,7 @@
         },
         "from": "trim"
       },
-      "current": {
+      "lane": {
         "sample": {
           "i": 0,
           "s": 755,
@@ -453,11 +509,36 @@
           "white": 0.0,
           "black": 0.0008168161651234568
         },
-        "from": "foliage",
+        "from": "foliage"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 755,
+          "v": 54,
+          "submitMs": 102.90000000037253,
+          "syncMs": 16233.699999999255,
+          "gpuMs": 16095.850746,
+          "calls": 559,
+          "triangles": 816418,
+          "geometries": 200,
+          "textures": 60,
+          "heap": 156032104,
+          "mainThreadMs": 35.25400000000012
+        },
+        "sha256": "6fdc973bb01d07a31275697b2ba44b4cbe0e80faa9ac5e887d8baf5a5fc3c7b6",
+        "delta": {
+          "ssim": 0.9999491349037081,
+          "mae": 1.4837950355039136e-05,
+          "lpips": 1.7376411051372997e-05,
+          "white": 0.0,
+          "black": 0.0008168161651234568
+        },
+        "from": "lane",
         "baseline": {
-          "ssim": 0.5519915791657873,
-          "mae": 0.12282281249369605,
-          "lpips": 0.3242075741291046,
+          "ssim": 0.5520008763674061,
+          "mae": 0.12283109432366054,
+          "lpips": 0.32420629262924194,
           "white": 0.0,
           "black": 0.0008168161651234568
         }
@@ -664,7 +745,7 @@
         },
         "from": "trim"
       },
-      "current": {
+      "lane": {
         "sample": {
           "i": 0,
           "s": 815,
@@ -687,13 +768,38 @@
           "white": 0.0,
           "black": 0.005949797453703704
         },
-        "from": "foliage",
-        "baseline": {
-          "ssim": 0.6031946037100026,
-          "mae": 0.10809829799332284,
-          "lpips": 0.24381133913993835,
+        "from": "foliage"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 815,
+          "v": 58,
+          "submitMs": 91,
+          "syncMs": 26767.599999999627,
+          "gpuMs": 26664.818095,
+          "calls": 503,
+          "triangles": 767930,
+          "geometries": 200,
+          "textures": 60,
+          "heap": 156603459,
+          "mainThreadMs": 25.97700000000014
+        },
+        "sha256": "d383b1c6c58996d20f5b6d212822ea0257e7711787b9b97b1dd872d46ae3a318",
+        "delta": {
+          "ssim": 0.9995266047035746,
+          "mae": 0.00012597679889857178,
+          "lpips": 0.00029699623701162636,
           "white": 0.0,
-          "black": 0.005949797453703704
+          "black": 0.005919656635802469
+        },
+        "from": "lane",
+        "baseline": {
+          "ssim": 0.6031187796341545,
+          "mae": 0.1081156260086339,
+          "lpips": 0.24393871426582336,
+          "white": 0.0,
+          "black": 0.005919656635802469
         }
       }
     },
@@ -948,7 +1054,7 @@
         },
         "from": "trim"
       },
-      "current": {
+      "lane": {
         "sample": {
           "i": 0,
           "s": 885,
@@ -971,13 +1077,63 @@
           "white": 0.0,
           "black": 0.08683871045524691
         },
-        "from": "foliage",
-        "baseline": {
-          "ssim": 0.6000759211507141,
-          "mae": 0.0817164813617062,
-          "lpips": 0.21399053931236267,
+        "from": "foliage"
+      },
+      "coupe": {
+        "sample": {
+          "i": 0,
+          "s": 885,
+          "v": 60,
+          "submitMs": 22.299999999813735,
+          "syncMs": 12755.199999999255,
+          "gpuMs": 12681.824909,
+          "calls": 480,
+          "triangles": 562748,
+          "geometries": 265,
+          "textures": 78,
+          "heap": 154395644,
+          "mainThreadMs": 52.01300000000053
+        },
+        "sha256": "9e67a1be358703c76cba7449f9f491f3ba72a484511caacc538ddce932d7d70c",
+        "delta": {
+          "ssim": 0.7832680517368519,
+          "mae": 0.036869288610505924,
+          "lpips": 0.1250009834766388,
           "white": 0.0,
-          "black": 0.08683871045524691
+          "black": 0.055094401041666664
+        },
+        "from": "lane"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 885,
+          "v": 60,
+          "submitMs": 70.80000000074506,
+          "syncMs": 38454.5,
+          "gpuMs": 38350.176625,
+          "calls": 480,
+          "triangles": 574172,
+          "geometries": 302,
+          "textures": 84,
+          "heap": 158335231,
+          "mainThreadMs": 17.15099999999925
+        },
+        "sha256": "74217c44f1264ed04956dc382c9d418b9dcad220d366335bd8fa985dad1c5d2e",
+        "delta": {
+          "ssim": 0.9038917466621526,
+          "mae": 0.01735989759844267,
+          "lpips": 0.06058872118592262,
+          "white": 0.0,
+          "black": 0.05596547067901234
+        },
+        "from": "coupe",
+        "baseline": {
+          "ssim": 0.4153935060767768,
+          "mae": 0.10942554595462156,
+          "lpips": 0.3224857449531555,
+          "white": 0.0,
+          "black": 0.05596547067901234
         }
       }
     },
@@ -1182,7 +1338,7 @@
         },
         "from": "trim"
       },
-      "current": {
+      "lane": {
         "sample": {
           "i": 0,
           "s": 1004,
@@ -1205,7 +1361,32 @@
           "white": 0.0,
           "black": 0.00013563368055555556
         },
-        "from": "foliage",
+        "from": "foliage"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 1004,
+          "v": 52,
+          "submitMs": 74,
+          "syncMs": 25497.599999999627,
+          "gpuMs": 25411.554888,
+          "calls": 391,
+          "triangles": 701669,
+          "geometries": 318,
+          "textures": 84,
+          "heap": 158279583,
+          "mainThreadMs": 13.114999999999988
+        },
+        "sha256": "e1d74e8401e515cd7936eeb3fbbb32904433377d8a46b19c1b89a39d2f589ff3",
+        "delta": {
+          "ssim": 1.0,
+          "mae": 0.0,
+          "lpips": 0.0,
+          "white": 0.0,
+          "black": 0.00013563368055555556
+        },
+        "from": "lane",
         "baseline": {
           "ssim": 0.7732060789966948,
           "mae": 0.07023264456245462,
@@ -1441,7 +1622,7 @@
         },
         "from": "trim"
       },
-      "current": {
+      "lane": {
         "sample": {
           "i": 0,
           "s": 847,
@@ -1464,11 +1645,36 @@
           "white": 6.028163580246913e-06,
           "black": 0.02898341049382716
         },
-        "from": "foliage",
+        "from": "foliage"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 847,
+          "v": 0,
+          "submitMs": 93.5,
+          "syncMs": 30152.60000000149,
+          "gpuMs": 30047.148807,
+          "calls": 426,
+          "triangles": 741432,
+          "geometries": 342,
+          "textures": 85,
+          "heap": 157640166,
+          "mainThreadMs": 20.961999999999925
+        },
+        "sha256": "a64108344a48377647f943e2532731b8b1fda2cf27dfb2ce5bcb03d3a92f750e",
+        "delta": {
+          "ssim": 0.9982041001607983,
+          "mae": 0.00028997436809085773,
+          "lpips": 0.000691991881467402,
+          "white": 6.028163580246913e-06,
+          "black": 0.02898341049382716
+        },
+        "from": "lane",
         "baseline": {
-          "ssim": 0.5657935704185686,
-          "mae": 0.16841821854449085,
-          "lpips": 0.31336432695388794,
+          "ssim": 0.5644478474997935,
+          "mae": 0.16855826893836237,
+          "lpips": 0.313872754573822,
           "white": 6.028163580246913e-06,
           "black": 0.02898341049382716
         }
@@ -1650,7 +1856,7 @@
         },
         "from": "trim"
       },
-      "current": {
+      "lane": {
         "sample": {
           "i": 0,
           "s": 943,
@@ -1673,13 +1879,38 @@
           "white": 0.0,
           "black": 0.03238329475308642
         },
-        "from": "foliage",
-        "baseline": {
-          "ssim": 0.582846425332338,
-          "mae": 0.10957492621212579,
-          "lpips": 0.246294766664505,
+        "from": "foliage"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 943,
+          "v": 0,
+          "submitMs": 43.09999999962747,
+          "syncMs": 24462.699999999255,
+          "gpuMs": 24400.694399,
+          "calls": 463,
+          "triangles": 749794,
+          "geometries": 342,
+          "textures": 85,
+          "heap": 157800006,
+          "mainThreadMs": 19.146000000000107
+        },
+        "sha256": "06230258f80eb6f5dc171385b7db54161d2c35a3162f12fc0a3464653b5e6837",
+        "delta": {
+          "ssim": 0.9988056941205806,
+          "mae": 0.00033074524176954727,
+          "lpips": 0.0003477573045529425,
           "white": 0.0,
-          "black": 0.03238329475308642
+          "black": 0.03235616801697531
+        },
+        "from": "lane",
+        "baseline": {
+          "ssim": 0.5815661855118629,
+          "mae": 0.1095912692333878,
+          "lpips": 0.24645672738552094,
+          "white": 0.0,
+          "black": 0.03235616801697531
         }
       }
     },
@@ -1859,7 +2090,7 @@
         },
         "from": "trim"
       },
-      "current": {
+      "lane": {
         "sample": {
           "i": 0,
           "s": 843,
@@ -1882,13 +2113,38 @@
           "white": 0.0,
           "black": 0.011956862461419753
         },
-        "from": "foliage",
-        "baseline": {
-          "ssim": 0.6249632774300626,
-          "mae": 0.09022986766723148,
-          "lpips": 0.24236957728862762,
+        "from": "foliage"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 843,
+          "v": 60,
+          "submitMs": 79.69999999925494,
+          "syncMs": 27402.900000000373,
+          "gpuMs": 27304.557701,
+          "calls": 515,
+          "triangles": 774590,
+          "geometries": 342,
+          "textures": 88,
+          "heap": 157834174,
+          "mainThreadMs": 20.996000000000237
+        },
+        "sha256": "2a3de6d9d789fde576a18c12796a5431b88926621084f147c496f981daa81001",
+        "delta": {
+          "ssim": 0.9989661688633243,
+          "mae": 0.00014547574109376258,
+          "lpips": 0.0012194521259516478,
           "white": 0.0,
-          "black": 0.011956862461419753
+          "black": 0.01199905960648148
+        },
+        "from": "lane",
+        "baseline": {
+          "ssim": 0.6250075385495445,
+          "mae": 0.09025023340418986,
+          "lpips": 0.24206417798995972,
+          "white": 0.0,
+          "black": 0.01199905960648148
         }
       }
     },
@@ -2068,7 +2324,7 @@
         },
         "from": "trim"
       },
-      "current": {
+      "lane": {
         "sample": {
           "i": 0,
           "s": 928,
@@ -2091,13 +2347,147 @@
           "white": 0.0,
           "black": 0.0952660831404321
         },
-        "from": "foliage",
-        "baseline": {
-          "ssim": 0.6036572955263053,
-          "mae": 0.08319412609436778,
-          "lpips": 0.20592664182186127,
+        "from": "foliage"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 928,
+          "v": 58,
+          "submitMs": 70.59999999962747,
+          "syncMs": 27563,
+          "gpuMs": 27477.375661,
+          "calls": 534,
+          "triangles": 583098,
+          "geometries": 351,
+          "textures": 89,
+          "heap": 158339878,
+          "mainThreadMs": 16.09999999999978
+        },
+        "sha256": "71e28bfd1af894dc8f80e8c2971dad136f34be7f7d9c0a58b8040641f337e110",
+        "delta": {
+          "ssim": 0.7348446777418237,
+          "mae": 0.04636012391067538,
+          "lpips": 0.1557958573102951,
           "white": 0.0,
-          "black": 0.0952660831404321
+          "black": 0.06220763406635803
+        },
+        "from": "lane",
+        "baseline": {
+          "ssim": 0.40729415711928657,
+          "mae": 0.1186423756102235,
+          "lpips": 0.31943246722221375,
+          "white": 0.0,
+          "black": 0.06220763406635803
+        }
+      }
+    },
+    "endurance": {
+      "meta": {
+        "eye": [
+          261.7976797466557,
+          -24.57823114660887,
+          402.7451312697724
+        ],
+        "quaternion": [
+          -0.072862767756938,
+          0.1521275971249314,
+          0.01124630253922317,
+          0.9856072909363999
+        ],
+        "fov": 35.6,
+        "near": 0.1,
+        "far": 420,
+        "focalMM": 30.659691390865806,
+        "camera": 4,
+        "time": 5,
+        "model": 0,
+        "s": 946,
+        "x": -0.48,
+        "v": 54,
+        "gear": 4,
+        "wet": true,
+        "sunset": true,
+        "quality": 2,
+        "hdr": true,
+        "buffer": [
+          768,
+          432
+        ],
+        "exposure": 1.03,
+        "shadows": true,
+        "sun": 6.21,
+        "sunDirection": [
+          0.23206008759693703,
+          0.2171205969791086,
+          -0.9481596712115199
+        ],
+        "plain": true,
+        "damage": {
+          "nose": 0,
+          "tail": 0,
+          "left": 0,
+          "right": 0,
+          "engine": 0,
+          "suspension": 0
+        },
+        "traffic": [
+          {
+            "s": 946,
+            "x": -0.48,
+            "v": 54,
+            "model": 0
+          }
+        ],
+        "shadowResolution": 4096
+      },
+      "before": {
+        "sample": {
+          "i": 0,
+          "s": 946,
+          "v": 54,
+          "submitMs": 171.80000000074506,
+          "syncMs": 23576.800000000745,
+          "gpuMs": 23387.379182,
+          "calls": 533,
+          "triangles": 917290,
+          "geometries": 196,
+          "textures": 67,
+          "heap": 136610584,
+          "mainThreadMs": 67.00200000000045
+        },
+        "sha256": "9ad11f3a1b9e46712bc5ffb097f5ea5ce7ba5264a23ba5bf384d6c0afaea2477"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 946,
+          "v": 54,
+          "submitMs": 163.89999999850988,
+          "syncMs": 35973.59999999963,
+          "gpuMs": 35660.223418,
+          "calls": 712,
+          "triangles": 1005476,
+          "geometries": 231,
+          "textures": 76,
+          "heap": 157597574,
+          "mainThreadMs": 67.24900000000034
+        },
+        "sha256": "7336f84c5c96b1f481807cf9ae23ecb240271e06f1a017dc47bc19ea85dc8bf6",
+        "delta": {
+          "ssim": 0.6538313794000129,
+          "mae": 0.08396425354156581,
+          "lpips": 0.2040814310312271,
+          "white": 0.0,
+          "black": 0.01521508487654321
+        },
+        "from": "before",
+        "baseline": {
+          "ssim": 0.6538313794000129,
+          "mae": 0.08396425354156581,
+          "lpips": 0.2040814310312271,
+          "white": 0.0,
+          "black": 0.01521508487654321
         }
       }
     }
@@ -2109,6 +2499,110 @@
     "circuit": "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg",
     "counter": "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
     "interior": "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg",
-    "aerokit": "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
+    "aerokit": "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg",
+    "gtSpa": "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
+    "gtSpaArticle": "https://www.gran-turismo.com/us/news/00_3585755.html",
+    "gtSpaClimb": "https://www.gran-turismo.com/images/c/i1qevq0CeekgB.jpg"
+  },
+  "extra": {
+    "images": {
+      "hd/driver": "c2754f020a714ca75a71879bd0c69e666d6849813ee7b0d346f8ae22887e74c9",
+      "hd-road/driver": "31ab85c5925776f6e57f74eb0abe519e128afe4571d7369342e0421c0e223eb6",
+      "hd-lane/driver": "80d168504e01b095954da9502b41dd48e3e30c098ca367e1807207c800a8f25e",
+      "move-initial/chase-0000": "1960c0999620aed71b319eb604076064e80a031af20a256a34623924b6fe036e",
+      "move/chase-0000": "cd1691f461fa7ac894c54c5b6b3f299ae87ffa3f1e24e84a41d9f999ea2b6434",
+      "move-initial/chase-0001": "53387968bbb32cd0a7c43e16f09c88a7c51e1bf867a21ff6390cc61e361a5174",
+      "move/chase-0001": "4ce4f78c1b2bb7dc70959e77d0aa5524ccf22562ceec2811eec3e38f51152d45",
+      "move-initial/chase-0002": "d67be71f95dd9a0e11e4ce53189776835d94a02ae88553345217e6a52cdac225",
+      "move/chase-0002": "47084b87bdfe9f922c50c6cbf690dc37eee0ec5feb00f6c13bdac2d68fe22e3b",
+      "move-initial/chase-0003": "ae199fed54bcca565395728674bdba7d8f4e2ee72d918a906be9ea5a2859d494",
+      "move/chase-0003": "49670e58453d0ccc0956838f84e52694ba5e8f23b8c31cf9adcfe1ea15bf5f2d",
+      "move-lane/chase-0000": "4564ab6024190e54145c626816817034f6bb2d88ea8b6ee344aabd6ae2afbbe6",
+      "move-lane/chase-0001": "e2a05923c93f82c14d13179abcf91e119720f480d6a5b4690967fdf46bc05d63",
+      "move-lane/chase-0002": "44df9afbea7b0dbdc8fbb9560d22b5b1dcdbdd09ac556bf65edb8ca40d553fe1",
+      "move-lane/chase-0003": "21323545dd597e63c2bcef97260d3f9d6ab4e33e577deef50480a04f6c2239ba"
+    },
+    "hd": {
+      "hd": [
+        {
+          "ssim": 0.7926162489852554,
+          "mae": 0.04302936792373657,
+          "lpips": 0.15329831838607788,
+          "white": 0.0,
+          "black": 0.05904803240740741
+        }
+      ],
+      "hd-lane": [
+        {
+          "ssim": 0.7950194386633339,
+          "mae": 0.04273996129631996,
+          "lpips": 0.15028417110443115,
+          "white": 0.0,
+          "black": 0.05904803240740741
+        }
+      ]
+    },
+    "motion": {
+      "move-initial": [
+        {
+          "ssim": 0.9986693379928044,
+          "mae": 0.00022221088875085115,
+          "lpips": 0.0004426015948411077,
+          "white": 0.0,
+          "black": 0.006241319444444444
+        },
+        {
+          "ssim": 0.998566675089319,
+          "mae": 0.0002345508837606758,
+          "lpips": 0.0006606663228012621,
+          "white": 0.0,
+          "black": 0.006193576388888889
+        },
+        {
+          "ssim": 0.9986169920141599,
+          "mae": 0.0002367862471146509,
+          "lpips": 0.0004616623336914927,
+          "white": 0.0,
+          "black": 0.0062196180555555555
+        },
+        {
+          "ssim": 0.9985808927120706,
+          "mae": 0.00023008580319583416,
+          "lpips": 0.000630972848739475,
+          "white": 0.0,
+          "black": 0.006028645833333333
+        }
+      ],
+      "move-lane": [
+        {
+          "ssim": 0.9995593190550217,
+          "mae": 0.00012106822396162897,
+          "lpips": 0.00024368055164813995,
+          "white": 0.0,
+          "black": 0.006241319444444444
+        },
+        {
+          "ssim": 0.9995241988069886,
+          "mae": 0.0001299530267715454,
+          "lpips": 0.00035794670111499727,
+          "white": 0.0,
+          "black": 0.006193576388888889
+        },
+        {
+          "ssim": 0.9995115158951489,
+          "mae": 0.00012919843720737845,
+          "lpips": 0.00019703998987097293,
+          "white": 0.0,
+          "black": 0.0062196180555555555
+        },
+        {
+          "ssim": 0.9994834242900984,
+          "mae": 0.00013306780601851642,
+          "lpips": 0.0003050279919989407,
+          "white": 0.0,
+          "black": 0.006028645833333333
+        }
+      ]
+    }
   }
 }

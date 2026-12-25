@@ -1,1 +1,1 @@
-8 pairs, 1080p pair, 4 motion pairs, stage selector, local images, offline Cycles panel, overlay and phone layout passed on both versions
+9 pairs, 1080p cockpit comparisons, 4 motion pairs and previous run, stage selector, local images, offline Cycles panel, overlay and phone layout passed on both versions

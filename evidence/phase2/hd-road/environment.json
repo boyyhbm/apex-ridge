@@ -1,0 +1,28 @@
+{
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "software": true,
+  "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "three": "180",
+  "timer": true,
+  "browser": "156.0.8078.79",
+  "revision": "9631405d19e8e5582c44484608183f2390f38a79",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "flags": [
+    "--enable-gpu",
+    "--enable-precise-memory-info",
+    "--enable-unsafe-swiftshader",
+    "--use-angle=swiftshader"
+  ],
+  "config": {
+    "quality": 2,
+    "drive": false,
+    "plain": true
+  },
+  "live": false,
+  "mobile": false,
+  "warmup": 1,
+  "frames": 1
+}

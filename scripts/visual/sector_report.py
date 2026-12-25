@@ -10,6 +10,67 @@ def read(p):
     return json.loads(p.read_text())
 
 
+# Captures outside the 768-pixel sequence have different buffers and timing.
+# Compare the same camera and tick across builds. Never compare adjacent
+# moving frames as if their geometry were registered.
+def extra_pairs(directory, stages, evaluate):
+    def registered(prefix, stage, stem):
+        base = directory / prefix
+        env = read(base / "environment.json")
+        assert env["revision"] == stages[stage]["revision"]
+        record = read(base / (stem + ".json"))
+        meta = record["meta"]
+        meta["loadedWebP"].sort()
+        return dict(
+            meta=meta,
+            scene=record["scene"],
+            config=env["config"],
+            steps=[(f["i"], f["s"], f["v"]) for f in record["samples"]],
+        )
+
+    def image(prefix, file, buffer):
+        path = directory / prefix / (file + ".png")
+        with Image.open(path) as im:
+            assert list(im.size) == buffer
+            return np.asarray(im.convert("RGB"), dtype=np.float32) / 255
+
+    result = {"images": {}, "hd": {}, "motion": {}}
+    for group, stem, old, new in [
+        ("hd", "driver", [("hd", "foliage"), ("hd-lane", "lane")], "hd-road"),
+        (
+            "motion",
+            "chase",
+            [("move-initial", "foliage"), ("move-lane", "lane")],
+            "move",
+        ),
+    ]:
+        anchor = registered(new, "current", stem)
+        files = (
+            [stem]
+            if group == "hd"
+            else [f"{stem}-{i:04d}" for i, _, _ in anchor["steps"] if i >= 0]
+        )
+        for prefix, stage in old:
+            if registered(prefix, stage, stem) != anchor:
+                raise ValueError(f"Unregistered comparison {prefix} vs {new}")
+            rows = result[group][prefix] = []
+            for file in files:
+                for folder in (prefix, new):
+                    name = folder + "/" + file
+                    result["images"][name] = sha256(
+                        (directory / (name + ".png")).read_bytes()
+                    ).hexdigest()
+                rows.append(
+                    evaluate(
+                        *[
+                            image(k, file, anchor["meta"]["buffer"])
+                            for k in (prefix, new)
+                        ]
+                    )
+                )
+    return result
+
+
 def export(root, html, evaluate, data):
     d = root / "evidence" / "phase2"
     stages = [
@@ -21,21 +82,27 @@ def export(root, html, evaluate, data):
         "cabin",
         "trim",
         "foliage",
+        "lane",
+        "coupe",
         "current",
     ]
     env = {k: read(d / k / "environment.json") for k in stages}
     summary = {"stages": env, "shots": {}, "sources": read(d / "references.json")}
     embed = {}
-    for scene in read(root / "scripts/visual/sector.json"):
+    core = read(root / "scripts/visual/sector.json")
+    for scene in core + read(root / "scripts/visual/endurance.json"):
         key = scene["id"]
         series = summary["shots"][key] = {}
         previous = None
         for k in stages:
+            if key == "endurance" and k not in ("before", "current"):
+                continue
             path = d / k / (key + ".png")
             if not path.exists() and k not in (
                 "before",
                 "current",
                 "foliage",
+                "lane",
                 "trim",
                 "optics",
             ):
@@ -72,6 +139,7 @@ def export(root, html, evaluate, data):
             previous = current
             prevStage = k
         print(key, series["current"]["baseline"]["ssim"], flush=True)
+    summary["extra"] = extra_pairs(d, env, evaluate)
     (d / "summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
     )
@@ -81,12 +149,11 @@ def export(root, html, evaluate, data):
 
 def write_viewer(root, html, data, embed, summary):
     d = root / "evidence" / "phase2"
-    for k in ["hd", "hd-lane"]:
-        embed[k + "/driver"] = data(d / k / "driver.png")
-    for stage in ["move-initial", "move"]:
-        for i in range(4):
-            stem = f"{stage}/chase-{i:04d}"
-            embed[stem] = data(d / (stem + ".png"))
+    for name, digest in summary["extra"]["images"].items():
+        file = d / (name + ".png")
+        if sha256(file.read_bytes()).hexdigest() != digest:
+            raise ValueError("Recompute metrics for " + name)
+        embed[name] = data(file)
     embed["cycles"] = data(d / "cycles.png")
     source = (root / "phase2.html").read_text()
     payload = json.dumps(
