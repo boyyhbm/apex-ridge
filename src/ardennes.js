@@ -44,6 +44,7 @@ export function ardennes(scene, map, wind, merged, under) {
   const material = new T.MeshLambertMaterial({
     map,
     alphaTest: 0.305,
+    alphaToCoverage: true,
     vertexColors: true,
     side: T.DoubleSide,
   })
@@ -77,6 +78,7 @@ export function ardennes(scene, map, wind, merged, under) {
     color: 0xafb786,
     map: under,
     alphaTest: 0.32,
+    alphaToCoverage: true,
     side: T.DoubleSide,
   })
   const plane = new T.PlaneGeometry(1, 1)

@@ -203,7 +203,11 @@ export function landmarks(item, emit, m, ad) {
       box('flue', iron, 1.13, 7.36, 0, 0.06, 0.75, 2.35)
       box('mast', iron, -0.14, 8.73, 2.55, 0.069, 4.53, 0.069)
     }
-    if (s % 18 === 13) box('ad', ad, -2.51, 3.49, 0, 5.8, 1, 1, 1, 0, true)
+    if (s % 18 === 13) {
+      box('mount', iron, -2.62, 3.54, 0, 0.68, 0.34, 4.6)
+      box('backing', felt, -2.98, 3.54, 0, 0.09, 0.91, 5.34)
+      box('ad', ad, -3.04, 3.54, 0, 5.28, 0.88, 1, 1, 0, true)
+    }
   }
   emit()
   // Staggered gabled hotel and the lower hospitality gallery by the river.

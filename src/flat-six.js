@@ -83,7 +83,7 @@ export function flatSix({ steering, cluster, add, box, knob, pipe, black, steel,
     const a = uv.getX(i) * 2 * pi,
       b = uv.getY(i) * 2 * pi
     const pad = Math.exp(-((Math.sin(a) - 0.28) ** 2) / 0.022)
-    const r = 0.156 + (0.0165 + 0.0045 * pad) * Math.cos(b) - 0.004 * pad
+    const r = 0.166 + (0.0165 + 0.0045 * pad) * Math.cos(b) - 0.004 * pad
     position.setXYZ(i, r * Math.cos(a), r * Math.sin(a), (0.02 + 0.003 * pad) * Math.sin(b))
     uv.setXY(i, a * 1.7, b * 0.23)
   }
@@ -97,8 +97,8 @@ export function flatSix({ steering, cluster, add, box, knob, pipe, black, steel,
         wheel,
         new T.TorusGeometry(0.017, 0.0009, 6, 36).scale(1, 1.2, 1),
         black,
-        0.156 * x,
-        0.156 * y,
+        0.166 * x,
+        0.166 * y,
         0,
         pi / 2,
         0,
@@ -139,10 +139,33 @@ export function flatSix({ steering, cluster, add, box, knob, pipe, black, steel,
     add(wheel, new T.CylinderGeometry(r * 0.96, r, d, 72), m, 0, 0, z, pi / 2)
   }
   add(wheel, new T.TorusGeometry(0.052, 0.00065, 6, 72), anodized, 0, 0, 0.026)
+  // The horn switch is moulded with a concave outer shoulder.
+  const pad = new T.LatheGeometry(
+    [
+      [0, 0.037],
+      [0.022, 0.0362],
+      [0.032, 0.035],
+      [0.039, 0.0346],
+      [0.041, 0.0337],
+      [0.042, 0.031],
+    ].map(([r, z]) => new T.Vector2(r, z)),
+    72,
+  )
+  add(wheel, pad, hide, 0, 0, 0, pi / 2)
+  for (const s of [-1, 1]) {
+    pipe(wheel, anodized, 0.00064, [
+      [0.032 * s, 0.0005, 0.035],
+      [0.035 * s, 0.0005, 0.035],
+      [0.037 * s, 0.002, 0.035],
+      [0.037 * s, -0.002, 0.035],
+      [0.035 * s, -0.0005, 0.035],
+      [0.032 * s, -0.0005, 0.035],
+    ])
+  }
   // Recessed central tachometer and two pairs of smaller auxiliary instruments.
   const needles = []
   const needle = new T.MeshBasicMaterial({ color: 0xff4326 })
-  const y = -0.131
+  const y = -0.128
   box(cluster, black, 0, y, -0.624, 0.446, 0.113, 0.063, 0.029)
   const brow = []
   for (let j = -12; j <= 12; j++) {
@@ -180,7 +203,7 @@ export function flatSix({ steering, cluster, add, box, knob, pipe, black, steel,
     new T.PlaneGeometry(0.074, 0.028),
     new T.MeshBasicMaterial({ map: screen, toneMapped: false }),
     0,
-    y - 0.029,
+    y - 0.023,
     -0.575,
   )
   let last

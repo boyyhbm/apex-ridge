@@ -1,7 +1,7 @@
-import { spaPaved } from './spa.js'
+import { sectorApron, sectorPaving } from './spa.js'
 import { apron, station } from './pit.js'
 import * as T from 'three'
-import { frame, length, wrap, activeTrack } from './race.js'
+import { frame, length, wrap, activeTrack, runoff } from './race.js'
 
 // Roadside clumps share one low-poly mesh. A vertex-color ramp gives individual leaves
 // dark roots and translucent sunlit tips. Only nearby sectors submit blades.
@@ -9,6 +9,8 @@ export function verge(scene, rock) {
   const real = activeTrack.id !== 'alpine'
   let seed = 327
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  let local = 1701
+  const sectorRandom = () => (local = (local * 16807) % 2147483647) / 2147483647
   const tuft = new T.BufferGeometry(),
     verts = [],
     colors = [],
@@ -113,7 +115,25 @@ export function verge(scene, rock) {
         const s = start + j / 36,
           f = frame(s)
         if (side > 0 && apron(station(s, length))) continue
-        if (activeTrack.id === 'spa' && spaPaved(s)) continue
+        if (activeTrack.id === 'spa' && s >= 640 && s < 1280) {
+          // Respect the actual apron. The shorter mown blades taper into
+          // patchier tufts towards the guardrail on BOTH grassy verges.
+          if (sectorPaving(s, side)) continue
+          const edge = sectorApron(s, side),
+            width = 9.16 + runoff(s, side) - edge
+          const u = sectorRandom() ** 1.65
+          const seed = sectorRandom()
+          const x = edge + 0.08 + width * u
+          const variation = 0.64 + 0.14 * Math.sin(0.28 * s + 0.84 * x) + 0.13 * Math.sin(0.5 * s - 1.6 * x)
+          dummy.position.copy(f.at(x * side, -0.026))
+          dummy.rotation.set(0, sectorRandom() * 6.28, 0)
+          dummy.scale.set(0.84, (0.16 + 0.26 * u + 0.19 * seed) * variation, 0.84)
+          dummy.updateMatrix()
+          blades.setMatrixAt(count, dummy.matrix)
+          const light = variation * (0.79 + 0.41 * seed)
+          blades.setColorAt(count++, new T.Color(light * 0.77, light, light * 0.74))
+          continue
+        }
         const x = real
           ? (activeTrack.id === 'monza' ? 8.41 : 8.03) + random() ** 1.8 * 1.11
           : 7.47 + random() ** 1.8 * 2.15
@@ -122,7 +142,6 @@ export function verge(scene, rock) {
         dummy.position.copy(f.at(x * side, h))
         dummy.rotation.set(0, random() * 6.28, 0)
         dummy.scale.set(1, scale * (0.44 + (x - 7.4) * 0.69), 1)
-        if (activeTrack.id === 'spa' && s > 640 && s < 800) dummy.scale.y *= 0.31
         dummy.updateMatrix()
         blades.setMatrixAt(count, dummy.matrix)
         const t = 0.52 + random() * 0.43

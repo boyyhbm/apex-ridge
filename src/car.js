@@ -400,6 +400,13 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
   }
   const mesh = standard(0xfafafa, 0.39, 0.49)
   mesh.map = grille()
+  if (id === 0) {
+    mesh.onBeforeCompile = (shader) => {
+      shader.uniforms.crush = crush
+      shader.vertexShader =
+        'uniform vec4 crush;\n' + shader.vertexShader.replace('#include <begin_vertex>', deformation)
+    }
+  }
   // Separate the deep lamp bucket, bright ring and convex projector.
   // Local positions are taken from the centres of the two decoded emitters.
   const optical = id === 0 ? standard(0x263344, 0.47, 0.091) : null
@@ -424,7 +431,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
         const a = attr.getX(j) + 0.5,
           b = attr.getY(j) + 0.5
         const u = 0.675 * a
-        const lower = 0.174 + 0.033 * a * a
+        const lower = 0.205 + 0.013 * a * a
         const upper = 0.463 - 0.042 * Math.pow(a, 4)
         const z = 2.242 - 0.194 * u * u - 0.24 * Math.pow(u, 4) - 0.035 * (1 - b) * (1 - b)
         attr.setXYZ(j, s * u, lower + (upper - lower) * b, z)
@@ -493,8 +500,28 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     }
     lip(black, 0.919, 0.024, 0.169)
     lip(carbon, 0.914, 0.026, 0.192)
-    // Let the sculpted stock bumper, grille and lower valance define the silhouette.
-    box(mesh, 0, 0.378, 2.18, 0.692, 0.116, 0.029)
+    // The previous straight insert was buried 62 mm inside the curved
+    // bumper. Follow its horizontal sweep through the return into each tip.
+    const insetDepth = (x, y) => 2.242 - 0.194 * x * x - 0.24 * x ** 4 - 0.035 * ((0.463 - y) / 0.258) ** 2
+    function trim(y0, y1, half, depth, mat) {
+      const shape = new T.PlaneGeometry(1, 1, 48, 6)
+      const { position: p, uv } = shape.attributes
+      for (let j = 0; j < p.count; j++) {
+        const s = uv.getX(j) * 2 - 1,
+          t = uv.getY(j)
+        const x = s * half * (1 - 0.07 * (1 - t))
+        const y = y0 + (y1 - y0) * t + 0.009 * s * s
+        const rise = mat === mesh ? 0 : 0.008 * Math.sin(Math.PI * t)
+        p.setXYZ(j, x, y, insetDepth(x, y) + depth + rise)
+        uv.setY(j, t * 0.36)
+      }
+      shape.computeVertexNormals()
+      part(mat, shape)
+    }
+    trim(0.318, 0.425, 0.367, 0.004, mesh)
+    trim(0.422, 0.431, 0.378, 0.007, carbon)
+    trim(0.301, 0.319, 0.379, 0.007, dark)
+    trim(0.22, 0.25, 0.585, 0.008, carbon)
   } else if (id === 1) {
     box(mesh, 0, 0.353, -2.328, 0.657, 0.355, 0.013)
     for (let k = -3; k <= 3; k++) box(black, k * 0.093, 0.353, -2.344, 0.007, 0.356, 0.023)

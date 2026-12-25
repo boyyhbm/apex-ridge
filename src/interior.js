@@ -777,7 +777,7 @@ export function cockpit(scene, camera, assets, sunDir) {
     if (previous !== id) {
       hub.visible = detail.shiftStrip.visible = id !== 0
       coupe.wheel.visible = id === 0
-      steering.position.y = id === 0 ? -0.204 : -0.185
+      steering.position.y = id === 0 ? -0.216 : -0.185
       detail.binnacles.forEach((g, i) => {
         g.visible = i === id
       })
