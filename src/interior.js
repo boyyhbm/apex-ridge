@@ -1,3 +1,4 @@
+import { mountCabin } from './spa-seat.js'
 import { roadCabin } from './road-cabin.js'
 import { sectorOptics } from './spa.js'
 import { flatSix } from './flat-six.js'
@@ -802,6 +803,7 @@ export function cockpit(scene, camera, assets, sunDir) {
     const screenH = Math.tan((camera.fov * pi) / 360)
     root.rotation.set(driver.nod, driver.look, driver.lean, 'YXZ')
     root.position.set(driver.lateral, 0.003 + (c.heave - driver.heave) * 0.65, -driver.longitudinal)
+    if (road.visible) mountCabin(root, camera, chassis, c)
     coupe.wheel.rotation.z = hub.rotation.z = driver.steer
     arms.rotation.z = angle.value = driver.steer
     root.updateWorldMatrix(true, false)

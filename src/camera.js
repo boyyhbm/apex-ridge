@@ -1,3 +1,4 @@
+import { placeEye } from './spa-seat.js'
 import { broadcast } from './broadcast.js'
 import * as T from 'three'
 import { frame, clamp, runoff } from './race.js'
@@ -95,6 +96,7 @@ export function updateCamera(camera, cars, race, cam, dt, lastCamera, head) {
   if (driver) {
     camera.rotation.set(driver.pitch, driver.yaw, driver.roll + Math.atan(f.bank), 'YXZ')
     camera.fov = 60 + clamp((1.42 - camera.aspect) * 12, 0, 10)
+    if (me.spa && me.model === 0) placeEye(camera, cars[0], driver, me)
   }
   if (cinema) camera.fov = T.MathUtils.lerp(camera.fov, 35.6, cinema)
   const lens = cam === 5 ? broadcast(camera, race) : null
