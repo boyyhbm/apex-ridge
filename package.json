@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node --test",
     "build": "esbuild src/main.js --bundle --minify --outfile=game.js",
-    "export": "node scripts/export.mjs"
+    "export": "node scripts/export.mjs",
+    "hardware": "node scripts/validation/build.mjs"
   },
   "repository": {
     "type": "git",
@@ -20,6 +21,7 @@
     "three": "0.180.0"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "fflate": "0.8.2"
   }
 }

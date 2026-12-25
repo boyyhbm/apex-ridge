@@ -39,11 +39,11 @@ export function crown(row, distant = false) {
   g.setIndex(idx)
   return g
 }
-export function ardennes(scene, map, wind, merged) {
+export function ardennes(scene, map, wind, merged, under) {
   map.anisotropy = merged.anisotropy = 1
   const material = new T.MeshLambertMaterial({
     map,
-    alphaTest: 0.205,
+    alphaTest: 0.305,
     vertexColors: true,
     side: T.DoubleSide,
   })
@@ -53,7 +53,7 @@ export function ardennes(scene, map, wind, merged) {
       '#include <opaque_fragment>',
       `
       // Backlit needles pass diffuse light even in the middle layers.
-      outgoingLight+=diffuseColor.rgb*vec3(.44,.55,.49);
+      outgoingLight+=diffuseColor.rgb*vec3(.31,.38,.35);
       #include <opaque_fragment>
     `,
     )
@@ -73,10 +73,18 @@ export function ardennes(scene, map, wind, merged) {
   distant.map = merged
   distant.onBeforeCompile = material.onBeforeCompile
   const shapes = [0, 1, 3, 4, 5].map((i) => crown(i)).concat([0, 1, 2, 3, 4].map((i) => crown(i, true)))
+  const shrub = new T.MeshLambertMaterial({
+    color: 0xafb786,
+    map: under,
+    alphaTest: 0.32,
+    side: T.DoubleSide,
+  })
+  const plane = new T.PlaneGeometry(1, 1)
   const o = new T.Object3D()
   for (let s0 = 640; s0 < 1280; s0 += 128)
     for (const side of [-1, 1]) {
       const groups = shapes.map(() => [])
+      const lower = []
       for (let j = 0; j < 288; j++) {
         const s = s0 + rand() * 128
         const x = 25 + rand() ** 1.18 * 141
@@ -98,6 +106,19 @@ export function ardennes(scene, map, wind, merged) {
           const cell = (y) => T.MathUtils.lerp(rows[y][i], rows[y][i + 1], u - i)
           pos.y = 0.1 * T.MathUtils.lerp(cell(k), cell(k + 1), v - k)
         }
+        if (x < 85 && j % 2 === 0) {
+          // Low branches and young trees fill the gaps below mature pines.
+          const h = 3.1 + 4.3 * rand()
+          o.position.copy(pos)
+          o.position.y += h * 0.37 - 0.24
+          o.rotation.y = rand() * Math.PI
+          o.scale.set(h * 1.35, h, 1)
+          for (let a = 0; a < 2; a++) {
+            o.rotation.y += Math.PI / 2
+            o.updateMatrix()
+            lower.push(o.matrix.clone())
+          }
+        }
         const id = rand() < 0.22 ? 4 : Math.floor(rand() * 4)
         const height = id === 4 ? 4 + rand() * 5 : 12 + rand() * 12
         o.position.copy(pos)
@@ -105,11 +126,17 @@ export function ardennes(scene, map, wind, merged) {
         o.rotation.y = rand() * Math.PI * 2
         o.scale.set(height * (0.93 + rand() * 0.28), height, height * (0.96 + rand() * 0.26))
         o.updateMatrix()
-        const tone = (0.86 + rand() * 0.65) * (x < 58 ? 1.06 : 1.19)
+        const tone = (0.78 + rand() * 0.47) * (x < 58 ? 1.06 : 1.19)
         groups[id + (x > 59 ? 5 : 0)].push([
           o.matrix.clone(),
           new T.Color(tone * (0.84 + 0.27 * rand()), tone, tone * (0.84 + rand() * 0.53)),
         ])
+      }
+      if (lower.length) {
+        const low = new T.InstancedMesh(plane, shrub, lower.length)
+        lower.forEach((m, k) => low.setMatrixAt(k, m))
+        low.receiveShadow = true
+        scene.add(low)
       }
       groups.forEach((g, i) => {
         if (!g.length) return

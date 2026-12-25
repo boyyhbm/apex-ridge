@@ -10,7 +10,7 @@
   await game.preload()
   setTrack('spa')
   if (options.quality >= 3 && options.quality !== 5) await game.filmScans?.(true)
-  const draw = game.world(document.querySelector('canvas'))
+  const draw = game.world(document.querySelector('canvas'), options.viewport, (info) => { globalThis.lab = info })
   const { renderer, camera, scene, quality } = lab
   renderer.info.autoReset = false
   const gl = renderer.getContext()
@@ -94,6 +94,7 @@
     if (query) gl.endQuery(timer.TIME_ELAPSED_EXT)
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
     const end = performance.now()
+    if (i===0) options.snapshot?.()
     let gpuMs = null
     if (query) {
       for (let j = 0; j < 120 && !gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE); j++) await sleep()

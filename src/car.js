@@ -161,12 +161,12 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     metalness: 0.4,
     roughness: 0.19,
     emissive: 0xcbdfff,
-    emissiveIntensity: 1.75,
+    emissiveIntensity: 0.76,
   })
   if (id === 0) {
     Object.assign(lens, {
       transparent: true,
-      opacity: 0.225,
+      opacity: 0.32,
       metalness: 0.04,
       roughness: 0.068,
       depthWrite: false,
@@ -381,14 +381,14 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
         [r - 0.005, 0],
         [r - 0.006, -0.007],
       ])
-      shell(dark, [
+      shell(inset, [
         [r - 0.006, -0.007],
-        [r - 0.01, -0.033],
+        [r - 0.01, -0.015],
       ])
       shell(inset, [
-        [r - 0.01, -0.033],
-        [r - 0.014, -0.054],
-        [0, -0.055],
+        [r - 0.01, -0.015],
+        [r - 0.014, -0.018],
+        [0, -0.019],
       ])
       return
     }
@@ -400,8 +400,48 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
   }
   const mesh = standard(0xfafafa, 0.39, 0.49)
   mesh.map = grille()
+  // Separate the deep lamp bucket, bright ring and convex projector.
+  // Local positions are taken from the centres of the two decoded emitters.
+  const optical = id === 0 ? standard(0x263344, 0.47, 0.091) : null
   function side(s) {
     if (id === 0) {
+      const x = s > 0 ? 0.735 : -0.737
+      const centre = 0.756
+      const projector = new T.SphereGeometry(0.037, 28, 15)
+      part(optical, projector.scale(1, 1, 0.48).translate(x, centre, -1.769))
+      for (const [r, t, z, material] of [
+        [0.038, 0.0025, -1.779, metal],
+        [0.045, 0.004, -1.765, dark],
+        [0.048, 0.001, -1.765, metal],
+      ]) {
+        part(material, new T.TorusGeometry(r, t, 8, 48).translate(x, centre, z))
+      }
+      // Curved insert set inside the lower lip. This replaces the fins
+      // that projected behind the bumper and cast an oversized shadow.
+      const sweep = new T.PlaneGeometry(1, 1, 44, 12)
+      const attr = sweep.attributes.position
+      for (let j = 0; j < attr.count; j++) {
+        const a = attr.getX(j) + 0.5,
+          b = attr.getY(j) + 0.5
+        const u = 0.675 * a
+        const lower = 0.174 + 0.033 * a * a
+        const upper = 0.463 - 0.042 * Math.pow(a, 4)
+        const z = 2.242 - 0.194 * u * u - 0.24 * Math.pow(u, 4) - 0.035 * (1 - b) * (1 - b)
+        attr.setXYZ(j, s * u, lower + (upper - lower) * b, z)
+      }
+      // Leave both exhaust tunnels open.
+      const cells = [],
+        ind = sweep.index.array
+      for (let i = 0; i < ind.length; i += 3) {
+        const tri = ind.slice(i, i + 3)
+        const dist = Math.min(
+          ...Array.from(tri, (k) => Math.hypot(Math.abs(attr.getX(k)) - 0.509, attr.getY(k) - 0.366)),
+        )
+        if (dist > 0.059) cells.push(...tri)
+      }
+      sweep.setIndex(cells)
+      sweep.computeVertexNormals()
+      part(black, sweep)
       // Slats sit behind the curved bumper skin.
       box(black, 0.752 * s, 0.324, 1.947, 0.235, 0.114, 0.05, 0.085, s * 0.73)
       box(carbon, 0.849 * s, 0.166, 0.014, 0.145, 0.066, 1.999, 0, 0, 0.08 * s)

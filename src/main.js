@@ -34,6 +34,20 @@ const prefs = {
 try {
   Object.assign(prefs, JSON.parse(localStorage.apex || '{}'))
 } catch {}
+// Private sector practice. Leave the regular grid and personal records intact.
+const query = new URLSearchParams(location.search)
+const practice = query.get('sector') === 'raidillon'
+if (practice)
+  Object.assign(prefs, {
+    track: 'spa',
+    model: 0,
+    cam: query.get('view') === 'chase' ? 0 : 3,
+    plain: true,
+    grid: 0,
+    rivals: 0,
+    surface: query.has('rain') ? 1 : 0,
+    light: +query.has('sunset'),
+  })
 // The previous default actively steered towards the track. New input
 // semantics opt into that assistance separately from ABS and traction control.
 if (!prefs.wheelPhysics) {
@@ -41,6 +55,7 @@ if (!prefs.wheelPhysics) {
   prefs.wheelPhysics = 1
 }
 function save() {
+  if (practice) return
   try {
     localStorage.apex = JSON.stringify(prefs)
   } catch {}
@@ -880,7 +895,7 @@ function loop(t) {
       race.step(1 / 120, controls)
       tape.tick(race)
       if (prefs.telemetry) history.tick(race)
-      if (race.splits.length > lap) {
+      if (race.splits.length > lap && !practice) {
         prefs.records[prefs.track] = Math.min(prefs.records[prefs.track] || Infinity, race.splits.at(-1))
         save()
       }
@@ -912,7 +927,14 @@ async function start() {
       draw = world($('view'))
     }
     race = new Race(prefs.laps, prefs.rivals, prefs.level, prefs.model)
-    if (prefs.grid === 1) race.pit.startInside(race.me)
+    if (practice && prefs.track === 'spa' && prefs.grid === 0) {
+      const shift = 717 - race.me.s
+      for (const car of race.cars) {
+        car.s += shift
+        car.heading = 0
+      }
+      race.me.x = -0.48
+    } else if (prefs.grid === 1) race.pit.startInside(race.me)
     tape = recorder()
     history = logger()
     applyOptions()

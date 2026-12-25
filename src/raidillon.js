@@ -17,7 +17,7 @@ export function sectorMaterials(a) {
   asphalt.color.setRGB(0.67, 0.81, 1.02)
   const concrete = mat(0xf4f3ef, a.concrete_wall_008_Diffuse)
   const verge = mat(0xffffff, a.aerial_grass_rockDiffuse)
-  verge.color.setRGB(0.42, 0.93, 0.6)
+  verge.color.setRGB(0.38, 0.78, 0.56)
   verge.normalMap = a.grass_groundnor_gl
   verge.normalScale.set(0.27, 0.27)
   verge.onBeforeCompile = (shader) => {
@@ -32,7 +32,7 @@ export function sectorMaterials(a) {
      vec3 leaf=texture2D(leaves,st*2.13).rgb;
      vec3 fine=texture2D(map,st*1.83+grass.rg*.18).rgb;
      vec3 soil=mix(grass,fine,.34)*diffuseColor.rgb;
-     diffuseColor.rgb=mix(soil,leaf*vec3(.6,1.04,.68),.38)*(.59+2.55*leaf.g);
+     diffuseColor.rgb=mix(soil,leaf*vec3(.53,.87,.61),.38)*(.42+2.3*leaf.g);
     `,
       )
   }
@@ -106,6 +106,27 @@ export function shoulders(strip, side, m, curb, profile, start) {
     const outside = (s) => service(s) + extent(s) * 2
     lane(m.verge, (s) => edge(s) - 0.06, inside, -0.04, 5, 1.6)
     lane(m.asphalt, inside, outside, -0.04, 5)
+    // The distant DTM can lie well below the edge of the service road.
+    // Close the fill all the way to the foot of the embankment.
+    strip(
+      m.verge,
+      (s) => [
+        [outside(s), -0.05],
+        [outside(s) + 2, -0.44],
+        [outside(s) + 8, -3.22],
+        [outside(s) + 19, -13.6],
+      ],
+      7,
+      3,
+    )
+    strip(
+      m.concrete,
+      (s) => [
+        [outside(s) + 0.19, -0.16],
+        [outside(s) + 0.19, -3.3],
+      ],
+      4,
+    )
     for (const k of [-1, 1])
       lane(
         m.border,

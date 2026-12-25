@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX RIDGE · Проверка видеокарты</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(1180px,94vw);background:#101216;color:#eee;font:16px/1.5 system-ui,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin:24px 0 16px} b{letter-spacing:.08em} em{color:#f65b39;font-style:normal}small,#gpu{color:#b4bdc8}
+canvas{width:100%;aspect-ratio:16/9;display:block;background:#191e26;max-height:72vh;object-fit:contain}
+progress{width:100%;height:4px;display:block;accent-color:#f65b39}p{margin:16px 0}
+a{background:#ff643d;color:#181616;padding:10px 16px;font-weight:650;text-decoration:none}
+#result{color:#9edba8}#msg{white-space:pre-wrap}footer{margin-bottom:28px}
+</style>
+<header><b>APEX <em>RIDGE</em> &nbsp; / &nbsp; SPA</b><span id="gpu">Проверка WebGL 2…</span></header>
+<canvas></canvas><progress max="100" value="0"></progress>
+<footer><div><p id="msg">Подготовка заезда</p><p id="result"></p>
+<small>Оставьте вкладку активной. Замер проходит до записи видео. Данные остаются на вашем устройстве.</small></div>
+<a id="export" hidden download="Apex-Spa-validation.zip">Сохранить архив</a></footer>
+<!-- BUILD -->
+</html>

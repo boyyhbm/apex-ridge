@@ -71,7 +71,7 @@ function compound(id, rear, radius, width) {
   canvas.width = 2048
   canvas.height = 128
   const g = canvas.getContext('2d')
-  g.fillStyle = '#242423'
+  g.fillStyle = id === 0 ? '#191a1b' : '#242423'
   g.fillRect(0, 0, 2048, 128)
   g.fillStyle = '#575754'
   g.font = 'bold 17px sans-serif'
@@ -83,7 +83,7 @@ function compound(id, rear, radius, width) {
       72,
     )
     g.font = 'italic 900 29px sans-serif'
-    g.fillStyle = '#9e9a86'
+    g.fillStyle = id === 0 ? '#57595a' : '#9e9a86'
     g.fillText('S L I C K   ' + ['C2', 'S1', 'M2'][id], u + 570, 77)
     g.font = 'bold 17px sans-serif'
     g.fillStyle = '#575754'
@@ -177,7 +177,7 @@ function build(id, rear, radius, width) {
   const spin = new T.Group()
   spin.add(compound(id, rear, radius, width))
   const pieces = []
-  const metal = [0x949390, 0x82858a, 0x535965][id]
+  const metal = [0x7d8184, 0x82858a, 0x535965][id]
   function add(g, c) {
     pieces.push(tint(g, c))
   }

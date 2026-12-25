@@ -249,7 +249,7 @@ export function terrain(scene) {
   const wind = { value: 0 }
   const stands = spectators(scene, wind)
   const forest = spa && woodland(scene, [assets.tree, assets.sapling, assets.canopy], wind)
-  if (spa) ardennes(scene, assets.ardennes, wind, assets['ardennes-lod'])
+  if (spa) ardennes(scene, assets.ardennes, wind, assets['ardennes-lod'], assets.canopy)
   const cloth = new T.PlaneGeometry(1, 1, 16, 24)
   const flag = new T.MeshLambertMaterial({
     side: T.DoubleSide,

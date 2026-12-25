@@ -15,7 +15,7 @@ import { updateCamera } from './camera.js'
 import { terrain } from './terrain.js'
 import { assets, filmScans } from './resources.js'
 export { preload, filmScans } from './resources.js'
-export function world(canvas) {
+export function world(canvas, viewport = window, observe) {
   const { renderer, software } = createRenderer(canvas)
   const choose = graphicsQuality(software, matchMedia('(pointer:coarse)').matches)
   const scene = new T.Scene(),
@@ -176,8 +176,8 @@ export function world(canvas) {
     lastScale = scale
     quality = mode
     filmScans(profile.scans && renderer.capabilities.maxTextureSize >= 4096)
-    width = innerWidth
-    screenH = innerHeight
+    width = viewport.innerWidth
+    screenH = viewport.innerHeight
     renderer.shadowMap.enabled = q > 0
     camera.far = q === 0 ? 184 : 420
     scene.fog.density = q === 0 ? 0.008 : 0.00235
@@ -187,9 +187,9 @@ export function world(canvas) {
       sun.shadow.map = null
       sun.shadow.mapSize.set(side, side)
     }
-    renderer.setPixelRatio(density(profile, width, screenH, devicePixelRatio, scale, software))
-    renderer.setSize(innerWidth, innerHeight, false)
-    camera.aspect = innerWidth / innerHeight
+    renderer.setPixelRatio(density(profile, width, screenH, viewport.devicePixelRatio, scale, software))
+    renderer.setSize(viewport.innerWidth, viewport.innerHeight, false)
+    camera.aspect = viewport.innerWidth / viewport.innerHeight
     camera.updateProjectionMatrix()
   }
   let lastCamera, lastScale
@@ -245,7 +245,11 @@ export function world(canvas) {
     setLighting(!!race.sunset)
     const { mode, profile, scale } = choose(q, dt)
     q = profile.tier
-    const resized = lastScale !== scale || mode !== quality || width !== innerWidth || screenH !== innerHeight
+    const resized =
+      lastScale !== scale ||
+      mode !== quality ||
+      width !== viewport.innerWidth ||
+      screenH !== viewport.innerHeight
     if (resized) resize(q, mode, profile, scale)
     if (cars[0]?.model !== (race.model || 0)) selectVehicle(race.model || 0)
     const me = race.me,
@@ -334,5 +338,6 @@ export function world(canvas) {
     pitUpdate(race)
     graph({ race, q, cam, mode, profile, cut: reset || resized, dt, f, shot, lift: serviceLift })
   }
+  observe?.({ renderer, camera, scene, cars, quality: () => quality })
   return draw
 }
