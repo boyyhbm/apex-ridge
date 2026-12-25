@@ -1,0 +1,40 @@
+name: Test and promote Pages
+on:
+  push:
+    branches: [dev/spa-visual-lab]
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+        description: Promote this tested dev revision to main
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build && npm test
+      - run: git diff --exit-code game.js index.html
+      - run: pip install playwright==1.55.0 && python -m playwright install --with-deps chromium
+      - run: bash scripts/delivery/smoke.sh
+  release:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/dev/spa-visual-lab'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    concurrency: production-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/delivery/promote.sh
