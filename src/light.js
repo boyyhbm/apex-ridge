@@ -221,8 +221,8 @@ export function reflections(renderer, scene, cars) {
      vec3 dye=sqrt(clamp(diffuseColor.rgb,vec3(.001),vec3(1.)));
      base*=mix(vec3(1.),.43+.75*dye,.53);
      base*=1.-.115*rain;
-     base=mix(base,base*${hero.model === 0 ? '.75+.41' : '.82+.31'}*under*diffuseColor.rgb,localProbe*strength);
-     outgoingLight=mix(base,coat,localProbe*(${hero.model === 0 ? '.115' : '.069'}+.044*rain+.739*fresnel+.13*coverageBead)*strength);
+     base=mix(base,base*${hero.model === 0 ? '.68+.33' : '.82+.31'}*under*diffuseColor.rgb,localProbe*strength);
+     outgoingLight=mix(base,coat,localProbe*(${hero.model === 0 ? '.045' : '.069'}+.044*rain+.739*fresnel+.13*coverageBead)*strength);
     `
         : i === 1
           ? `

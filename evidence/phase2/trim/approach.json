@@ -1,0 +1,104 @@
+{
+  "scene": {
+    "id": "approach",
+    "s": 755,
+    "cam": 1,
+    "speed": 54
+  },
+  "meta": {
+    "eye": [
+      210.77665104711272,
+      -16.670742351685586,
+      202.8155131010164
+    ],
+    "quaternion": [
+      0.008237493160494479,
+      0.9917379958934439,
+      0.09395345669454133,
+      -0.0869519360499419
+    ],
+    "fov": 60.72,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 16.805134952422925,
+    "camera": 1,
+    "time": 5,
+    "model": 0,
+    "s": 755,
+    "x": -0.48,
+    "v": 54,
+    "gear": 4,
+    "wet": false,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      768,
+      432
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95,
+    "sunDirection": [
+      0.5255912489506699,
+      0.49561456174816043,
+      -0.6914622514712238
+    ],
+    "plain": true,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 755,
+        "x": -0.48,
+        "v": 54,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": [
+      "ardennes.webp",
+      "ardennes-lod.webp",
+      "aerial_grass_rockDiffuse.webp",
+      "asphalt_pit_laneDiffuse.webp",
+      "plastered_wall_04Diffuse.webp",
+      "mesh.webp"
+    ]
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 755,
+      "v": 54,
+      "submitMs": 12817.600000000559,
+      "syncMs": 26746.5,
+      "gpuMs": 22921.06114,
+      "calls": 1166,
+      "triangles": 1456908,
+      "geometries": 200,
+      "textures": 57,
+      "heap": 175524004,
+      "mainThreadMs": 3298.245
+    },
+    {
+      "i": 0,
+      "s": 755,
+      "v": 54,
+      "submitMs": 24,
+      "syncMs": 7806.699999999255,
+      "gpuMs": 7776.261022,
+      "calls": 559,
+      "triangles": 1139186,
+      "geometries": 200,
+      "textures": 59,
+      "heap": 148687508,
+      "mainThreadMs": 21.07300000000034
+    }
+  ]
+}

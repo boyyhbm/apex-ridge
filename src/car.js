@@ -134,7 +134,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide })
   const paint = new T.MeshPhysicalMaterial({
     color,
-    metalness: [0.36, 0.41, 0.368][id],
+    metalness: [0.255, 0.41, 0.368][id],
     roughness: 0.247,
     clearcoat: 1,
     clearcoatRoughness: 0.083,

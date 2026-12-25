@@ -118,7 +118,7 @@ export function verge(scene, rock) {
         if (activeTrack.id === 'spa' && s >= 640 && s < 1280) {
           // Respect the actual apron. The shorter mown blades taper into
           // patchier tufts towards the guardrail on BOTH grassy verges.
-          if (sectorPaving(s, side)) continue
+          if (sectorPaving(s, side) || j % 4) continue
           const edge = sectorApron(s, side),
             width = 9.16 + runoff(s, side) - edge
           const u = sectorRandom() ** 1.65
@@ -127,7 +127,7 @@ export function verge(scene, rock) {
           const variation = 0.64 + 0.14 * Math.sin(0.28 * s + 0.84 * x) + 0.13 * Math.sin(0.5 * s - 1.6 * x)
           dummy.position.copy(f.at(x * side, -0.026))
           dummy.rotation.set(0, sectorRandom() * 6.28, 0)
-          dummy.scale.set(0.84, (0.16 + 0.26 * u + 0.19 * seed) * variation, 0.84)
+          dummy.scale.set(1.05, (0.19 + 0.27 * u + 0.19 * seed) * variation, 1.05)
           dummy.updateMatrix()
           blades.setMatrixAt(count, dummy.matrix)
           const light = variation * (0.79 + 0.41 * seed)

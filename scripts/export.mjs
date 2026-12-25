@@ -2,8 +2,14 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 const html = readFileSync('index.html', 'utf8')
 const css = readFileSync('style.css', 'utf8')
 const js = readFileSync('game.js', 'utf8')
-  .replaceAll('licenses/circuits.txt', 'https://boyyhbm.github.io/apex-ridge/licenses/circuits.txt')
-  .replace('licenses/cars.txt', 'https://boyyhbm.github.io/apex-ridge/licenses/cars.txt')
+  .replaceAll(
+    'licenses/circuits.txt',
+    'https://github.com/boyyhbm/apex-ridge/blob/dev/spa-visual-lab/licenses/circuits.txt',
+  )
+  .replace(
+    'licenses/cars.txt',
+    'https://github.com/boyyhbm/apex-ridge/blob/dev/spa-visual-lab/licenses/cars.txt',
+  )
 const assets = {}
 for (const file of readdirSync('assets')) {
   const mime = {

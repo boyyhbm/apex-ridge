@@ -202,7 +202,7 @@ export function terrain(scene) {
     }
     g.fillStyle = 'white'
     g.font = '72px Race'
-    g.fillText('APEX RIDGE', 211, 90)
+    g.fillText('APEX RIDGE', 211, 90, w - 235)
   })
   board.wrapS = T.RepeatWrapping
   const banner = basic(0xffffff, { map: board })
@@ -249,7 +249,8 @@ export function terrain(scene) {
   const wind = { value: 0 }
   const stands = spectators(scene, wind)
   const forest = spa && woodland(scene, [assets.tree, assets.sapling, assets.canopy], wind)
-  if (spa) ardennes(scene, assets.ardennes, wind, assets['ardennes-lod'], assets.canopy)
+  if (spa)
+    ardennes(scene, assets.ardennes, wind, assets['ardennes-lod'], assets.canopy, assets.ardennes_nor_gl)
   const cloth = new T.PlaneGeometry(1, 1, 16, 24)
   const flag = new T.MeshLambertMaterial({
     side: T.DoubleSide,

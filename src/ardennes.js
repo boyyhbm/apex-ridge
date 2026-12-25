@@ -39,7 +39,7 @@ export function crown(row, distant = false) {
   g.setIndex(idx)
   return g
 }
-export function ardennes(scene, map, wind, merged, under) {
+export function ardennes(scene, map, wind, merged, under, normals) {
   map.anisotropy = merged.anisotropy = 1
   const material = new T.MeshLambertMaterial({
     map,
@@ -73,6 +73,34 @@ export function ardennes(scene, map, wind, merged, under) {
   const distant = material.clone()
   distant.map = merged
   distant.onBeforeCompile = material.onBeforeCompile
+  // The six projections per near tree share an object-space normal atlas.
+  // Avoid the lighting seam caused by flipping a whole plane at once as the
+  // camera crosses it. Both sides represent the same cluster of needles.
+  normals.anisotropy = 1
+  material.onBeforeCompile = (shader) => {
+    distant.onBeforeCompile(shader)
+    shader.uniforms.clusterNormals = { value: normals }
+    shader.vertexShader =
+      'varying mat3 treeToEye;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+        #include <begin_vertex>
+        mat3 basis=mat3(modelViewMatrix)*mat3(instanceMatrix);
+        treeToEye=mat3(normalize(basis[0]),normalize(basis[1]),normalize(basis[2]));
+        `,
+      )
+    shader.fragmentShader =
+      'varying mat3 treeToEye; uniform sampler2D clusterNormals;\n' +
+      shader.fragmentShader.replace(
+        '#include <normal_fragment_begin>',
+        `
+        #include <normal_fragment_begin>
+        vec3 cluster=texture2D(clusterNormals,vMapUv).rgb*2.-1.;
+        normal=normalize(treeToEye*(cluster+vec3(0.,.04,0.)));
+        `,
+      )
+  }
   const shapes = [0, 1, 3, 4, 5].map((i) => crown(i)).concat([0, 1, 2, 3, 4].map((i) => crown(i, true)))
   const shrub = new T.MeshLambertMaterial({
     color: 0xafb786,

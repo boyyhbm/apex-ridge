@@ -41,6 +41,38 @@ export function sectorMaterials(a) {
   gravel.normalMap = a.gravel_ground_01nor_gl
   gravel.normalScale.setScalar(0.43)
   const brick = mat(0xab4240, a.concrete_wall_008_Diffuse)
+  // Use world metres for wear, so the aggregate and scuff scale are
+  // independent of the width of the variable runoff and the straight.
+  brick.normalMap = a.painted_concretenor_gl
+  brick.normalScale.set(0.27, 0.27)
+  brick.onBeforeCompile = (shader) => {
+    shader.uniforms.aggregate = { value: a.asphalt_02Diffuse }
+    shader.uniforms.patch = { value: a.aerial_asphalt_01_Diffuse }
+    shader.vertexShader =
+      'varying vec2 apronXZ;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `
+      #include <project_vertex>
+      apronXZ=(modelMatrix*vec4(transformed,1.)).xz;
+    `,
+      )
+    shader.fragmentShader =
+      'varying vec2 apronXZ; uniform sampler2D aggregate,patch;\n' +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+       #include <map_fragment>
+       vec3 grain=texture2D(aggregate,apronXZ*.26).rgb;
+       float aged=texture2D(patch,apronXZ*.048).r;
+       float foot=texture2D(aggregate,apronXZ*.073).g;
+       float pores=smoothstep(.04,.18,grain.g);
+       float wear=clamp(.24*(1.-pores)+.11*(1.-smoothstep(.064,.19,foot)),0.,.53);
+       diffuseColor.rgb*=clamp(.54+2.35*aged+.94*grain.g,.5,1.52);
+       diffuseColor.rgb=mix(diffuseColor.rgb,grain*.54,wear);
+       `,
+      )
+  }
   const border = mat(0xdfded4, null)
   border.normalMap = a.painted_concretenor_gl
   border.normalScale.setScalar(0.23)

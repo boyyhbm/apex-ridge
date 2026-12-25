@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { graphicsQuality, renderGraph, profiles, density } from '../src/render-core.js'
+import { lookup, leftEdge } from '../src/sector-map.js'
 import { setTrack, runoff } from '../src/race.js'
 test('Pass dependencies execute once, cycles and missing passes are rejected', () => {
   const seen = []
@@ -22,8 +23,14 @@ test('Legacy quality levels remain stable. Only automatic resolution drops under
   assert.equal(density(profiles[2], 1920, 1080, 1, 1, false), 1)
   assert.ok(density(profiles[4], 1920, 1080, 1, 1, false) > 1.5)
 })
-test('Spa escape road widens on the outside of both turns', () => {
+test('Spa preserves the right-hand escape road and the mapped left terrace boundary', () => {
   setTrack('spa')
-  assert.ok(runoff(1015, -1) > 9 && runoff(1157, 1) > 10)
-  assert.ok(runoff(1015, 1) < 2 && runoff(1157, -1) < 2)
+  assert.ok(runoff(1015, 1) < 2 && runoff(1157, 1) > 10)
+  // The mapped wall continues around the outside of the terrace. Distance
+  // is relative to the centre line, including the 9.42 m base width.
+  for (const s of [1015, 1157]) {
+    const wall = 9.42 + runoff(s, -1)
+    assert.ok(wall > 30 && wall < 33)
+    assert.ok(Math.abs(wall - lookup(leftEdge, s)) < 0.1)
+  }
 })

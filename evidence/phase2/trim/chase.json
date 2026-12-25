@@ -1,0 +1,104 @@
+{
+  "scene": {
+    "id": "chase",
+    "s": 815,
+    "cam": 0,
+    "speed": 58
+  },
+  "meta": {
+    "eye": [
+      222.03478701734224,
+      -22.36114311000889,
+      265.4243084704802
+    ],
+    "quaternion": [
+      0.0033578644396880866,
+      0.9952848760319734,
+      0.03736337189111188,
+      -0.08944673682896757
+    ],
+    "fov": 51.47,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 20.42186735386779,
+    "camera": 0,
+    "time": 5,
+    "model": 0,
+    "s": 815,
+    "x": -0.48,
+    "v": 58,
+    "gear": 4,
+    "wet": false,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      768,
+      432
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95,
+    "sunDirection": [
+      0.52559124895067,
+      0.4956145617481603,
+      -0.6914622514712236
+    ],
+    "plain": true,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 815,
+        "x": -0.48,
+        "v": 58,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": [
+      "ardennes.webp",
+      "ardennes-lod.webp",
+      "aerial_grass_rockDiffuse.webp",
+      "asphalt_pit_laneDiffuse.webp",
+      "plastered_wall_04Diffuse.webp",
+      "mesh.webp"
+    ]
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 815,
+      "v": 58,
+      "submitMs": 59.89999999944121,
+      "syncMs": 13066.699999999255,
+      "gpuMs": 12952.744404,
+      "calls": 1048,
+      "triangles": 1329140,
+      "geometries": 200,
+      "textures": 59,
+      "heap": 150564498,
+      "mainThreadMs": 49.93599999999976
+    },
+    {
+      "i": 0,
+      "s": 815,
+      "v": 58,
+      "submitMs": 40.5,
+      "syncMs": 9791,
+      "gpuMs": 9747.555283,
+      "calls": 503,
+      "triangles": 1020714,
+      "geometries": 200,
+      "textures": 59,
+      "heap": 148354666,
+      "mainThreadMs": 36.592999999999876
+    }
+  ]
+}

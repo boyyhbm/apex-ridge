@@ -19,6 +19,7 @@ export async function preload() {
         'canopy.png',
         'sapling.png',
         'ardennes.webp',
+        'ardennes_nor_gl.webp',
         'ardennes-lod.webp',
         'aerial_grass_rockDiffuse.webp',
         'asphalt_pit_laneDiffuse.webp',
