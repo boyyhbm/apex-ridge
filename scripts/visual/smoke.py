@@ -7,7 +7,7 @@ output = Path(sys.argv[2] if len(sys.argv) > 2 else "../ui-check")
 
 with sync_playwright() as p:
     b = p.chromium.launch(
-        executable_path=shutil.which("chromium"),
+        executable_path=shutil.which("google-chrome") or shutil.which("chromium"),
         args=["--no-sandbox", "--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
     )
     page = b.new_page(viewport=dict(width=1024, height=690))

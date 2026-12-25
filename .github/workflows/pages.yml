@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,12 +21,12 @@ jobs:
           cache: npm
       - run: npm ci && npm run build && npm test
       - run: git diff --exit-code game.js index.html
-      - run: pip install playwright==1.55.0 && python -m playwright install --with-deps chromium
+      - run: pip install playwright==1.55.0 && google-chrome --version
       - run: bash scripts/delivery/smoke.sh
   release:
     needs: verify
     if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/dev/spa-visual-lab'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
       pages: write
