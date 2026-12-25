@@ -1,0 +1,1839 @@
+{
+  "stages": {
+    "before": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "software": true,
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "three": "180",
+      "timer": true,
+      "browser": "156.0.8078.79",
+      "revision": "3406bb691076994a2fbf4623846b1fb493712ca4",
+      "viewport": {
+        "width": 768,
+        "height": 432
+      },
+      "flags": [
+        "--enable-gpu",
+        "--enable-precise-memory-info",
+        "--enable-unsafe-swiftshader",
+        "--use-angle=swiftshader"
+      ],
+      "config": {
+        "quality": 2,
+        "drive": false,
+        "plain": true
+      },
+      "live": false,
+      "mobile": false,
+      "warmup": 1,
+      "frames": 1
+    },
+    "layout": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "software": true,
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "three": "180",
+      "timer": true,
+      "browser": "156.0.8078.79",
+      "revision": "b44a400b797b9b7359b96a9d065604c3f786d4c8",
+      "viewport": {
+        "width": 768,
+        "height": 432
+      },
+      "flags": [
+        "--enable-gpu",
+        "--enable-precise-memory-info",
+        "--enable-unsafe-swiftshader",
+        "--use-angle=swiftshader"
+      ],
+      "config": {
+        "quality": 2,
+        "drive": false,
+        "plain": true
+      },
+      "live": false,
+      "mobile": false,
+      "warmup": 1,
+      "frames": 1
+    },
+    "detail": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "software": true,
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "three": "180",
+      "timer": true,
+      "browser": "156.0.8078.79",
+      "revision": "e0fa509942b3f2d5197d390dc0bbb747c9fb417c",
+      "viewport": {
+        "width": 768,
+        "height": 432
+      },
+      "flags": [
+        "--enable-gpu",
+        "--enable-precise-memory-info",
+        "--enable-unsafe-swiftshader",
+        "--use-angle=swiftshader"
+      ],
+      "config": {
+        "quality": 2,
+        "drive": false,
+        "plain": true
+      },
+      "live": false,
+      "mobile": false,
+      "warmup": 1,
+      "frames": 1
+    },
+    "optics": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "software": true,
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "three": "180",
+      "timer": true,
+      "browser": "156.0.8078.79",
+      "revision": "e26ce507ef3516cd375fded82ae71a63e1a8fb69",
+      "viewport": {
+        "width": 768,
+        "height": 432
+      },
+      "flags": [
+        "--enable-gpu",
+        "--enable-precise-memory-info",
+        "--enable-unsafe-swiftshader",
+        "--use-angle=swiftshader"
+      ],
+      "config": {
+        "quality": 2,
+        "drive": false,
+        "plain": true
+      },
+      "live": false,
+      "mobile": false,
+      "warmup": 1,
+      "frames": 1
+    },
+    "sun": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "software": true,
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "three": "180",
+      "timer": true,
+      "browser": "156.0.8078.79",
+      "revision": "292c33bc5bc99bef0bf75abe60abe502d9e2f4fd",
+      "viewport": {
+        "width": 768,
+        "height": 432
+      },
+      "flags": [
+        "--enable-gpu",
+        "--enable-precise-memory-info",
+        "--enable-unsafe-swiftshader",
+        "--use-angle=swiftshader"
+      ],
+      "config": {
+        "quality": 2,
+        "drive": false,
+        "plain": true
+      },
+      "live": false,
+      "mobile": false,
+      "warmup": 1,
+      "frames": 1
+    },
+    "cabin": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "software": true,
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "three": "180",
+      "timer": true,
+      "browser": "156.0.8078.79",
+      "revision": "04bce3dbef11137c3842023ab7f9480c6cc3ab38",
+      "viewport": {
+        "width": 768,
+        "height": 432
+      },
+      "flags": [
+        "--enable-gpu",
+        "--enable-precise-memory-info",
+        "--enable-unsafe-swiftshader",
+        "--use-angle=swiftshader"
+      ],
+      "config": {
+        "quality": 2,
+        "drive": false,
+        "plain": true
+      },
+      "live": false,
+      "mobile": false,
+      "warmup": 1,
+      "frames": 1
+    },
+    "trim": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "software": true,
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "three": "180",
+      "timer": true,
+      "browser": "156.0.8078.79",
+      "revision": "56e5da23f27850cc5aee016b18377a5a7a106a39",
+      "viewport": {
+        "width": 768,
+        "height": 432
+      },
+      "flags": [
+        "--enable-gpu",
+        "--enable-precise-memory-info",
+        "--enable-unsafe-swiftshader",
+        "--use-angle=swiftshader"
+      ],
+      "config": {
+        "quality": 2,
+        "drive": false,
+        "plain": true
+      },
+      "live": false,
+      "mobile": false,
+      "warmup": 1,
+      "frames": 1
+    },
+    "current": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "software": true,
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "three": "180",
+      "timer": true,
+      "browser": "156.0.8078.79",
+      "revision": "7c81c7a049457ff7307293de28798c91550d8533",
+      "viewport": {
+        "width": 768,
+        "height": 432
+      },
+      "flags": [
+        "--enable-gpu",
+        "--enable-precise-memory-info",
+        "--enable-unsafe-swiftshader",
+        "--use-angle=swiftshader"
+      ],
+      "config": {
+        "quality": 2,
+        "drive": false,
+        "plain": true
+      },
+      "live": false,
+      "mobile": false,
+      "warmup": 1,
+      "frames": 1
+    }
+  },
+  "shots": {
+    "approach": {
+      "meta": {
+        "eye": [
+          210.77665104711272,
+          -16.670742351685586,
+          202.8155131010164
+        ],
+        "quaternion": [
+          0.008237493160494479,
+          0.9917379958934439,
+          0.09395345669454133,
+          -0.0869519360499419
+        ],
+        "fov": 60.72,
+        "near": 0.1,
+        "far": 420,
+        "focalMM": 16.805134952422925,
+        "camera": 1,
+        "time": 5,
+        "model": 0,
+        "s": 755,
+        "x": -0.48,
+        "v": 54,
+        "gear": 4,
+        "wet": false,
+        "sunset": false,
+        "quality": 2,
+        "hdr": true,
+        "buffer": [
+          768,
+          432
+        ],
+        "exposure": 1.03,
+        "shadows": true,
+        "sun": 4.95,
+        "sunDirection": [
+          0.5255912489506699,
+          0.49561456174816043,
+          -0.6914622514712238
+        ],
+        "plain": true,
+        "damage": {
+          "nose": 0,
+          "tail": 0,
+          "left": 0,
+          "right": 0,
+          "engine": 0,
+          "suspension": 0
+        },
+        "traffic": [
+          {
+            "s": 755,
+            "x": -0.48,
+            "v": 54,
+            "model": 0
+          }
+        ],
+        "shadowResolution": 4096
+      },
+      "before": {
+        "sample": {
+          "i": 0,
+          "s": 755,
+          "v": 54,
+          "submitMs": 23.799999999813735,
+          "syncMs": 9318.199999999255,
+          "gpuMs": 9287.911577,
+          "calls": 380,
+          "triangles": 1600998,
+          "geometries": 152,
+          "textures": 53,
+          "heap": 156722921,
+          "mainThreadMs": 44.99999999999993
+        }
+      },
+      "layout": {
+        "sample": {
+          "i": 0,
+          "s": 755,
+          "v": 54,
+          "submitMs": 15.099999999627471,
+          "syncMs": 13524.299999999814,
+          "gpuMs": 13494.074531,
+          "calls": 455,
+          "triangles": 999234,
+          "geometries": 184,
+          "textures": 53,
+          "heap": 135666908,
+          "mainThreadMs": 48.79700000000042
+        },
+        "delta": {
+          "ssim": 0.5918628346223991,
+          "mae": 0.12425462348326677,
+          "lpips": 0.3141101002693176,
+          "white": 0.0,
+          "black": 7.836612654320987e-05
+        },
+        "from": "before"
+      },
+      "optics": {
+        "sample": {
+          "i": 0,
+          "s": 755,
+          "v": 54,
+          "submitMs": 25.100000000558794,
+          "syncMs": 6364.4000000003725,
+          "gpuMs": 6334.027916,
+          "calls": 552,
+          "triangles": 1007090,
+          "geometries": 200,
+          "textures": 57,
+          "heap": 164017213,
+          "mainThreadMs": 22.191000000000294
+        },
+        "delta": {
+          "ssim": 0.7742851643712281,
+          "mae": 0.05035178865463366,
+          "lpips": 0.08223694562911987,
+          "white": 0.0,
+          "black": 0.0005636332947530864
+        },
+        "from": "layout"
+      },
+      "trim": {
+        "sample": {
+          "i": 0,
+          "s": 755,
+          "v": 54,
+          "submitMs": 24,
+          "syncMs": 7806.699999999255,
+          "gpuMs": 7776.261022,
+          "calls": 559,
+          "triangles": 1139186,
+          "geometries": 200,
+          "textures": 59,
+          "heap": 148687508,
+          "mainThreadMs": 21.07300000000034
+        },
+        "delta": {
+          "ssim": 0.8891424241855193,
+          "mae": 0.023680080394426286,
+          "lpips": 0.041110146790742874,
+          "white": 0.0,
+          "black": 0.0008107880015432099
+        },
+        "from": "optics"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 755,
+          "v": 54,
+          "submitMs": 38.09999999962747,
+          "syncMs": 7600.799999999814,
+          "gpuMs": 7527.098695,
+          "calls": 559,
+          "triangles": 812594,
+          "geometries": 200,
+          "textures": 60,
+          "heap": 148697805,
+          "mainThreadMs": 27.792999999999957
+        },
+        "delta": {
+          "ssim": 0.9492816629673368,
+          "mae": 0.005508531939653434,
+          "lpips": 0.014659570530056953,
+          "white": 0.0,
+          "black": 0.0008168161651234568
+        },
+        "from": "trim",
+        "baseline": {
+          "ssim": 0.5519597132684926,
+          "mae": 0.12283137406197046,
+          "lpips": 0.32432425022125244,
+          "white": 0.0,
+          "black": 0.0008168161651234568
+        }
+      }
+    },
+    "chase": {
+      "meta": {
+        "eye": [
+          222.03478701734224,
+          -22.36114311000889,
+          265.4243084704802
+        ],
+        "quaternion": [
+          0.0033578644396880866,
+          0.9952848760319734,
+          0.03736337189111188,
+          -0.08944673682896757
+        ],
+        "fov": 51.47,
+        "near": 0.1,
+        "far": 420,
+        "focalMM": 20.42186735386779,
+        "camera": 0,
+        "time": 5,
+        "model": 0,
+        "s": 815,
+        "x": -0.48,
+        "v": 58,
+        "gear": 4,
+        "wet": false,
+        "sunset": false,
+        "quality": 2,
+        "hdr": true,
+        "buffer": [
+          768,
+          432
+        ],
+        "exposure": 1.03,
+        "shadows": true,
+        "sun": 4.95,
+        "sunDirection": [
+          0.52559124895067,
+          0.4956145617481603,
+          -0.6914622514712236
+        ],
+        "plain": true,
+        "damage": {
+          "nose": 0,
+          "tail": 0,
+          "left": 0,
+          "right": 0,
+          "engine": 0,
+          "suspension": 0
+        },
+        "traffic": [
+          {
+            "s": 815,
+            "x": -0.48,
+            "v": 58,
+            "model": 0
+          }
+        ],
+        "shadowResolution": 4096
+      },
+      "before": {
+        "sample": {
+          "i": 0,
+          "s": 815,
+          "v": 58,
+          "submitMs": 7.7999999998137355,
+          "syncMs": 7964.299999999814,
+          "gpuMs": 7946.705459,
+          "calls": 306,
+          "triangles": 865038,
+          "geometries": 152,
+          "textures": 53,
+          "heap": 136173885,
+          "mainThreadMs": 11.28199999999957
+        }
+      },
+      "layout": {
+        "sample": {
+          "i": 0,
+          "s": 815,
+          "v": 58,
+          "submitMs": 11.5,
+          "syncMs": 14863.599999999627,
+          "gpuMs": 14847.354534,
+          "calls": 387,
+          "triangles": 665182,
+          "geometries": 184,
+          "textures": 53,
+          "heap": 136349609,
+          "mainThreadMs": 15.7860000000003
+        },
+        "delta": {
+          "ssim": 0.6098130818676385,
+          "mae": 0.1210790972285262,
+          "lpips": 0.24740970134735107,
+          "white": 0.0,
+          "black": 0.0021460262345679012
+        },
+        "from": "before"
+      },
+      "detail": {
+        "sample": {
+          "i": 0,
+          "s": 815,
+          "v": 58,
+          "submitMs": 20.700000000186265,
+          "syncMs": 7393.300000000745,
+          "gpuMs": 7363.364922,
+          "calls": 467,
+          "triangles": 641048,
+          "geometries": 168,
+          "textures": 56,
+          "heap": 158368021,
+          "mainThreadMs": 27.294000000000374
+        },
+        "delta": {
+          "ssim": 0.8484322968494991,
+          "mae": 0.04149770866744331,
+          "lpips": 0.07035831362009048,
+          "white": 0.0,
+          "black": 0.008005401234567902
+        },
+        "from": "layout"
+      },
+      "optics": {
+        "sample": {
+          "i": 0,
+          "s": 815,
+          "v": 58,
+          "submitMs": 14.100000000558794,
+          "syncMs": 8178.100000000559,
+          "gpuMs": 8158.309631,
+          "calls": 494,
+          "triangles": 670890,
+          "geometries": 200,
+          "textures": 57,
+          "heap": 140376774,
+          "mainThreadMs": 26.375000000000703
+        },
+        "delta": {
+          "ssim": 0.8468925013329868,
+          "mae": 0.030403992551238605,
+          "lpips": 0.05438365414738655,
+          "white": 0.0,
+          "black": 0.004518108603395062
+        },
+        "from": "detail"
+      },
+      "trim": {
+        "sample": {
+          "i": 0,
+          "s": 815,
+          "v": 58,
+          "submitMs": 40.5,
+          "syncMs": 9791,
+          "gpuMs": 9747.555283,
+          "calls": 503,
+          "triangles": 1020714,
+          "geometries": 200,
+          "textures": 59,
+          "heap": 148354666,
+          "mainThreadMs": 36.592999999999876
+        },
+        "delta": {
+          "ssim": 0.9188139461286161,
+          "mae": 0.021257806668835227,
+          "lpips": 0.028414422646164894,
+          "white": 0.0,
+          "black": 0.005928698881172839
+        },
+        "from": "optics"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 815,
+          "v": 58,
+          "submitMs": 19.799999999813735,
+          "syncMs": 9832.799999999814,
+          "gpuMs": 9809.294724,
+          "calls": 503,
+          "triangles": 764106,
+          "geometries": 200,
+          "textures": 60,
+          "heap": 147870339,
+          "mainThreadMs": 38.06900000000013
+        },
+        "delta": {
+          "ssim": 0.964205515911352,
+          "mae": 0.007001739578290164,
+          "lpips": 0.010715090669691563,
+          "white": 0.0,
+          "black": 0.00594678337191358
+        },
+        "from": "trim",
+        "baseline": {
+          "ssim": 0.6032309109859781,
+          "mae": 0.1081634060999657,
+          "lpips": 0.24401000142097473,
+          "white": 0.0,
+          "black": 0.00594678337191358
+        }
+      }
+    },
+    "driver": {
+      "meta": {
+        "eye": [
+          235.78020110193143,
+          -25.960113331939908,
+          340.153334987841
+        ],
+        "quaternion": [
+          -0.026525175722306605,
+          -0.9901993656982718,
+          -0.02708915264394566,
+          0.13441655044180337
+        ],
+        "fov": 60,
+        "near": 0.1,
+        "far": 420,
+        "focalMM": 17.049875137006136,
+        "camera": 3,
+        "time": 5,
+        "model": 0,
+        "s": 885,
+        "x": -0.48,
+        "v": 60,
+        "gear": 4,
+        "wet": false,
+        "sunset": false,
+        "quality": 2,
+        "hdr": true,
+        "buffer": [
+          768,
+          432
+        ],
+        "exposure": 1.03,
+        "shadows": true,
+        "sun": 4.95,
+        "sunDirection": [
+          0.52559124895067,
+          0.4956145617481603,
+          -0.6914622514712239
+        ],
+        "plain": true,
+        "damage": {
+          "nose": 0,
+          "tail": 0,
+          "left": 0,
+          "right": 0,
+          "engine": 0,
+          "suspension": 0
+        },
+        "traffic": [
+          {
+            "s": 885,
+            "x": -0.48,
+            "v": 60,
+            "model": 0
+          }
+        ],
+        "shadowResolution": 4096
+      },
+      "before": {
+        "sample": {
+          "i": 0,
+          "s": 885,
+          "v": 60,
+          "submitMs": 7.3999999994412065,
+          "syncMs": 10256.199999999255,
+          "gpuMs": 10219.918178,
+          "calls": 370,
+          "triangles": 607420,
+          "geometries": 294,
+          "textures": 79,
+          "heap": 137101965,
+          "mainThreadMs": 10.645000000000238
+        }
+      },
+      "layout": {
+        "sample": {
+          "i": 0,
+          "s": 885,
+          "v": 60,
+          "submitMs": 10.299999999813735,
+          "syncMs": 20580.5,
+          "gpuMs": 20553.641539,
+          "calls": 449,
+          "triangles": 619340,
+          "geometries": 326,
+          "textures": 80,
+          "heap": 137419567,
+          "mainThreadMs": 21.701000000000192
+        },
+        "delta": {
+          "ssim": 0.7579491466783818,
+          "mae": 0.056243026242132656,
+          "lpips": 0.12105201929807663,
+          "white": 0.0,
+          "black": 0.06666244695216049
+        },
+        "from": "before"
+      },
+      "detail": {
+        "sample": {
+          "i": 0,
+          "s": 885,
+          "v": 60,
+          "submitMs": 8.299999999813735,
+          "syncMs": 11844,
+          "gpuMs": 11813.944999,
+          "calls": 513,
+          "triangles": 600144,
+          "geometries": 311,
+          "textures": 84,
+          "heap": 136180975,
+          "mainThreadMs": 11.14800000000038
+        },
+        "delta": {
+          "ssim": 0.8892759707207479,
+          "mae": 0.02669121114237876,
+          "lpips": 0.03680373355746269,
+          "white": 0.0,
+          "black": 0.06727129147376543
+        },
+        "from": "layout"
+      },
+      "optics": {
+        "sample": {
+          "i": 0,
+          "s": 885,
+          "v": 60,
+          "submitMs": 23.700000000186265,
+          "syncMs": 18872.599999999627,
+          "gpuMs": 18840.813298,
+          "calls": 527,
+          "triangles": 604632,
+          "geometries": 342,
+          "textures": 84,
+          "heap": 142024991,
+          "mainThreadMs": 17.922000000000438
+        },
+        "delta": {
+          "ssim": 0.8070223272812085,
+          "mae": 0.033626589701595655,
+          "lpips": 0.059778399765491486,
+          "white": 0.0,
+          "black": 0.06041124131944445
+        },
+        "from": "detail"
+      },
+      "sun": {
+        "sample": {
+          "i": 0,
+          "s": 885,
+          "v": 60,
+          "submitMs": 14.799999999813735,
+          "syncMs": 13595.900000000373,
+          "gpuMs": 13547.484168,
+          "calls": 527,
+          "triangles": 604632,
+          "geometries": 303,
+          "textures": 80,
+          "heap": 141077433,
+          "mainThreadMs": 26.44499999999983
+        },
+        "delta": {
+          "ssim": 0.9812566705029536,
+          "mae": 0.012645314202069716,
+          "lpips": 0.006008498836308718,
+          "white": 0.0,
+          "black": 0.08535276813271606
+        },
+        "from": "optics"
+      },
+      "cabin": {
+        "sample": {
+          "i": 0,
+          "s": 885,
+          "v": 60,
+          "submitMs": 18.200000000186265,
+          "syncMs": 13009.200000000186,
+          "gpuMs": 12888.190864,
+          "calls": 485,
+          "triangles": 513592,
+          "geometries": 270,
+          "textures": 79,
+          "heap": 145989066,
+          "mainThreadMs": 35.09999999999991
+        },
+        "delta": {
+          "ssim": 0.8608439207919986,
+          "mae": 0.021389701311980553,
+          "lpips": 0.07786507904529572,
+          "white": 0.0,
+          "black": 0.08437620563271606
+        },
+        "from": "sun"
+      },
+      "trim": {
+        "sample": {
+          "i": 0,
+          "s": 885,
+          "v": 60,
+          "submitMs": 11.799999999813735,
+          "syncMs": 13875.599999999627,
+          "gpuMs": 13823.574388,
+          "calls": 490,
+          "triangles": 797176,
+          "geometries": 309,
+          "textures": 85,
+          "heap": 150045670,
+          "mainThreadMs": 9.867999999999988
+        },
+        "delta": {
+          "ssim": 0.8264962465501836,
+          "mae": 0.024261207183490677,
+          "lpips": 0.052323948591947556,
+          "white": 0.0,
+          "black": 0.08665183738425926
+        },
+        "from": "cabin"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 885,
+          "v": 60,
+          "submitMs": 8.200000000186265,
+          "syncMs": 12513.700000000186,
+          "gpuMs": 12488.67921,
+          "calls": 490,
+          "triangles": 587224,
+          "geometries": 309,
+          "textures": 86,
+          "heap": 148744175,
+          "mainThreadMs": 18.461000000000283
+        },
+        "delta": {
+          "ssim": 0.974277307363451,
+          "mae": 0.004479197398480997,
+          "lpips": 0.006403901614248753,
+          "white": 0.0,
+          "black": 0.08697735821759259
+        },
+        "from": "trim",
+        "baseline": {
+          "ssim": 0.601053963385955,
+          "mae": 0.08158438971975107,
+          "lpips": 0.21327649056911469,
+          "white": 0.0,
+          "black": 0.08697735821759259
+        }
+      }
+    },
+    "crest": {
+      "meta": {
+        "eye": [
+          280.0557605385263,
+          -18.60407355329355,
+          450.1150823979791
+        ],
+        "quaternion": [
+          -0.003825136403851003,
+          0.9961169563368796,
+          -0.056580789117678804,
+          -0.06734234872993183
+        ],
+        "fov": 70.36,
+        "near": 0.1,
+        "far": 420,
+        "focalMM": 13.964751498824443,
+        "camera": 2,
+        "time": 5,
+        "model": 0,
+        "s": 1004,
+        "x": -0.48,
+        "v": 52,
+        "gear": 4,
+        "wet": false,
+        "sunset": false,
+        "quality": 2,
+        "hdr": true,
+        "buffer": [
+          768,
+          432
+        ],
+        "exposure": 1.03,
+        "shadows": true,
+        "sun": 4.95,
+        "sunDirection": [
+          0.5255912489506701,
+          0.4956145617481602,
+          -0.6914622514712238
+        ],
+        "plain": true,
+        "damage": {
+          "nose": 0,
+          "tail": 0,
+          "left": 0,
+          "right": 0,
+          "engine": 0,
+          "suspension": 0
+        },
+        "traffic": [
+          {
+            "s": 1004,
+            "x": -0.48,
+            "v": 52,
+            "model": 0
+          }
+        ],
+        "shadowResolution": 4096
+      },
+      "before": {
+        "sample": {
+          "i": 0,
+          "s": 1004,
+          "v": 52,
+          "submitMs": 11,
+          "syncMs": 6770.299999999814,
+          "gpuMs": 6756.074239,
+          "calls": 267,
+          "triangles": 600745,
+          "geometries": 310,
+          "textures": 79,
+          "heap": 137118005,
+          "mainThreadMs": 12.038000000000437
+        }
+      },
+      "layout": {
+        "sample": {
+          "i": 0,
+          "s": 1004,
+          "v": 52,
+          "submitMs": 10.700000000186265,
+          "syncMs": 15899.900000000373,
+          "gpuMs": 15885.075179,
+          "calls": 341,
+          "triangles": 623181,
+          "geometries": 342,
+          "textures": 80,
+          "heap": 137341059,
+          "mainThreadMs": 14.592999999999634
+        },
+        "delta": {
+          "ssim": 0.7602170591201095,
+          "mae": 0.07572998696971071,
+          "lpips": 0.15868106484413147,
+          "white": 0.0,
+          "black": 0.006438078703703704
+        },
+        "from": "before"
+      },
+      "optics": {
+        "sample": {
+          "i": 0,
+          "s": 1004,
+          "v": 52,
+          "submitMs": 58.200000000186265,
+          "syncMs": 10947.799999999814,
+          "gpuMs": 10883.010979,
+          "calls": 388,
+          "triangles": 621045,
+          "geometries": 358,
+          "textures": 84,
+          "heap": 142043995,
+          "mainThreadMs": 24.041000000000423
+        },
+        "delta": {
+          "ssim": 0.8218126046147068,
+          "mae": 0.054051410542998064,
+          "lpips": 0.07694315165281296,
+          "white": 0.0,
+          "black": 0.0002863377700617284
+        },
+        "from": "layout"
+      },
+      "sun": {
+        "sample": {
+          "i": 0,
+          "s": 1004,
+          "v": 52,
+          "submitMs": 16.5,
+          "syncMs": 8903.400000000373,
+          "gpuMs": 8870.740477,
+          "calls": 388,
+          "triangles": 621045,
+          "geometries": 337,
+          "textures": 84,
+          "heap": 141281328,
+          "mainThreadMs": 14.83899999999938
+        },
+        "delta": {
+          "ssim": 0.9872829831102593,
+          "mae": 0.012664588565621722,
+          "lpips": 0.0058668204583227634,
+          "white": 0.0,
+          "black": 0.00031949266975308643
+        },
+        "from": "optics"
+      },
+      "trim": {
+        "sample": {
+          "i": 0,
+          "s": 1004,
+          "v": 52,
+          "submitMs": 12.699999999254942,
+          "syncMs": 9504,
+          "gpuMs": 9485.589606,
+          "calls": 391,
+          "triangles": 907797,
+          "geometries": 325,
+          "textures": 85,
+          "heap": 151879474,
+          "mainThreadMs": 17.257999999999996
+        },
+        "delta": {
+          "ssim": 0.9526454408375444,
+          "mae": 0.00716114707521383,
+          "lpips": 0.014735318720340729,
+          "white": 0.0,
+          "black": 0.00014166184413580247
+        },
+        "from": "sun"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 1004,
+          "v": 52,
+          "submitMs": 11.700000000186265,
+          "syncMs": 8897.099999999627,
+          "gpuMs": 8881.664926,
+          "calls": 391,
+          "triangles": 697845,
+          "geometries": 325,
+          "textures": 86,
+          "heap": 148712918,
+          "mainThreadMs": 14.420000000000321
+        },
+        "delta": {
+          "ssim": 0.9753523924591726,
+          "mae": 0.007256013822066893,
+          "lpips": 0.007764358073472977,
+          "white": 0.0,
+          "black": 0.0001326195987654321
+        },
+        "from": "trim",
+        "baseline": {
+          "ssim": 0.7731796003019363,
+          "mae": 0.07023647421931736,
+          "lpips": 0.1537649929523468,
+          "white": 0.0,
+          "black": 0.0001326195987654321
+        }
+      }
+    },
+    "porsche": {
+      "meta": {
+        "eye": [
+          226.46189977593943,
+          -24.774306469856207,
+          308.25172365987214
+        ],
+        "quaternion": [
+          -0.00916719239112766,
+          -0.2125120857342973,
+          -0.0019937697823544367,
+          0.9771134022633083
+        ],
+        "fov": 35.6,
+        "near": 0.1,
+        "far": 420,
+        "focalMM": 30.659691390865806,
+        "camera": 4,
+        "time": 5,
+        "model": 0,
+        "s": 847,
+        "x": -0.48,
+        "v": 0,
+        "gear": 1,
+        "wet": false,
+        "sunset": false,
+        "quality": 2,
+        "hdr": true,
+        "buffer": [
+          768,
+          432
+        ],
+        "exposure": 1.03,
+        "shadows": true,
+        "sun": 4.95,
+        "sunDirection": [
+          0.52559124895067,
+          0.4956145617481603,
+          -0.6914622514712236
+        ],
+        "plain": true,
+        "damage": {
+          "nose": 0,
+          "tail": 0,
+          "left": 0,
+          "right": 0,
+          "engine": 0,
+          "suspension": 0
+        },
+        "traffic": [
+          {
+            "s": 847,
+            "x": -0.48,
+            "v": 0,
+            "model": 0
+          }
+        ],
+        "shadowResolution": 4096
+      },
+      "before": {
+        "sample": {
+          "i": 0,
+          "s": 847,
+          "v": 0,
+          "submitMs": 11.199999999254942,
+          "syncMs": 9960,
+          "gpuMs": 9943.980628,
+          "calls": 305,
+          "triangles": 981788,
+          "geometries": 334,
+          "textures": 79,
+          "heap": 137456137,
+          "mainThreadMs": 14.494000000000007
+        }
+      },
+      "layout": {
+        "sample": {
+          "i": 0,
+          "s": 847,
+          "v": 0,
+          "submitMs": 16.799999999813735,
+          "syncMs": 16487.900000000373,
+          "gpuMs": 16446.138989,
+          "calls": 362,
+          "triangles": 784568,
+          "geometries": 366,
+          "textures": 81,
+          "heap": 137465830,
+          "mainThreadMs": 25.53400000000039
+        },
+        "delta": {
+          "ssim": 0.6052556831429626,
+          "mae": 0.171296008678034,
+          "lpips": 0.2876947522163391,
+          "white": 1.2056327160493826e-05,
+          "black": 0.021511501736111112
+        },
+        "from": "before"
+      },
+      "detail": {
+        "sample": {
+          "i": 0,
+          "s": 847,
+          "v": 0,
+          "submitMs": 49.5,
+          "syncMs": 8778.5,
+          "gpuMs": 8724.929177,
+          "calls": 403,
+          "triangles": 764318,
+          "geometries": 337,
+          "textures": 85,
+          "heap": 136308414,
+          "mainThreadMs": 24.91000000000021
+        },
+        "delta": {
+          "ssim": 0.8076946979654044,
+          "mae": 0.047880702563947386,
+          "lpips": 0.07499062269926071,
+          "white": 6.028163580246913e-06,
+          "black": 0.026020568094135804
+        },
+        "from": "layout"
+      },
+      "optics": {
+        "sample": {
+          "i": 0,
+          "s": 847,
+          "v": 0,
+          "submitMs": 30.700000000186265,
+          "syncMs": 11052.799999999814,
+          "gpuMs": 11008.250889,
+          "calls": 419,
+          "triangles": 792136,
+          "geometries": 382,
+          "textures": 85,
+          "heap": 142295802,
+          "mainThreadMs": 20.8579999999996
+        },
+        "delta": {
+          "ssim": 0.7616476356275727,
+          "mae": 0.04853143691247075,
+          "lpips": 0.07495515793561935,
+          "white": 6.028163580246913e-06,
+          "black": 0.025827666859567902
+        },
+        "from": "detail"
+      },
+      "sun": {
+        "sample": {
+          "i": 0,
+          "s": 847,
+          "v": 0,
+          "submitMs": 14.099999999627471,
+          "syncMs": 9747.299999999814,
+          "gpuMs": 9718.973108,
+          "calls": 419,
+          "triangles": 792136,
+          "geometries": 363,
+          "textures": 87,
+          "heap": 141639149,
+          "mainThreadMs": 16.318999999999306
+        },
+        "delta": {
+          "ssim": 0.9903610536056348,
+          "mae": 0.011339905528826758,
+          "lpips": 0.004298060201108456,
+          "white": 6.028163580246913e-06,
+          "black": 0.029257691936728395
+        },
+        "from": "optics"
+      },
+      "trim": {
+        "sample": {
+          "i": 0,
+          "s": 847,
+          "v": 0,
+          "submitMs": 19.90000000037253,
+          "syncMs": 10026.900000000373,
+          "gpuMs": 10001.358321,
+          "calls": 426,
+          "triangles": 924232,
+          "geometries": 349,
+          "textures": 86,
+          "heap": 149054445,
+          "mainThreadMs": 20.070000000000476
+        },
+        "delta": {
+          "ssim": 0.8989279636938615,
+          "mae": 0.015871981347837488,
+          "lpips": 0.029166771098971367,
+          "white": 6.028163580246913e-06,
+          "black": 0.029320987654320986
+        },
+        "from": "sun"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 847,
+          "v": 0,
+          "submitMs": 18.09999999962747,
+          "syncMs": 9916,
+          "gpuMs": 9891.442423,
+          "calls": 426,
+          "triangles": 737608,
+          "geometries": 349,
+          "textures": 87,
+          "heap": 148929827,
+          "mainThreadMs": 19.598999999999478
+        },
+        "delta": {
+          "ssim": 0.9636641902088938,
+          "mae": 0.00928943553694626,
+          "lpips": 0.010261527262628078,
+          "white": 6.028163580246913e-06,
+          "black": 0.02898341049382716
+        },
+        "from": "trim",
+        "baseline": {
+          "ssim": 0.5657921950385858,
+          "mae": 0.16841829340403858,
+          "lpips": 0.31336450576782227,
+          "white": 6.028163580246913e-06,
+          "black": 0.02898341049382716
+        }
+      }
+    },
+    "rear": {
+      "meta": {
+        "eye": [
+          259.7585519038182,
+          -25.975932437430647,
+          387.66390584469883
+        ],
+        "quaternion": [
+          0.0017863888271734342,
+          0.9884841168344194,
+          -0.011704949455354014,
+          0.15086070972683238
+        ],
+        "fov": 35.6,
+        "near": 0.1,
+        "far": 420,
+        "focalMM": 30.659691390865806,
+        "camera": 4,
+        "time": 5,
+        "model": 0,
+        "s": 943,
+        "x": -0.48,
+        "v": 0,
+        "gear": 1,
+        "wet": false,
+        "sunset": false,
+        "quality": 2,
+        "hdr": true,
+        "buffer": [
+          768,
+          432
+        ],
+        "exposure": 1.03,
+        "shadows": true,
+        "sun": 4.95,
+        "sunDirection": [
+          0.5255912489506701,
+          0.4956145617481602,
+          -0.6914622514712238
+        ],
+        "plain": true,
+        "damage": {
+          "nose": 0,
+          "tail": 0,
+          "left": 0,
+          "right": 0,
+          "engine": 0,
+          "suspension": 0
+        },
+        "traffic": [
+          {
+            "s": 943,
+            "x": -0.48,
+            "v": 0,
+            "model": 0
+          }
+        ],
+        "shadowResolution": 4096
+      },
+      "before": {
+        "sample": {
+          "i": 0,
+          "s": 943,
+          "v": 0,
+          "submitMs": 14.5,
+          "syncMs": 8845.099999999627,
+          "gpuMs": 8792.868516,
+          "calls": 321,
+          "triangles": 653746,
+          "geometries": 334,
+          "textures": 79,
+          "heap": 137570581,
+          "mainThreadMs": 15.433999999999948
+        }
+      },
+      "detail": {
+        "sample": {
+          "i": 0,
+          "s": 943,
+          "v": 0,
+          "submitMs": 17.59999999962747,
+          "syncMs": 13044.799999999814,
+          "gpuMs": 13020.83472,
+          "calls": 439,
+          "triangles": 639952,
+          "geometries": 353,
+          "textures": 85,
+          "heap": 136472758,
+          "mainThreadMs": 17.453000000000607
+        },
+        "delta": {
+          "ssim": 0.6180636175472519,
+          "mae": 0.10149447631097192,
+          "lpips": 0.24739760160446167,
+          "white": 0.0,
+          "black": 0.02691876446759259
+        },
+        "from": "before"
+      },
+      "optics": {
+        "sample": {
+          "i": 0,
+          "s": 943,
+          "v": 0,
+          "submitMs": 10.600000000558794,
+          "syncMs": 12369.300000000745,
+          "gpuMs": 12353.927196,
+          "calls": 460,
+          "triangles": 669170,
+          "geometries": 382,
+          "textures": 85,
+          "heap": 142297486,
+          "mainThreadMs": 11.385999999999896
+        },
+        "delta": {
+          "ssim": 0.6714245937735851,
+          "mae": 0.08346778108105382,
+          "lpips": 0.1507791429758072,
+          "white": 0.0,
+          "black": 0.03282033661265432
+        },
+        "from": "detail"
+      },
+      "trim": {
+        "sample": {
+          "i": 0,
+          "s": 943,
+          "v": 0,
+          "submitMs": 11.199999999254942,
+          "syncMs": 12767.799999999814,
+          "gpuMs": 12732.595205,
+          "calls": 463,
+          "triangles": 955922,
+          "geometries": 349,
+          "textures": 86,
+          "heap": 149160961,
+          "mainThreadMs": 13.983999999999774
+        },
+        "delta": {
+          "ssim": 0.8802720131636699,
+          "mae": 0.024603236517086256,
+          "lpips": 0.041391968727111816,
+          "white": 0.0,
+          "black": 0.03348343460648148
+        },
+        "from": "optics"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 943,
+          "v": 0,
+          "submitMs": 11.299999999813735,
+          "syncMs": 13991.400000000373,
+          "gpuMs": 13973.579167,
+          "calls": 463,
+          "triangles": 745970,
+          "geometries": 349,
+          "textures": 87,
+          "heap": 149060275,
+          "mainThreadMs": 19.02399999999993
+        },
+        "delta": {
+          "ssim": 0.944479016805774,
+          "mae": 0.010679218800431694,
+          "lpips": 0.016999684274196625,
+          "white": 0.0,
+          "black": 0.03241042148919753
+        },
+        "from": "trim",
+        "baseline": {
+          "ssim": 0.5827474732255717,
+          "mae": 0.10958988236176673,
+          "lpips": 0.24663309752941132,
+          "white": 0.0,
+          "black": 0.03241042148919753
+        }
+      }
+    },
+    "dusk": {
+      "meta": {
+        "eye": [
+          227.10191945605385,
+          -23.492072032534214,
+          292.9426181991739
+        ],
+        "quaternion": [
+          0.003217686195143591,
+          0.9957329006652442,
+          0.03816005726859513,
+          -0.08396098533000956
+        ],
+        "fov": 51.699999999999996,
+        "near": 0.1,
+        "far": 420,
+        "focalMM": 20.317507563845858,
+        "camera": 0,
+        "time": 5,
+        "model": 0,
+        "s": 843,
+        "x": -0.48,
+        "v": 60,
+        "gear": 4,
+        "wet": false,
+        "sunset": true,
+        "quality": 2,
+        "hdr": true,
+        "buffer": [
+          768,
+          432
+        ],
+        "exposure": 1.03,
+        "shadows": true,
+        "sun": 6.21,
+        "sunDirection": [
+          0.23206008759693697,
+          0.21712059697910854,
+          -0.9481596712115199
+        ],
+        "plain": true,
+        "damage": {
+          "nose": 0,
+          "tail": 0,
+          "left": 0,
+          "right": 0,
+          "engine": 0,
+          "suspension": 0
+        },
+        "traffic": [
+          {
+            "s": 843,
+            "x": -0.48,
+            "v": 60,
+            "model": 0
+          }
+        ],
+        "shadowResolution": 4096
+      },
+      "before": {
+        "sample": {
+          "i": 0,
+          "s": 843,
+          "v": 60,
+          "submitMs": 29,
+          "syncMs": 9575.899999999441,
+          "gpuMs": 9542.946089,
+          "calls": 304,
+          "triangles": 656666,
+          "geometries": 334,
+          "textures": 82,
+          "heap": 137284601,
+          "mainThreadMs": 15.16900000000021
+        }
+      },
+      "optics": {
+        "sample": {
+          "i": 0,
+          "s": 843,
+          "v": 60,
+          "submitMs": 12.299999999813735,
+          "syncMs": 11779,
+          "gpuMs": 11751.381819,
+          "calls": 506,
+          "triangles": 693102,
+          "geometries": 382,
+          "textures": 88,
+          "heap": 142861350,
+          "mainThreadMs": 17.77799999999985
+        },
+        "delta": {
+          "ssim": 0.6152504874187635,
+          "mae": 0.09571032727648672,
+          "lpips": 0.24049827456474304,
+          "white": 0.0,
+          "black": 0.008951822916666666
+        },
+        "from": "before"
+      },
+      "sun": {
+        "sample": {
+          "i": 0,
+          "s": 843,
+          "v": 60,
+          "submitMs": 10,
+          "syncMs": 11405.200000000186,
+          "gpuMs": 11385.687297,
+          "calls": 506,
+          "triangles": 693102,
+          "geometries": 363,
+          "textures": 90,
+          "heap": 141901753,
+          "mainThreadMs": 15.119999999999578
+        },
+        "delta": {
+          "ssim": 0.9865728617075947,
+          "mae": 0.014974923627501415,
+          "lpips": 0.0072835455648601055,
+          "white": 0.0,
+          "black": 0.011881510416666666
+        },
+        "from": "optics"
+      },
+      "trim": {
+        "sample": {
+          "i": 0,
+          "s": 843,
+          "v": 60,
+          "submitMs": 15.799999999813735,
+          "syncMs": 12499.600000000559,
+          "gpuMs": 12475.367388,
+          "calls": 515,
+          "triangles": 980718,
+          "geometries": 349,
+          "textures": 89,
+          "heap": 149352001,
+          "mainThreadMs": 16.08699999999974
+        },
+        "delta": {
+          "ssim": 0.9347034024034292,
+          "mae": 0.006549501230533365,
+          "lpips": 0.024126606062054634,
+          "white": 0.0,
+          "black": 0.011990017361111112
+        },
+        "from": "sun"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 843,
+          "v": 60,
+          "submitMs": 27.59999999962747,
+          "syncMs": 15953.099999999627,
+          "gpuMs": 15914.544495,
+          "calls": 515,
+          "triangles": 770766,
+          "geometries": 349,
+          "textures": 90,
+          "heap": 149239479,
+          "mainThreadMs": 19.49600000000018
+        },
+        "delta": {
+          "ssim": 0.973417346280969,
+          "mae": 0.003924362070574115,
+          "lpips": 0.010202943347394466,
+          "white": 0.0,
+          "black": 0.011956862461419753
+        },
+        "from": "trim",
+        "baseline": {
+          "ssim": 0.6249579805781774,
+          "mae": 0.09022388678336561,
+          "lpips": 0.24245166778564453,
+          "white": 0.0,
+          "black": 0.011956862461419753
+        }
+      }
+    },
+    "rain": {
+      "meta": {
+        "eye": [
+          250.79745535637633,
+          -26.084575420058965,
+          379.8540001188678
+        ],
+        "quaternion": [
+          -0.01142173081571612,
+          -0.9678257084139491,
+          0.0017174420495183922,
+          0.2513563060498338
+        ],
+        "fov": 60,
+        "near": 0.1,
+        "far": 420,
+        "focalMM": 17.049875137006136,
+        "camera": 3,
+        "time": 5,
+        "model": 0,
+        "s": 928,
+        "x": -0.48,
+        "v": 58,
+        "gear": 4,
+        "wet": true,
+        "sunset": false,
+        "quality": 2,
+        "hdr": true,
+        "buffer": [
+          768,
+          432
+        ],
+        "exposure": 1.03,
+        "shadows": true,
+        "sun": 4.95,
+        "sunDirection": [
+          0.5255912489506698,
+          0.4956145617481603,
+          -0.6914622514712239
+        ],
+        "plain": true,
+        "damage": {
+          "nose": 0,
+          "tail": 0,
+          "left": 0,
+          "right": 0,
+          "engine": 0,
+          "suspension": 0
+        },
+        "traffic": [
+          {
+            "s": 928,
+            "x": -0.48,
+            "v": 58,
+            "model": 0
+          }
+        ],
+        "shadowResolution": 4096
+      },
+      "before": {
+        "sample": {
+          "i": 0,
+          "s": 928,
+          "v": 58,
+          "submitMs": 13.299999999813735,
+          "syncMs": 10387.299999999814,
+          "gpuMs": 10369.67668,
+          "calls": 420,
+          "triangles": 644496,
+          "geometries": 345,
+          "textures": 83,
+          "heap": 137911132,
+          "mainThreadMs": 14.497000000000426
+        }
+      },
+      "optics": {
+        "sample": {
+          "i": 0,
+          "s": 928,
+          "v": 58,
+          "submitMs": 11.400000000372529,
+          "syncMs": 13847.400000000373,
+          "gpuMs": 13827.104362,
+          "calls": 586,
+          "triangles": 637774,
+          "geometries": 393,
+          "textures": 89,
+          "heap": 143090921,
+          "mainThreadMs": 12.164999999999537
+        },
+        "delta": {
+          "ssim": 0.8238051405197301,
+          "mae": 0.049196729473039214,
+          "lpips": 0.0955958217382431,
+          "white": 0.0,
+          "black": 0.07519229841820987
+        },
+        "from": "before"
+      },
+      "cabin": {
+        "sample": {
+          "i": 0,
+          "s": 928,
+          "v": 58,
+          "submitMs": 13.5,
+          "syncMs": 13388.400000000373,
+          "gpuMs": 13370.998834,
+          "calls": 544,
+          "triangles": 546734,
+          "geometries": 291,
+          "textures": 80,
+          "heap": 146099532,
+          "mainThreadMs": 14.940999999999427
+        },
+        "delta": {
+          "ssim": 0.8298493268865205,
+          "mae": 0.036862905849068026,
+          "lpips": 0.08903966099023819,
+          "white": 0.0,
+          "black": 0.09214650848765432
+        },
+        "from": "optics"
+      },
+      "trim": {
+        "sample": {
+          "i": 0,
+          "s": 928,
+          "v": 58,
+          "submitMs": 19,
+          "syncMs": 14006.699999999255,
+          "gpuMs": 13975.63256,
+          "calls": 546,
+          "triangles": 736718,
+          "geometries": 360,
+          "textures": 90,
+          "heap": 149913625,
+          "mainThreadMs": 19.388000000000183
+        },
+        "delta": {
+          "ssim": 0.8530293921328691,
+          "mae": 0.023491524953602842,
+          "lpips": 0.03858576714992523,
+          "white": 0.0,
+          "black": 0.09459394290123457
+        },
+        "from": "cabin"
+      },
+      "current": {
+        "sample": {
+          "i": 0,
+          "s": 928,
+          "v": 58,
+          "submitMs": 23.299999999813735,
+          "syncMs": 16059.700000000186,
+          "gpuMs": 15999.568499,
+          "calls": 546,
+          "triangles": 596750,
+          "geometries": 360,
+          "textures": 91,
+          "heap": 149824099,
+          "mainThreadMs": 16.836000000000517
+        },
+        "delta": {
+          "ssim": 0.9802829612886294,
+          "mae": 0.004453898811324942,
+          "lpips": 0.005047563463449478,
+          "white": 0.0,
+          "black": 0.09528718171296297
+        },
+        "from": "trim",
+        "baseline": {
+          "ssim": 0.667007953482129,
+          "mae": 0.07742885742581498,
+          "lpips": 0.18823713064193726,
+          "white": 0.0,
+          "black": 0.09528718171296297
+        }
+      }
+    }
+  },
+  "sources": {
+    "gtDrive": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
+    "gtDriver": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
+    "gtBody": "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
+    "circuit": "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg",
+    "counter": "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
+    "interior": "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg",
+    "aerokit": "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
+  }
+}

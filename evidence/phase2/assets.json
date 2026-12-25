@@ -1,0 +1,51 @@
+{
+  "aerial_grass_rockDiffuse.webp": {
+    "width": 1024,
+    "height": 1024,
+    "channels": "RGB",
+    "bytes": 359588,
+    "sha256": "422789184007c15c63318da1d77f047b465ae3e2bc3c2adcbe86124769c51a09"
+  },
+  "ardennes-lod.webp": {
+    "width": 600,
+    "height": 2500,
+    "channels": "RGBA",
+    "bytes": 648590,
+    "sha256": "b24d910422753c76b039dbea0e295a10c8c4e1452ac9cebce32d1317b0f67471"
+  },
+  "ardennes.webp": {
+    "width": 1800,
+    "height": 3000,
+    "channels": "RGBA",
+    "bytes": 1446048,
+    "sha256": "adf72a28328e03f9d8b9cb0127f13f5ba0a845aef96201ce9d3e479c88b0c658"
+  },
+  "ardennes_nor_gl.webp": {
+    "width": 900,
+    "height": 1500,
+    "channels": "RGB",
+    "bytes": 385996,
+    "sha256": "1189b007c2879304d1582b86f640d26316d712ca61217a1a966336eb91f8ee36"
+  },
+  "asphalt_pit_laneDiffuse.webp": {
+    "width": 1024,
+    "height": 1024,
+    "channels": "RGB",
+    "bytes": 441732,
+    "sha256": "62b875ea6ba55ae4737ba9d60956e5bf17daea5d546d7b68b850563837e5e57c"
+  },
+  "mesh.webp": {
+    "width": 1024,
+    "height": 1024,
+    "channels": "RGBA",
+    "bytes": 223926,
+    "sha256": "1c8709603c0b6529af6b52cfc11f883d728625fca53c3c4035f61bb7c64d3694"
+  },
+  "plastered_wall_04Diffuse.webp": {
+    "width": 1024,
+    "height": 1024,
+    "channels": "RGB",
+    "bytes": 16230,
+    "sha256": "dcc4c1c13bc5fd5825ff357272ceab76f4c5f523c0c608871921d609cf91b93b"
+  }
+}

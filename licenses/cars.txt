@@ -57,3 +57,9 @@ are generated in-game, using the original meshes to locate the axles.
 At load time the high-detail paint, glazing, headlight and taillight meshes
 receive curvature-based edge refinement and corrected normals. The player
 tyres deform at the road surface with the simulated suspension.
+
+In the Spa development build the 992 Aerokit wing uses the original scale
+and position. The original projector geometry is retained with new lenses,
+trim and an exhaust valance. The unbranded leather steering wheel and
+five-dial cluster are original meshes built at runtime. The adapted
+gloves still come from the credited cockpit above.

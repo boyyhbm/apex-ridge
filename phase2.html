@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APEX RIDGE · Eau Rouge — Raidillon</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --edge: #33383c;
+        --orange: #ff744b;
+        --muted: #a9b5bd;
+      }
+      body {
+        margin: 0 auto;
+        width: min(1580px, 94%);
+        background: #101215;
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+        color: #f6f7f9;
+      }
+      header,
+      section,
+      .bar,
+      .opt,
+      figcaption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        margin: 28px 0 42px;
+        border-bottom: 1px solid var(--edge);
+        padding-bottom: 18px;
+      }
+      header b,
+      header span,
+      .tag,
+      figcaption,
+      small {
+        font:
+          600 12px/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 1.1px;
+      }
+      header b {
+        font: italic 950 22px/1 system-ui;
+        letter-spacing: -0.7px;
+      }
+      header span,
+      em {
+        color: var(--orange);
+      }
+      h1 {
+        font-size: clamp(28px, 4vw, 55px);
+        line-height: 1.05;
+        letter-spacing: -0.045em;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 6px 0 14px;
+        max-width: 90ch;
+      }
+      #meta,
+      .muted,
+      small {
+        color: var(--muted);
+      }
+      nav {
+        display: flex;
+        overflow: auto;
+        gap: 6px;
+        margin: 17px 0 23px;
+        padding: 4px 1px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      button,
+      select {
+        font: inherit;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 10px 14px;
+        background: #1a1e22;
+        border: 1px solid var(--edge);
+        border-radius: 5px;
+        color: inherit;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--muted);
+      }
+      button[aria-pressed='true'] {
+        color: #150f0a;
+        background: var(--orange);
+        border-color: var(--orange);
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin: 10px 0 16px;
+      }
+      figure {
+        margin: 0;
+        background: #191c20;
+      }
+      figcaption {
+        padding: 9px 13px;
+        color: var(--muted);
+      }
+      figcaption strong {
+        color: white;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16/9;
+        object-fit: contain;
+        background: #0b0c0e;
+      }
+      section {
+        align-items: flex-start;
+      }
+      section p {
+        max-width: 78ch;
+        flex: 2 1 420px;
+      }
+      .tag {
+        color: #ccd7e0;
+        font-size: 12px;
+        margin: 9px 0;
+      }
+      details {
+        border-top: 1px solid var(--edge);
+        margin-top: 18px;
+        padding: 12px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      pre {
+        font-size: 12px;
+        overflow: auto;
+        color: #bfccd5;
+      }
+      footer {
+        padding: 22px 0 30px;
+      }
+      #slice {
+        position: relative;
+        max-width: 1100px;
+        margin: 18px auto 0;
+      }
+      #slice img {
+        display: block;
+        width: 100%;
+      }
+      #slice img + img {
+        position: absolute;
+        inset: 0;
+        clip-path: inset(0 0 0 var(--at));
+      }
+      #slice i {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--at);
+        width: 2px;
+        background: #fff;
+        pointer-events: none;
+      }
+      input {
+        display: block;
+        width: 100%;
+        accent-color: var(--orange);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 750px) {
+        .pair {
+          grid-template-columns: 100%;
+        }
+        header {
+          margin: 18px 0 22px;
+        }
+        .opt {
+          gap: 6px;
+        }
+        button,
+        select {
+          font-size: 13px;
+          padding: 8px;
+        }
+        figcaption {
+          letter-spacing: 0.5px;
+        }
+        body {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>APEX <em>RIDGE</em></b
+      ><span>SPA &nbsp; / &nbsp; II &nbsp; · &nbsp; INCOMPLETE</span>
+    </header>
+    <h1>Eau Rouge — Raidillon</h1>
+    <p class="muted">
+      Porsche 911 C4S Aerokit &nbsp; · &nbsp; Ultra &nbsp; · &nbsp; 768 × 432 &nbsp; · &nbsp; WebGL 2 на
+      SwiftShader &nbsp; · &nbsp; Без декоративной обработки
+    </p>
+    <nav aria-label="Ракурс" id="tabs"></nav>
+    <div class="bar">
+      <span id="meta">Загрузка кадров…</span>
+      <div class="opt">
+        <select id="stage" aria-label="Предыдущая версия"></select>
+        <button id="split" aria-pressed="false">Совместить</button>
+      </div>
+    </div>
+    <div class="pair" id="pair">
+      <figure>
+        <figcaption><strong id="old"></strong><span id="revA"></span></figcaption>
+        <img id="first" alt="Предыдущий кадр" />
+      </figure>
+      <figure>
+        <figcaption><strong>Текущий кадр</strong><span id="revB"></span></figcaption>
+        <img id="last" alt="Та же точка в текущей сборке" />
+      </figure>
+    </div>
+    <div id="slice" hidden style="--at: 50%">
+      <img id="under" alt="Предыдущая версия слева" /><img id="over" alt="Текущая версия справа" /><i></i>
+      <input id="slider" type="range" min="0" max="100" aria-label="Граница кадров" />
+    </div>
+    <section>
+      <p id="comment"></p>
+      <span id="metrics" class="tag"></span>
+    </section>
+    <details open>
+      <summary>Внешние ориентиры</summary>
+      <p class="muted">
+        Фотографии и кадры GT7 принадлежат правообладателям. Ракурсы, трассы и машины отличаются. Визуально
+        сравнивайте форму, материалы и свет. Ссылки открывают оригиналы.
+      </p>
+      <div class="bar">
+        <div class="opt">
+          <a id="gt" target="_blank" rel="noreferrer">Gran Turismo 7</a> ·
+          <a id="real" target="_blank" rel="noreferrer"></a> ·
+          <a id="spa" target="_blank" rel="noreferrer">Spa-Francorchamps</a>
+        </div>
+        <button id="fetch" aria-pressed="false">Показать рядом</button>
+      </div>
+      <div id="refs" hidden class="pair">
+        <figure>
+          <figcaption>GT7 · PlayStation</figcaption>
+          <img referrerpolicy="no-referrer" alt="Откройте оригинал по ссылке выше" id="gtPic" />
+        </figure>
+        <figure>
+          <figcaption id="credit"></figcaption>
+          <img referrerpolicy="no-referrer" alt="Откройте оригинал по ссылке выше" id="realPic" />
+        </figure>
+      </div>
+    </details>
+    <details id="ray" hidden>
+      <summary>Сравнить свет с трассировкой лучей</summary>
+      <p>
+        Отдельный расчёт Blender Cycles на CPU, 12 сэмплов. Та же поза, локальная геометрия, приближённые
+        материалы и другой тональный оператор. По теням под кузовом и направлению света можно судить о
+        разнице. Шумный офлайн-рендер в игре не используется.
+      </p>
+      <div class="pair">
+        <figure>
+          <figcaption>Игровой рендер</figcaption>
+          <img id="live" alt="В игре" />
+        </figure>
+        <figure>
+          <figcaption>Офлайн · Cycles</figcaption>
+          <img id="trace" alt="Расчётное освещение" />
+        </figure>
+      </div>
+    </details>
+    <details>
+      <summary>Параметры съёмки и изменения между версиями</summary>
+      <p>
+        SSIM и LPIPS описывают отличие каждой итерации от предыдущего сохранённого кадра игры с той же
+        камерой. Метрики не измеряют близость к GT7. Принудительное чтение пикселя синхронизирует кадр с CPU.
+        Эти результаты непригодны для оценки FPS видеокарты.
+      </p>
+      <pre id="details"></pre>
+    </details>
+    <footer>
+      <small
+        >DEV / SPA-VISUAL-LAB &nbsp; · &nbsp;
+        <a
+          href="https://github.com/boyyhbm/apex-ridge/tree/dev/spa-visual-lab"
+          target="_blank"
+          rel="noreferrer"
+          >Код, условия проверки и ограничения</a
+        ></small
+      >
+    </footer>
+    <!--OFFLINE-->
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const stages = {
+        before: 'Исходный кадр',
+        layout: 'Трасса и лес',
+        detail: 'Кузов',
+        optics: 'Оптика',
+        sun: 'Солнечные тени',
+        cabin: 'Посадка за рулём',
+        trim: 'Облицовка и приборы',
+        current: 'Сейчас',
+      }
+      const names = {
+        approach: 'Подход',
+        chase: 'За машиной',
+        driver: 'За рулём',
+        crest: 'Подъём',
+        porsche: 'Передняя оптика',
+        rear: 'Корма',
+        dusk: 'Закат',
+        rain: 'Дождь',
+      }
+      const notes = {
+        approach:
+          'Старая пит-стена проходит справа. Слева видно открытую обочину. Вдали заметен переход от леса к фону, а гаражи повторяют один модуль.',
+        chase:
+          'За левым поворотом видны вылет, подъём и светлая трибуна. У реального поворота неоднороднее кромка покрытия. На фасадах всё ещё мало деталей.',
+        driver:
+          'Скорость и передачу теперь видно внутри тахометра. Каркас, сетка, перчатки и консоль остались от гоночной конфигурации. Это смешанный интерьер.',
+        crest:
+          'Слева читается навес трибуны. Под ним видны пустые ряды. Вершина склона и основания деревьев пока слишком ровные.',
+        porsche:
+          'В фарах различимы проекционная линза и диоды. Передняя арка и зазоры бампера выдают упрощённую геометрию.',
+        rear: 'Изменились опоры крыла, выхлоп и нижняя решётка. На двери и крыле остаются резкие границы отражения, на колесе мало контраста между диском и спицами.',
+        dusk: 'Боковой свет достигает трибуны. На обочине и правом здании недостаёт рассеянного света и неоднородности материала.',
+        rain: 'Мокрые участки различимы рядом с более сухой полосой. Отражения облаков местами слишком яркие. Капли за дворником и видимость в аэрозоле требуют проверки в движении.',
+      }
+      async function run() {
+        const embedded = $('offline') && JSON.parse($('offline').textContent)
+        const d = embedded ? embedded.summary : await (await fetch('evidence/phase2/summary.json')).json()
+        const url = (stem) => (embedded ? embedded.images[stem] : 'evidence/phase2/' + stem + '.png')
+        let key = 'driver'
+        const pressed = (el, on) => el.setAttribute('aria-pressed', String(on))
+        function compare() {
+          const k = $('stage').value,
+            row = d.shots[key]
+          $('old').textContent = stages[k]
+          $('revA').textContent = d.stages[k].revision.slice(0, 7)
+          $('revB').textContent = d.stages.current.revision.slice(0, 7)
+          $('first').src = $('under').src = url(k + '/' + key)
+          $('last').src = $('over').src = url('current/' + key)
+          const m = k === 'before' ? row.current.baseline : k === row.current.from ? row.current.delta : null
+          $('metrics').textContent = m
+            ? 'SSIM ' + m.ssim.toFixed(3) + (m.lpips === null ? '' : '   /   LPIPS ' + m.lpips.toFixed(3))
+            : ''
+        }
+        function refs() {
+          const car = key === 'porsche' || key === 'rear',
+            inside = key === 'driver' || key === 'rain'
+          const source = d.sources
+          $('gt').href = inside ? source.gtDriver : car ? source.gtBody : source.gtDrive
+          $('real').href = inside
+            ? source.interior
+            : car
+              ? source.aerokit
+              : key === 'crest'
+                ? source.counter
+                : source.circuit
+          $('real').textContent = car
+            ? 'Porsche Aerokit'
+            : inside
+              ? 'Салон 992'
+              : key === 'crest'
+                ? 'Обратный план'
+                : 'Реальный подъём'
+          $('spa').href = source.circuit
+          $('spa').hidden = !(car || inside)
+          $('credit').textContent = car || inside ? 'Porsche Newsroom' : 'Circuit de Spa-Francorchamps'
+          if (!$('refs').hidden) {
+            $('gtPic').src = $('gt').href
+            $('realPic').src = $('real').href
+          }
+        }
+        function choose(k) {
+          key = k
+          const row = d.shots[k],
+            m = row.meta,
+            sel = $('stage'),
+            previous = sel.value
+          Array.from($('tabs').children).forEach((b) => pressed(b, b.dataset.key === key))
+          sel.replaceChildren()
+          for (const name in stages)
+            if (name !== 'current' && row[name]) sel.add(new Option(stages[name], name))
+          sel.value = previous && row[previous] ? previous : 'before'
+          $('meta').textContent =
+            m.s +
+            ' м   ·   ' +
+            Math.round(m.v * 3.6) +
+            ' км/ч   ·   FOV ' +
+            m.fov.toFixed(1) +
+            '°   ·   ' +
+            (m.wet ? 'Дождь' : m.sunset ? 'Закат' : 'День')
+          $('details').textContent = JSON.stringify(row, null, 2)
+          $('comment').textContent = notes[k]
+          $('ray').hidden = k !== 'porsche'
+          if (k === 'porsche') {
+            $('live').src = url('current/porsche')
+            $('trace').src = url('cycles')
+          }
+          compare()
+          refs()
+        }
+        for (const k in names) {
+          const b = document.createElement('button')
+          b.dataset.key = k
+          b.textContent = names[k]
+          b.onclick = () => choose(k)
+          $('tabs').appendChild(b)
+        }
+        $('stage').onchange = compare
+        $('fetch').onclick = () => {
+          $('refs').hidden = !$('refs').hidden
+          pressed($('fetch'), !$('refs').hidden)
+          refs()
+        }
+        $('split').onclick = () => {
+          $('pair').hidden = !$('pair').hidden
+          $('slice').hidden = !$('pair').hidden
+          pressed($('split'), $('pair').hidden)
+        }
+        $('slider').oninput = (e) => $('slice').style.setProperty('--at', e.target.value + '%')
+        choose(Object.hasOwn(names, location.hash.slice(1)) ? location.hash.slice(1) : 'driver')
+      }
+      run().catch((e) => {
+        $('meta').textContent =
+          'Не удалось загрузить кадры. Откройте отчёт через HTTP или автономную копию. ' + e.message
+        console.error(e)
+      })
+    </script>
+  </body>
+</html>

@@ -11,6 +11,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--root", type=Path, default=here.parents[1])
 ap.add_argument("--html", type=Path)
 ap.add_argument("--lpips", action="store_true")
+ap.add_argument("--sector", action="store_true")
 args = ap.parse_args()
 out = args.root
 e = out / "evidence"
@@ -65,6 +66,12 @@ def evaluate(a, b):
             result["lpips"] = float(model(tensor(a), tensor(b)).item())
     return result
 
+
+if args.sector:
+    from sector_report import export
+
+    export(out, args.html, evaluate, data)
+    raise SystemExit(0)
 
 refs = read(e / "references.json")
 env = {k: read(e / k / "environment.json") for k in stages}

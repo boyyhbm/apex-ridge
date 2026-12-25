@@ -72,7 +72,10 @@ with http.server.ThreadingHTTPServer(
 
     page.set_default_timeout(360000)
     errors = []
-    page.on("console", lambda m: print(m.text[:1600], flush=True) if m.type == "error" else None)
+    page.on(
+        "console",
+        lambda m: print(m.text[:1600], flush=True) if m.type == "error" else None,
+    )
     page.on(
         "console",
         lambda m: (
@@ -151,7 +154,7 @@ with http.server.ThreadingHTTPServer(
                 sample = page.evaluate("i=>renderFrame(i)", [i, i == -cfg.warmup])
             except Exception:
                 for error in errors[:4]:
-                    print(str(error)[:2000],flush=True)
+                    print(str(error)[:2000], flush=True)
                 raise
             if errors:
                 raise RuntimeError(str(errors)[:2100])

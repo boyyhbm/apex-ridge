@@ -32,7 +32,16 @@
   const shared = new Map()
   function convert(src) {
     if (shared.has(src)) return shared.get(src)
-    const dst = src.clone()
+    const dst = src.isMeshLambertMaterial
+      ? new T.MeshStandardMaterial({
+          color: src.color,
+          map: src.map,
+          alphaTest: src.alphaTest,
+          side: src.side,
+          vertexColors: src.vertexColors,
+          roughness: 0.89,
+        })
+      : src.clone()
     if (src.map === assets.asphalt_trackDiffuse) {
       dst.color.setRGB(0.86, 0.95, 1)
       dst.roughness = 0.81
@@ -60,7 +69,8 @@
     for (let i = 0; i < n; i++) {
       if (obj.isInstancedMesh) {
         obj.getMatrixAt(i, m)
-        if (v.setFromMatrixPosition(m).distanceToSquared(origin) > 61 * 61) continue
+        const radius = obj.name.startsWith('Ardennes ') ? 107 : 61
+        if (v.setFromMatrixPosition(m).distanceToSquared(origin) > radius ** 2) continue
       } else m.copy(obj.matrix)
       const part = new T.Mesh(
         geom,

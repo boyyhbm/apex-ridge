@@ -21,7 +21,7 @@ for stage in stages:
     if stage == "before":
         assert env["revision"] == status["productionRevision"]
     if stage == stages[-1]:
-        assert env["revision"] == status["matrixRevision"]
+        assert env["revision"] == status["phaseI"]["matrixRevision"]
     for scene in scenes:
         base = directory / scene["id"]
         with Image.open(base.with_suffix(".png")) as im:
@@ -34,7 +34,7 @@ for stage in stages:
         assert sample["calls"] > 0 and sample["triangles"] > 0
 
 hd = Path("evidence/hd")
-assert read(hd / "environment.json")["revision"] == status["matrixRevision"]
+assert read(hd / "environment.json")["revision"] == status["phaseI"]["matrixRevision"]
 for name in ["close", "cockpit"]:
     item = read(hd / (name + ".json"))
     assert item["meta"]["buffer"] == [1920, 1080]
@@ -44,7 +44,10 @@ for name in ["close", "cockpit"]:
         assert im.size == (1920, 1080)
         im.verify()
 
-assert read("evidence/hd-joints/environment.json")["revision"] == status["gameRevision"]
+assert (
+    read("evidence/hd-joints/environment.json")["revision"]
+    == status["phaseI"]["gameRevision"]
+)
 assert (
     read("evidence/hd-joints/close.json")["meta"]
     == read("evidence/hd/close.json")["meta"]
@@ -53,6 +56,8 @@ with Image.open("evidence/hd-joints/close.png") as im:
     assert im.size == (1920, 1080)
     im.verify()
 for name in (
+    "PHASE_II_AUDIT",
+    "PHASE_II_RESULTS",
     "BASELINE_AUDIT",
     "ENGINE_ARCHITECTURE",
     "RENDERING_PIPELINE",
@@ -68,6 +73,7 @@ for name in (
             assert Path(link.split("#")[0]).exists(), (name, link)
 assert len(status["visualCriteria"]) == 14
 for criterion in [
+    *status["phaseII"]["criteria"].values(),
     *status["visualCriteria"].values(),
     *status["technicalCriteria"].values(),
 ]:
@@ -76,6 +82,7 @@ for criterion in [
         assert Path(f).is_file(), f
 if status["status"] == "PASS":
     assert status["independentReview"]
+    assert all(c["status"] == "PASS" for c in status["phaseII"]["criteria"].values())
     assert all(
         c["score"] >= status["minimumScoreEach"] and c["status"] == "PASS"
         for c in status["visualCriteria"].values()
@@ -87,7 +94,66 @@ for key, metrics in summary.items():
     assert "current" in metrics and "canopy" in metrics
     for m in metrics.values():
         assert -1 <= m["ssim"] <= 1 and (m["lpips"] is None or m["lpips"] >= 0), key
-assets = read("evidence/assets-final.json")
+sector = Path("evidence/phase2")
+timeline = read(sector / "summary.json")
+assert len(status["phaseII"]["criteria"]) == 10
+assert (
+    timeline["stages"]["current"]["revision"]
+    == status["gameRevision"]
+    == status["matrixRevision"]
+)
+assert timeline["stages"]["before"]["revision"] == status["phaseII"]["baseline"]
+assert len(timeline["shots"]) == 8
+retained = 0
+for scene in read("scripts/visual/sector.json"):
+    key = scene["id"]
+    row = timeline["shots"][key]
+    assert all(k in row for k in ("before", "optics", "trim", "current"))
+    prev = None
+    for stage, env in timeline["stages"].items():
+        if stage not in row:
+            continue
+        path = sector / stage
+        assert env == read(path / "environment.json")
+        record = read(path / (key + ".json"))
+        assert record["scene"] == scene
+        assert record["samples"][-1] == row[stage]["sample"]
+        assert row[stage]["sample"]["calls"] > 0
+        assert {k: v for k, v in record["meta"].items() if k != "loadedWebP"} == row[
+            "meta"
+        ]
+        if prev is not None:
+            assert row[stage]["from"] == prev
+            delta = row[stage]["delta"]
+            assert -1 <= delta["ssim"] <= 1 and (
+                delta["lpips"] is None or delta["lpips"] >= 0
+            )
+        with Image.open(path / (key + ".png")) as im:
+            assert list(im.size) == row["meta"]["buffer"] == [768, 432]
+            im.verify()
+        prev = stage
+        retained += 1
+lap = read(sector / "lap.json")
+assert lap["revision"] == status["gameRevision"] and lap["identicalSampledStates"]
+move = read(sector / "move/chase.json")
+assert read(sector / "move/environment.json")["revision"] == status["gameRevision"]
+samples = [r for r in move["samples"] if r["i"] >= 0]
+assert len(samples) >= 3 and all(a["s"] < b["s"] for a, b in zip(samples, samples[1:]))
+assert len(
+    {
+        sha256((sector / "move" / ("chase-%04d.png" % s["i"])).read_bytes()).digest()
+        for s in samples
+    }
+) == len(samples)
+kit = read(sector / "kit/report.json")
+assert kit["revision"] == status["gameRevision"] and not kit["errors"]
+assert kit["acceleration"] == "software" and not kit["comparable"]
+assert (sector / "kit/sector.webm").stat().st_size == kit["video"]["bytes"] > 0
+assert int(read(sector / "kit/probe.json")["streams"][0]["nb_read_frames"]) > 1
+print(
+    "Sector frames", retained, "plus", len(samples), "motion frames and diagnostic WebM"
+)
+assets = read("evidence/assets-final.json") | read(sector / "assets.json")
 assert set(assets) == {p.name for p in Path("assets").iterdir() if p.is_file()}
 for name, info in assets.items():
     assert sha256(Path("assets", name).read_bytes()).hexdigest() == info["sha256"]

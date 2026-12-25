@@ -25,7 +25,7 @@ nodes = world.node_tree.nodes
 env = nodes.new("ShaderNodeTexEnvironment")
 env.image = bpy.data.images.load(str(Path("assets/daylight.jpg").resolve()))
 world.node_tree.links.new(env.outputs[0], nodes["Background"].inputs[0])
-nodes["Background"].inputs[1].default_value = 1.34
+nodes["Background"].inputs[1].default_value = 1.34 * 0.86
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
 scene.cycles.samples = int(samples)
