@@ -105,8 +105,8 @@ function navDisplay(road, add) {
     emissiveIntensity: 0.55,
     roughness: 0.18,
   })
-  const glass = new T.PlaneGeometry(0.225, 0.099)
-  add(road, glass, mat, 0.355, -0.225, -0.52, -0.092)
+  const glass = new T.PlaneGeometry(0.2, 0.079)
+  add(road, glass, mat, 0.351, -0.221, -0.514, -0.085)
   const g = map.image.getContext('2d')
   let track, project, path, previous
   return (car) => {
@@ -277,13 +277,44 @@ export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, f
       [x + 0.067 * side, -0.265, -0.514],
     ])
   }
-  // Trim at the outer edge of the PCM panel, with rotary surrounds.
-  box(road, lip, 0.355, -0.225, -0.552, 0.262, 0.124, 0.027, 0.012, -0.092)
-  for (const knobX of [0.238, 0.472]) {
-    knob(road, black, knobX, -0.263, -0.516, 0.0084, 0.014)
-    add(road, new T.TorusGeometry(0.0075, 0.00084, 6, 36), lip, knobX, -0.263, -0.508)
+  // Continue the dark instrument strip across the dash. The glass sits
+  // inside the rolled lip below the top pad rather than on a tablet stand.
+  box(road, anodized, 0.353, -0.226, -0.546, 0.254, 0.104, 0.037, 0.009, -0.085)
+  box(road, black, 0.353, -0.222, -0.532, 0.249, 0.098, 0.028, 0.007, -0.085)
+  box(road, leather, 0.374, -0.167, -0.545, 0.31, 0.021, 0.055, 0.009, -0.07)
+  box(road, anodized, 0.372, -0.178, -0.524, 0.295, 0.004, 0.014, 0.001)
+  for (const knobX of [0.238, 0.469]) {
+    knob(road, black, knobX, -0.251, -0.513, 0.0085, 0.016)
+    add(road, new T.TorusGeometry(0.0075, 0.0009, 8, 36), lip, knobX, -0.251, -0.504)
   }
-  box(road, black, 0.355, -0.224, -0.541, 0.255, 0.117, 0.03, 0.011, -0.092)
+  // Two rows sunk into the front face of the rolled instrument cowl.
+  const thread = leather.clone()
+  thread.color.setHex(0x95816f)
+  thread.map = thread.normalMap = thread.roughnessMap = null
+  for (let i = -35; i <= 35; i++) {
+    const u = i / 36,
+      x = 0.225 * u
+    const y = -0.052 - 0.045 * u * u - 0.024 * u ** 10
+    const slope = Math.atan((-0.09 * u - 0.24 * u ** 9) / 0.225)
+    for (const offset of [0, 0.0036]) {
+      box(road, thread, x, y - offset, -0.58 + 0.01 * u * u, 0.0043, 0.00072, 0.0009, 0, 0, 0, slope)
+    }
+  }
+  // A-pillar seals. Follow the actual pillar sweep at the glass edge.
+  for (const side of [-1, 1]) {
+    const strip = []
+    for (let i = 0; i <= 24; i++) {
+      const u = i / 24
+      const w = 0.7 + 0.48 * (1 - u) ** 4 + 0.2 * u * u
+      const r = 0.49 - 0.145 * u + 0.014 * Math.sin(Math.PI * u) - 0.062 * w
+      strip.push([
+        side < 0 ? -r : 0.55 + r,
+        -0.2 + 0.554 * u,
+        -0.965 + 0.64 * u + 0.018 * Math.sin(Math.PI * u),
+      ])
+    }
+    pipe(road, black, 0.0055, strip)
+  }
   const drawMap = navDisplay(road, add)
   for (let i = -2; i <= 2; i++) {
     const x = 0.343 + i * 0.032

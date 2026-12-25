@@ -1,3 +1,4 @@
+import { instruments992 } from './instruments-992.js'
 import { mountCabin } from './spa-seat.js'
 import { roadCabin } from './road-cabin.js'
 import { sectorOptics } from './spa.js'
@@ -649,6 +650,7 @@ export function cockpit(scene, camera, assets, sunDir) {
     knob(hub, black, (i - 6) * 0.0084, 0.068, 0.011, 0.0041, 0.003)
     knob(hub, mat, (i - 6) * 0.0084, 0.068, 0.0127, 0.0031, 0.002)
   }
+  const gauges = instruments992({ road, add, box, knob, black, steel, anodized })
   const syncCabin = roadCabin({ road, add, box, knob, pipe, steel, leather, black, fleece, anodized })
   const coupe = flatSix({
     steering,
@@ -800,6 +802,7 @@ export function cockpit(scene, camera, assets, sunDir) {
       rearAge = sideAge = displayAge = 1
       previous = id
     }
+    detail.binnacles[0].visible = id === 0 && !road.visible
     const screenH = Math.tan((camera.fov * pi) / 360)
     root.rotation.set(driver.nod, driver.look, driver.lean, 'YXZ')
     root.position.set(driver.lateral, 0.003 + (c.heave - driver.heave) * 0.65, -driver.longitudinal)
@@ -822,8 +825,10 @@ export function cockpit(scene, camera, assets, sunDir) {
     if (!dt || displayAge >= 1 / 40) {
       displayAge = 0
       const val = rpm(c)
-      if (road.visible) syncCabin(c, race.time - race.lapStart)
-      if (id === 0) coupe.update(c, val, race.time - race.lapStart)
+      if (road.visible) {
+        syncCabin(c, race.time - race.lapStart)
+        gauges(c, val, race.time - race.lapStart)
+      } else if (id === 0) coupe.update(c, val, race.time - race.lapStart)
       else {
         lights.forEach((light, i) => {
           if (c.absActive && i < 4) light.color.setRGB(1.95, 0.53, 0.03)

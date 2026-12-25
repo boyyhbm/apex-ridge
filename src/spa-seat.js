@@ -14,7 +14,7 @@ export function seatLens(speed, aspect) {
   // endpoints. One projection covers instruments, glass, hood and scenery.
   const openness = M.smootherstep(Math.abs(speed), 14, 63)
   const vertical = M.lerp(50.5, 53.25, openness)
-  return vertical + M.clamp((1.45 - aspect)*16, 0, 15)
+  return vertical + M.clamp((1.45 - aspect) * 16, 0, 15)
 }
 export function placeEye(camera, chassis, driver, c) {
   const local = shift.copy(eye)
@@ -30,9 +30,9 @@ export function placeEye(camera, chassis, driver, c) {
 // Subtracting the Euler angles separately fails on simultaneous pitch and yaw.
 export function mountCabin(root, camera, chassis, c) {
   inverseView.copy(camera.quaternion).invert()
-  shell.multiplyQuaternions(chassis.quaternion,chassis.shell.quaternion)
-  root.quaternion.multiplyQuaternions(inverseView,shell).multiply(mounting)
+  shell.multiplyQuaternions(chassis.quaternion, chassis.shell.quaternion)
+  root.quaternion.multiplyQuaternions(inverseView, shell).multiply(mounting)
   root.position.copy(anchor).applyQuaternion(shell)
-  shift.set(0,c.heave,0).applyQuaternion(chassis.quaternion)
+  shift.set(0, c.heave, 0).applyQuaternion(chassis.quaternion)
   root.position.add(shift).add(chassis.position).sub(camera.position).applyQuaternion(inverseView)
 }
