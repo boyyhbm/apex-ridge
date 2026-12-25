@@ -38,6 +38,7 @@ export function dashCap() {
 }
 export function fittings({
   root,
+  competition,
   box,
   pipe,
   add,
@@ -95,19 +96,19 @@ export function fittings({
   for (const x of [-0.322, 0.638]) {
     const y = -0.246,
       z = -0.491
-    knob(root, carbon, x, y, z - 0.032, 0.058, 0.062)
-    knob(root, black, x, y, z, 0.048, 0.01)
-    collar(root, anodized, 0.048, 0.006, x, y, z + 0.003)
-    collar(root, nickel, 0.051, 0.0011, x, y, z + 0.006)
+    knob(competition, carbon, x, y, z - 0.032, 0.058, 0.062)
+    knob(competition, black, x, y, z, 0.048, 0.01)
+    collar(competition, anodized, 0.048, 0.006, x, y, z + 0.003)
+    collar(competition, nickel, 0.051, 0.0011, x, y, z + 0.006)
     for (let j = -3; j <= 3; j++) {
       const len = Math.sqrt(0.042 ** 2 - (0.011 * j) ** 2) * 2
-      box(root, charcoal, x, y + 0.011 * j, z + 0.008, len, 0.0028, 0.008, 0.00085, -0.423)
+      box(competition, charcoal, x, y + 0.011 * j, z + 0.008, len, 0.0028, 0.008, 0.00085, -0.423)
     }
-    collar(root, charcoal, 0.031, 0.0014, x, y, z + 0.012)
-    box(root, anodized, x, y, z + 0.014, 0.008, 0.079, 0.006, 0.001)
-    box(root, nickel, x, y, z + 0.018, 0.014, 0.006, 0.004, 0.001)
+    collar(competition, charcoal, 0.031, 0.0014, x, y, z + 0.012)
+    box(competition, anodized, x, y, z + 0.014, 0.008, 0.079, 0.006, 0.001)
+    box(competition, nickel, x, y, z + 0.018, 0.014, 0.006, 0.004, 0.001)
     for (let i = 0; i < 6; i++)
-      screw(x + 0.056 * Math.cos((i * pi) / 3), y + 0.056 * Math.sin((i * pi) / 3), z - 0.0025)
+      screw(x + 0.056 * Math.cos((i * pi) / 3), y + 0.056 * Math.sin((i * pi) / 3), z - 0.0025, competition)
   }
   // Windscreen seal. The articulated blade follows the curved pane.
   pipe(root, black, 0.009, [
@@ -118,13 +119,13 @@ export function fittings({
     [1.035, -0.173, -1.018],
   ])
   // Painted cage, harness attachment, wrapped signal cable, ties and fittings.
-  pipe(root, paint, 0.022, [
+  pipe(competition, paint, 0.022, [
     [-0.47, -0.219, -0.962],
     [-0.445, -0.097, -0.892],
     [-0.402, 0.066, -0.713],
     [-0.36, 0.259, -0.474],
   ])
-  pipe(root, black, 0.0054, [
+  pipe(competition, black, 0.0054, [
     [-0.446, -0.169, -0.941],
     [-0.418, -0.088, -0.858],
     [-0.383, 0.074, -0.689],
@@ -136,16 +137,16 @@ export function fittings({
       y = -0.133 + 0.402 * t,
       z = -0.932 + 0.47 * t
     for (const offset of [0, 0.013])
-      collar(root, black, 0.0264, 0.0037, x + 0.004, y + offset, z + offset, -0.718, 0.206)
-    box(root, anodized, x + 0.022, y, z, 0.011, 0.025, 0.009, 0.002, 0.81, -0.19)
+      collar(competition, black, 0.0264, 0.0037, x + 0.004, y + offset, z + offset, -0.718, 0.206)
+    box(competition, anodized, x + 0.022, y, z, 0.011, 0.025, 0.009, 0.002, 0.81, -0.19)
   }
   // Release pull on the window net, with a webbing loop and stitched borders.
-  box(root, belt, -0.507, 0.046, -0.562, 0.016, 0.152, 0.036, 0.004, -0.284, 0)
-  collar(root, nickel, 0.018, 0.003, -0.508, 0.121, -0.578, 0, 1.24)
+  box(competition, belt, -0.507, 0.046, -0.562, 0.016, 0.152, 0.036, 0.004, -0.284, 0)
+  collar(competition, nickel, 0.018, 0.003, -0.508, 0.121, -0.578, 0, 1.24)
   for (const dz of [-0.013, 0.013])
     for (let j = 0; j < 15; j++)
       box(
-        root,
+        competition,
         thread,
         -0.4989,
         -0.024 + j * 0.0095,
@@ -196,13 +197,13 @@ export function fittings({
       -0.486 + 0.115 * t + 0.009 * Math.cos(a),
     ])
   }
-  pipe(root, black, 0.0024, lead)
-  knob(root, nickel, 0.236, -0.188, -0.497, 0.011, 0.037)
-  knob(root, black, 0.236, -0.188, -0.478, 0.009, 0.013)
+  pipe(competition, black, 0.0024, lead)
+  knob(competition, nickel, 0.236, -0.188, -0.497, 0.011, 0.037)
+  knob(competition, black, 0.236, -0.188, -0.478, 0.009, 0.013)
   // A fabric tag bolted beside the extinguisher isolator.
-  box(root, belt, -0.222, -0.221, -0.534, 0.032, 0.087, 0.006, 0.002, 0, 0.15, -0.13)
-  screw(-0.219, -0.183, -0.529)
-  placard(root, -0.222, -0.222, -0.53, 0.025, 0.058, (g, w, h) => {
+  box(competition, belt, -0.222, -0.221, -0.534, 0.032, 0.087, 0.006, 0.002, 0, 0.15, -0.13)
+  screw(-0.219, -0.183, -0.529, competition)
+  placard(competition, -0.222, -0.222, -0.53, 0.025, 0.058, (g, w, h) => {
     g.translate(w / 2, h / 2)
     g.rotate(-pi / 2 + 0.13)
     g.font = '900 263px Arial'

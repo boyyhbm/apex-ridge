@@ -1,0 +1,239 @@
+import * as T from 'three'
+import { texture } from './car.js'
+import { frame, length, activeTrack } from './race.js'
+
+// Authoring coordinates in metres, relative to the neutral driver eye.
+// Section curves are estimated from the C4S interior view in the report.
+function rail(section, steps, place) {
+  const shape = new T.CatmullRomCurve3(section.map(([x, y]) => new T.Vector3(x, y, 0)))
+  const geo = new T.PlaneGeometry(1, 1, steps, 32)
+  const { position, uv } = geo.attributes
+  for (let i = 0; i < position.count; i++) {
+    const u = uv.getX(i),
+      v = uv.getY(i)
+    const { x, y } = shape.getPointAt(v)
+    position.setXYZ(i, ...place(u, x, y))
+  }
+  geo.computeVertexNormals()
+  return geo
+}
+export function sideTrim(side) {
+  // Wider foot, recessed weather strip, radiused return against the glass.
+  return rail(
+    [
+      [-0.066, -0.031],
+      [-0.062, -0.018],
+      [-0.053, -0.017],
+      [-0.045, 0.002],
+      [-0.029, 0.015],
+      [0.008, 0.021],
+      [0.04, 0.018],
+      [0.053, 0.009],
+      [0.055, -0.002],
+      [0.064, -0.011],
+      [0.063, -0.032],
+    ],
+    40,
+    (t, x, h) => {
+      const y = -0.204 + 0.554 * t
+      const width = 0.77 + 0.46 * (1 - t) ** 4 + 0.17 * t * t
+      const dx = 0.49 - 0.145 * t + 0.014 * Math.sin(Math.PI * t)
+      return [
+        side < 0 ? -dx + x * width : 0.55 + dx - x * width,
+        y - h * 0.6,
+        -0.971 + 0.64 * t + 0.018 * Math.sin(Math.PI * t) + h * 0.8,
+      ]
+    },
+  )
+}
+export function binnacleCover() {
+  // The rolled front edge follows the tach brow, then sinks into the dash.
+  return rail(
+    [
+      [0.003, -0.012],
+      [0.009, -0.005],
+      [0.009, 0.003],
+      [-0.002, 0.008],
+      [-0.024, 0.008],
+      [-0.086, 0.006],
+      [-0.14, -0.013],
+      [-0.19, -0.049],
+      [-0.226, -0.103],
+    ],
+    64,
+    (u, z, h) => {
+      const t = 2 * u - 1
+      return [0.225 * t, -0.056 - 0.045 * t * t - 0.024 * t ** 10 + h, -0.59 + 0.01 * t * t + z]
+    },
+  )
+}
+
+function clockFace() {
+  return texture(
+    (g, w) => {
+      g.translate(w / 2, w / 2)
+      g.fillStyle = '#121519'
+      g.fillRect(-128, -128, 256, 256)
+      g.strokeStyle = g.fillStyle = '#f8f6ec'
+      g.font = '20px Arial'
+      g.textAlign = 'center'
+      for (let i = 0; i < 60; i++) {
+        const a = (i * Math.PI) / 30,
+          x = Math.sin(a),
+          y = -Math.cos(a)
+        g.beginPath()
+        g.moveTo(117 * x, 117 * y)
+        const r = i % 5 ? 111 : 101
+        g.lineTo(r * x, r * y)
+        g.lineWidth = i % 5 ? 1.5 : 3
+        g.stroke()
+        if (!(i % 5)) g.fillText(String(i || 60), 82 * x, 82 * y + 7)
+      }
+    },
+    256,
+    256,
+  )
+}
+
+function navDisplay(road, add) {
+  const map = texture(() => {}, 512, 224)
+  const mat = new T.MeshStandardMaterial({
+    color: 0x17181a,
+    emissive: 0xffffff,
+    emissiveMap: map,
+    emissiveIntensity: 0.81,
+    roughness: 0.18,
+  })
+  const glass = new T.PlaneGeometry(0.225, 0.099)
+  add(road, glass, mat, 0.355, -0.225, -0.52, -0.092)
+  const g = map.image.getContext('2d')
+  let track, project, path, previous
+  return (car) => {
+    const station = Math.floor(car.s / 10)
+    if (track !== activeTrack) {
+      track = activeTrack
+      const points = Array.from({ length: 400 }, (_, i) => frame((i * length) / 400).p)
+      const bounds = new T.Box3().setFromPoints(points)
+      const centre = bounds.getCenter(new T.Vector3())
+      const size = bounds.getSize(new T.Vector3())
+      const k = Math.min(210 / size.x, 163 / size.z)
+      project = (p) => [138 + (p.x - centre.x) * k, 116 + (p.z - centre.z) * k]
+      path = new Path2D()
+      for (const p of points) path.lineTo(...project(p))
+      path.closePath()
+      previous = null
+    }
+    if (previous === station) return
+    previous = station
+    g.fillStyle = '#11161b'
+    g.fillRect(0, 0, 512, 224)
+    g.fillStyle = '#1f262e'
+    g.fillRect(5, 5, 259, 214)
+    g.strokeStyle = '#c7c9ce'
+    g.lineWidth = 4
+    g.stroke(path)
+    g.fillStyle = '#f14a29'
+    g.beginPath()
+    g.arc(...project(frame(station * 10).p), 10, 0, 2 * Math.PI)
+    g.fill()
+    g.fillStyle = '#bbc2cb'
+    g.font = '18px Arial'
+    g.fillText('TRACK', 281, 55)
+    g.font = 'bold 22px Arial'
+    g.fillStyle = '#f2f1e8'
+    g.fillText(track.name, 281, 94, 219)
+    const sector = track.sectors?.findLast(([s]) => s <= car.s)?.[1]
+    if (sector) g.fillText(sector, 281, 165, 218)
+    map.needsUpdate = true
+  }
+}
+
+export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, fleece, anodized }) {
+  for (const s of [-1, 1]) add(road, sideTrim(s), fleece)
+  add(road, binnacleCover(), leather)
+  const lip = steel.clone()
+  lip.color.setHex(0xb7bdbe)
+  lip.roughness = 0.42
+  // Continuous padded lower instrument shelf and brushed strip.
+  const fascia = [
+    [0.003, -0.01],
+    [0.021, -0.009],
+    [0.026, -0.004],
+    [0.025, 0.003],
+    [0.018, 0.006],
+    [-0.002, 0.006],
+  ]
+  const section = (u, z, h) => [-0.498 + u * 1.52, -0.284 + h, -0.54 + z + 0.027 * (u - 0.48) ** 2]
+  add(road, rail(fascia, 48, section), lip)
+  add(
+    road,
+    rail(
+      [
+        [-0.04, -0.09],
+        [0.015, -0.03],
+        [0.022, -0.012],
+        [0.017, -0.008],
+        [-0.03, -0.008],
+      ],
+      48,
+      section,
+    ),
+    leather,
+  )
+  add(
+    road,
+    rail(
+      [
+        [-0.05, -0.005],
+        [0.007, -0.004],
+        [0.013, 0.003],
+        [0.007, 0.085],
+        [-0.025, 0.099],
+      ],
+      48,
+      section,
+    ),
+    black,
+  )
+  // Instrument pod above centre louvers. Seconds hand tracks lap time.
+  const x = 0.344,
+    y = -0.115,
+    z = -0.797
+  add(road, new T.SphereGeometry(1, 40, 24).scale(0.047, 0.048, 0.095), leather, x, y - 0.006, z - 0.071)
+  knob(road, black, x, y, z, 0.041, 0.045)
+  add(road, new T.TorusGeometry(0.04, 0.002, 8, 64), lip, x, y, z + 0.022)
+  add(road, new T.CircleGeometry(0.038, 64), new T.MeshBasicMaterial({ map: clockFace() }), x, y, z + 0.023)
+  const arm = new T.Group()
+  arm.position.set(x, y, z + 0.024)
+  road.add(arm)
+  box(arm, new T.MeshBasicMaterial({ color: 0xf0f0ec }), 0, 0.01, 0, 0.0016, 0.046, 0.001, 0)
+  knob(road, steel, x, y, z + 0.025, 0.0033, 0.003)
+  // Trapezoidal side vents, five separate slats, recessed lever.
+  for (const side of [-1, 1]) {
+    const x = side < 0 ? -0.315 : 0.861
+    box(road, black, x, -0.229, -0.53, 0.145, 0.081, 0.027, 0.014)
+    for (let j = 0; j < 5; j++) {
+      const w = 0.12 - 0.006 * j
+      box(road, anodized, x - 0.003 * j * side, -0.26 + 0.014 * j, -0.515, w, 0.0037, 0.011, 0.001, -0.24)
+    }
+    box(road, lip, x, -0.232, -0.506, 0.032, 0.006, 0.009, 0.002)
+    pipe(road, steel, 0.002, [
+      [x - 0.069 * side, -0.266, -0.514],
+      [x - 0.069 * side, -0.202, -0.514],
+      [x + 0.033 * side, -0.2, -0.514],
+      [x + 0.067 * side, -0.265, -0.514],
+    ])
+  }
+  box(road, black, 0.355, -0.224, -0.541, 0.255, 0.117, 0.03, 0.011, -0.092)
+  const drawMap = navDisplay(road, add)
+  for (let i = -2; i <= 2; i++) {
+    const x = 0.343 + i * 0.032
+    box(road, black, x, -0.306, -0.509, 0.031, 0.023, 0.027, 0.004, -0.18)
+    box(road, anodized, x, -0.305, -0.495, 0.029, 0.017, 0.007, 0.002, -0.18)
+    box(road, lip, x, -0.307, -0.491, 0.014, 0.0013, 0.001, 0.0004)
+  }
+  return (car, elapsed) => {
+    arm.rotation.z = (-Math.PI * elapsed) / 30
+    drawMap(car)
+  }
+}

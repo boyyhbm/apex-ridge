@@ -1,3 +1,4 @@
+import { roadCabin } from './road-cabin.js'
 import { sectorOptics } from './spa.js'
 import { flatSix } from './flat-six.js'
 import { blade } from './rain.js'
@@ -199,8 +200,12 @@ export function cockpit(scene, camera, assets, sunDir) {
     add(parent, new T.PlaneGeometry(w, h), mat, x, y, z, 0, angle)
   }
   // Windshield surround, safety cage, padded dash, adjustable vents and wiper.
+  const competition = new T.Group()
+  const road = new T.Group()
+  root.add(competition, road)
   const detail = fittings({
     root,
+    competition,
     box,
     pipe,
     add,
@@ -217,50 +222,50 @@ export function cockpit(scene, camera, assets, sunDir) {
   })
   box(root, leather, 0.33, 0.475, -0.573, 1.76, 0.29, 0.27, 0.034, -0.09)
   box(root, carbon, 0.23, 0.362, -0.657, 1.64, 0.132, 0.102, 0.016)
-  pipe(root, anodized, 0.032, [
+  pipe(competition, anodized, 0.032, [
     [-0.55, -0.18, -0.984],
     [-0.512, 0.007, -0.792],
     [-0.418, 0.251, -0.523],
     [-0.395, 0.334, -0.32],
   ])
-  pipe(root, steel, 0.025, [
+  pipe(competition, steel, 0.025, [
     [-0.48, -0.26, -0.98],
     [-0.426, 0.029, -0.737],
     [-0.376, 0.254, -0.492],
     [-0.35, 0.32, -0.324],
   ])
-  pipe(root, rubber, 0.038, [
+  pipe(competition, rubber, 0.038, [
     [-0.492, -0.12, -0.962],
     [-0.46, 0.036, -0.791],
     [-0.398, 0.239, -0.527],
     [-0.39, 0.33, -0.33],
   ])
-  pipe(root, black, 0.026, [
+  pipe(competition, black, 0.026, [
     [1.04, -0.22, -1.04],
     [0.904, 0.13, -0.86],
     [0.829, 0.284, -0.69],
   ])
-  pipe(root, steel, 0.021, [
+  pipe(competition, steel, 0.021, [
     [1, -0.215, -1.08],
     [0.871, 0.132, -0.875],
     [0.796, 0.29, -0.694],
   ])
-  pipe(root, black, 0.027, [
+  pipe(competition, black, 0.027, [
     [-0.427, 0.267, -0.554],
     [0, 0.278, -0.59],
     [0.5, 0.289, -0.61],
     [0.87, 0.29, -0.635],
   ])
   box(root, leather, -0.527, -0.268, -0.548, 0.118, 0.32, 1.24, 0.037)
-  pipe(root, anodized, 0.036, [
+  pipe(competition, anodized, 0.036, [
     [-0.532, -0.38, -0.16],
     [-0.523, -0.247, -0.551],
     [-0.545, -0.156, -0.873],
   ])
   for (let j = 0; j < 3; j++)
-    box(root, rubber, -0.521, -0.017 + j * 0.076, -0.329, 0.014, 0.025, 0.71, 0.003, 0.085)
+    box(competition, rubber, -0.521, -0.017 + j * 0.076, -0.329, 0.014, 0.025, 0.71, 0.003, 0.085)
   for (let j = 0; j < 6; j++)
-    box(root, rubber, -0.521, 0.02, -0.12 - j * 0.113, 0.015, 0.279, 0.019, 0.002, -0.23)
+    box(competition, rubber, -0.521, 0.02, -0.12 - j * 0.113, 0.015, 0.279, 0.019, 0.002, -0.23)
   // Carbon switch bank and guarded ignition.
   const consolePanel = new T.Group()
   consolePanel.position.set(0.401, -0.27, -0.502)
@@ -643,6 +648,7 @@ export function cockpit(scene, camera, assets, sunDir) {
     knob(hub, black, (i - 6) * 0.0084, 0.068, 0.011, 0.0041, 0.003)
     knob(hub, mat, (i - 6) * 0.0084, 0.068, 0.0127, 0.0031, 0.002)
   }
+  const syncCabin = roadCabin({ road, add, box, knob, pipe, steel, leather, black, fleece, anodized })
   const coupe = flatSix({
     steering,
     cluster: detail.binnacles[0],
@@ -673,7 +679,10 @@ export function cockpit(scene, camera, assets, sunDir) {
       mat.envMapIntensity = 0.77
       mat.onBeforeCompile = light.shade
       if (
-        (o.parent === root || detail.binnacles.includes(o.parent)) &&
+        (o.parent === root ||
+          o.parent === road ||
+          o.parent === competition ||
+          detail.binnacles.includes(o.parent)) &&
         (mat === fleece || mat === rubber || mat === carbon || mat === anodized || mat === black)
       )
         o.layers.enable(5)
@@ -775,6 +784,9 @@ export function cockpit(scene, camera, assets, sunDir) {
     const c = race.me,
       id = race.model || 0,
       m = models[id]
+    // Keep a single interior for the entire session, including the pit lane.
+    road.visible = id === 0 && !!c.spa
+    competition.visible = consolePanel.visible = !road.visible
     if (previous !== id) {
       hub.visible = detail.shiftStrip.visible = id !== 0
       coupe.wheel.visible = id === 0
@@ -808,6 +820,7 @@ export function cockpit(scene, camera, assets, sunDir) {
     if (!dt || displayAge >= 1 / 40) {
       displayAge = 0
       const val = rpm(c)
+      if (road.visible) syncCabin(c, race.time - race.lapStart)
       if (id === 0) coupe.update(c, val, race.time - race.lapStart)
       else {
         lights.forEach((light, i) => {
