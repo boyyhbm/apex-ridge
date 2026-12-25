@@ -1,0 +1,210 @@
+{
+  "showers": {
+    "stages": [
+      {
+        "file": "evidence/phase3/before/showers.png",
+        "sha256": "fa9bfdff61c1f8fb94aff2f673f0e144b3ac2410047a3a9a0b96ea0170d7b392",
+        "drawCalls": 663,
+        "triangles": 697278
+      },
+      {
+        "file": "evidence/phase3/beam/showers.png",
+        "sha256": "3053622cd603fc6f39250596ef9ff72c6a0490902967127a602be5e28d7733fe",
+        "drawCalls": 663,
+        "triangles": 697278
+      },
+      {
+        "file": "evidence/phase3/current/showers.png",
+        "sha256": "390dad1101453b9662e626a384e89937026a03282fddc97126cbc603ed7bf191",
+        "drawCalls": 707,
+        "triangles": 717502
+      }
+    ],
+    "baselineToFinal": {
+      "ssim": 0.8457131802004435,
+      "mae": 0.05144928084402485,
+      "lpips": 0.08419309556484222,
+      "white": 0.0,
+      "black": 0.04960575810185185
+    },
+    "stepwise": [
+      {
+        "ssim": 0.827555558611384,
+        "mae": 0.06630003218172556,
+        "lpips": 0.06807110458612442,
+        "white": 0.0,
+        "black": 0.006932388117283951
+      },
+      {
+        "ssim": 0.8692354688619437,
+        "mae": 0.05405312049266723,
+        "lpips": 0.04932338371872902,
+        "white": 0.0,
+        "black": 0.04960575810185185
+      }
+    ],
+    "references": [
+      "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
+      "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg"
+    ],
+    "remaining": "Читаются открытые боксы и корпус зеркала. Слишком равномерный свет на приборной панели, повтор окон, слабые отражения светильников."
+  },
+  "endurance": {
+    "stages": [
+      {
+        "file": "evidence/phase2/current/endurance.png",
+        "sha256": "7336f84c5c96b1f481807cf9ae23ecb240271e06f1a017dc47bc19ea85dc8bf6",
+        "drawCalls": 712,
+        "triangles": 1005476
+      },
+      {
+        "file": "evidence/phase3/beam/endurance.png",
+        "sha256": "2d962ea3cd8f739d2a16d03e45a93eff370fe3114644bafc53f5a6751170a888",
+        "drawCalls": 712,
+        "triangles": 1005476
+      },
+      {
+        "file": "evidence/phase3/current/endurance.png",
+        "sha256": "5c14d9ebe1646dc718de76f7fec918d8165dd0f6bc001d8569dd27996502ad6d",
+        "drawCalls": 737,
+        "triangles": 1084304
+      }
+    ],
+    "baselineToFinal": {
+      "ssim": 0.8330011890206566,
+      "mae": 0.08195574823615147,
+      "lpips": 0.1470567137002945,
+      "white": 0.0,
+      "black": 0.006953486689814815
+    },
+    "stepwise": [
+      {
+        "ssim": 0.8274612463087224,
+        "mae": 0.10531876692613773,
+        "lpips": 0.12664960324764252,
+        "white": 0.0,
+        "black": 0.005057629243827161
+      },
+      {
+        "ssim": 0.9061526696230326,
+        "mae": 0.05376449753641169,
+        "lpips": 0.054220881313085556,
+        "white": 0.0,
+        "black": 0.006953486689814815
+      }
+    ],
+    "references": [
+      "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
+      "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
+    ],
+    "remaining": "Сужены блики водяной плёнки. У фар пока не хватает отражённого света, под контурами кузова слишком плотное пятно, мала глубина салона."
+  },
+  "porsche": {
+    "stages": [
+      {
+        "file": "evidence/phase2/current/porsche.png",
+        "sha256": "a64108344a48377647f943e2532731b8b1fda2cf27dfb2ce5bcb03d3a92f750e",
+        "drawCalls": 426,
+        "triangles": 741432
+      },
+      {
+        "file": "evidence/phase3/beam/porsche.png",
+        "sha256": "62e0f5434211b45911a023c19a9c48799d0b1218ad049ae7257c21a878017b8f",
+        "drawCalls": 426,
+        "triangles": 741432
+      },
+      {
+        "file": "evidence/phase3/current/porsche.png",
+        "sha256": "d5585f6ed8db1862983ae47eaf9af423fb1192649d3c3e6b71ec13b102d3aa5a",
+        "drawCalls": 451,
+        "triangles": 797140
+      }
+    ],
+    "baselineToFinal": {
+      "ssim": 0.998455384320532,
+      "mae": 0.0009465477613370452,
+      "lpips": 0.001434369944036007,
+      "white": 6.028163580246913e-06,
+      "black": 0.029040678047839507
+    },
+    "stepwise": [
+      {
+        "ssim": 0.9991528582897283,
+        "mae": 0.0008367288048192527,
+        "lpips": 0.000567135401070118,
+        "white": 6.028163580246913e-06,
+        "black": 0.029040678047839507
+      },
+      {
+        "ssim": 0.9992936772938394,
+        "mae": 0.00012858112316428629,
+        "lpips": 0.0008690330432727933,
+        "white": 6.028163580246913e-06,
+        "black": 0.029040678047839507
+      }
+    ],
+    "references": [
+      "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
+      "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
+    ],
+    "remaining": "За спицами виден неподвижный суппорт. По краям арок заметны грани, сетка воздухозаборника плоская."
+  },
+  "driver": {
+    "stages": [
+      {
+        "file": "evidence/phase2/current/driver.png",
+        "sha256": "74217c44f1264ed04956dc382c9d418b9dcad220d366335bd8fa985dad1c5d2e",
+        "drawCalls": 480,
+        "triangles": 574172
+      },
+      {
+        "file": "evidence/phase3/current/driver.png",
+        "sha256": "118cdd777ac7fc58b657ad3205a49fdea633e096a7adc8c50c35123a5b7d4c0b",
+        "drawCalls": 490,
+        "triangles": 581760
+      }
+    ],
+    "baselineToFinal": {
+      "ssim": 0.9440130935017275,
+      "mae": 0.015411027772734608,
+      "lpips": 0.032399218529462814,
+      "white": 0.0,
+      "black": 0.055043161651234566
+    },
+    "stepwise": [],
+    "references": [
+      "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
+      "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg"
+    ],
+    "remaining": "Весь циферблат секундомера теперь открыт. Перчаткам и кожаным поверхностям недостаёт фактуры, лес повторяется."
+  },
+  "rain": {
+    "stages": [
+      {
+        "file": "evidence/phase2/current/rain.png",
+        "sha256": "71e28bfd1af894dc8f80e8c2971dad136f34be7f7d9c0a58b8040641f337e110",
+        "drawCalls": 534,
+        "triangles": 583098
+      },
+      {
+        "file": "evidence/phase3/current/rain.png",
+        "sha256": "c1d6c378f74962fa41c5d849ea9289c45846dda0c45954e49f81e85a5ad926af",
+        "drawCalls": 534,
+        "triangles": 586666
+      }
+    ],
+    "baselineToFinal": {
+      "ssim": 0.7708604256858828,
+      "mae": 0.07805221681972686,
+      "lpips": 0.08498263359069824,
+      "white": 0.0,
+      "black": 0.0052023051697530865
+    },
+    "stepwise": [],
+    "references": [
+      "https://www.gran-turismo.com/images/c/i1qevq0CeekgB.jpg",
+      "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg"
+    ],
+    "remaining": "На мокрой дороге ушло прямое солнце. Отражения всё ещё распадаются на пятна, видны повторяющиеся группы деревьев."
+  }
+}

@@ -1,5 +1,20 @@
 # Проверка игровых кадров Spa
 
+## Phase III · 1.2.0
+
+[Пять зарегистрированных сравнений](evidence/phase3/comparison.json) · [предпросмотр с ползунком](evidence/phase3/compare.png) · [настройки](evidence/phase3/current/environment.json). Игровые кадры WebGL 2, 768×432, без декоративной обработки. Проверены позиция, кватернион, угол обзора, машина, скорость, состояние заезда и графические настройки. Изменения освещения входят в предмет проверки. SSIM и LPIPS SqueezeNet измеряют разницу между версиями игры.
+
+| Кадр | До | Промежуточный | 1.2.0 | SSIM | LPIPS |
+|---|---|---|---|---:|---:|
+| Въезд в дождь | [98904c3](evidence/phase3/before/showers.png) | [8d07ee5](evidence/phase3/beam/showers.png) | [Кадр](evidence/phase3/current/showers.png) | 0,846 | 0,084 |
+| Endurance | [9631405](evidence/phase2/current/endurance.png) | [8d07ee5](evidence/phase3/beam/endurance.png) | [Кадр](evidence/phase3/current/endurance.png) | 0,833 | 0,147 |
+| Кузов | [9631405](evidence/phase2/current/porsche.png) | [8d07ee5](evidence/phase3/beam/porsche.png) | [Кадр](evidence/phase3/current/porsche.png) | 0,999 | 0,001 |
+| Кокпит | [9631405](evidence/phase2/current/driver.png) | — | [Кадр](evidence/phase3/current/driver.png) | 0,944 | 0,032 |
+| Подъём | [9631405](evidence/phase2/current/rain.png) | — | [Кадр](evidence/phase3/current/rain.png) | 0,771 | 0,085 |
+
+Отчёт собирается командой `python scripts/visual/report.py --third --lpips --html ../Apex-Spa-III-Report.html`. [Результаты и ограничения](PHASE_III.md).
+
+<!-- end phase3 -->
 ## Eau Rouge — Raidillon · Phase II
 
 Текущая проверка 9631405 включает [девять пар и промежуточные стадии](phase2.html), [условия, исходники и выводы](PHASE_II_RESULTS.md), [поэтапные метрики](evidence/phase2/summary.json). Позиции 755, 815, 885, 1004, 847, 943, 843, 928 м и дополнительный [обратный план](phase2.html#endurance) на 946 м. Для каждой пары сверяются ориентация, позиция, экспозиция, FOV, атмосфера, состояние машины и размер буфера. В список сравнений не входят внешние изображения и Cycles. Последовательность [в движении](evidence/phase2/move) получена с физикой и фиксированным шагом. Дополнительно можно сопоставить [замену панели](phase2.html#hd-lane) и [сглаживание выезда](phase2.html#hd) на 885 м в 1080p, а также [три проезда](phase2.html#chase) по четырём одинаковым тактам съёмки. Для дополнительных пар сверяются снимки, состояние и шаги симуляции. SHA-256 и численные различия записываются в поле extra. На [первом](evidence/phase2/move/chase-0000.png) и [втором](evidence/phase2/move/chase-0001.png) кадрах изменилась резкость тонких линий слева и контура листвы. Различия могут зависеть от накопления истории в начале сцены. Визуальная приёмка стабильности на длинной дистанции остаётся открытой.

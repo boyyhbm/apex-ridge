@@ -1,8 +1,8 @@
 {
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
-  "productionRevision": "2cf62b895955f265675f0cf4d4a8c03162c6128e",
-  "gameRevision": "9631405d19e8e5582c44484608183f2390f38a79",
+  "productionRevision": "985a27349d0e744b543dbfa7d26439f28e8c7c39",
+  "gameRevision": "3bf2c6e915f47917646449798dcf763da8eaefdd",
   "track": "Spa-Francorchamps",
   "vehicle": "911 C4S Aerokit",
   "reference": "Gran Turismo 7 (PS5)",
@@ -18,7 +18,8 @@
         "evidence/phase2/before/porsche.png",
         "evidence/phase2/current/porsche.png",
         "evidence/phase2/before/rear.png",
-        "evidence/phase2/current/rear.png"
+        "evidence/phase2/current/rear.png",
+        "evidence/phase3/current/porsche.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
@@ -37,7 +38,8 @@
         "evidence/phase2/before/rear.png",
         "evidence/phase2/current/rear.png",
         "evidence/phase2/before/endurance.png",
-        "evidence/phase2/current/endurance.png"
+        "evidence/phase2/current/endurance.png",
+        "evidence/phase3/current/porsche.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
@@ -57,7 +59,8 @@
         "evidence/phase2/current/porsche.png",
         "evidence/phase2/cycles.png",
         "evidence/phase2/before/endurance.png",
-        "evidence/phase2/current/endurance.png"
+        "evidence/phase2/current/endurance.png",
+        "evidence/phase3/current/showers.png"
       ],
       "references": [
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
@@ -76,7 +79,8 @@
         "evidence/phase2/before/driver.png",
         "evidence/phase2/current/driver.png",
         "evidence/phase2/before/dusk.png",
-        "evidence/phase2/current/dusk.png"
+        "evidence/phase2/current/dusk.png",
+        "evidence/phase3/current/endurance.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
@@ -93,7 +97,8 @@
         "evidence/phase2/before/rear.png",
         "evidence/phase2/current/rear.png",
         "evidence/phase2/before/rain.png",
-        "evidence/phase2/current/rain.png"
+        "evidence/phase2/current/rain.png",
+        "evidence/phase3/current/endurance.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
@@ -110,7 +115,8 @@
         "evidence/phase2/before/chase.png",
         "evidence/phase2/current/chase.png",
         "evidence/phase2/before/crest.png",
-        "evidence/phase2/current/crest.png"
+        "evidence/phase2/current/crest.png",
+        "evidence/phase3/current/rain.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
@@ -129,7 +135,8 @@
         "evidence/phase2/before/driver.png",
         "evidence/phase2/current/driver.png",
         "evidence/phase2/before/endurance.png",
-        "evidence/phase2/current/endurance.png"
+        "evidence/phase2/current/endurance.png",
+        "evidence/phase3/current/showers.png"
       ],
       "references": [
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
@@ -147,7 +154,8 @@
         "evidence/phase2/before/crest.png",
         "evidence/phase2/current/crest.png",
         "evidence/phase2/before/rear.png",
-        "evidence/phase2/current/rear.png"
+        "evidence/phase2/current/rear.png",
+        "evidence/phase3/current/driver.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
@@ -164,7 +172,8 @@
         "evidence/phase2/before/dusk.png",
         "evidence/phase2/current/dusk.png",
         "evidence/phase2/before/approach.png",
-        "evidence/phase2/current/approach.png"
+        "evidence/phase2/current/approach.png",
+        "evidence/phase3/current/rain.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
@@ -188,7 +197,8 @@
         "src/tub.js",
         "test/road-cabin.test.js",
         "evidence/phase2/hd-road/driver.png",
-        "evidence/phase2/coupe/driver.png"
+        "evidence/phase2/coupe/driver.png",
+        "evidence/phase3/current/driver.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
@@ -205,7 +215,8 @@
         "evidence/phase2/before/driver.png",
         "evidence/phase2/current/driver.png",
         "evidence/phase2/before/chase.png",
-        "evidence/phase2/current/chase.png"
+        "evidence/phase2/current/chase.png",
+        "evidence/phase3/current/driver.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
@@ -226,7 +237,8 @@
         "evidence/phase2/move/chase-0003.png",
         "evidence/phase2/kit/sector.webm",
         "evidence/phase2/move-initial/chase.json",
-        "evidence/phase2/move-lane/chase.json"
+        "evidence/phase2/move-lane/chase.json",
+        "evidence/phase3/move/chase-0003.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
@@ -245,7 +257,8 @@
         "src/rain.js",
         "evidence/phase2/foliage/rain.png",
         "evidence/phase2/before/endurance.png",
-        "evidence/phase2/current/endurance.png"
+        "evidence/phase2/current/endurance.png",
+        "evidence/phase3/current/rain.png"
       ],
       "references": [
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
@@ -268,7 +281,8 @@
         "evidence/phase2/before/rear.png",
         "evidence/phase2/current/rear.png",
         "evidence/phase2/before/endurance.png",
-        "evidence/phase2/current/endurance.png"
+        "evidence/phase2/current/endurance.png",
+        "evidence/phase3/current/endurance.png"
       ],
       "references": [
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
@@ -424,7 +438,7 @@
     },
     "fixed_step": {
       "status": "PASS",
-      "reason": "При шаге 1/120 с контрольные состояния полного круга совпали при 30, 60 и 144 Гц выборки.",
+      "reason": "Физика 120 Гц. Десять сценариев в трёх профилях при четырёх частотах кадров. В отдельном тесте событий идентичны состояния на каждом из 240 тактов. Длительные зависания вне протокола.",
       "evidence": [
         "scripts/visual/simulation.mjs",
         "evidence/lap-before.json",
@@ -432,7 +446,9 @@
         "scripts/visual/pilot.mjs",
         "scripts/visual/clock_check.mjs",
         "evidence/clock.json",
-        "evidence/phase2/lap.json"
+        "evidence/phase2/lap.json",
+        "evidence/phase3/events.json",
+        "evidence/phase3/driving.json.gz"
       ]
     },
     "simulation": {
@@ -448,10 +464,14 @@
     },
     "input_and_ffb": {
       "status": "PARTIAL",
-      "reason": "Имеется калибровка Gamepad API. Реальные MOZA R3 и FFB не проверены, реализация FFB отсутствует.",
+      "reason": "Обработчики 120 Гц и калибровка проверены на программных сигналах. Windows-диагностика читает возможности устройства. Момент на базу не подаётся.",
       "evidence": [
         "src/input.js",
-        "evidence/tests-after.txt"
+        "evidence/tests-after.txt",
+        "src/controls.js",
+        "src/steering-torque.js",
+        "companion/README.md",
+        "evidence/phase3/driving.json.gz"
       ]
     },
     "audio": {
@@ -503,7 +523,7 @@
     },
     "regression": {
       "status": "PARTIAL",
-      "reason": "Восемь базовых позиций и дополнительный ракурс на боксы в дождь. Три кадра 1080p и три четырёхкадровые последовательности. SSIM и LPIPS только между кадрами с одной камерой и статическим состоянием или одинаковым тактом. Мало данных для оценки временной устойчивости.",
+      "reason": "Для Phase III сверены пять пар кадров и короткий фрагмент движения. Не хватает продолжительных аппаратных заездов.",
       "evidence": [
         "VISUAL_REGRESSION_REPORT.md",
         "scripts/visual/capture.py",
@@ -524,21 +544,27 @@
         "evidence/phase2/viewer.txt",
         "evidence/phase2/move-lane/chase.json",
         "scripts/visual/endurance.json",
-        "evidence/phase2/hd-road/driver.png"
+        "evidence/phase2/hd-road/driver.png",
+        "evidence/phase3/comparison.json",
+        "evidence/phase3/move/chase.json"
       ]
     },
     "branch_isolation": {
       "status": "PASS",
-      "reason": "Работы выполнены в отдельной ветке с воспроизводимым HTML-экспортом. Публикация main не менялась.",
+      "reason": "Выпуски 1.1.0 и 1.2.0 прошли через dev, CI и последовательное продвижение main. Сохранены ветки для отката. Проверены HTTPS и публичный заезд.",
       "evidence": [
         "README.md",
         "scripts/export.mjs",
-        "evidence/ui/smoke.txt"
+        "evidence/ui/smoke.txt",
+        "scripts/delivery/promote.sh",
+        ".github/workflows/pages.yml",
+        "evidence/phase3/v1.2.0/publish2.log",
+        "evidence/phase3/v1.2.0/public2/drive.json"
       ]
     },
     "build_tests": {
       "status": "PASS",
-      "reason": "Сборка 9631405, 96 тестов Node, запуск автономного HTML через loopback в Chromium, пауза и выход прошли. Приложение не запросило дополнительные файлы. Смена камер с двумя соперниками проверена в 7c81c7a.",
+      "reason": "Для релиза 1.2.0 пройдены 114 тестов, проверка камер и заезд в браузере с выгрузкой CSV на опубликованном сайте.",
       "evidence": [
         "evidence/tests-after.txt",
         "evidence/ui/smoke.txt",
@@ -552,7 +578,10 @@
         "evidence/phase2/tests.txt",
         "evidence/phase2/ui/portable.txt",
         "evidence/phase2/ui/run.txt",
-        "evidence/phase2/viewer.txt"
+        "evidence/phase2/viewer.txt",
+        "evidence/phase3/test.log",
+        "evidence/phase3/v1.2.0/public2/drive.json",
+        "evidence/phase3/portable.log"
       ]
     },
     "offline_reference": {
@@ -571,17 +600,21 @@
         "evidence/phase2/kit/probe.json",
         "evidence/phase2/kit/sector.webm",
         "evidence/phase2/kit-initial/probe.json",
-        "evidence/phase2/kit-lane/probe.json"
+        "evidence/phase2/kit-lane/probe.json",
+        "evidence/phase3/kit/report.json",
+        "evidence/phase3/kit/probe.json",
+        "evidence/phase3/kit/sector.webm"
       ],
       "status": "PARTIAL",
-      "reason": "На Linux в программном режиме проверены ZIP, JSON, кадры PNG и движение в VP9. Запрошено восемь кадров, декодировано 7. Нужен запуск на Windows с реальной видеокартой."
+      "reason": "Проверены экспорт кадров, ZIP, JSON и VP9. В последнем программном прогоне декодировано пять кадров. Запуск на Windows с реальной видеокартой остаётся обязательным."
     }
   },
   "next": "NEXT_ACTIONS.md",
-  "matrixRevision": "9631405d19e8e5582c44484608183f2390f38a79",
+  "matrixRevision": "5fe8ea33b8509e94a8a910d226f8016b32f54682",
   "phaseI": {
     "matrixRevision": "065c755fd745e8b3525c6bcbbeb2fda235192428",
-    "gameRevision": "d79589d66eb111c6cd74d796e545d3eb6d65aadf"
+    "gameRevision": "d79589d66eb111c6cd74d796e545d3eb6d65aadf",
+    "productionRevision": "2cf62b895955f265675f0cf4d4a8c03162c6128e"
   },
   "phaseII": {
     "status": "INCOMPLETE",
@@ -797,6 +830,138 @@
           "https://www.spa-francorchamps.be/assets/cache/166b3aac-0295-4eec-a315-3c18d33b276b/dsc-6805-1.jpg"
         ],
         "reason": "Пластины леса, повторение фасадов и форма приборной панели сразу выдают игровую сцену. Нет независимого подтверждения по GT7."
+      }
+    },
+    "gameRevision": "9631405d19e8e5582c44484608183f2390f38a79",
+    "matrixRevision": "9631405d19e8e5582c44484608183f2390f38a79"
+  },
+  "phaseIII": {
+    "status": "INCOMPLETE",
+    "baseline": "104061ba5c063e59ddfefe8c92283ce75e594a8b",
+    "version": "1.2.0",
+    "site": "https://boyyhbm.github.io/apex-ridge/",
+    "report": "PHASE_III.md",
+    "criteria": {
+      "keyboard_turns": {
+        "status": "PASS_SYNTHETIC",
+        "reason": "Тестовый водитель проехал дугу и шпильку. Проверка обычным игроком на целевом ПК ещё нужна.",
+        "evidence": [
+          "evidence/phase3/driving.json.gz",
+          "scripts/validation/driving.mjs"
+        ]
+      },
+      "short_presses": {
+        "status": "PASS_SYNTHETIC",
+        "reason": "Измерены импульсы 50 мс и переход через ноль. Проверены 240 тактов.",
+        "evidence": [
+          "evidence/phase3/events.json",
+          "evidence/phase3/rack-after.json"
+        ]
+      },
+      "held_key": {
+        "status": "PASS_SYNTHETIC",
+        "reason": "На 50 км/ч при 1 с команды увод снизился с 9,90° до 3,59°. На 25 км/ч команда стала больше.",
+        "evidence": [
+          "evidence/phase3/rack-before.json",
+          "evidence/phase3/rack-after.json"
+        ]
+      },
+      "analog_gamepad": {
+        "status": "HARDWARE_VALIDATION_REQUIRED",
+        "reason": "Кривая, шум, крайние значения и переназначение проверены программно. Нет физических Xbox, DualShock, DualSense и замеров вибрации.",
+        "evidence": [
+          "test/input.test.js",
+          "evidence/phase3/driving.json.gz"
+        ]
+      },
+      "wheel_linearity": {
+        "status": "HARDWARE_VALIDATION_REQUIRED",
+        "reason": "Есть прямой сигнал и ограничение по модели. Нужна проверка угла на R3 и других базах.",
+        "evidence": [
+          "src/input.js",
+          "evidence/phase3/ui/wheel.png"
+        ]
+      },
+      "pedals": {
+        "status": "HARDWARE_VALIDATION_REQUIRED",
+        "reason": "Назначение и направление проверены на эмуляции. Нужен замер центра и крайних положений реальных осей.",
+        "evidence": [
+          "evidence/phase3/ui/wheel.png",
+          "test/input.test.js"
+        ]
+      },
+      "vehicle_dynamics": {
+        "status": "PARTIAL",
+        "reason": "Проверены пределы проскальзывания и торможение в симуляции. Нет независимых шинных данных 992, полной модели сцепления и свободного пространственного движения.",
+        "evidence": [
+          "evidence/phase3/driving.json.gz",
+          "src/dynamics.js",
+          "PHASE_III.md"
+        ]
+      },
+      "frame_schedules": {
+        "status": "PASS_SYNTHETIC",
+        "reason": "Сравнены 30, 60, 120 и 144 Гц. Замеры работы обработчика не учитывают задержку USB и дисплея.",
+        "evidence": [
+          "evidence/phase3/events.json",
+          "evidence/phase3/driving.json.gz",
+          "evidence/phase3/timing.json"
+        ]
+      },
+      "hotplug": {
+        "status": "HARDWARE_VALIDATION_REQUIRED",
+        "reason": "Проверена эмуляция переподключения и сброса управления. Нужны USB-испытания.",
+        "evidence": [
+          "test/input.test.js",
+          "src/input.js"
+        ]
+      },
+      "persistence": {
+        "status": "PASS",
+        "reason": "Проверена запись настроек в браузере и изоляция профилей.",
+        "evidence": [
+          "evidence/phase3/ui/controls.png",
+          "test/input.test.js",
+          "src/controls.js"
+        ]
+      },
+      "ffb": {
+        "status": "HARDWARE_VALIDATION_REQUIRED",
+        "reason": "Есть диагностика DirectInput и расчёт момента в журнал. Передача усилия не реализована, нужен физический стенд.",
+        "evidence": [
+          "companion/README.md",
+          "companion/inspect.cpp",
+          "src/steering-torque.js"
+        ]
+      },
+      "regressions": {
+        "status": "PASS",
+        "reason": "114 тестов и короткий заезд W, D, S, пауза, CSV и выход в меню.",
+        "evidence": [
+          "evidence/phase3/test.log",
+          "evidence/phase3/delivery/chrome.log",
+          "evidence/phase3/v1.2.0/public2/drive.csv",
+          "evidence/phase3/v1.2.0/public2/drive.json"
+        ]
+      },
+      "pages": {
+        "status": "PASS",
+        "reason": "Две публикации. Проверен корневой URL и 64 файла версии 1.2.0. Автоматический режим workflow_dispatch ещё не применялся.",
+        "evidence": [
+          "evidence/phase3/v1.2.0/assets2.json",
+          "evidence/phase3/v1.2.0/publish2.log",
+          "evidence/phase3/v1.2.0/public2/menu.png",
+          ".github/workflows/pages.yml"
+        ]
+      },
+      "photorealism": {
+        "status": "INCOMPLETE",
+        "reason": "Нет независимой приёмки. Не хватает детализации интерьера, правдоподобных отражений на воде и разнообразия растительности.",
+        "evidence": [
+          "evidence/phase3/comparison.json",
+          "evidence/phase3/move/chase.json",
+          "VISUAL_GAP_ANALYSIS.md"
+        ]
       }
     }
   }

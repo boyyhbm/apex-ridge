@@ -1,0 +1,147 @@
+{
+  "scene": {
+    "id": "chase",
+    "s": 815,
+    "cam": 0,
+    "speed": 58
+  },
+  "meta": {
+    "eye": [
+      222.7346080602745,
+      -22.521082069331968,
+      269.2273196175055
+    ],
+    "quaternion": [
+      0.003346951041195759,
+      0.9953092507784632,
+      0.03708214251228875,
+      -0.08929282132534729
+    ],
+    "fov": 51.48243547657243,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 20.41620269063645,
+    "camera": 0,
+    "time": 5.06666666666667,
+    "model": 0,
+    "s": 818.8701328496617,
+    "x": -0.47977785453735383,
+    "v": 58.108134578890706,
+    "gear": 4,
+    "wet": false,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      640,
+      360
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95,
+    "sunDirection": [
+      0.52559124895067,
+      0.4956145617481603,
+      -0.6914622514712236
+    ],
+    "plain": true,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 818.8701328496617,
+        "x": -0.47977785453735383,
+        "v": 58.108134578890706,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": [
+      "ardennes.webp",
+      "ardennes_nor_gl.webp",
+      "ardennes-lod.webp",
+      "aerial_grass_rockDiffuse.webp",
+      "asphalt_pit_laneDiffuse.webp",
+      "plastered_wall_04Diffuse.webp",
+      "mesh.webp"
+    ]
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 815,
+      "v": 58,
+      "submitMs": 22358.799999998882,
+      "syncMs": 57582,
+      "gpuMs": 49586.503146,
+      "calls": 1307,
+      "triangles": 1204804,
+      "geometries": 179,
+      "textures": 61,
+      "heap": 190610200,
+      "mainThreadMs": 3191.5069999999996
+    },
+    {
+      "i": 0,
+      "s": 815.9667995478434,
+      "v": 58.00942806642317,
+      "submitMs": 127.5,
+      "syncMs": 12814.400000000373,
+      "gpuMs": 12678.000424,
+      "calls": 536,
+      "triangles": 826746,
+      "geometries": 179,
+      "textures": 63,
+      "heap": 164717368,
+      "mainThreadMs": 66.73099999999988
+    },
+    {
+      "i": 1,
+      "s": 816.9340216229095,
+      "v": 58.03843553511447,
+      "submitMs": 177.89999999850988,
+      "syncMs": 13277.299999998882,
+      "gpuMs": 13000.958059,
+      "calls": 543,
+      "triangles": 833666,
+      "geometries": 179,
+      "textures": 64,
+      "heap": 163848425,
+      "mainThreadMs": 54.378999999999955
+    },
+    {
+      "i": 2,
+      "s": 817.9017903890098,
+      "v": 58.07299182264478,
+      "submitMs": 23.600000001490116,
+      "syncMs": 7790.9000000003725,
+      "gpuMs": 7759.361746,
+      "calls": 546,
+      "triangles": 834690,
+      "geometries": 179,
+      "textures": 64,
+      "heap": 164968461,
+      "mainThreadMs": 19.591000000000136
+    },
+    {
+      "i": 3,
+      "s": 818.8701328496617,
+      "v": 58.108134578890706,
+      "submitMs": 26.700000001117587,
+      "syncMs": 8168.4000000003725,
+      "gpuMs": 8137.250385,
+      "calls": 533,
+      "triangles": 831758,
+      "geometries": 179,
+      "textures": 64,
+      "heap": 164091825,
+      "mainThreadMs": 24.28800000000031
+    }
+  ]
+}

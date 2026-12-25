@@ -12,6 +12,7 @@ ap.add_argument("--root", type=Path, default=here.parents[1])
 ap.add_argument("--html", type=Path)
 ap.add_argument("--lpips", action="store_true")
 ap.add_argument("--sector", action="store_true")
+ap.add_argument("--third", action="store_true")
 ap.add_argument(
     "--pack-sector",
     type=Path,
@@ -77,6 +78,12 @@ def evaluate(a, b):
             result["lpips"] = float(model(tensor(a), tensor(b)).item())
     return result
 
+
+if args.third:
+    from third import export
+
+    export(out, args.html, evaluate, data)
+    raise SystemExit(0)
 
 if args.sector:
     from sector_report import export

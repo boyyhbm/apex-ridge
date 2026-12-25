@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX RIDGE · Сравнение кадров</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(1280px,94%);background:#101317;color:#f5f5f5;font:16px/1.5 system-ui,sans-serif}
+header,nav,footer,aside{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin:30px 0 16px;justify-content:space-between}a{color:#93e5d1}h1{font-size:clamp(22px,3vw,34px);line-height:1.15;margin:6px 0}
+small,aside{color:#b6c0cd}nav{gap:6px;margin-bottom:12px}button{background:#242a30;color:white;padding:10px 16px;font:inherit;border:0;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{color:#111820;background:#a0e9ce}main{aspect-ratio:16/9;position:relative;overflow:hidden;isolation:isolate}img{position:absolute;width:100%;height:100%;inset:0}#split{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none}
+label{position:relative;display:grid;grid-template-columns:1fr 4fr 1fr;gap:12px;text-align:center;padding:14px 0;align-items:center;font-size:14px}input{width:100%;accent-color:#7ae7be}p{max-width:880px}aside{font-variant-numeric:tabular-nums;font-size:14px}footer{margin:18px 0 35px;border-top:1px solid #444;padding-top:14px}footer a{margin-right:12px}
+</style>
+<header><div><small>APEX RIDGE &nbsp; / &nbsp; SPA-FRANCORCHAMPS</small><h1>Сравнение игровых кадров</h1></div><a href="https://boyyhbm.github.io/apex-ridge/?sector=raidillon&rain&sunset">Заезд в дождь ↗</a></header>
+<nav aria-label="Ракурс"></nav>
+<main><img id="new" alt="Версия 1.2.0"><img id="old" alt="Исходный кадр"><span id="split"></span></main>
+<label><span id="left">До</span><input id="pos" type="range" min="0" max="100" value="44" aria-label="Граница сравнения">v1.2.0</label>
+<aside id="meta"></aside>
+<p id="note"></p>
+<button id="step">Сравнить с промежуточной версией</button>
+<footer><a id="gt" href="#">Референс GT7 ↗</a><a id="real" href="#">Фотография ↗</a><small>Диагностика WebGL 2 · SwiftShader · 768 × 432 · без HUD и декоративной обработки. Референсы открываются отдельно.</small></footer>
+<script>
+const frames=/*REGISTERED*/,el=id=>document.getElementById(id)
+let current,mid=false
+function split(){let p=el('pos').value;el('split').style.left=p+'%';el('old').style.clipPath='inset(0 '+(100-p)+'% 0 0)'}
+function show(key,second=false){
+ current=key;mid=second
+ const f=frames[key],m=f.meta
+ el('old').src=f.frames[+mid];el('new').src=f.frames.at(-1)
+ el('step').hidden=f.frames.length<3
+ el('left').textContent=mid?'8d07ee5':'До'
+ el('step').textContent=mid?'Вернуться к исходному кадру':'Сравнить с промежуточной версией'
+ el('note').textContent=f.note;el('real').href=f.real;el('gt').href=f.gt
+ el('meta').textContent=[m.s+' м',Math.round(m.v*3.6)+' км/ч','FOV '+m.fov.toFixed(1)+'°',m.sunset?'Закат':'День',m.wet?'Дождь':'Сухо'].join('   ·   ')
+ for(const n of document.querySelectorAll('nav button'))n.setAttribute('aria-pressed',String(n.dataset.key===key))
+ split()
+}
+for(const [key,f] of Object.entries(frames)){const b=document.createElement('button');b.textContent=f.title;b.dataset.key=key;b.onclick=()=>show(key);document.querySelector('nav').append(b)}
+el('pos').oninput=split;el('step').onclick=()=>show(current,!mid);show('showers')
+</script></html>

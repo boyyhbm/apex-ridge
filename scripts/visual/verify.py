@@ -5,6 +5,7 @@ from PIL import Image
 from hashlib import sha256
 import re
 import json
+import gzip
 
 
 def read(name):
@@ -24,7 +25,7 @@ for stage in stages:
     env = read(directory / "environment.json")
     assert env["three"] == "180"
     if stage == "before":
-        assert env["revision"] == status["productionRevision"]
+        assert env["revision"] == status["phaseI"]["productionRevision"]
     if stage == stages[-1]:
         assert env["revision"] == status["phaseI"]["matrixRevision"]
     for scene in scenes:
@@ -63,6 +64,7 @@ with Image.open("evidence/hd-joints/close.png") as im:
 for name in (
     "PHASE_II_AUDIT",
     "PHASE_II_RESULTS",
+    "PHASE_III",
     "BASELINE_AUDIT",
     "ENGINE_ARCHITECTURE",
     "RENDERING_PIPELINE",
@@ -79,6 +81,7 @@ for name in (
 assert len(status["visualCriteria"]) == 14
 for criterion in [
     *status["phaseII"]["criteria"].values(),
+    *status["phaseIII"]["criteria"].values(),
     *status["visualCriteria"].values(),
     *status["technicalCriteria"].values(),
 ]:
@@ -87,6 +90,7 @@ for criterion in [
         assert Path(f).is_file(), f
 if status["status"] == "PASS":
     assert status["independentReview"]
+    assert all(c["status"] == "PASS" for c in status["phaseIII"]["criteria"].values())
     assert all(c["status"] == "PASS" for c in status["phaseII"]["criteria"].values())
     assert all(
         c["score"] >= status["minimumScoreEach"] and c["status"] == "PASS"
@@ -104,8 +108,8 @@ timeline = read(sector / "summary.json")
 assert len(status["phaseII"]["criteria"]) == 10
 assert (
     timeline["stages"]["current"]["revision"]
-    == status["gameRevision"]
-    == status["matrixRevision"]
+    == status["phaseII"]["gameRevision"]
+    == status["phaseII"]["matrixRevision"]
 )
 assert timeline["stages"]["before"]["revision"] == status["phaseII"]["baseline"]
 assert len(timeline["shots"]) == 9
@@ -175,9 +179,15 @@ for group, frames in [("hd", 1), ("motion", 4)]:
             for v in values
         )
 lap = read(sector / "lap.json")
-assert lap["revision"] == status["gameRevision"] and lap["identicalSampledStates"]
+assert (
+    lap["revision"] == status["phaseII"]["gameRevision"]
+    and lap["identicalSampledStates"]
+)
 move = read(sector / "move/chase.json")
-assert read(sector / "move/environment.json")["revision"] == status["gameRevision"]
+assert (
+    read(sector / "move/environment.json")["revision"]
+    == status["phaseII"]["gameRevision"]
+)
 samples = [r for r in move["samples"] if r["i"] >= 0]
 assert len(samples) >= 3 and all(a["s"] < b["s"] for a, b in zip(samples, samples[1:]))
 assert len(
@@ -209,14 +219,18 @@ assert status["phaseII"]["steps"] == {
     k: v["revision"] for k, v in timeline["stages"].items()
 }
 kit = read(sector / "kit/report.json")
-assert kit["revision"] == status["gameRevision"] and not kit["errors"]
+assert kit["revision"] == status["phaseII"]["gameRevision"] and not kit["errors"]
 assert kit["acceleration"] == "software" and not kit["comparable"]
 assert (sector / "kit/sector.webm").stat().st_size == kit["video"]["bytes"] > 0
 assert int(read(sector / "kit/probe.json")["streams"][0]["nb_read_frames"]) > 1
 print(
     "Sector frames", retained, "plus", len(samples), "motion frames and diagnostic WebM"
 )
-assets = read("evidence/assets-final.json") | read(sector / "assets.json") | read("evidence/phase3/assets.json")
+assets = (
+    read("evidence/assets-final.json")
+    | read(sector / "assets.json")
+    | read("evidence/phase3/assets.json")
+)
 assert set(assets) == {p.name for p in Path("assets").iterdir() if p.is_file()}
 for name, info in assets.items():
     assert sha256(Path("assets", name).read_bytes()).hexdigest() == info["sha256"]
@@ -226,4 +240,59 @@ print(
     "PNGs with frame data, plus three 1080p captures,",
     len(assets),
     "assets, documents and criterion links.",
+)
+
+# Distinguish the published source from its bundle commit and from the two
+# earlier visual audits. Never silently rebase their reference frames.
+third = Path("evidence/phase3")
+delivery = third / "v1.2.0"
+manifest = read("release.json")
+public = read(delivery / "assets2.json")
+assert public["version"] == manifest["version"] == status["phaseIII"]["version"]
+assert public["source"] == manifest["revision"] == status["gameRevision"]
+assert public["site"] == status["phaseIII"]["site"]
+assert status["productionRevision"] in (delivery / "publish2.log").read_text()
+assert len(public["checked"]) == 64
+assert public["checked"] == {k: v["sha256"] for k, v in assets.items()}
+assert {k: v[:12] for k, v in public["checked"].items()} == manifest["assets"]
+drive = read(delivery / "public2/drive.json")
+assert drive["url"] == public["site"] and not drive["errors"]
+assert drive["version"] == "v" + manifest["version"] + " · " + public["source"][:7]
+assert all(
+    drive["peaks"][key] > 0
+    for key in ["road_angle_deg", "rawGas", "rawBrake", "brake_force_n"]
+)
+assert read(third / "current/environment.json")["revision"] == status["matrixRevision"]
+comparison = read(third / "comparison.json")
+assert set(comparison) == {"showers", "driver", "porsche", "rain", "endurance"}
+for key, data in comparison.items():
+    assert len(data["stages"]) >= 2
+    for stage in data["stages"]:
+        path = Path(stage["file"])
+        assert (
+            path.stem == key
+            and sha256(path.read_bytes()).hexdigest() == stage["sha256"]
+        )
+moving = read(third / "move/chase.json")
+assert [(a["s"], a["v"]) for a in moving["samples"]] == [
+    (a["s"], a["v"]) for a in move["samples"]
+]
+for s in samples:
+    with Image.open(third / "move" / ("chase-%04d.png" % s["i"])) as im:
+        assert im.size == (640, 360)
+        im.verify()
+
+with gzip.open(third / "driving.json.gz") as f:
+    drives = json.load(f)
+assert len(drives) == 120 and not any(d["impact"] for d in drives)
+names = {d["name"] for d in drives}
+assert len(names) == 10
+for name in names:
+    for kind in ("keyboard", "gamepad", "wheel"):
+        runs = [d for d in drives if d["name"] == name and d["kind"] == kind]
+        assert {d["fps"] for d in runs} == {30, 60, 120, 144}
+        assert len({(d["v"], d["s"], d["x"], d["yaw"]) for d in runs}) == 1
+assert read(third / "events.json")["identical"]
+print(
+    "Phase III: five registered pairs, motion, 120 drives, public controls and asset digests"
 )
