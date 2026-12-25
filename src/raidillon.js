@@ -1,3 +1,4 @@
+import { salons as hotelWings } from './salons.js'
 import * as T from 'three'
 import { pitCentre, structures, lookup } from './sector-map.js'
 import { frame, runoff } from './race.js'
@@ -303,39 +304,8 @@ export function landmarks(item, emit, m, ad) {
   // Staggered gabled hotel and the lower hospitality gallery by the river.
   const g = bay(salons[0] + 9, salons[2], frame(851).yaw)
   const slate = metal(0x303437, 0.78, 0.13)
-  for (const [x, z, len, storeys] of [
-    [6, -3, 15, 3],
-    [6, 14, 18, 2],
-    [18, 10, 32, 2],
-  ]) {
-    const y = 3.12 * storeys
-    g('wall', m.plaster, x, y / 2 - 0.6, z, 11, y + 1.2, len)
-    g('basement', iron, x, 0.28, z, 11.19, 0.67, len + 0.15)
-    for (let k = 0; k < storeys; k++) g('sill', slate, x, 0.86 + 3.12 * k, z, 11.42, 0.16, len + 0.33)
-    g('lintel', iron, x, y - 0.14, z, 11.48, 0.24, len + 0.17)
-    for (const dir of [-1, 1]) {
-      g('drain', felt, x + 5.52 * dir, y / 2, z - len / 2, 0.176, y, 0.18)
-      g('eave', felt, x + 5.64 * dir, y, z, 0.32, 0.35, len + 1.15)
-      for (const i of [-4, -2, 0, 2, 4])
-        for (let k = 0; k < storeys; k++) {
-          g('surround', iron, x + i, 1.78 + 3.12 * k, z + dir * (len * 0.5), 1.52, 2.05, 0.116)
-          g('muntin', aluminium, x + i, 1.78 + 3.12 * k, z + dir * (len * 0.5 + 0.08), 0.068, 1.86, 0.037)
-          g('sash', aluminium, x + i, 2.1 + 3.12 * k, z + dir * (len * 0.5 + 0.08), 1.36, 0.06, 0.037)
-        }
-    }
-    g('chimney', m.brick, x + 1, y + 2.74, z - 3, 0.98, 2.8, 0.82)
-    g('cap', iron, x + 1, y + 4.14, z - 3, 1.12, 0.15, 1.03)
-    for (const side of [-1, 1]) {
-      g('roof', felt, x + side * 2.85, y + 1.38, z, 6.67, 0.31, len + 1, 1, -side * 0.5)
-      for (let j = 1; j < len; j += 2.45)
-        for (let k = 0; k < storeys; k++)
-          g('window', glazing, x + side * 5.52, 1.77 + 3.12 * k, z - len / 2 + j, 0.12, 1.77, 1.41)
-      for (let i = -4; i <= 4; i += 2)
-        for (let k = 0; k < storeys; k++)
-          g('window', glazing, x + i, 1.78 + 3.12 * k, z + side * len * 0.5, 1.36, 1.82, 0.14)
-    }
-    for (let k = 0; k < 6; k++) g('wall', m.plaster, x, y + 0.24 + 0.46 * k, z, 11 - 1.82 * k, 0.48, len)
-  }
+  const windows = metal(0x182529, 0.18, 0.04)
+  hotelWings(g, m.plaster, iron, felt, aluminium, windows, slate, m.brick)
   emit()
   // One long straight sightline from the opposite bank, rather than a
   // sequence of stands following the curvature of the track.

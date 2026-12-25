@@ -156,10 +156,20 @@ export function instruments992({ road, add, box, knob, black, steel, anodized })
   add(hand, new T.ShapeGeometry(point), red)
   knob(road, anodized, 0, y, z + 0.004, 0.007, 0.002)
   knob(road, black, 0, y, z + 0.005, 0.0046, 0.002)
+  // The speed and fuel scales are printed into the two LCDs. A short
+  // radial cursor in front of each scale follows the continuous signal,
+  // even when a rounded number in the central atlas has not changed.
+  const markers = [-1, 1].map((side) => {
+    const pivot = new T.Group()
+    pivot.position.set(side * (484 / 2048) * 0.448, y - 0.004 + (7 / 512) * 0.112, z - 0.0105)
+    road.add(pivot)
+    add(pivot, new T.PlaneGeometry(0.0105, 0.0026), red, 0.0357)
+    return pivot
+  })
   const readout = texture(() => {}, 1024, 176)
-  const selfLit = new T.MeshBasicMaterial({ map: readout, color: 0xdfdfdf })
-  // Share one dynamic atlas and one draw across all five displays.
-  for (const index of [-2, -1, 0, 1, 2]) {
+  const selfLit = new T.MeshBasicMaterial({ map: readout, color: 0xdfdfdf, transparent: true, depthWrite: false })
+  // Share one dynamic atlas and one draw across the four numeric displays.
+  for (const index of [-2, 0, 1, 2]) {
     const x = index === 0 ? 0 : Math.sign(index) * (Math.abs(index) === 1 ? 0.106 : 0.187)
     const panel = new T.PlaneGeometry(index === 0 ? 0.054 : 0.045, index === 0 ? 0.026 : 0.025)
     const uv = panel.attributes.uv
@@ -176,38 +186,40 @@ export function instruments992({ road, add, box, knob, black, steel, anodized })
   let last
   return (car, rpm, elapsed) => {
     hand.rotation.z = -sweep(T.MathUtils.clamp(rpm / 9000, 0, 1))
+    markers[0].rotation.z = -sweep(T.MathUtils.clamp((Math.abs(car.v) * 3.6) / 320, 0, 1))
+    markers[1].rotation.z = -sweep(T.MathUtils.clamp(car.fuel / 66, 0, 1))
     const speed = roadSpeed(car),
       gear = car.reverse ? 'R' : car.ratio
     const values = [
       Math.round(car.brake * 100) + '%',
-      speed,
+      '',
       speed,
       Math.round(car.fuel) + ' L',
-      Math.floor(elapsed / 60) + '.' + String(Math.floor(elapsed % 60)).padStart(2, '0'),
+      Math.floor(elapsed / 60) + ':' + String(Math.floor(elapsed % 60)).padStart(2, '0'),
     ]
     const key = values.join('|') + gear
     if (last === key) return
     last = key
     const g = readout.image.getContext('2d')
-    g.fillStyle = '#101419'
-    g.fillRect(0, 0, 1024, 176)
+    g.clearRect(0, 0, 1024, 176)
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     for (let i = 0; i < 5; i++) {
       const x = ((i + 0.5) * 1024) / 5
       g.fillStyle = '#e4e6e5'
-      g.font = i === 2 ? 'bold 83px Arial' : '55px Arial'
-      g.fillText(values[i], x, i === 2 ? 76 : 80, 184)
-      if (i === 2) {
-        g.fillStyle = '#c9d0d5'
-        g.font = '31px Arial'
-        g.fillText('km/h', x, 141)
+      if (i !== 2) {
+        g.font = '55px Arial'
+        g.fillText(values[i], x, 86, 184)
+        continue
       }
-      if (i === 3) {
-        g.fillStyle = '#ff683c'
-        g.font = 'bold 54px Arial'
-        g.fillText(gear, x, 140)
-      }
+      g.font = 'bold 77px Arial'
+      g.fillText(speed, x - 27, 74, 128)
+      g.fillStyle = '#c9d0d5'
+      g.font = '32px Arial'
+      g.fillText('km/h', x - 27, 136)
+      g.fillStyle = '#ff7940'
+      g.font = 'bold 69px Arial'
+      g.fillText(gear, x + 70, 79, 48)
     }
     readout.needsUpdate = true
   }

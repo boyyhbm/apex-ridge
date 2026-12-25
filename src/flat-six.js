@@ -155,7 +155,7 @@ export function flatSix({ steering, cluster, add, box, knob, pipe, black, steel,
   // Cut the leather from one flat piece before bending its outer shoulder.
   const padXYZ = pad.attributes.position
   for (let i = 0; i < padXYZ.count; i++) {
-    pad.attributes.uv.setXY(i, 0.5 + 6 * padXYZ.getX(i), 0.5 - 9.6 * padXYZ.getZ(i))
+    pad.attributes.uv.setXY(i, 0.97 + 5 * padXYZ.getX(i), 0.5 - 9.6 * padXYZ.getZ(i))
   }
   add(wheel, pad, hide, 0, 0, 0, pi / 2)
   for (const s of [-1, 1]) {
