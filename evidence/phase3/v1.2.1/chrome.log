@@ -1,0 +1,4 @@
+verify	Run npm ci && npm run build && npm test	2026-12-25T18:09:43.4411046Z ℹ pass 114
+verify	Run bash scripts/delivery/smoke.sh	2026-12-25T18:10:07.0104165Z Keyboard return, controller profiles, remapping, wheel calibration, persistence and narrow UI verified
+verify	Run bash scripts/delivery/smoke.sh	2026-12-25T18:10:55.7571272Z Pause and exit, no script/WebGL/loading errors
+verify	Run bash scripts/delivery/smoke.sh	2026-12-25T18:12:24.9327950Z {'peaks': {'speed_kmh': 13.7006, 'rawSteer': 1.0, 'rawGas': 1.0, 'rawBrake': 1.0, 'road_angle_deg': 18.1957, 'brake_force_n': 17475.3763, 'frameMs': 3416.6, 'inputCpuMs': 0.6, 'eventAgeMs': 43950.5}, 'url': 'http://127.0.0.1:3861/', 'version': 'v1.2.1 · dd9d4f2', 'browser': '158.0.8127.88', 'software': True, 'elapsed_s': 74.801290612, 'actions': ['menu', 'start', 'W > 9 km/h', 'D', 'S < 4 km/h', 'pause', 'CSV', 'exit'], 'errors': []}

@@ -1,0 +1,12 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "vp9",
+      "width": 416,
+      "height": 234,
+      "nb_read_frames": "6"
+    }
+  ]
+}

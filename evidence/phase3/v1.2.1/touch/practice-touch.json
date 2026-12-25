@@ -1,0 +1,47 @@
+{
+  "viewport": [
+    736,
+    368
+  ],
+  "buffer": [
+    478,
+    239
+  ],
+  "coarse": true,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "hit": [
+    [
+      "ArrowLeft",
+      true
+    ],
+    [
+      "ArrowRight",
+      true
+    ],
+    [
+      "ArrowDown",
+      true
+    ],
+    [
+      "ArrowUp",
+      true
+    ]
+  ],
+  "browser": "156.0.8078.79",
+  "revision": "f376845793542c9e33f261922f7d80705d16da76",
+  "url": "https://boyyhbm.github.io/apex-ridge/?sector=raidillon&rain&sunset",
+  "version": "v1.2.1 · dd9d4f2",
+  "wet": true,
+  "emulation": true,
+  "quality": 0,
+  "corner": "Eau Rouge",
+  "view": "driver",
+  "actions": [
+    "start",
+    "tap throttle",
+    "pause",
+    "exit"
+  ],
+  "preferencesPreserved": true,
+  "errors": []
+}

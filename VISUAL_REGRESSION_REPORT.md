@@ -1,5 +1,18 @@
 # Проверка игровых кадров Spa
 
+## Phase III · 1.2.1
+
+[Пять сравнений по стадиям](evidence/phase3/comparison.json) · [Пример](evidence/phase3/compare.png) · [Параметры съёмки](evidence/phase3/saturation/environment.json). Ракурсы со сценами без дождя остались на 1.2.0. Отдельно проверена [последовательность движения](evidence/phase3/move/chase.json) по тем же позициям и скоростям, что в [Phase II](evidence/phase2/move/chase.json). Четыре кадра от 815,97 до 818,87 м получены с тестовым водителем. Этого недостаточно для оценки мерцания на полном круге.
+
+| Позиция | 1.2.0 | 1.2.1 | SSIM | LPIPS | Поперечный разброс яркости |
+|---|---|---|---:|---:|---:|
+| Кокпит, 764 м | [До](evidence/phase3/current/showers.png) | [После](evidence/phase3/saturation/showers.png) | 0,989 | 0,005 | 0,0271 → 0,0076 |
+| Кокпит, 928 м | [До](evidence/phase3/current/rain.png) | [После](evidence/phase3/saturation/rain.png) | 0,984 | 0,006 | 0,0611 → 0,0323 |
+| Вид на Porsche, 946 м | [До](evidence/phase3/current/endurance.png) | [После](evidence/phase3/saturation/endurance.png) | 0,975 | 0,027 | 0,0527 → 0,0318 |
+
+[Дополнительная пара 1080p до](evidence/phase3/hd/showers.png) и [после](evidence/phase3/v1.2.1/hd/showers.png) · [Сухой подъём 1080p](evidence/phase3/hd/driver.png). В таблице размер 768×432. [Скрипт](scripts/visual/wet_variation.py) считает корень из средней дисперсии линейной яркости по строкам в [трёх прямоугольниках](evidence/phase3/saturation/variation.json). Показатель характеризует контраст пятен в выбранной зоне. Он уменьшается и при потере фактуры. Внешние фотографии в метрику не входят.
+
+<!-- 121 -->
 ## Phase III · 1.2.0
 
 [Пять зарегистрированных сравнений](evidence/phase3/comparison.json) · [предпросмотр с ползунком](evidence/phase3/compare.png) · [настройки](evidence/phase3/current/environment.json). Игровые кадры WebGL 2, 768×432, без декоративной обработки. Проверены позиция, кватернион, угол обзора, машина, скорость, состояние заезда и графические настройки. Изменения освещения входят в предмет проверки. SSIM и LPIPS SqueezeNet измеряют разницу между версиями игры.

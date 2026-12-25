@@ -1,8 +1,8 @@
 {
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
-  "productionRevision": "985a27349d0e744b543dbfa7d26439f28e8c7c39",
-  "gameRevision": "3bf2c6e915f47917646449798dcf763da8eaefdd",
+  "productionRevision": "f376845793542c9e33f261922f7d80705d16da76",
+  "gameRevision": "dd9d4f2209a5f6efb3854565084f984e72e31209",
   "track": "Spa-Francorchamps",
   "vehicle": "911 C4S Aerokit",
   "reference": "Gran Turismo 7 (PS5)",
@@ -60,7 +60,8 @@
         "evidence/phase2/cycles.png",
         "evidence/phase2/before/endurance.png",
         "evidence/phase2/current/endurance.png",
-        "evidence/phase3/current/showers.png"
+        "evidence/phase3/current/showers.png",
+        "evidence/phase3/saturation/rain.png"
       ],
       "references": [
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
@@ -98,7 +99,8 @@
         "evidence/phase2/current/rear.png",
         "evidence/phase2/before/rain.png",
         "evidence/phase2/current/rain.png",
-        "evidence/phase3/current/endurance.png"
+        "evidence/phase3/current/endurance.png",
+        "evidence/phase3/saturation/endurance.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
@@ -116,7 +118,8 @@
         "evidence/phase2/current/chase.png",
         "evidence/phase2/before/crest.png",
         "evidence/phase2/current/crest.png",
-        "evidence/phase3/current/rain.png"
+        "evidence/phase3/current/rain.png",
+        "evidence/phase3/saturation/rain.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
@@ -198,7 +201,9 @@
         "test/road-cabin.test.js",
         "evidence/phase2/hd-road/driver.png",
         "evidence/phase2/coupe/driver.png",
-        "evidence/phase3/current/driver.png"
+        "evidence/phase3/current/driver.png",
+        "evidence/phase3/hd/driver.png",
+        "evidence/phase3/v1.2.1/hd/showers.png"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
@@ -258,7 +263,8 @@
         "evidence/phase2/foliage/rain.png",
         "evidence/phase2/before/endurance.png",
         "evidence/phase2/current/endurance.png",
-        "evidence/phase3/current/rain.png"
+        "evidence/phase3/current/rain.png",
+        "evidence/phase3/saturation/showers.png"
       ],
       "references": [
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
@@ -266,7 +272,7 @@
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-04-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/8f9eceac-e94d-4ae9-a0e4-6e03610f12bf/25-22-revesz-ahead-elite-ferrari.jpg"
       ],
-      "reason": "Яркость капель зависит от ближайшего фона, за щёткой они появляются с задержкой. На дороге слишком ярко отражаются отдельные облака, сток воды и аэрозоль остаются приближёнными."
+      "reason": "После исправления регулярных пятен на 928 м поверхность местами слишком однородна. Отражения ограничены локальной плоскостью и дальностью. Нужен проезд без остановки на реальном GPU."
     },
     "scene_coherence": {
       "category": "Согласованность",
@@ -282,7 +288,8 @@
         "evidence/phase2/current/rear.png",
         "evidence/phase2/before/endurance.png",
         "evidence/phase2/current/endurance.png",
-        "evidence/phase3/current/endurance.png"
+        "evidence/phase3/current/endurance.png",
+        "evidence/phase3/saturation/endurance.png"
       ],
       "references": [
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
@@ -508,7 +515,9 @@
         "evidence/mobile/cockpit.png",
         "scripts/visual/touch_check.py",
         "evidence/phase2/ui/practice-touch.png",
-        "evidence/phase2/ui/practice-touch.json"
+        "evidence/phase2/ui/practice-touch.json",
+        "evidence/phase3/v1.2.1/touch/practice-touch.png",
+        "evidence/phase3/v1.2.1/touch/practice-touch.json"
       ]
     },
     "profiling_and_memory": {
@@ -551,7 +560,7 @@
     },
     "branch_isolation": {
       "status": "PASS",
-      "reason": "Выпуски 1.1.0 и 1.2.0 прошли через dev, CI и последовательное продвижение main. Сохранены ветки для отката. Проверены HTTPS и публичный заезд.",
+      "reason": "Выпуски до 1.2.1 проверены в dev до перемещения main. Ветки rollback сохранены.",
       "evidence": [
         "README.md",
         "scripts/export.mjs",
@@ -559,12 +568,13 @@
         "scripts/delivery/promote.sh",
         ".github/workflows/pages.yml",
         "evidence/phase3/v1.2.0/publish2.log",
-        "evidence/phase3/v1.2.0/public2/drive.json"
+        "evidence/phase3/v1.2.0/public2/drive.json",
+        "evidence/phase3/v1.2.1/publish.log"
       ]
     },
     "build_tests": {
       "status": "PASS",
-      "reason": "Для релиза 1.2.0 пройдены 114 тестов, проверка камер и заезд в браузере с выгрузкой CSV на опубликованном сайте.",
+      "reason": "1.2.1 прошла 114 тестов и CI с заездом. По публичному адресу дополнительно проверен сенсорный режим в дождь. Для 1.2.0 сохранён публичный CSV.",
       "evidence": [
         "evidence/tests-after.txt",
         "evidence/ui/smoke.txt",
@@ -581,7 +591,12 @@
         "evidence/phase2/viewer.txt",
         "evidence/phase3/test.log",
         "evidence/phase3/v1.2.0/public2/drive.json",
-        "evidence/phase3/portable.log"
+        "evidence/phase3/portable.log",
+        "evidence/phase3/v1.2.1/tests.log",
+        "evidence/phase3/delivery/51826909992.json",
+        "evidence/phase3/v1.2.1/touch/practice-touch.json",
+        "evidence/phase3/v1.2.1/portable.log",
+        "evidence/phase3/v1.2.1/chrome.log"
       ]
     },
     "offline_reference": {
@@ -603,10 +618,14 @@
         "evidence/phase2/kit-lane/probe.json",
         "evidence/phase3/kit/report.json",
         "evidence/phase3/kit/probe.json",
-        "evidence/phase3/kit/sector.webm"
+        "evidence/phase3/kit/sector.webm",
+        "evidence/phase3/v1.2.1/kit/report.json",
+        "evidence/phase3/v1.2.1/kit/probe.json",
+        "evidence/phase3/v1.2.1/kit/sector.webm",
+        "evidence/phase3/v1.2.1/kit/result.png"
       ],
       "status": "PARTIAL",
-      "reason": "Проверены экспорт кадров, ZIP, JSON и VP9. В последнем программном прогоне декодировано пять кадров. Запуск на Windows с реальной видеокартой остаётся обязательным."
+      "reason": "Версия 1.2.1, Linux SwiftShader. Архив с JSON, PNG и VP9 открывается. Из восьми запрошенных кадров декодировано шесть. Нужен замер на реальном ПК."
     }
   },
   "next": "NEXT_ACTIONS.md",
@@ -838,7 +857,7 @@
   "phaseIII": {
     "status": "INCOMPLETE",
     "baseline": "104061ba5c063e59ddfefe8c92283ce75e594a8b",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "site": "https://boyyhbm.github.io/apex-ridge/",
     "report": "PHASE_III.md",
     "criteria": {
@@ -941,17 +960,25 @@
           "evidence/phase3/test.log",
           "evidence/phase3/delivery/chrome.log",
           "evidence/phase3/v1.2.0/public2/drive.csv",
-          "evidence/phase3/v1.2.0/public2/drive.json"
+          "evidence/phase3/v1.2.0/public2/drive.json",
+          "evidence/phase3/v1.2.1/tests.log",
+          "evidence/phase3/v1.2.1/rack.json",
+          "evidence/phase3/v1.2.1/events.json",
+          "evidence/phase3/delivery/51826909992.json"
         ]
       },
       "pages": {
         "status": "PASS",
-        "reason": "Две публикации. Проверен корневой URL и 64 файла версии 1.2.0. Автоматический режим workflow_dispatch ещё не применялся.",
+        "reason": "Три последовательные публикации. Подтверждены корневой URL, контрольные суммы 64 файлов, версия и запуск в браузере на мокром участке. Вызов workflow_dispatch пока не проверен.",
         "evidence": [
           "evidence/phase3/v1.2.0/assets2.json",
           "evidence/phase3/v1.2.0/publish2.log",
           "evidence/phase3/v1.2.0/public2/menu.png",
-          ".github/workflows/pages.yml"
+          ".github/workflows/pages.yml",
+          "evidence/phase3/v1.2.1/publish.log",
+          "evidence/phase3/v1.2.1/assets.json",
+          "evidence/phase3/v1.2.1/touch/practice-touch.json",
+          "evidence/phase3/delivery/51827358675.json"
         ]
       },
       "photorealism": {
@@ -960,9 +987,18 @@
         "evidence": [
           "evidence/phase3/comparison.json",
           "evidence/phase3/move/chase.json",
-          "VISUAL_GAP_ANALYSIS.md"
+          "VISUAL_GAP_ANALYSIS.md",
+          "evidence/phase3/saturation/variation.json",
+          "evidence/phase3/saturation/endurance.png",
+          "evidence/phase3/v1.2.1/hd/showers.png"
         ]
       }
-    }
+    },
+    "previous": {
+      "gameRevision": "3bf2c6e915f47917646449798dcf763da8eaefdd",
+      "productionRevision": "985a27349d0e744b543dbfa7d26439f28e8c7c39",
+      "matrixRevision": "5fe8ea33b8509e94a8a910d226f8016b32f54682"
+    },
+    "wetRevision": "b5576303a14b5453e160c35fa5aec2c86406c8e6"
   }
 }
