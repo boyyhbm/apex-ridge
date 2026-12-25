@@ -1,0 +1,10 @@
+[
+ {"id":"approach","s":755,"cam":1,"speed":54},
+ {"id":"chase","s":815,"cam":0,"speed":58},
+ {"id":"driver","s":885,"cam":3,"speed":60},
+ {"id":"crest","s":1004,"cam":2,"speed":52},
+ {"id":"porsche","s":847,"cam":4,"angle":2.52,"height":1.02,"range":5.68},
+ {"id":"rear","s":943,"cam":4,"angle":-0.8,"height":0.84,"range":5.78},
+ {"id":"dusk","s":843,"cam":0,"speed":60,"sunset":true},
+ {"id":"rain","s":928,"cam":3,"speed":58,"wet":true}
+]

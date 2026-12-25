@@ -1,0 +1,97 @@
+{
+  "scene": {
+    "id": "approach",
+    "s": 755,
+    "cam": 1,
+    "speed": 54
+  },
+  "meta": {
+    "eye": [
+      210.77665104711272,
+      -16.670742351685586,
+      202.8155131010164
+    ],
+    "quaternion": [
+      0.008237493160494479,
+      0.9917379958934439,
+      0.09395345669454133,
+      -0.0869519360499419
+    ],
+    "fov": 60.72,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 16.805134952422925,
+    "camera": 1,
+    "time": 5,
+    "model": 0,
+    "s": 755,
+    "x": -0.48,
+    "v": 54,
+    "gear": 4,
+    "wet": false,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      768,
+      432
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95,
+    "sunDirection": [
+      0.5255912489506699,
+      0.49561456174816043,
+      -0.6914622514712238
+    ],
+    "plain": true,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 755,
+        "x": -0.48,
+        "v": 54,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": []
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 755,
+      "v": 54,
+      "submitMs": 10879.5,
+      "syncMs": 24401.5,
+      "gpuMs": 20548.900769,
+      "calls": 730,
+      "triangles": 1869066,
+      "geometries": 152,
+      "textures": 51,
+      "heap": 153913573,
+      "mainThreadMs": 2599.701
+    },
+    {
+      "i": 0,
+      "s": 755,
+      "v": 54,
+      "submitMs": 23.799999999813735,
+      "syncMs": 9318.199999999255,
+      "gpuMs": 9287.911577,
+      "calls": 380,
+      "triangles": 1600998,
+      "geometries": 152,
+      "textures": 53,
+      "heap": 156722921,
+      "mainThreadMs": 44.99999999999993
+    }
+  ]
+}

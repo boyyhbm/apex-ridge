@@ -12,6 +12,7 @@ parser.add_argument("--width", type=int, default=640)
 parser.add_argument("--height", type=int)
 parser.add_argument("--quality", type=int, default=2)
 parser.add_argument("--scenes", nargs="*")
+parser.add_argument("--manifest", type=Path, default=here / "scenes.json")
 parser.add_argument("--software", action="store_true")
 parser.add_argument("--warmup", type=int, default=1)
 parser.add_argument("--frames", type=int, default=1)
@@ -30,7 +31,7 @@ if cfg.paced and (not cfg.live or cfg.drive):
     parser.error("--paced requires --live and is mutually exclusive with --drive")
 if cfg.frames < 1 or cfg.warmup < 0:
     parser.error("Use at least one measured frame and non-negative warmup")
-scenes = json.loads((here / "scenes.json").read_text())
+scenes = json.loads(cfg.manifest.read_text())
 unknown = set(cfg.scenes or []) - {s["id"] for s in scenes}
 if unknown:
     parser.error("Unknown scenes: " + ", ".join(sorted(unknown)))

@@ -1,0 +1,98 @@
+{
+  "scene": {
+    "id": "rain",
+    "s": 928,
+    "cam": 3,
+    "speed": 58,
+    "wet": true
+  },
+  "meta": {
+    "eye": [
+      250.79745535637633,
+      -26.084575420058965,
+      379.8540001188678
+    ],
+    "quaternion": [
+      -0.01142173081571612,
+      -0.9678257084139491,
+      0.0017174420495183922,
+      0.2513563060498338
+    ],
+    "fov": 60,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 17.049875137006136,
+    "camera": 3,
+    "time": 5,
+    "model": 0,
+    "s": 928,
+    "x": -0.48,
+    "v": 58,
+    "gear": 4,
+    "wet": true,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      768,
+      432
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95,
+    "sunDirection": [
+      0.5255912489506698,
+      0.4956145617481603,
+      -0.6914622514712239
+    ],
+    "plain": true,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 928,
+        "x": -0.48,
+        "v": 58,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": []
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 928,
+      "v": 58,
+      "submitMs": 38.5,
+      "syncMs": 13900.400000000373,
+      "gpuMs": 13865.040149,
+      "calls": 832,
+      "triangles": 1171621,
+      "geometries": 345,
+      "textures": 83,
+      "heap": 137414748,
+      "mainThreadMs": 39.10899999999984
+    },
+    {
+      "i": 0,
+      "s": 928,
+      "v": 58,
+      "submitMs": 13.299999999813735,
+      "syncMs": 10387.299999999814,
+      "gpuMs": 10369.67668,
+      "calls": 420,
+      "triangles": 644496,
+      "geometries": 345,
+      "textures": 83,
+      "heap": 137911132,
+      "mainThreadMs": 14.497000000000426
+    }
+  ]
+}
