@@ -32,7 +32,7 @@ export function tyre(w, dt, drive, brake, hand, abs, tc, rolling, cross, latDema
   // A driven wheel in a wet bend reaches peak grip at less longitudinal slip.
   const target = 0.095 * (1 - 0.13 * water) * (1 - 0.59 * latDemand ** 2)
   w.abs = w.tc = false
-  w.fx = w.fy = w.brakeWork = w.scrub = 0
+  w.fx = w.fy = w.brakeN = w.brakeWork = w.scrub = 0
   for (let n = 0; n < count; n++) {
     const error = rim - rolling
     const ratio = error / reference
@@ -70,6 +70,7 @@ export function tyre(w, dt, drive, brake, hand, abs, tc, rolling, cross, latDema
       next = unlocked - clamp(unlocked, -gain * requested, gain * requested)
     }
     if (Math.abs(next) < 1e-6) next = 0
+    w.brakeN += Math.abs((powered - next) / gain - fx) / count
     w.fx += fx / count
     w.fy += fy / count
     w.brakeWork += (requested * Math.abs(next)) / count

@@ -1,3 +1,4 @@
+import { assetURL } from './asset-url.js'
 import { pressJoints, aerokit, panelDetail } from './coachwork.js'
 import { finishSurface } from './surface.js'
 import { panels } from './panels.js'
@@ -104,7 +105,7 @@ export async function vehicleAssets() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   await Promise.all(
     ['cockpit.glb', ...[0, 1, 2].flatMap((id) => [label(id, true), label(id, false)])].map(async (file) => {
-      const { scene } = await loader.loadAsync(window.apexAssets?.[file] || 'assets/' + file + '?v=8')
+      const { scene } = await loader.loadAsync(assetURL(file))
       scene.updateMatrixWorld(true)
       const parts = new Map()
       scene.traverse((m) => {

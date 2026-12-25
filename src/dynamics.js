@@ -129,6 +129,13 @@ function drivetrain(c, spec, dt, throttle, reverse, manual) {
 }
 
 function steering(c, dt, u, spec, bend) {
+  c.directRack = !!u.direct
+  if (Number.isFinite(u.roadAngle)) {
+    c.steer = u.steer
+    c.delta = clip(u.roadAngle, -spec.maxLock, spec.maxLock)
+    c.yawGoal = 0
+    return
+  }
   const rate = u.direct ? 34 : u.analog ? 16 : u.steer ? 5.4 : 9
   c.steer += (u.steer - c.steer) * -Math.expm1(-dt * rate)
   const v2 = c.v * c.v
@@ -186,7 +193,9 @@ export function dynamics(c, dt, u, bend, grade, verticalCurve = 0) {
   const brakeRequest = hand ? u.brake : c.brake
   c.pressure += (brakeRequest - c.pressure) * -Math.expm1(-dt * 36)
   steering(c, dt, u, spec, bend)
-  const drive = drivetrain(c, spec, dt, c.gas, c.reverse, u.manual)
+  const engagement = 1 - saturation(u.clutch || 0)
+  const drive = drivetrain(c, spec, dt, c.gas, c.reverse, u.manual) * engagement
+  c.power *= engagement
   const downforce = v2 * spec.aero
   const frontAero = downforce * 0.43 * (1 - 0.52 * (d?.nose || 0))
   const rearAero = downforce * 0.57 * (1 - 0.64 * (d?.tail || 0))
@@ -194,6 +203,19 @@ export function dynamics(c, dt, u, bend, grade, verticalCurve = 0) {
   const trail = u.assist && !hand ? Math.sqrt(1 - 0.7 * saturation(Math.abs(c.ay) / 12) ** 2) : 1
   const pedal = mass * c.pressure * 17.95 * trail
   const dynamic = saturation((speed - 3) / 5)
+  // Brake the outside front wheel on excess yaw. The same combined slip,
+  // thermal and ABS limits as the driver brake still apply.
+  const yawTarget = clip(
+    (longitudinal * Math.tan(c.delta)) / base,
+    -11 / Math.max(1, speed),
+    11 / Math.max(1, speed),
+  )
+  const excess = Math.sign(c.omega) * (c.omega - yawTarget)
+  const intervene =
+    u.stability && !hand && longitudinal > 6
+      ? saturation((excess - 0.14) * 3) * saturation((Math.abs(lateral) - 0.55) / 1.4)
+      : 0
+  c.escActive = intervene > 0
   c.driveSpin = 0
   let biasTorque = 0
   let forceX = 0,
@@ -258,7 +280,8 @@ export function dynamics(c, dt, u, bend, grade, verticalCurve = 0) {
       biasTorque = w.free || right.free ? 0 : clip((right.rimSpeed - w.rimSpeed) * 390, -maxBias, maxBias)
     }
     const bias = isFront ? spec.brakeBias : 1 - spec.brakeBias
-    const brake = 0.5 * pedal * bias * brakeFactor(w)
+    const escBrake = isFront && side * c.omega < 0 ? intervene * 1800 : 0
+    const brake = (0.5 * pedal * bias + escBrake) * brakeFactor(w)
     const cornering = (isFront ? 63500 : 74300) * (w.load / 3300) ** 0.68
     const relaxation = (isFront ? 0.285 : 0.34) * (1 + 0.4 * water + 0.45 * w.wear)
     w.relaxedSlip +=

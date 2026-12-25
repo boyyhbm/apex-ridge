@@ -20,7 +20,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci && npm run build && npm test
-      - run: git diff --exit-code game.js index.html
+      - run: git diff --exit-code game.js index.html style.css release.json
       - run: pip install playwright==1.55.0 && google-chrome --version
       - run: bash scripts/delivery/smoke.sh
   release:

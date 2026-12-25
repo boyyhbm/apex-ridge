@@ -16,6 +16,8 @@ const prefs = {
   quality: -1,
   plain: false,
   manual: false,
+  autoClutch: true,
+  device: 'auto',
   assist: false,
   abs: true,
   tc: true,
@@ -119,7 +121,9 @@ for (const [key, name, symbol, values] of [
   }
   $(key).onchange()
 }
-import { keys, input, devices, snapshot, wheel, identify } from './input.js'
+import { InputManager, InputCalibration, devices, snapshot, wheel, identify } from './input.js'
+import { controlsView } from './controls.js'
+const inputs = new InputManager()
 import { soundInit, silence, updateSound, beep } from './sound.js'
 let ticket,
   state = 'menu',
@@ -164,7 +168,7 @@ const toggles = [
   ['condition', 'Состояние машины', 'V', 'Топливо, износ и температуры по колёсам'],
   ['plain', 'Чистое изображение', '', 'Без свечения, зерна, размытия и виньетки'],
   ['damage', 'Повреждения', '', 'Влияют на аэродинамику, мотор и подвеску'],
-  ['assist', 'Помощь в поворотах', '', 'Подруливание и стабилизация курса'],
+  ['assist', 'Помощь в поворотах', '', 'Снижение предельного угла руля на скорости'],
   ['abs', 'Антиблокировка', 'ABS', 'Защита колёс от блокировки'],
   ['tc', 'Контроль тяги', 'TC', 'Ограничение пробуксовки при разгоне'],
   ['manual', 'Ручная коробка', 'Q / E', 'Вниз и вверх с защитой от перекрутки'],
@@ -284,29 +288,30 @@ function dataButton() {
 $('settings').onclick = () => settings()
 function controls(close) {
   const back = () => controls(close)
-  dialog(
-    'Управление',
+  const help =
     row('Газ / тормоз', '<b>W / S &nbsp; или &nbsp; ↑ / ↓</b>') +
-      row('Поворот', '<b>A / D &nbsp; или &nbsp; ← / →</b>') +
-      row('Ручной тормоз / задний ход', '<b>Пробел / B</b>') +
-      row('Траектория / телеметрия / состояние', '<b>L / T / V</b>') +
-      row('Передача вниз / вверх', '<b>Q / E</b>') +
-      row('Камера / на трассу', '<b>C / R</b>') +
-      row('Кино · вращение / зум', '<b>Мышь / колесо</b>') +
-      row('Пит-стоп / ТВ у трассы', '<b>I / F</b>') +
-      row('Скрыть приборы', '<b>H</b>') +
-      row('Пауза', '<b>Esc / P</b>') +
-      '<p>Геймпад — левый стик и курки RT / LT. На сенсорном экране используйте кнопки внизу.</p>' +
-      '<p class="attribution">3D-модели · JK3Dstudios, Todor Malakchiev, GRIP420, SDC PERFORMANCE, layne · <a target="_blank" rel="noopener" href="licenses/cars.txt">CC BY 4.0 и источники</a></p>' +
-      '<p class="attribution">Конфигурации трасс · Tomislav Bacinger. Высоты · Open-Meteo, Copernicus DEM, SPW. <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. <a target="_blank" rel="noopener" href="licenses/circuits.txt">Источники</a></p>' +
-      button('calibrate', 'Настроить руль · MOZA R3', true) +
-      (prefs.wheel ? button('forget', 'Сбросить привязку руля', true) : ''),
-    close,
-  )
+    row('Поворот', '<b>A / D &nbsp; или &nbsp; ← / →</b>') +
+    row('Ручной тормоз / задний ход', '<b>Пробел / B</b>') +
+    row('Траектория / телеметрия / состояние', '<b>L / T / V</b>') +
+    row('Передача вниз / вверх', '<b>Q / E</b>') +
+    row('Камера / на трассу', '<b>C / R</b>') +
+    row('Кино · вращение / зум', '<b>Мышь / колесо</b>') +
+    row('Пит-стоп / ТВ у трассы', '<b>I / F</b>') +
+    row('Скрыть приборы', '<b>H</b>') +
+    row('Пауза', '<b>Esc / P</b>') +
+    '<p>Геймпад — левый стик и курки RT / LT. На сенсорном экране используйте кнопки внизу.</p>' +
+    '<p class="attribution">3D-модели · JK3Dstudios, Todor Malakchiev, GRIP420, SDC PERFORMANCE, layne · <a target="_blank" rel="noopener" href="licenses/cars.txt">CC BY 4.0 и источники</a></p>' +
+    '<p class="attribution">Конфигурации трасс · Tomislav Bacinger. Высоты · Open-Meteo, Copernicus DEM, SPW. <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. <a target="_blank" rel="noopener" href="licenses/circuits.txt">Источники</a></p>'
+  const view = controlsView(prefs, save, back, help, button, row)
+  dialog('Управление', view.html, close)
+  const poll = view.wire()
+  poll()
+  monitor = setInterval(poll, 50)
   $('calibrate').onclick = () => calibrate(back)
   if ($('forget'))
     $('forget').onclick = () => {
       delete prefs.wheel
+      delete prefs.wheels
       save()
       back()
     }
@@ -326,7 +331,7 @@ function calibrate(back) {
     mapping = {}
   dialog(
     'Руль и педали',
-    '<p id="devices"></p><p id="step"></p><div id="levels"></div><p id="error" style="color:#ff998b"></p>' +
+    '<p id="devices"></p><p id="step"></p><select id="axisChoice" aria-label="Выбор оси"></select><div id="levels"></div><p id="error" style="color:#ff998b"></p>' +
       button('next', 'Далее') +
       button('again', 'Сначала', true) +
       '<p>Подключите руль по USB, запустите MOZA Pit House и нажмите кнопку на руле. Нужна поддержка Gamepad API в браузере. Силовая отдача недоступна.</p>',
@@ -336,6 +341,9 @@ function calibrate(back) {
     $('error').textContent = ''
     $('step').textContent = stages[step]
     $('next').textContent = step === 5 ? 'Сохранить' : step === 0 ? 'Запомнить центр' : 'Запомнить положение'
+    $('axisChoice').hidden = step === 0 || step === 5
+    $('axisChoice').replaceChildren(new Option('Автовыбор оси', ''))
+    if (rest) Object.keys(rest).forEach((k) => $('axisChoice').add(new Option(k, k)))
     $('levels').innerHTML =
       step === 5
         ? ['Руль', 'Газ', 'Тормоз']
@@ -361,12 +369,19 @@ function calibrate(back) {
     const vals = snapshot(devices())
     if (step === 0) rest = vals
     else if (step === 5) {
-      prefs.wheel = mapping
+      InputCalibration.save(prefs, mapping)
+      prefs.device = 'auto'
+      prefs.editProfile = 'wheel'
       save()
       back()
       return
     } else {
-      const binding = identify(rest, vals, step >= 3 ? [mapping.left.key] : [])
+      const chosen = $('axisChoice').value
+      const binding = identify(
+        chosen ? { [chosen]: rest[chosen] } : rest,
+        vals,
+        step >= 3 ? [mapping.left.key] : [],
+      )
       const conflict = (a, b) => a.key === b.key && (a.max - a.rest) * (b.max - b.rest) > 0
       if (
         !binding ||
@@ -569,7 +584,7 @@ function pause() {
   if (state !== 'race' && state !== 'paused') return
   cancelAnimationFrame(ticket)
   state = 'paused'
-  keys.clear()
+  inputs.reset()
   silence()
   dialog(
     'Пауза',
@@ -600,7 +615,7 @@ function resume() {
 }
 function exit() {
   modal.close()
-  keys.clear()
+  inputs.reset()
   silence()
   state = 'menu'
   $('race').hidden = true
@@ -653,7 +668,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (state === 'race') {
     e.preventDefault()
-    keys.add(e.code)
+    inputs.keyboard.enqueue(e.code, true, e.timeStamp)
     if (e.code === 'Escape' || e.code === 'KeyP') pause()
     if (e.code === 'KeyC') camera()
     if (e.code === 'KeyF') {
@@ -662,10 +677,6 @@ window.addEventListener('keydown', (e) => {
       save()
     }
     if (e.code === 'KeyI') pitMenu()
-    if (prefs.manual && !race.pit.active && remaining <= 0 && (e.code === 'KeyQ' || e.code === 'KeyE')) {
-      race.lastShift = e.code === 'KeyE' ? 1 : -1
-      changeGear(race.me, race.lastShift)
-    }
     if (e.code === 'KeyH') race.hideLine = $('race').classList.toggle('clean')
     const quick = { KeyL: 'line', KeyT: 'telemetry', KeyV: 'condition' }[e.code]
     if (quick) {
@@ -679,9 +690,9 @@ window.addEventListener('keydown', (e) => {
     }
   } else if (state === 'paused' && e.code === 'KeyP' && $('resume')) resume()
 })
-window.addEventListener('keyup', (e) => keys.delete(e.code))
+window.addEventListener('keyup', (e) => inputs.keyboard.enqueue(e.code, false, e.timeStamp))
 window.addEventListener('blur', () => {
-  keys.clear()
+  inputs.reset()
   if (state === 'race') pause()
 })
 document.addEventListener('visibilitychange', () => {
@@ -693,11 +704,12 @@ window.addEventListener('gamepaddisconnected', () => {
 for (const el of document.querySelectorAll('[data-key]')) {
   el.onpointerdown = (e) => {
     el.setPointerCapture(e.pointerId)
-    if (prefs.manual && !race.pit.active && remaining <= 0 && ['KeyQ', 'KeyE'].includes(el.dataset.key)) {
-      changeGear(race.me, el.dataset.key === 'KeyE' ? 1 : -1)
-    } else keys.add(el.dataset.key)
+    inputs.touch.pointer(el.dataset.key, true, e)
   }
-  el.onpointercancel = el.onlostpointercapture = el.onpointerup = () => keys.delete(el.dataset.key)
+  el.onpointercancel =
+    el.onlostpointercapture =
+    el.onpointerup =
+      (e) => inputs.touch.pointer(el.dataset.key, false, e)
   el.oncontextmenu = (e) => e.preventDefault()
 }
 const map = $('map').getContext('2d')
@@ -859,7 +871,7 @@ function hud() {
 function finish() {
   state = 'finish'
   silence()
-  keys.clear()
+  inputs.reset()
   dialog(
     race.position === 1 && race.cars.length > 1 ? 'Победа!' : 'Финиш',
     row('Место', '<b>' + race.position + ' из ' + race.cars.length + '</b>') +
@@ -878,18 +890,21 @@ function finish() {
 }
 function loop(t) {
   if (state !== 'race') return
-  const dt = Math.max(0, Math.min((t - previous) / 1000, 0.12))
+  const elapsed = t - previous
+  const dt = Math.max(0, Math.min(elapsed / 1000, 0.12))
   previous = t
-  const controls = input(prefs)
-  if (prefs.manual && !race.pit.active && remaining <= 0) {
-    const shift = +(keys.has('KeyE') || controls.up) - +(keys.has('KeyQ') || controls.down)
-    if (shift && shift !== race.lastShift) changeGear(race.me, shift)
-    race.lastShift = shift
-  }
+  const pads = devices()
   if (remaining > 0) remaining -= dt
   else {
     accumulator += dt
     while (accumulator >= 1 / 120) {
+      const controls = inputs.tick(prefs, race.me, 1 / 120, pads, t - accumulator * 1000 + 1000 / 120)
+      if (prefs.manual && !race.pit.active) {
+        const shift = +!!controls.up - +!!controls.down
+        if (shift && shift !== race.lastShift) changeGear(race.me, shift)
+        race.lastShift = shift
+      }
+      race.inputs = { ...inputs.telemetry.sample, frameMs: elapsed }
       const lap = race.splits.length
       if (accumulator < 2 / 120) display.save()
       race.step(1 / 120, controls)
@@ -902,7 +917,8 @@ function loop(t) {
       accumulator -= 1 / 120
     }
   }
-  updateSound(prefs, race, controls)
+  inputs.feedback.update(race, prefs, inputs.devices, t)
+  updateSound(prefs, race, inputs.last)
   race.countdown = remaining
   race.line?.update(race.me, race.time)
   draw(display.sample(accumulator * 120), prefs.cam, prefs.quality, dt)
@@ -913,7 +929,7 @@ function loop(t) {
 async function start() {
   if (state === 'loading') return
   modal.close()
-  keys.clear()
+  inputs.reset()
   soundInit()
   state = 'loading'
   const btn = $('start'),

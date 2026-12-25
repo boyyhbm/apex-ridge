@@ -27,7 +27,7 @@ const inline = html
   .replace(/<link[^>]*rel="preload"[^>]*>/, '')
   .replace(/<link[^>]*rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
   .replace(/<script defer src="game\.js(?:\?[^"]*)?"><\/script>/, '')
-  .replace(/assets\/([\w.-]+)/g, (_, name) => assets[name])
+  .replace(/assets\/([\w.-]+)(?:\?v=[\w.-]+)?/g, (_, name) => assets[name])
 const textures = Object.fromEntries(
   Object.entries(assets).filter(
     ([name]) => /\.(jpg|png|glb|webp)$/.test(name) && !['cover.png', 'r8.png', 'm4.png'].includes(name),

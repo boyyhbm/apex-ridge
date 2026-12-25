@@ -2,6 +2,7 @@ import { rpm } from './dynamics.js'
 import { models } from './models.js'
 import { activeTrack } from './race.js'
 
+const inputFields = ['rawSteer', 'rawGas', 'rawBrake', 'steer', 'device', 'dt', 'frameMs']
 const headers = [
   'time_s',
   'lap',
@@ -46,6 +47,10 @@ const headers = [
       (field) => id + '_' + field,
     ),
   ),
+  ...inputFields,
+  'road_angle_deg',
+  'brake_force_n',
+  'esc',
 ]
 const deg = 180 / Math.PI
 const pct = (n) => Math.round(n * 100)
@@ -94,6 +99,10 @@ export function sample(race) {
       w.absScale * 100,
       w.traction * 100,
     ]),
+    ...inputFields.map((k) => race.inputs?.[k] ?? 0),
+    c.delta * deg,
+    c.wheels.reduce((f, w) => f + (w.brakeN || 0), 0),
+    +!!c.escActive,
   ]
 }
 export function csv(rows) {

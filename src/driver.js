@@ -62,6 +62,10 @@ export function driverView() {
     if (!pose || dt <= 0 || race.time < pose.time) pose = target
     else {
       for (const key in target) {
+        if (key === 'steer' && c.directRack) {
+          pose.steer = target.steer
+          continue
+        }
         const rate = key === 'steer' ? 42 : key === 'yaw' ? 24 : key === 'pitch' ? 18 : 12
         const diff = target[key] - pose[key]
         pose[key] += (key === 'yaw' ? angle(diff) : diff) * -Math.expm1(-dt * rate)

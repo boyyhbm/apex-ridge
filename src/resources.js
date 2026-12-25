@@ -1,3 +1,4 @@
+import { assetURL } from './asset-url.js'
 import * as T from 'three'
 import { vehicleAssets } from './car.js'
 const load = new T.TextureLoader()
@@ -47,9 +48,7 @@ export async function preload() {
         'rock_face_04nor_gl.jpg',
         'asphalt_02Diffuse.jpg',
       ].map(async (file) => {
-        const t = await load.loadAsync(
-          window.apexAssets?.[file] || 'assets/' + file + (file.startsWith('asphalt_track') ? '?v=6' : ''),
-        )
+        const t = await load.loadAsync(assetURL(file))
         t.colorSpace =
           file.includes('_disp_') || file.includes('Rough') || file.includes('nor_gl')
             ? T.NoColorSpace
@@ -89,7 +88,7 @@ export function filmScans(enabled) {
           const file = name + '_4k.webp'
           const original = assets[name.replace(/_([^_]+|nor_gl)$/, '$1')]
           try {
-            const hd = await new T.ImageLoader().loadAsync(window.apexAssets?.[file] || 'assets/' + file)
+            const hd = await new T.ImageLoader().loadAsync(assetURL(file))
             maps.push([original, original.image, hd])
             applyScans()
           } catch {
