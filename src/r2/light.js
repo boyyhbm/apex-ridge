@@ -15,7 +15,7 @@ export function daylight(scene, sky, shadowSize = 3072) {
   sky.needsUpdate = true
   scene.background = scene.environment = sky
   scene.backgroundIntensity = scene.environmentIntensity = scale
-  const azimuth = -0.43
+  const azimuth = -2.51
   const turn = 2 * Math.PI * (1228.5 / 2048 - 0.5) - azimuth
   scene.environmentRotation.y = scene.backgroundRotation.y = turn
   scene.fog = new T.FogExp2(0xc5d5e0, 0.00149)
@@ -35,7 +35,7 @@ export function daylight(scene, sky, shadowSize = 3072) {
   })
   sun.shadow.mapSize.set(shadowSize, shadowSize)
   sun.shadow.bias = -0.000065
-  sun.shadow.normalBias = 0.018
+  sun.shadow.normalBias = 0.023
   const xAxis = new T.Vector3(0, 1, 0).cross(direction).normalize()
   const yAxis = direction.clone().cross(xAxis)
   return {

@@ -83,7 +83,7 @@ export function terrain(scene, options = {}) {
       )
   }
   if (spa) scene.add(valley(assets.grass_groundDiffuse))
-  const foliage = verge(scene, rock)
+  const foliage = verge(scene, rock, options.grove)
   const turf = std(0x9dad55, {
     map: assets.grass_groundDiffuse,
     normalMap: assets.grass_groundnor_gl,
@@ -407,6 +407,7 @@ export function terrain(scene, options = {}) {
     batches.clear()
   }
   const sector = spa && sectorMaterials(assets)
+  if (sector && options.turf) options.turf(sector.verge, assets)
   if (spa) {
     // Exit lane delineators, service gate and direction beacons. All feet
     // are on the far shoulder of the support road outside the player rail.

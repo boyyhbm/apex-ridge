@@ -5,7 +5,7 @@ import { frame, length, wrap, activeTrack, runoff } from './race.js'
 
 // Roadside clumps share one low-poly mesh. A vertex-color ramp gives individual leaves
 // dark roots and translucent sunlit tips. Only nearby sectors submit blades.
-export function verge(scene, rock) {
+export function verge(scene, rock, planted = false) {
   const real = activeTrack.id !== 'alpine'
   let seed = 327
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
@@ -118,7 +118,7 @@ export function verge(scene, rock) {
         if (activeTrack.id === 'spa' && s >= 640 && s < 1280) {
           // Respect the actual apron. The shorter mown blades taper into
           // patchier tufts towards the guardrail on BOTH grassy verges.
-          if (sectorPaving(s, side) || j % 4) continue
+          if (sectorPaving(s, side) || j % 4 || (planted && side > 0 && s >= 792)) continue
           const edge = sectorApron(s, side),
             width = 9.16 + runoff(s, side) - edge
           const u = sectorRandom() ** 1.65

@@ -12,6 +12,7 @@ import { driverView } from '../driver.js'
 import { cockpit } from '../interior.js'
 import { coupe } from './coupe.js'
 import { daylight, probe } from './light.js'
+import { diffuseSky, canopyMask, lightWoodland } from './ground.js'
 import { bank } from './bank.js'
 import { surface } from './surface.js'
 
@@ -64,10 +65,17 @@ export function world(canvas, viewport = window, observe, variant = 'local') {
   camera.layers.enable(4)
   const roadGroup = new T.Group()
   scene.add(roadGroup)
-  const track = terrain(roadGroup, { surface, grove: true })
-  const updateBank = bank(roadGroup, media)
-  const farSun = sectorSun(roadGroup)
   const light = daylight(scene, media.sky, viewport.innerWidth <= 640 ? 1024 : 3072)
+  const skyLight = diffuseSky(media.sky, scene.environmentIntensity)
+  const roots = canopyMask(frame(950).p)
+  const track = terrain(roadGroup, {
+    surface,
+    grove: true,
+    turf: roots.apply,
+  })
+  lightWoodland(roadGroup, skyLight)
+  const updateBank = bank(roadGroup, media, roots, skyLight)
+  const farSun = sectorSun(roadGroup)
   const hero = coupe(media.car, media.atlas)
   const cars = [hero]
   scene.add(hero)

@@ -1,11 +1,12 @@
 import * as T from 'three'
 import { frame, clearance, runoff } from '../race.js'
 import { rootElevation } from '../forest.js'
+import { sectorApron } from '../spa.js'
 import { service } from '../raidillon.js'
 
 // Local planting plan. Each clump uses the source species, branches, leaf UVs
 // and cutout, including the transforms used to dequantize the glTF mesh.
-export function bank(group, media) {
+export function bank(group, media, roots, skyLight) {
   let seed = 10533
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const catalog = new Map()
@@ -33,14 +34,32 @@ export function bank(group, media) {
         // The needle masks cover many subpixel normals. Conserve the average
         // diffuse flux instead of resolving a separate GGX peak per needle.
         const fir = name === 'fir_sapling_medium'
+        const grass = name === 'grass_medium_02'
         mat = new T.MeshLambertMaterial({
           name: mat.name,
           map: mat.map,
           side: T.DoubleSide,
-          alphaTest: fir ? 0.122 : 0.27,
+          // Grass occupies 10.1% of its atlas, so clipping at .27 removes the entire
+          // patch after minification. Keep the fractional mask for MSAA instead.
+          alphaTest: grass ? 0.065 : fir ? 0.122 : 0.27,
           alphaToCoverage: !fir,
         })
+        mat.customProgramCacheKey = () => (grass ? 'meadow' : 'branch')
         mat.onBeforeCompile = (shader) => {
+          if (grass)
+            shader.fragmentShader = shader.fragmentShader.replace(
+              '#include <alphatest_fragment>',
+              `
+            float coverage=diffuseColor.a;
+            if(coverage<.012) discard;
+            diffuseColor.rgb=clamp(diffuseColor.rgb/max(coverage,.18),vec3(.008),vec3(.104,.129,.058));
+            diffuseColor.a=min(1.,coverage*1.35);
+            #ifndef ALPHA_TO_COVERAGE
+              if(coverage<.095) discard;
+            #endif
+          `,
+            )
+          shader.uniforms.crownLight = { value: skyLight }
           shader.vertexShader =
             'varying float canopyY;\n' +
             shader.vertexShader.replace(
@@ -51,7 +70,7 @@ export function bank(group, media) {
        `,
             )
           shader.fragmentShader =
-            'varying float canopyY;\n' +
+            'varying float canopyY;uniform vec3 crownLight;\n' +
             shader.fragmentShader.replace(
               '#include <opaque_fragment>',
               `
@@ -61,7 +80,13 @@ export function bank(group, media) {
        vec3 skyFill=mix(vec3(.24,.25,.28),vec3(.69,.78,.88),cover);
        float luma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
        vec3 scattered=mix(diffuseColor.rgb,vec3(.062,.078,.035),.21);
-       outgoingLight=outgoingLight*(.33+.36*cover)/(1.+2.8*luma)+scattered*skyFill;
+       outgoingLight=outgoingLight*(.31+.27*cover)/(1.+2.8*luma)+scattered*skyFill*(.64+.91*crownLight);
+       ${
+         grass
+           ? `vec3 blade=mix(vec3(.031,.054,.013),diffuseColor.rgb,.19);
+         outgoingLight=blade*(.58*crownLight+.25+cover*.48)+.22*reflectedLight.directDiffuse;`
+           : ''
+       }
        #include <opaque_fragment>`,
             )
         }
@@ -84,8 +109,10 @@ export function bank(group, media) {
     mount.rotation.set(0, yaw, dim ? Math.asin(f.dir.y) : 0, 'YXZ')
     mount.scale.setScalar(scale)
     if (!dim) mount.scale.x *= 0.88 + 0.27 * random()
+    if (name === 'grass_medium_02') mount.scale.multiply(new T.Vector3(1.65, 1, 1.74))
     mount.updateMatrix()
-    const tone = dim ? 1 : 0.55 + random() * 0.56
+    if (!dim) roots.add(mount.position, height)
+    const tone = dim ? 1 : 0.62 + random() * 0.48
     const tint = new T.Color(tone * (0.86 + 0.25 * random()), tone, tone * (0.91 + 0.26 * random()))
     if (!packets.has(key)) packets.set(key, { src, range, center: 52 * (0.5 + Math.floor(s / 52)), rows: [] })
     packets.get(key).rows.push({ matrix: mount.matrix.clone(), tint })
@@ -131,9 +158,16 @@ export function bank(group, media) {
       }
     }
   }
-  for (let s = 856; s < 1123; s += 0.57 + random() * 0.79) {
-    const x = 9.42 + runoff(s, 1) - random() * 0.74
-    plant('grass_medium_02', s, x, -0.035, 0.13 + 0.14 * random(), 49)
+  // The cut immediately beside the asphalt is kept short. Use all five
+  // source clumps along the mown shoulder with taller growth at the rail.
+  for (let s = 792; s < 1120; s += 0.18 + 0.16 * random()) {
+    const start = sectorApron(s, 1) + 0.14
+    const span = 9.42 + runoff(s, 1) - start - 0.13
+    const u = random()
+    const bank = u > 0.5
+    const x = bank ? start + span - (1 - u) * Math.min(span, 1.66) : start + span * (2 * u) ** 1.37
+    const h = bank ? 0.16 + 0.15 * random() : 0.095 + 0.097 * random()
+    plant('grass_medium_02', s, x, -0.021, h, 36)
   }
   // Concrete protection along the unused access spur behind the steel rail.
   for (let s = 944; s < 963; s += 1.51) {

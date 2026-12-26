@@ -10,16 +10,19 @@ export function coupe(source, atlas) {
   const std = (color, metalness, roughness, extras = {}) =>
     new T.MeshStandardMaterial({ color, metalness, roughness, ...extras })
   const paint = new T.MeshPhysicalMaterial({
-    color: 0x4c525b,
-    metalness: 0.59,
-    roughness: 0.323,
+    color: 0x424447,
+    metalness: 0.43,
+    roughness: 0.363,
     clearcoat: 1,
-    clearcoatRoughness: 0.082,
+    clearcoatRoughness: 0.106,
     ior: 1.51,
   })
   // Use the reverse of the actual roof, pillars and door sheet metal.
   // A separate solid headliner at roof height protrudes through the crown.
   paint.side = T.DoubleSide
+  // The roof lining is drawn from both sides. Use the far shell in the
+  // sun depth pass so the lit door cannot shade its own filtered footprint.
+  paint.shadowSide = T.BackSide
   paint.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <opaque_fragment>',
@@ -79,8 +82,8 @@ export function coupe(source, atlas) {
     Marker: std(0xefebe0, 0.25, 0.23),
     license: std(0x121314, 0.12, 0.51),
     lights: std(0xf0f6ff, 0.34, 0.15, { emissive: 0xf0f5ff, emissiveIntensity: 1.45 }),
-    silver: std(0xcfd1d5, 0.93, 0.185),
-    tyre: std(0x242221, 0, 0.81),
+    silver: std(0xb3b4b6, 0.93, 0.23),
+    tyre: std(0x242425, 0, 0.78),
     barrel: std(0x484645, 0.72, 0.44),
     caliper: std(0xc22817, 0.31, 0.32),
     rim: std(0xb6b8bf, 0.9, 0.245),
