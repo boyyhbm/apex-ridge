@@ -1,8 +1,8 @@
 {
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
-  "productionRevision": "4b53bd22faf4c9527e0dc4e2297daccb2358b302",
-  "gameRevision": "a5ea340ac50ce8e7557e9cf1dfe350e04eff5e70",
+  "productionRevision": "7589acf414bf1cf85dcbe2f4f9e1865a76be31e4",
+  "gameRevision": "564d89c4acf014eb42320ed654e87a5516cd73c9",
   "track": "Spa-Francorchamps",
   "vehicle": "911 C4S Aerokit",
   "reference": "Gran Turismo 7 (PS5)",
@@ -61,7 +61,9 @@
         "evidence/phase2/before/endurance.png",
         "evidence/phase2/current/endurance.png",
         "evidence/phase3/current/showers.png",
-        "evidence/phase3/saturation/rain.png"
+        "evidence/phase3/saturation/rain.png",
+        "evidence/photolab/live/00.png",
+        "evidence/photolab/side.mp4"
       ],
       "references": [
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
@@ -69,7 +71,7 @@
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/0012c5eb-ae30-48b6-8adc-5983c81a8266/rp-12h-spa-saturday-0154.jpg"
       ],
-      "reason": "Под порогом и на теневой двери локально светлее, чем в расчёте Cycles. Нет калибровки экспозиции по физической яркости."
+      "reason": "Боковой свет B выбран по двум кадрам одной сцены с одинаковой матрицей камеры. Рассеянный свет в салоне приближённый."
     },
     "shadows": {
       "category": "Тени",
@@ -143,14 +145,16 @@
         "evidence/phase2/current/endurance.png",
         "evidence/phase3/current/showers.png",
         "evidence/competitive/approved/run.png",
-        "evidence/competitive/hd3/driver.png"
+        "evidence/competitive/hd3/driver.png",
+        "evidence/photolab/live/00.png",
+        "evidence/photolab/side.mp4"
       ],
       "references": [
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
         "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$"
       ],
-      "reason": "Рельеф и новые вложенные оконные проёмы на трёх корпусах. Трибуна, повтор деревьев и однородность газона заметны."
+      "reason": "Исправлены трибуна и служебная дорога. Уклон, дренаж и новые опоры не подтверждены съёмкой."
     },
     "vegetation": {
       "category": "Растительность",
@@ -163,13 +167,15 @@
         "evidence/phase2/before/rear.png",
         "evidence/phase2/current/rear.png",
         "evidence/phase3/current/driver.png",
-        "evidence/competitive/touch2/practice-touch.png"
+        "evidence/competitive/touch2/practice-touch.png",
+        "evidence/photolab/live/00.png",
+        "evidence/photolab/side.mp4"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg"
       ],
-      "reason": "Неоднородная крона и нормали из glTF не убирают плоские края веток и просветы под стволами над трибуной. На Low при дожде у боксов заметны выбеленные силуэты дальних деревьев."
+      "reason": "Ближние срезы повторяют глубину ветвей исходных glTF. Дальние слои всё ещё выдают плоскости."
     },
     "atmosphere": {
       "category": "Атмосфера",
@@ -211,13 +217,15 @@
         "evidence/phase3/v1.2.1/hd/showers.png",
         "evidence/competitive/hd3/driver.png",
         "evidence/competitive/hd/showers.png",
-        "evidence/competitive/approved/run.png"
+        "evidence/competitive/approved/run.png",
+        "evidence/photolab/live/00.png",
+        "evidence/photolab/side.mp4"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
         "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg"
       ],
-      "reason": "У 992 новые шкалы, утопленная навигация и фигурное зеркало. Обод частично закрывает крайние шкалы. Материалы и размеры ещё не подтверждены обмером."
+      "reason": "Силуэт приборов и верхняя панель обновлены. Не хватает анатомической посадки рук, правильной глубины переключателей и точных размеров."
     },
     "camera": {
       "category": "Камеры",
@@ -231,13 +239,15 @@
         "evidence/phase2/current/chase.png",
         "evidence/phase3/current/driver.png",
         "evidence/competitive/hd3/driver.json",
-        "evidence/competitive/compare.mp4"
+        "evidence/competitive/compare.mp4",
+        "evidence/photolab/live/00.png",
+        "evidence/photolab/side.mp4"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
       ],
-      "reason": "Новая точка глаза и преобразование подрессоренного салона на Spa. Проверить боковое зеркало на узком экране и ход головы на кольце."
+      "reason": "Посадка, точка глаз и наклон изменены. Нет обмера реального водителя и калиброванной бортовой камеры."
     },
     "temporal_stability": {
       "category": "Движение",
@@ -255,13 +265,15 @@
         "evidence/phase2/move-lane/chase.json",
         "evidence/phase3/move/chase-0003.png",
         "evidence/competitive/compare.mp4",
-        "evidence/competitive/paired.json"
+        "evidence/competitive/paired.json",
+        "evidence/photolab/live/00.png",
+        "evidence/photolab/side.mp4"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
       ],
-      "reason": "Короткий повтор на CPU, отсутствуют аппаратная запись и оценка шлейфов на полном круге."
+      "reason": "Два коротких совпадающих проезда не подтверждают стабильность на аппаратном рендерере."
     },
     "wet_track": {
       "category": "Вода",
@@ -301,7 +313,9 @@
         "evidence/phase2/before/endurance.png",
         "evidence/phase2/current/endurance.png",
         "evidence/phase3/current/endurance.png",
-        "evidence/phase3/saturation/endurance.png"
+        "evidence/phase3/saturation/endurance.png",
+        "evidence/photolab/live/00.png",
+        "evidence/photolab/side.mp4"
       ],
       "references": [
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
@@ -309,7 +323,7 @@
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/166b3aac-0295-4eec-a315-3c18d33b276b/dsc-6805-1.jpg"
       ],
-      "reason": "Пластины леса, повторение фасадов и форма приборной панели сразу выдают игровую сцену. Нет независимого подтверждения по GT7."
+      "reason": "Остаются неоднородная детализация салона, повторяющиеся деревья, тёмные участки под рулём и отличия от референсов."
     }
   },
   "technicalCriteria": {
@@ -1089,6 +1103,88 @@
           "evidence/competitive/release2.json",
           "evidence/competitive/touch/practice-touch.json",
           "evidence/competitive/touch2/practice-touch.json"
+        ]
+      }
+    },
+    "productionRevision": "4b53bd22faf4c9527e0dc4e2297daccb2358b302",
+    "gameRevision": "a5ea340ac50ce8e7557e9cf1dfe350e04eff5e70"
+  },
+  "photoLab": {
+    "status": "INCOMPLETE",
+    "version": "1.4.0",
+    "baseline": "4b53bd22faf4c9527e0dc4e2297daccb2358b302",
+    "site": "https://boyyhbm.github.io/apex-ridge/photolab.html",
+    "report": "PHOTOREALISM_LAB.md",
+    "selected": "B",
+    "criteria": {
+      "captures": {
+        "status": "PASS",
+        "reason": "Одинаковая камера, момент и буфер 1920×1080. Проверены пиксели публичной сборки.",
+        "evidence": [
+          "evidence/photolab/labA/00.png",
+          "evidence/photolab/labB/00.png",
+          "evidence/photolab/live/00.png",
+          "evidence/photolab/check.json"
+        ]
+      },
+      "diagnostics": {
+        "status": "PASS",
+        "reason": "11 каналов с указанными ограничениями, выборка на High.",
+        "evidence": [
+          "evidence/photolab/mapsB/results.json",
+          "evidence/photolab/mapsB/01.png",
+          "evidence/photolab/mapsB/08.png",
+          "evidence/photolab/mapsB/09.png"
+        ]
+      },
+      "photorealism": {
+        "status": "INCOMPLETE",
+        "reason": "Внешняя оценка не получена. Силуэты рук, тонкость отделки и лес не соответствуют эталону.",
+        "evidence": [
+          "evidence/photolab/live/00.png",
+          "evidence/photolab/side.mp4"
+        ]
+      },
+      "camera_calibration": {
+        "status": "INCOMPLETE",
+        "reason": "Перспектива согласована с приборной панелью. Нет метрической сверки с отснятым из той же позиции 992.",
+        "evidence": [
+          "evidence/photolab/live/results.json"
+        ]
+      },
+      "motion": {
+        "status": "HARDWARE_VALIDATION_REQUIRED",
+        "reason": "Совпадают 24 пары положения вдоль трассы и скорости. Нужен замер нативных 60 Гц.",
+        "evidence": [
+          "evidence/photolab/check.json",
+          "evidence/photolab/side.mp4"
+        ]
+      },
+      "gameplay": {
+        "status": "PASS",
+        "reason": "Ввод с клавиатуры, сенсорная эмуляция и тесты событий.",
+        "evidence": [
+          "evidence/photolab/mapsB/drive.json",
+          "evidence/photolab/touch/practice-touch.json",
+          "evidence/photolab/events.log",
+          "evidence/photolab/tests.txt"
+        ]
+      },
+      "devices": {
+        "status": "HARDWARE_VALIDATION_REQUIRED",
+        "reason": "Физический руль, геймпад, задержка и FFB не проверялись.",
+        "evidence": [
+          "evidence/photolab/tests.txt"
+        ]
+      },
+      "delivery": {
+        "status": "PASS",
+        "reason": "Сборка ветки, smoke-тесты, сохранённый откат, побайтовая проверка на Pages и запуск.",
+        "evidence": [
+          "evidence/photolab/ci.json",
+          "evidence/photolab/publish.log",
+          "evidence/photolab/assets.json",
+          "evidence/photolab/live/results.json"
         ]
       }
     }

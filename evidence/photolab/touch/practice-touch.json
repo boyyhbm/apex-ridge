@@ -1,0 +1,47 @@
+{
+  "viewport": [
+    736,
+    368
+  ],
+  "buffer": [
+    478,
+    239
+  ],
+  "coarse": true,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "hit": [
+    [
+      "ArrowLeft",
+      true
+    ],
+    [
+      "ArrowRight",
+      true
+    ],
+    [
+      "ArrowDown",
+      true
+    ],
+    [
+      "ArrowUp",
+      true
+    ]
+  ],
+  "browser": "156.0.8078.79",
+  "revision": "7589acf414bf1cf85dcbe2f4f9e1865a76be31e4",
+  "url": "https://boyyhbm.github.io/apex-ridge/?sector=raidillon",
+  "version": "v1.4.0 · 564d89c",
+  "wet": false,
+  "emulation": true,
+  "quality": 0,
+  "corner": "Eau Rouge",
+  "view": "driver",
+  "actions": [
+    "start",
+    "tap throttle",
+    "pause",
+    "exit"
+  ],
+  "preferencesPreserved": true,
+  "errors": []
+}

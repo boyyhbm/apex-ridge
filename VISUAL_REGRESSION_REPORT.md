@@ -1,5 +1,11 @@
 # Проверка игровых кадров Spa
 
+## [APEX Photorealism Lab](PHOTOREALISM_LAB.md) · 1.4.0
+
+[Предыдущая версия](evidence/competitive/hd3/driver.png), [свет A](evidence/photolab/labA/00.png), [свет B](evidence/photolab/labB/00.png), [публичная версия](evidence/photolab/live/00.png) и [видео](evidence/photolab/side.mp4). Значение средней абсолютной ошибки между локальным B и публичным PNG составило 0.0000 на канал из 255. Различие ракурса между 1.3.1 и 1.4.0 исключает сравнение по пикселям как оценку качества.
+
+<!-- end photolab -->
+
 ## Сравнительный аудит · 1.3.1
 
 [Таблица всех промежуточных стадий](COMPETITIVE_RENDERING_AUDIT.md) · [заезд 1.2.1 и 1.3.0](evidence/competitive/compare.mp4) · [основной дневной кадр 1.3.1](evidence/competitive/hd3/driver.png).

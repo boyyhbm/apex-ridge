@@ -1,0 +1,34 @@
+{
+  "variant": "B",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "buffer": [
+    640,
+    360
+  ],
+  "eye": [
+    240.05930950122536,
+    -26.19071373114065,
+    360.5807540006248
+  ],
+  "quaternion": [
+    -0.02196061927329098,
+    -0.9877311454122973,
+    -0.03642099724359679,
+    0.1502611944030345
+  ],
+  "vertical": 53.24014406310013,
+  "horizontal": 83.40360303694597,
+  "quality": 1,
+  "sun": 4.94,
+  "exposure": 1.03,
+  "seconds": 5.358333333333351,
+  "s": 906.3171626217277,
+  "v": 59.37236042063161,
+  "x": 0.8868110597892543,
+  "channel": "Final Composite",
+  "playing": false,
+  "device": "keyboard",
+  "steer": -0.7524999999999997,
+  "contextLost": false,
+  "error": 0
+}

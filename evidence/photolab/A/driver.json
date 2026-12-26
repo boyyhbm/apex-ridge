@@ -1,0 +1,105 @@
+{
+  "scene": {
+    "id": "driver",
+    "s": 885,
+    "cam": 3,
+    "speed": 60
+  },
+  "meta": {
+    "eye": [
+      235.76503296679857,
+      -25.937031799443115,
+      340.0763988420174
+    ],
+    "quaternion": [
+      -0.029511842547956836,
+      -0.9892028154952752,
+      -0.04936405272929561,
+      0.13479625834489822
+    ],
+    "fov": 53.24425425499847,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 19.638567562824196,
+    "camera": 3,
+    "time": 5,
+    "model": 0,
+    "s": 885,
+    "x": -0.48,
+    "v": 60,
+    "gear": 4,
+    "wet": false,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      1920,
+      1080
+    ],
+    "exposure": 1.03,
+    "shadows": true,
+    "sun": 4.95,
+    "sunDirection": [
+      0.52559124895067,
+      0.4956145617481603,
+      -0.6914622514712239
+    ],
+    "plain": true,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 885,
+        "x": -0.48,
+        "v": 60,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 4096,
+    "loadedWebP": [
+      "ardennes.webp",
+      "ardennes_nor_gl.webp",
+      "ardennes-lod.webp",
+      "aerial_grass_rockDiffuse.webp",
+      "asphalt_pit_laneDiffuse.webp",
+      "plastered_wall_04Diffuse.webp",
+      "mesh.webp"
+    ]
+  },
+  "samples": [
+    {
+      "i": -1,
+      "s": 885,
+      "v": 60,
+      "submitMs": 32907.60000000149,
+      "syncMs": 115413.80000000447,
+      "gpuMs": 106038.64371,
+      "calls": 1493,
+      "triangles": 1279527,
+      "geometries": 260,
+      "textures": 78,
+      "heap": 200305334,
+      "mainThreadMs": 3320.138
+    },
+    {
+      "i": 0,
+      "s": 885,
+      "v": 60,
+      "submitMs": 70.10000000149012,
+      "syncMs": 62865.39999999851,
+      "gpuMs": 62487.357748,
+      "calls": 505,
+      "triangles": 566728,
+      "geometries": 260,
+      "textures": 80,
+      "heap": 169316390,
+      "mainThreadMs": 98.73999999999938
+    }
+  ]
+}
