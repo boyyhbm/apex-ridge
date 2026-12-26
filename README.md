@@ -1,5 +1,13 @@
 # Apex Ridge · Spa Lab
 
+## 1.4.1 · Кокпит Porsche 992 в Спа
+
+[Основная игра](https://boyyhbm.github.io/apex-ridge/) · [Тренировка у Raidillon](https://boyyhbm.github.io/apex-ridge/?sector=raidillon) · [APEX Photorealism Lab](https://boyyhbm.github.io/apex-ridge/photolab.html) · [Аппаратная проверка](https://boyyhbm.github.io/apex-ridge/photolab.html?bench)
+
+[Дневной кадр 1080p](evidence/grip/live/00.png) · [Перехват при 245°](evidence/grip/final/lock.png) · [Видео движения](evidence/grip/motion/grip.mp4) · [Сравнение и ограничения](PHOTOREALISM_LAB.md)
+
+В лаборатории P запускает движение, R сбрасывает заезд, H скрывает панель. В основной игре настройки клавиатуры, геймпада и руля находятся в разделе управления. Статус визуальной приёмки **INCOMPLETE**.
+
 ## Сравнительный аудит · 1.3.1
 
 [Тренировка днём](https://boyyhbm.github.io/apex-ridge/?sector=raidillon) · [Мокрая трасса](https://boyyhbm.github.io/apex-ridge/?sector=raidillon&rain&sunset) · [Что изменилось и как это проверяли](COMPETITIVE_RENDERING_AUDIT.md)

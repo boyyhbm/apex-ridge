@@ -1,8 +1,8 @@
 {
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
-  "productionRevision": "7589acf414bf1cf85dcbe2f4f9e1865a76be31e4",
-  "gameRevision": "564d89c4acf014eb42320ed654e87a5516cd73c9",
+  "productionRevision": "7c711b434190ebf6ff4979c7c6a5a47a6d61dec5",
+  "gameRevision": "9b9a46d01686437252634ad42969a63c70467287",
   "track": "Spa-Francorchamps",
   "vehicle": "911 C4S Aerokit",
   "reference": "Gran Turismo 7 (PS5)",
@@ -169,7 +169,9 @@
         "evidence/phase3/current/driver.png",
         "evidence/competitive/touch2/practice-touch.png",
         "evidence/photolab/live/00.png",
-        "evidence/photolab/side.mp4"
+        "evidence/photolab/side.mp4",
+        "evidence/grip/coverage/full/run.json",
+        "evidence/grip/coverage/trim/run.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
@@ -219,13 +221,16 @@
         "evidence/competitive/hd/showers.png",
         "evidence/competitive/approved/run.png",
         "evidence/photolab/live/00.png",
-        "evidence/photolab/side.mp4"
+        "evidence/photolab/side.mp4",
+        "evidence/grip/final/lock.png",
+        "evidence/grip/live/00.png",
+        "evidence/grip/sweep.json"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
         "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg"
       ],
-      "reason": "Силуэт приборов и верхняя панель обновлены. Не хватает анатомической посадки рук, правильной глубины переключателей и точных размеров."
+      "reason": "В 1.4.1 рукав больше не перекрывает трассу при 245°. Остались жёсткие пальцы и локальное проникновение в обод после перехвата. Не проведена калибровка кокпита."
     },
     "camera": {
       "category": "Камеры",
@@ -267,7 +272,8 @@
         "evidence/competitive/compare.mp4",
         "evidence/competitive/paired.json",
         "evidence/photolab/live/00.png",
-        "evidence/photolab/side.mp4"
+        "evidence/photolab/side.mp4",
+        "evidence/grip/motion/grip.mp4"
       ],
       "references": [
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
@@ -1111,7 +1117,7 @@
   },
   "photoLab": {
     "status": "INCOMPLETE",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "baseline": "4b53bd22faf4c9527e0dc4e2297daccb2358b302",
     "site": "https://boyyhbm.github.io/apex-ridge/photolab.html",
     "report": "PHOTOREALISM_LAB.md",
@@ -1124,7 +1130,9 @@
           "evidence/photolab/labA/00.png",
           "evidence/photolab/labB/00.png",
           "evidence/photolab/live/00.png",
-          "evidence/photolab/check.json"
+          "evidence/photolab/check.json",
+          "evidence/grip/live/00.png",
+          "evidence/grip/final/lock.png"
         ]
       },
       "diagnostics": {
@@ -1142,7 +1150,10 @@
         "reason": "Внешняя оценка не получена. Силуэты рук, тонкость отделки и лес не соответствуют эталону.",
         "evidence": [
           "evidence/photolab/live/00.png",
-          "evidence/photolab/side.mp4"
+          "evidence/photolab/side.mp4",
+          "evidence/grip/live/00.png",
+          "evidence/grip/old/lock.png",
+          "evidence/grip/final/lock.png"
         ]
       },
       "camera_calibration": {
@@ -1154,10 +1165,11 @@
       },
       "motion": {
         "status": "HARDWARE_VALIDATION_REQUIRED",
-        "reason": "Совпадают 24 пары положения вдоль трассы и скорости. Нужен замер нативных 60 Гц.",
+        "reason": "Для 1.4.1 сняты 33 кадра с клавиатурой, 15 отсчётов в секунду симуляции. Нет проверки на аппаратных 60 Гц.",
         "evidence": [
           "evidence/photolab/check.json",
-          "evidence/photolab/side.mp4"
+          "evidence/photolab/side.mp4",
+          "evidence/grip/motion/grip.mp4"
         ]
       },
       "gameplay": {
@@ -1167,7 +1179,12 @@
           "evidence/photolab/mapsB/drive.json",
           "evidence/photolab/touch/practice-touch.json",
           "evidence/photolab/events.log",
-          "evidence/photolab/tests.txt"
+          "evidence/photolab/tests.txt",
+          "evidence/grip/test.log",
+          "evidence/grip/events.log",
+          "evidence/grip/motion/grip.json",
+          "evidence/grip/drive/drive.json",
+          "evidence/grip/drive/drive.csv"
         ]
       },
       "devices": {
@@ -1184,7 +1201,23 @@
           "evidence/photolab/ci.json",
           "evidence/photolab/publish.log",
           "evidence/photolab/assets.json",
-          "evidence/photolab/live/results.json"
+          "evidence/photolab/live/results.json",
+          "evidence/grip/ci.json",
+          "evidence/grip/publish.log",
+          "evidence/grip/assets.json",
+          "evidence/grip/live/results.json"
+        ]
+      },
+      "grip": {
+        "status": "INCOMPLETE",
+        "reason": "На прямой пересечений с аналитической поверхностью в проверяемых точках нет. В 1.4.1 после перехвата до 408 вершин одной кисти попадают внутрь обода. Вариант с подъёмом пальца проверен отдельно, на сайт не перенесён.",
+        "evidence": [
+          "evidence/grip/old/lock.png",
+          "evidence/grip/final/lock.png",
+          "evidence/grip/sweep.json",
+          "evidence/grip/experimental/lock.png",
+          "evidence/grip/experimental/sweep.json",
+          "evidence/grip/experimental/control.png"
         ]
       }
     }

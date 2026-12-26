@@ -1,5 +1,11 @@
 # Проверка игровых кадров Spa
 
+## [Перехват руля](PHOTOREALISM_LAB.md) · 1.4.1
+
+[Сравнение при четырёх углах и клавиатурный проезд](PHOTOREALISM_LAB.md). Проверены одинаковые параметры камеры, положение и свет. [Кадр из опубликованной лаборатории](evidence/grip/live/00.png), [видео](evidence/grip/motion/grip.mp4), [CI](evidence/grip/ci.json), [проверка материалов](evidence/grip/assets.json). Повторная проверка из корня проекта через `python evidence/grip/check.py`.
+
+<!-- end grip -->
+
 ## [APEX Photorealism Lab](PHOTOREALISM_LAB.md) · 1.4.0
 
 [Предыдущая версия](evidence/competitive/hd3/driver.png), [свет A](evidence/photolab/labA/00.png), [свет B](evidence/photolab/labB/00.png), [публичная версия](evidence/photolab/live/00.png) и [видео](evidence/photolab/side.mp4). Значение средней абсолютной ошибки между локальным B и публичным PNG составило 0.0000 на канал из 255. Различие ракурса между 1.3.1 и 1.4.0 исключает сравнение по пикселям как оценку качества.

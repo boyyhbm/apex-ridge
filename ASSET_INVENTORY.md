@@ -1,5 +1,11 @@
 # Ассеты тестовой ветки
 
+## [Перехват руля](PHOTOREALISM_LAB.md) · 1.4.1
+
+Исходный assets/cockpit.glb сохранён. Поза перчаток layne адаптирована для дорожного обода, [CC BY 4.0](licenses/cars.txt). [Маска](scripts/art/coverage.py) вычислена по исходной альфе ardennes.webp с запасом 12 пикселей. Новых моделей третьих лиц в этом выпуске нет.
+
+<!-- end grip -->
+
 ## [APEX Photorealism Lab](PHOTOREALISM_LAB.md) · 1.4.0
 
 [Панель](assets/parcel.glb) создана в Blender 4.3.2 по [сечениям](scripts/art/parcel.py). Семь групп, 29 136 треугольников, метрические UV и контактная видимость по 48 лучам на вершину. [Профиль ближних крон](scripts/art/crowns.py) получен из позиций glTF Poly Haven. На обочине использован оригинал 1K [Grass Path 2](https://polyhaven.com/a/grass_path_2), контрольная сумма совпала с манифестом источника. [Лицензия CC0](https://polyhaven.com/license). Реальные фотографии и чужие игры не включены в ресурсы.

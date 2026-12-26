@@ -231,14 +231,25 @@ assets = (
     | read(sector / "assets.json")
     | read("evidence/phase3/assets.json")
 )
-assert set(assets) == {p.name for p in Path("assets").iterdir() if p.is_file()}
+# Phase III shipped 64 files. Later Lab releases add the fascia and verge.
+# Validate the old subset against its own public manifest below, and every
+# local file (including additions) against the current full Pages checksums.
+published = read("evidence/grip/assets.json")
+release = read("release.json")
+current_hashes = published["checked"]
+assert published["version"] == release["version"]
+assert published["source"] == release["revision"] == status["gameRevision"]
+assert {k: v[:12] for k, v in current_hashes.items()} == release["assets"]
+assert set(current_hashes) == {p.name for p in Path("assets").iterdir() if p.is_file()}
+for name, digest in current_hashes.items():
+    assert sha256(Path("assets", name).read_bytes()).hexdigest() == digest, name
 for name, info in assets.items():
-    assert sha256(Path("assets", name).read_bytes()).hexdigest() == info["sha256"]
+    assert current_hashes[name] == info["sha256"], name
 print(
     "Verified",
     len(scenes) * len(stages),
     "PNGs with frame data, plus three 1080p captures,",
-    len(assets),
+    len(current_hashes),
     "assets, documents and criterion links.",
 )
 
