@@ -6,11 +6,12 @@ import re
 from urllib.request import urlopen
 
 site = "https://boyyhbm.github.io/apex-ridge/"
-html = Path("index.html").read_text() + Path("photolab.html").read_text()
+html = Path("index.html").read_text() + Path("photolab.html").read_text() + Path("rendering.html").read_text()
 for url in [
     "",
     "photolab.html",
-    *re.findall(r'(?:src|href)="((?:photolab.js|game.js|style.css)[^"]*)"', html),
+    "rendering.html",
+    *re.findall(r'(?:src|href)="((?:rendering.js|photolab.js|game.js|style.css)[^"]*)"', html),
 ]:
     with urlopen(site + url, timeout=30) as resp:
         body = resp.read()

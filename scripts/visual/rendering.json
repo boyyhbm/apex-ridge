@@ -1,0 +1,5 @@
+[
+  { "id": "chase", "s": 885, "cam": 0, "speed": 50 },
+  { "id": "body", "s": 874, "cam": 4, "angle": 2.46, "range": 5.68, "height": 1.02, "speed": 50 },
+  { "id": "driver", "s": 885, "cam": 3, "speed": 60 }
+]

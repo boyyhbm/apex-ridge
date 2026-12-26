@@ -1,0 +1,22 @@
+# APEX Rendering 2.0 | Asset build
+
+Use a fresh staging directory outside the web root. No automatic download of Sketchfab files. Supply the licensed archived GLB with UID d01b254483794de3819786d93e0e1ebf and the SHA-256 checked by coupe.py. Its author, attribution, source and share-alike terms are in licenses/rendering.txt. Other exports remain separate CC0 files. The model from the original configurator has no cabin. Its native wheelbase is 2.44 m. This is a visual surrogate only.
+
+Blender 4.3.2 in background mode, Python with NumPy and Pillow, Node 24, dependencies in the adjacent package.json. Run npm install in scripts/art/r2 once. From staging, set ROOT to the repository and CAR to the source file.
+
+```bash
+A="$ROOT/scripts/art/r2"
+OUT="$ROOT/assets"
+blender -b -t 2 --python-exit-code 1 -P "$A/coupe.py" -- "$CAR" car.glb
+python "$A/lamps.py" "$CAR" "$OUT/r2-lamps.webp"
+species="tree_small_02 grass_medium_02 shrub_02 fern_02 pine_sapling_small concrete_road_barrier fir_sapling_medium"
+python "$A/sources.py" $species
+python "$A/needles.py"
+node "$A/pack.mjs" "$OUT" car $species
+curl -fL https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_38d_partly_cloudy_puresky_2k.hdr -o day.hdr
+echo "38ee83ed18b97311af058e41056999ea  day.hdr" | md5sum -c - && cp day.hdr "$OUT/r2-day.hdr"
+```
+
+The staging tools verify Poly Haven catalog checksums before processing. Blender applies node transforms, validates meshes and preserves split normals. It makes metric UVs where none exist. The two front wheels arrive turned together by 20 degrees. Their unposed centers were measured from the tyre vertices, then corrected before axle separation. The clear-coat duplicate is replaced with one layered material. The lamp atlas omits all lettering and badges. The pack step keeps material identities, simplifies by error, compresses geometry with Meshopt and encodes WebP color and data maps. Reopen every GLB and reject invalid indices, attributes or cutout maps without alpha. The two levels of the car are exported separately. The current single-car preview loads the near asset only.
+
+The spruce reduction uses the three separate Poly Haven meshes. Bin the source twigs in 26.5 cm cells, preserve the occupied crown volume and bend textured shoots in the radial branch frame. The method is a view-independent LOD. It does not reconstruct individual needles. Broadleaf and understory models retain their authored UVs and placements are in track coordinates. Always inspect the sky silhouette and base of the trunks at full size after reduction.

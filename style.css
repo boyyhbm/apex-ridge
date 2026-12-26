@@ -1577,6 +1577,7 @@ dialog:has(#inputGrid) {
 .wordmark {
   position: relative;
 }
+#render-link,
 #lab-link,
 #version {
   position: absolute;
@@ -1600,4 +1601,13 @@ dialog:has(#inputGrid) {
 #axisChoice {
   max-width: 100%;
   padding: 8px;
+}
+#render-link {
+  left: 208px;
+  color: #ff9879;
+}
+#render-link:hover { text-decoration: underline; }
+@media (max-width: 630px) {
+  #render-link { left: 122px; }
+  #lab-link { top: calc(100% + 17px); left: 2px; }
 }

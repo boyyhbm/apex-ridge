@@ -16,7 +16,7 @@ import { texture } from './car.js'
 const V = T.Vector3,
   PI = Math.PI
 import { assets } from './resources.js'
-export function terrain(scene) {
+export function terrain(scene, options = {}) {
   const real = activeTrack.id !== 'alpine',
     spa = activeTrack.id === 'spa',
     italy = activeTrack.id === 'monza',
@@ -28,7 +28,7 @@ export function terrain(scene) {
   }
   const basic = (color, props = {}) => new T.MeshBasicMaterial({ color, ...props, side: T.DoubleSide })
   const std = (color, props = {}) => new T.MeshStandardMaterial({ color, side: T.DoubleSide, ...props })
-  const { road, capture, contacts } = pavement(assets)
+  const { road, capture, contacts } = (options.surface || pavement)(assets)
   const grass = std(0xbfc990, {
     map: assets.grass_groundDiffuse,
     normalMap: assets.grass_groundnor_gl,
@@ -811,7 +811,7 @@ export function terrain(scene) {
           const kind = variant < (italy ? 0.12 : spa ? 0.63 : 0.72) ? 0 : variant < 0.872 ? 1 : 2
           const height = h * (kind === 1 ? 0.71 : kind === 2 ? 0.85 : 1)
           // Leave the open infield, visible banks and grandstand sightlines clear.
-          if (spa && s > 635 && s < 1240 && x < (side > 0 ? 36 : 31)) {
+          if (spa && s > 635 && s < 1240 && x < (options.grove && s>790 && s<1140 ? 54 : side > 0 ? 36 : 31)) {
             random()
             random()
             continue

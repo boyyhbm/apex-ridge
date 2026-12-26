@@ -1,0 +1,26 @@
+APEX RIDGE · Rendering 2.0
+Vehicle adaptation and texture (r2-car.glb, r2-car-lod.glb, r2-lamps.webp)
+(FREE) Porsche 911 Carrera 4S, Karol Miklas (embedded author),
+Lionsharp Studios https://sketchfab.com/lionsharp
+https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf
+Original and these modified assets are Creative Commons Attribution-ShareAlike 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+The model is from a configurator. The adaptation removes branding and
+redundant layers, localizes the four wheels, changes UVs, textures, materials,
+coordinate axes and steering pose, simplifies and compresses the geometry.
+The exterior is an earlier generation than the 992 used for dynamics and seat.
+No endorsement by the manufacturer or the original artists is implied.
+
+Additional environment assets from Poly Haven, CC0 1.0.
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky
+https://polyhaven.com/a/tree_small_02
+https://polyhaven.com/a/pine_sapling_small
+https://polyhaven.com/a/fir_sapling_medium
+https://polyhaven.com/a/shrub_02
+https://polyhaven.com/a/fern_02
+https://polyhaven.com/a/grass_medium_02
+https://polyhaven.com/a/concrete_road_barrier
+Modified canopy and mesh densities, joined opacity, WebP and meshopt compression.
+See also licenses/circuits.txt for Spa data and licenses/cars.txt for the existing car.

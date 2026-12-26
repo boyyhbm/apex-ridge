@@ -12,6 +12,7 @@ const js = readFileSync('game.js', 'utf8')
   )
 const assets = {}
 for (const file of readdirSync('assets')) {
+  if (file.startsWith('r2-')) continue
   const mime = {
     glb: 'model/gltf-binary',
     hdr: 'application/octet-stream',
@@ -25,6 +26,7 @@ for (const file of readdirSync('assets')) {
   assets[file] = 'data:' + mime + ';base64,' + data
 }
 const inline = html
+  .replace('href="rendering.html"', 'href="https://boyyhbm.github.io/apex-ridge/rendering.html"')
   .replace('href="photolab.html"', 'href="https://boyyhbm.github.io/apex-ridge/photolab.html"')
   .replace(/<link[^>]*rel="preload"[^>]*>/, '')
   .replace(/<link[^>]*rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')

@@ -19,6 +19,7 @@ if (release)
     'assets',
     'index.html',
     'photolab.html',
+    'rendering.html',
     'style.css',
     'package.json',
   ])
@@ -58,3 +59,11 @@ const lab = read('photolab.html')
     '<script>window.apexDigests=' + JSON.stringify(assets) + '</script>',
   )
 writeFileSync('photolab.html', lab)
+await build({ entryPoints: ['src/r2/main.js'], bundle: true, minify: true, outfile: 'rendering.js' })
+const comparison = tag(read('rendering.html'))
+  .replace(/rendering.js\?v=[\w.-]+/, 'rendering.js?v=' + hash('rendering.js'))
+  .replace(
+    /<script>window.apexDigests=.*?<\/script>/,
+    '<script>window.apexDigests=' + JSON.stringify(assets) + '</script>',
+  )
+writeFileSync('rendering.html', comparison)

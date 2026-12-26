@@ -27,6 +27,7 @@ parser.add_argument(
     help="Real frame intervals, fixed 120 Hz simulation and automatic steering. Requires --live.",
 )
 parser.add_argument("--plain", action="store_true")
+parser.add_argument("--engine", choices=["legacy","sky","local"],default="legacy")
 parser.add_argument("--browser", default=shutil.which("chromium"))
 cfg = parser.parse_args()
 if cfg.playback_hz <= 0 or 120 % cfg.playback_hz:
@@ -101,6 +102,10 @@ with http.server.ThreadingHTTPServer(
     page.route("**/lab.html", lambda r: r.fulfill(body=html, content_type="text/html"))
     module = (root / "src/world.js").read_text()
     assert "return draw" in module
+    if cfg.engine != "legacy":
+        module = f"""import {{ world as create }} from "/src/r2/world.js";
+        export {{preload}} from "/src/r2/world.js";
+        export const world=(...args)=>create(...args,"{cfg.engine}");"""
     page.route(
         "**/src/world.js",
         lambda r: r.fulfill(
@@ -131,6 +136,7 @@ with http.server.ThreadingHTTPServer(
     except Exception:
         rev = None
     env.update(
+        engine=cfg.engine,
         browser=b.version,
         revision=rev,
         viewport=size,

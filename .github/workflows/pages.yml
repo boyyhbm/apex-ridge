@@ -22,9 +22,14 @@ jobs:
           cache: npm
       - run: npm ci && npm run build && npm test
       - run: node scripts/validation/events.mjs
-      - run: git diff --exit-code game.js index.html style.css release.json photolab.js photolab.html
+      - run: git diff --exit-code game.js index.html style.css release.json photolab.js photolab.html rendering.js rendering.html
       - run: pip install playwright==1.55.0 pillow && google-chrome --version
       - run: bash scripts/delivery/smoke.sh
+      - run: |
+          python -m http.server 3906 --bind 127.0.0.1 >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          python -u scripts/delivery/rendering.py http://127.0.0.1:3906/ /tmp/apex-smoke/rendering
       - run: python scripts/visual/photolab.py /tmp/apex-smoke/photolab --software --small --drive
       - uses: actions/upload-artifact@v7.0.2
         if: always()
