@@ -1,7 +1,7 @@
 {
-  "version": "1.5.2",
-  "revision": "3e61783e5fee62f462f4425c43a5f77a0979502b",
-  "game": "c6e9d3461df8",
+  "version": "1.5.3",
+  "revision": "b0bd8558ba83525773f12d89cffcf1114189c08c",
+  "game": "d440690426c8",
   "style": "c82143749108",
   "assets": {
     "aerial_asphalt_01_Diffuse.jpg": "a85ce28b8e6e",
@@ -67,6 +67,7 @@
     "r2-day.hdr": "a24bde75b467",
     "r2-fern_02.glb": "682a1c701228",
     "r2-fir_sapling_medium.glb": "8f54dd4ddb76",
+    "r2-gallery.glb": "0608d6ce1bef",
     "r2-grass_medium_02.glb": "e6f0b5beda6d",
     "r2-lamps.webp": "4da6e517a054",
     "r2-pine_sapling_small.glb": "2ad49d867d69",
