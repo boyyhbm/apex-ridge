@@ -1,6 +1,6 @@
 {
-  "version": "1.5.0",
-  "revision": "c5f5185d88b64148aa1399c9695ca3a4894fca9b",
+  "version": "1.5.1",
+  "revision": "6c4f71f628b0b0c637da55e45b80ae2ae89847cc",
   "game": "dcdc61972220",
   "style": "c82143749108",
   "assets": {
@@ -61,8 +61,8 @@
     "plastered_wall_04Diffuse.webp": "dcc4c1c13bc5",
     "plastered_wall_04Rough.jpg": "76587f1a3cf6",
     "plastered_wall_04nor_gl.jpg": "c0a41dc06e33",
-    "r2-car-lod.glb": "d49af995fcad",
-    "r2-car.glb": "575f24b58c03",
+    "r2-car-lod.glb": "87a098b429b8",
+    "r2-car.glb": "4ff357a78cc2",
     "r2-concrete_road_barrier.glb": "18d5ed00c00e",
     "r2-day.hdr": "a24bde75b467",
     "r2-fern_02.glb": "682a1c701228",
