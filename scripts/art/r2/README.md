@@ -1,6 +1,6 @@
 # APEX Rendering 2.0 | Asset build
 
-Use a fresh staging directory outside the web root. No automatic download of Sketchfab files. Supply the licensed archived GLB with UID d01b254483794de3819786d93e0e1ebf and the SHA-256 checked by coupe.py. Its author, attribution, source and share-alike terms are in licenses/rendering.txt. Other exports remain separate CC0 files. The model from the original configurator has no cabin. Its native wheelbase is 2.44 m. This is a visual surrogate only.
+Use a fresh staging directory outside the web root. No automatic download of Sketchfab files. Supply the licensed archived GLB with UID d01b254483794de3819786d93e0e1ebf and the SHA-256 checked by coupe.py. Its author, attribution, source and share-alike terms are in licenses/rendering.txt. Other exports remain separate CC0 files. The source has opaque rear masks and simplified inserts. The derivative removes those masks and adds hand-authored seat and door profiles, a console bulkhead and rear deck for exterior sightlines. Its native wheelbase is 2.44 m. This is a visual surrogate only.
 
 Blender 4.3.2 in background mode, Python with NumPy and Pillow, Node 24, dependencies in the adjacent package.json. Run npm install in scripts/art/r2 once. From staging, set ROOT to the repository and CAR to the source file.
 

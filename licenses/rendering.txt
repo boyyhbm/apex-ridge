@@ -8,6 +8,7 @@ https://creativecommons.org/licenses/by-sa/4.0/
 The model is from a configurator. The adaptation removes branding and
 redundant layers, localizes the four wheels, changes UVs, textures, materials,
 coordinate axes and steering pose, simplifies and compresses the geometry.
+Added original lofted seat, headrest, door and shelf meshes and removed rear glazing blanks.
 The exterior is an earlier generation than the 992 used for dynamics and seat.
 No endorsement by the manufacturer or the original artists is implied.
 

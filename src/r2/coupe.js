@@ -10,19 +10,48 @@ export function coupe(source, atlas) {
   const std = (color, metalness, roughness, extras = {}) =>
     new T.MeshStandardMaterial({ color, metalness, roughness, ...extras })
   const paint = new T.MeshPhysicalMaterial({
-    color: 0x184678,
+    color: 0x4c525b,
     metalness: 0.59,
     roughness: 0.323,
     clearcoat: 1,
     clearcoatRoughness: 0.082,
     ior: 1.51,
   })
+  // Use the reverse of the actual roof, pillars and door sheet metal.
+  // A separate solid headliner at roof height protrudes through the crown.
+  paint.side = T.DoubleSide
+  paint.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      if(!gl_FrontFacing)outgoingLight=vec3(.008,.009,.011);
+      #include <opaque_fragment>
+    `,
+    )
+  }
   const glass = new T.MeshPhysicalMaterial({
-    color: 0x0d1116,
+    color: 0x0b1215,
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    opacity: 0.49,
     roughness: 0.055,
     ior: 1.52,
-    specularIntensity: 0.79,
+    specularIntensity: 0.72,
   })
+  // Straight alpha. Preserve the reflected term when mixing with the
+  // transmitted image, and close down the view through grazing glass.
+  glass.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      float mu=abs(dot(normalize(vViewPosition),normal));
+      diffuseColor.a=mix(opacity,.98,pow(1.-mu,4.0));
+      outgoingLight*=.94/diffuseColor.a;
+      #include <opaque_fragment>
+    `,
+    )
+  }
   const lens = new T.MeshPhysicalMaterial({
     transparent: true,
     opacity: 0.22,
@@ -33,7 +62,7 @@ export function coupe(source, atlas) {
   })
   const tail = new T.MeshPhysicalMaterial({
     color: 0xffffff,
-    specularIntensity: 0.27,
+    specularIntensity: 0.14,
     roughness: 0.36,
     map: atlas,
     emissiveMap: atlas,
@@ -44,6 +73,7 @@ export function coupe(source, atlas) {
     window: glass,
     glass: lens,
     Tail: tail,
+    upholstery: std(0x211f20, 0, 0.83),
     full_black: std(0x080808, 0.05, 0.79),
     plastic: std(0x202126, 0.12, 0.43),
     Marker: std(0xefebe0, 0.25, 0.23),
@@ -75,7 +105,7 @@ export function coupe(source, atlas) {
     g.computeBoundingSphere()
     const mesh = new T.Mesh(g, mat)
     mesh.name = name
-    mesh.castShadow = mat !== lens
+    mesh.castShadow = mat !== lens && mat !== glass
     mesh.receiveShadow = true
     if (/[FR][LR]$/.test(name)) parts.set(name, mesh)
     else skin.add(mesh)
