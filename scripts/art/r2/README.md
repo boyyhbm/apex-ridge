@@ -23,7 +23,7 @@ The spruce reduction uses the three separate Poly Haven meshes. Bin the source t
 
 ## Raidillon façade
 
-Build from the repository root with Blender 4.3.2. The hand-authored section in metres has five material slots. The concrete frame spans every bay. Shutters occupy the eight lower bays. A retaining wall replaces the openings farther uphill. The slope and layout are estimates from the in-game centreline, SPW relief and a circuit photograph, without survey accuracy.
+Build from the repository root with Blender 4.3.2. The hand-authored section in metres has five material slots. The concrete frame spans every bay. Shutters occupy the six lower bays. A retaining wall replaces the openings farther uphill. The slope and layout are estimates from the in-game centreline, SPW relief and a circuit photograph, without survey accuracy.
 
 ```bash
 blender -b -t 2 --python-exit-code 1 -P scripts/art/r2/gallery.py -- assets/r2-gallery.glb

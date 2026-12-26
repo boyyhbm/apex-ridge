@@ -23,7 +23,7 @@ export function galleryPlan() {
     const grade = -0.08 + 0.045 * Math.max(0, outside)
     return height + u * u * (3 - 2 * u) * (Math.min(height, grade) - height)
   }
-  return { a, b, base, yaw, width, bench }
+  return { a, b, base, yaw, width, bench, portals: 6 }
 }
 
 export function installGallery(group, model, textures) {
@@ -41,9 +41,9 @@ export function installGallery(group, model, textures) {
       mat.normalMap = textures.concrete_wall_008_nor_gl
       mat.normalScale.setScalar(0.32)
     }
-    // The eighth bay is the last one clear of the slope at the door sill.
-    const first = wall ? 8 : 0
-    const end = wall || foundation ? 18 : 8
+    // Both the SPW mesh and the bank clear six portals. The seventh intersects SPW.
+    const first = wall ? plan.portals : 0
+    const end = wall || foundation ? 18 : plan.portals
     const bays = new T.InstancedMesh(o.geometry, mat, end - first)
     bays.name = 'Raidillon / ' + mat.name
     for (let i = first; i < end; i++) {
