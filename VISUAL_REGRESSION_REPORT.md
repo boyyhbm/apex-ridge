@@ -1,5 +1,9 @@
 # Проверка игровых кадров Spa
 
+## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.2
+
+[Проверка](evidence/daylight/match.py) сопоставляет кадры 1.5.1 и 1.5.2 по положению и оптике камеры, а также 13 отсчётов положения, руления, скорости и контактов. [На Pages](evidence/daylight/live/run.json) проверены смена движка, камера, клавиатура и возврат. Ролик собран из отдельных кадров, не подходит для оценки плавности.
+
 ## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.1
 
 [Три пары камер и промежуточный кузов](RENDERING_2.md) сверены численно. Архив включает отказ от [выступающей обшивки](evidence/rendering/iterations/v1/body.png) в пользу [внутренней поверхности крыши](evidence/rendering/final/body.png). [Сравнение в браузере](evidence/rendering/final/live.json) и [заезд из меню](evidence/rendering/final/race/drive.json) выполнены на опубликованной 1.5.1. Команда проверки — python evidence/rendering/check.py.

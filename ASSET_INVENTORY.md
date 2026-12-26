@@ -1,5 +1,9 @@
 # Ассеты тестовой ветки
 
+## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.2
+
+[Проверены 77 ресурсов](evidence/daylight/assets.json), тот же набор файлов и SHA-256, что в 1.5.1. Для правой обочины 792–1120 м используются пять вариантов из Poly Haven grass_medium_02. Земля использует grass_ground, grass_path_2 и aerial_grass_rock. [Лицензии](licenses/rendering.txt).
+
 ## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.1
 
 [Подготовка GLB](scripts/art/r2/README.md) и [авторы, лицензии и изменения](licenses/rendering.txt). Две сетки 911 Carrera 4S предыдущего поколения, отдельный атлас светотехники, семь GLB окружения Poly Haven и HDR Kloofendal. Производные кузова распространяются по CC BY-SA 4.0, окружение CC0. [Хеши 77 файлов](evidence/rendering/final/assets.json) сверены с публичной выдачей.

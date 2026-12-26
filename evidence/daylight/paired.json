@@ -1,0 +1,51 @@
+{
+  "frames": {
+    "body": {
+      "before": "4222822dcf3ab2bc508ab7b9e1b95b22410512cd4fa1bc99cefe77b61aa9bbbc",
+      "after": "4bca1abfa63091a3f641621866ce95f5ae13d497ff8fa331f848fc756f4e1206",
+      "fov": 35.6,
+      "sun": [
+        -0.6370260271463088,
+        0.6140215589310385,
+        -0.4660207784059497
+      ]
+    },
+    "chase": {
+      "before": "504b5782d16cefc5bd23ba61b77558f80553d307970d4c329526518a8450624d",
+      "after": "fbe267b05a5e037bd883e85b17736c8a74a82ef3c59ae6a65e139cca53131aa9",
+      "fov": 50.55,
+      "sun": [
+        -0.6370260271463087,
+        0.6140215589310384,
+        -0.46602077840595013
+      ]
+    },
+    "driver": {
+      "before": "791a65ab2f435b7740eec4e1b295b0f8da8751a33a8fe41dc83d432ca3c470ea",
+      "after": "7edf03e74628884011c8b681ffef4dc16d1cd069701194e9a8f536badb38f76d",
+      "fov": 53.24425425499847,
+      "sun": [
+        -0.6370260271463087,
+        0.6140215589310384,
+        -0.46602077840595013
+      ]
+    }
+  },
+  "input": {
+    "compared": [
+      "i",
+      "tick",
+      "s",
+      "v",
+      "key",
+      "command",
+      "wheelDegrees",
+      "lateralM",
+      "impact"
+    ],
+    "samples": 13,
+    "syncMedian": 14110.89999999851,
+    "syncP95": 22733.59999999404,
+    "syncP99": 22733.59999999404
+  }
+}

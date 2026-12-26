@@ -1,5 +1,17 @@
 # Производительность Spa
 
+## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.2
+
+[Chromium 156, SwiftShader, 1920×1080](evidence/daylight/final/environment.json), по одному кадру без прогрева. Счётчики относятся ко всему интервалу захвата с дополнительными проходами.
+
+| Камера | Вызовы | Треугольники | Синхронизация, мс |
+|---|---:|---:|---:|
+| [За машиной](evidence/daylight/final/chase.json) | 1513 | 5 614 475 | 69 739 |
+| [Спереди](evidence/daylight/final/body.json) | 1153 | 3 992 984 | 33 894 |
+| [Кокпит](evidence/daylight/final/driver.json) | 891 | 3 986 368 | 69 679 |
+
+[12 интервалов после первого кадра](evidence/daylight/motion/run.json) при 640×360. Медиана syncMs 14 111 мс, p95 и p99 по ближайшему рангу 22 734 мс. Параллельная нагрузка и холодный старт исключают сравнение скорости версий. Для RTX 4070 показателя нет.
+
 ## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.1
 
 [Chromium 156 и SwiftShader](evidence/rendering/final/environment.json), холодные одиночные кадры 1920×1080, захват с readPixels. Время синхронизации включает ожидание рендера. Число примитивов суммируется по проходам.

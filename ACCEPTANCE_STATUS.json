@@ -1,8 +1,8 @@
 {
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
-  "productionRevision": "0724b125439877c1143cd79b13101418d99fda4f",
-  "gameRevision": "6c4f71f628b0b0c637da55e45b80ae2ae89847cc",
+  "productionRevision": "42534dc7a36324806a4680f0595249f14c044e7d",
+  "gameRevision": "3e61783e5fee62f462f4425c43a5f77a0979502b",
   "track": "Spa-Francorchamps",
   "vehicle": "911 Carrera 4S Aerokit 992 · Rendering 2.0 uses a 991 exterior and 992 seat and dynamics",
   "reference": "Gran Turismo 7 (PS5)",
@@ -15,6 +15,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/daylight/final/body.png",
         "evidence/rendering/final/body.png",
         "evidence/rendering/candidate/body.png",
         "evidence/rendering/legacy/body.png",
@@ -37,6 +38,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/daylight/final/body.png",
         "evidence/rendering/final/body.png",
         "evidence/rendering/candidate/body.png",
         "evidence/rendering/legacy/body.png",
@@ -53,7 +55,7 @@
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
         "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
       ],
-      "reason": "На капоте теряется профиль из-за широкого белого блика. У шин и линз мало полутонов."
+      "reason": "Блик на капоте теперь показывает кривизну панели, но проекторы фар похожи на белые диски, подголовники слишком светлые."
     },
     "lighting": {
       "category": "Освещение",
@@ -61,6 +63,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/daylight/final/body.png",
         "evidence/rendering/final/body.png",
         "evidence/rendering/candidate/body.png",
         "evidence/rendering/legacy/body.png",
@@ -84,7 +87,7 @@
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/0012c5eb-ae30-48b6-8adc-5983c81a8266/rp-12h-spa-saturday-0154.jpg"
       ],
-      "reason": "Небо, источник и локальная карта связаны, но у фар, стоек и кромки леса яркость не согласована с фотографией."
+      "reason": "Дневной ключ развёрнут вместе с HDR. Защищённые крышей места всё ещё выглядят освещёнными открытым небом."
     },
     "shadows": {
       "category": "Тени",
@@ -92,6 +95,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/daylight/final/body.png",
         "evidence/rendering/final/chase.png",
         "evidence/rendering/candidate/chase.png",
         "evidence/rendering/legacy/chase.png",
@@ -109,7 +113,7 @@
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
       ],
-      "reason": "Тень колёс приближённая. Под деревьями теряется структура грунта."
+      "reason": "Диагональная полоса на двери исчезла. У порога и под шинами остаётся приближённое затемнение."
     },
     "reflections": {
       "category": "Отражения",
@@ -117,6 +121,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/daylight/final/body.png",
         "evidence/rendering/final/body.png",
         "evidence/rendering/candidate/body.png",
         "evidence/rendering/legacy/body.png",
@@ -142,6 +147,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/daylight/final/chase.png",
         "evidence/rendering/final/chase.png",
         "evidence/rendering/candidate/chase.png",
         "evidence/rendering/legacy/chase.png",
@@ -167,6 +173,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/daylight/final/chase.png",
         "evidence/rendering/final/chase.png",
         "evidence/rendering/candidate/chase.png",
         "evidence/rendering/legacy/chase.png",
@@ -190,7 +197,7 @@
         "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$"
       ],
-      "reason": "Сохраняются регулярные ряды трибуны и пустоты у галереи, ограждения и дороги обслуживания."
+      "reason": "Грунт перекрывает окна галереи. Уклон дороги не согласован с горизонтальным этажом трибуны."
     },
     "vegetation": {
       "category": "Растительность",
@@ -198,6 +205,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/daylight/final/chase.png",
         "evidence/rendering/final/chase.png",
         "evidence/rendering/candidate/chase.png",
         "evidence/rendering/legacy/chase.png",
@@ -217,7 +225,7 @@
         "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$"
       ],
-      "reason": "На заднем плане повторяются силуэты. Остаются шум масок и резкие границы посадок."
+      "reason": "Изменились границы травы и тени под кронами. Редкие вершины и повторяющиеся силуэты дальнего леса видны из кокпита."
     },
     "atmosphere": {
       "category": "Атмосфера",
@@ -225,6 +233,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/daylight/final/driver.png",
         "evidence/rendering/final/driver.png",
         "evidence/rendering/candidate/driver.png",
         "evidence/rendering/legacy/driver.png",
@@ -249,6 +258,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/daylight/final/driver.png",
         "evidence/rendering/final/driver.png",
         "evidence/rendering/candidate/driver.png",
         "evidence/rendering/legacy/driver.png",
@@ -288,6 +298,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/daylight/final/driver.png",
         "evidence/rendering/final/driver.png",
         "evidence/rendering/candidate/driver.png",
         "evidence/rendering/legacy/driver.png",
@@ -316,6 +327,8 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/daylight/final/chase.png",
+        "evidence/daylight/motion/run.json",
         "evidence/rendering/final/chase.png",
         "evidence/rendering/candidate/chase.png",
         "evidence/rendering/legacy/chase.png",
@@ -372,6 +385,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/daylight/final/driver.png",
         "evidence/rendering/final/driver.png",
         "evidence/rendering/candidate/driver.png",
         "evidence/rendering/legacy/driver.png",
@@ -452,6 +466,8 @@
       "status": "PARTIAL",
       "reason": "У R2 яркость карты HDR разделена на небо и солнечный источник. Оценки отражения земли и затенения не дают полного GI.",
       "evidence": [
+        "evidence/daylight/final/body.png",
+        "evidence/daylight/stages/blades/body.png",
         "src/r2/light.js",
         "RENDERING_PIPELINE.md",
         "evidence/woodland/sunset.png",
@@ -518,6 +534,8 @@
       "status": "PARTIAL",
       "reason": "Детальные ближние посадки Poly Haven и прежние дальние пластины. Лес и обочина не прошли визуальную приёмку.",
       "evidence": [
+        "evidence/daylight/final/chase.png",
+        "evidence/daylight/stages/meadow2/chase.png",
         "src/r2/bank.js",
         "evidence/rendering/final/chase.png",
         "src/terrain.js",
@@ -557,6 +575,8 @@
       "status": "PASS",
       "reason": "Физика 120 Гц. Десять сценариев в трёх профилях при четырёх частотах кадров. В отдельном тесте событий идентичны состояния на каждом из 240 тактов. Длительные зависания вне протокола.",
       "evidence": [
+        "evidence/daylight/paired.json",
+        "evidence/daylight/motion/run.json",
         "scripts/visual/simulation.mjs",
         "evidence/lap-before.json",
         "evidence/lap-woodland.json",
@@ -644,6 +664,9 @@
       "status": "PARTIAL",
       "reason": "Для Phase III сверены пять пар кадров и короткий фрагмент движения. Не хватает продолжительных аппаратных заездов.",
       "evidence": [
+        "evidence/daylight/match.py",
+        "evidence/daylight/paired.json",
+        "evidence/daylight/live/run.json",
         "VISUAL_REGRESSION_REPORT.md",
         "scripts/visual/capture.py",
         "evidence/visual.json",
@@ -672,6 +695,7 @@
       "status": "PASS",
       "reason": "Перед обоими обновлениями 1.5 созданы ветки rollback с полным SHA предыдущей рабочей версии.",
       "evidence": [
+        "evidence/daylight/publish.log",
         "evidence/rendering/publish.log",
         "evidence/rendering/final/publish.log",
         "README.md",
@@ -688,6 +712,8 @@
       "status": "PASS",
       "reason": "Для 1.5.1 сохранены CI и проверка сервера, отдельные заезды R2 и основной игры.",
       "evidence": [
+        "evidence/daylight/ci.json",
+        "evidence/daylight/test.log",
         "evidence/rendering/final/test.log",
         "evidence/rendering/final/ci.json",
         "evidence/rendering/final/live.json",
@@ -726,6 +752,8 @@
     },
     "kit": {
       "evidence": [
+        "evidence/daylight/kit/report.json",
+        "evidence/daylight/kit/probe.json",
         "evidence/rendering/final/kit/report.json",
         "evidence/rendering/final/kit/probe.json",
         "scripts/validation/run.js",
@@ -1314,18 +1342,23 @@
     "status": "INCOMPLETE",
     "report": "RENDERING_2.md",
     "baseline": "7c711b434190ebf6ff4979c7c6a5a47a6d61dec5",
-    "version": "1.5.1",
-    "productionRevision": "0724b125439877c1143cd79b13101418d99fda4f",
-    "gameRevision": "6c4f71f628b0b0c637da55e45b80ae2ae89847cc",
+    "version": "1.5.2",
+    "productionRevision": "42534dc7a36324806a4680f0595249f14c044e7d",
+    "gameRevision": "3e61783e5fee62f462f4425c43a5f77a0979502b",
     "site": "https://boyyhbm.github.io/apex-ridge/rendering.html",
     "scope": "Spa, dry daylight, solo, 640–1310 m, default 1920x1080",
     "ownerReview": false,
-    "rollback": "rollback/pages-7f2e7f5e9aea7dcddafcbef4a3bd7ef37a7e0c06",
+    "rollback": "rollback/pages-0724b125439877c1143cd79b13101418d99fda4f",
     "criteria": {
       "compare": {
         "status": "PASS",
         "reason": "Три камеры с одинаковой позой, кадры двух движков на общем состоянии. Это проверка сопоставимости.",
         "evidence": [
+          "evidence/daylight/paired.json",
+          "evidence/daylight/match.py",
+          "evidence/daylight/final/body.png",
+          "evidence/daylight/final/chase.png",
+          "evidence/daylight/final/driver.png",
           "evidence/rendering/check.py",
           "scripts/visual/rendering.json",
           "evidence/rendering/final/live.json"
@@ -1335,6 +1368,9 @@
         "status": "PARTIAL",
         "reason": "Два LOD внешнего 991 с CC BY-SA 4.0, отдельные карты и CC0 окружение. Нет проверенной единой модели 992.",
         "evidence": [
+          "evidence/daylight/stages/paint/body.png",
+          "evidence/daylight/stages/shell/body.png",
+          "evidence/daylight/final/chase.png",
           "licenses/rendering.txt",
           "scripts/art/r2/README.md",
           "assets/r2-car.glb",
@@ -1345,6 +1381,10 @@
         "status": "PASS",
         "reason": "Главная страница, оба режима, хеши всех ресурсов и поездка через меню проверены на Pages.",
         "evidence": [
+          "evidence/daylight/publish.log",
+          "evidence/daylight/ci.json",
+          "evidence/daylight/assets.json",
+          "evidence/daylight/live/run.json",
           "evidence/rendering/final/ci.json",
           "evidence/rendering/final/publish.log",
           "evidence/rendering/final/assets.json",
@@ -1355,6 +1395,9 @@
         "status": "PARTIAL",
         "reason": "Доступны короткие отрезки с имитацией ввода и живой ввод клавиатуры. Стабильность длинного проезда не оценена.",
         "evidence": [
+          "evidence/daylight/motion/run.json",
+          "evidence/daylight/motion/APEX-Spa-152.mp4",
+          "evidence/daylight/paired.json",
           "evidence/rendering/final/motion/run.json",
           "evidence/rendering/final/live.json"
         ]
@@ -1363,6 +1406,8 @@
         "status": "HARDWARE_VALIDATION_REQUIRED",
         "reason": "Доступен SwiftShader. Нужны дискретная видеокарта, геймпад, руль, педали и тест на Windows.",
         "evidence": [
+          "evidence/daylight/kit/report.json",
+          "evidence/daylight/kit/probe.json",
           "evidence/rendering/final/kit/report.json",
           "evidence/rendering/final/kit/probe.json"
         ]
@@ -1371,6 +1416,9 @@
         "status": "INCOMPLETE",
         "reason": "Владелец не подтвердил соответствие ни одному из визуальных ориентиров.",
         "evidence": [
+          "evidence/daylight/final/body.png",
+          "evidence/daylight/final/chase.png",
+          "evidence/daylight/final/driver.png",
           "evidence/rendering/references.json",
           "RENDERING_2.md"
         ]

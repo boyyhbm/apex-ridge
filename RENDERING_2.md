@@ -10,15 +10,25 @@
 
 Все ссылки на APEX в таблице ведут на PNG 1920×1080 без интерфейса. В тех же папках находятся JSON с положением камеры, углом, освещением и состоянием автомобиля. Сухой асфальт, день, четвёртая передача, поперечное смещение −0,48 м. Сравнение означает совпадение позы и оптики камеры. Освещение и материалы в двух движках различаются намеренно.
 
-| Сцена | Условия и вертикальный FOV | 1.4.1 | 1.5.0 | 1.5.1 | Фото | GT7 |
-|---|---|---|---|---|---|---|
-| Спереди | 874 м · 180 км/ч · 35,60° | [992](evidence/rendering/legacy/body.png) | [991](evidence/rendering/candidate/body.png) | [991](evidence/rendering/final/body.png) | [991 спереди](https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%289626546987%29.jpg) | [Кузов](https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$) |
-| За машиной | 885 м · 180 км/ч · 50,55° | [992](evidence/rendering/legacy/chase.png) | [991](evidence/rendering/candidate/chase.png) | [991](evidence/rendering/final/chase.png) | [991 сзади](https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%288824948364%29.jpg) и [подъём](https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg) | [Гонка](https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$) и [Спа в сумерках](https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg) |
-| За рулём | 885 м · 216 км/ч · 53,24° | [992](evidence/rendering/legacy/driver.png) | [992](evidence/rendering/candidate/driver.png) | [992](evidence/rendering/final/driver.png) | [Porsche Newsroom](https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg) | [PS5](https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$) |
+| Сцена | Условия и вертикальный FOV | 1.4.1 | 1.5.0 | 1.5.1 | 1.5.2 | Фото | GT7 |
+|---|---|---|---|---|---|---|---|
+| Спереди | 874 м · 180 км/ч · 35,60° | [992](evidence/rendering/legacy/body.png) | [991](evidence/rendering/candidate/body.png) | [991](evidence/rendering/final/body.png) | [PNG](evidence/daylight/final/body.png) | [991 спереди](https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%289626546987%29.jpg) | [Кузов](https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$) |
+| За машиной | 885 м · 180 км/ч · 50,55° | [992](evidence/rendering/legacy/chase.png) | [991](evidence/rendering/candidate/chase.png) | [991](evidence/rendering/final/chase.png) | [PNG](evidence/daylight/final/chase.png) | [991 сзади](https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%288824948364%29.jpg) и [подъём](https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg) | [Гонка](https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$) и [Спа в сумерках](https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg) |
+| За рулём | 885 м · 216 км/ч · 53,24° | [992](evidence/rendering/legacy/driver.png) | [992](evidence/rendering/candidate/driver.png) | [992](evidence/rendering/final/driver.png) | [PNG](evidence/daylight/final/driver.png) | [Porsche Newsroom](https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg) | [PS5](https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$) |
 
 [Каталог источников](evidence/rendering/references.json). Фотографии 991 снял David Villarreal Fernández, CC BY-SA 2.0. Кадры внешних игр используются для анализа и не входят в игровую сцену. Другие автомобили, объективы и время суток не позволяют вывести оценку совпадения из разницы пикселей. Для −34° доступен зимний вид из салона. Дневного эквивалента в той же точке нет. Проверка владельцем остаётся открытой.
 
 Два наружных кадра Legacy сняты на исходной ветке 410ccdb до подключения нового движка, кадр салона взят из опубликованной 1.4.1. Архив candidate снят с изменёнными файлами до коммита, поэтому в метаданных остался прежний HEAD. Для 1.5.1 все три кадра сняты на 0724b12. [Скрипт сверки](evidence/rendering/check.py) проверяет размеры PNG, координаты, кватернион, угол, скорость и положение в полосе.
+
+## Перепроверка дневного света в 1.5.2
+
+Сопоставляйте три кадра при неизменных координатах, оптике и экспозиции. В папке stages сохранены эксперименты до фиксации исходников, разрешение указано в JSON каждого кадра. Только папка final содержит контрольные снимки 42534dc. В [протоколе](evidence/daylight/paired.json) зафиксированы хеши, углы и направление света.
+
+* После интеграции рассеянного света [зелёный склон](evidence/daylight/stages/turf/chase.png) всё ещё прерывался тёмными отдельными пучками. У [замены геометрией](evidence/daylight/stages/meadow2/chase.png) мелкие травинки исчезали при уменьшении текстуры. В следующем варианте пересмотрен порог маски и распределение экземпляров по ширине обочины.
+* При прежнем азимуте [капот](evidence/daylight/stages/blades/body.png) почти белый. [Боковой свет](evidence/daylight/stages/sun/body.png) перенёс блик на дверь. В [пробе материала](evidence/daylight/stages/paint/body.png) стали видны диагональные полосы. [Обратная сторона оболочки в карте теней](evidence/daylight/stages/shell/body.png) убрала самозатенение без изменения видимой геометрии. Финальный азимут −2,51 рад сохраняет рисунок неба по всей длине капота.
+* Дальняя трибуна по-прежнему пересекается со склоном. Полоса земли закрывает часть нижней галереи. На реальном снимке фасад остаётся видимым. Фары, боковины шин, стойки и участки пустого грунта тоже заметно отличаются от фотографий. Ракурсы источников не идентичны.
+
+[Клип 1.5.2](evidence/daylight/motion/APEX-Spa-152.mp4) можно поставить рядом с 1.5.1. Совпадают все 13 выборок на 144 физических шагах, включая боковое положение и команду руления. Сборка ролика покадровая, 640×360, 10 кадров/с, 1,3 с. Проезд в опубликованной странице с клавиатурой достиг 905,05 м от 885 м перед паузой. Возврат в исходную точку и обмен движками проверены отдельно. [Проверка комплекта](evidence/daylight/kit/report.json) прошла на программном адаптере. Из восьми запросов записи [декодировано семь кадров](evidence/daylight/kit/probe.json).
 
 ## Что определило выбор
 
@@ -45,8 +55,9 @@
 |---|---|---|---|
 | 1.5.0 | c5f5185 | 7f2e7f5 | [CI](https://github.com/boyyhbm/apex-ridge/actions/runs/51962954987) · [хеши страниц](evidence/rendering/publish.log) · [ресурсы](evidence/rendering/assets.json) · [смена движка](evidence/rendering/live.json) |
 | 1.5.1 | 6c4f71f | 0724b12 | [CI](https://github.com/boyyhbm/apex-ridge/actions/runs/51963890463) · [хеши страниц](evidence/rendering/final/publish.log) · [ресурсы](evidence/rendering/final/assets.json) · [смена движка](evidence/rendering/final/live.json) |
+| 1.5.2 | 3e61783 | 42534dc | [CI](https://github.com/boyyhbm/apex-ridge/actions/runs/51998346804) · [страницы](evidence/daylight/publish.log) · [ресурсы](evidence/daylight/assets.json) · [заезд](evidence/daylight/live/run.json) |
 
-На каждом выпуске проверены 77 ресурсов и выдача основного сайта. Ветки rollback/pages- с полными SHA 7c711b4 и 7f2e7f5 сохранены. Для возврата нужно на новой ветке от main восстановить дерево выбранной версии отдельным коммитом и повторить проверку сборки и публикации. Переписывать историю не требуется.
+На каждом выпуске проверены 77 ресурсов и выдача основного сайта. Ветки rollback/pages- с полными SHA 7c711b4, 7f2e7f5 и 0724b12 сохранены. Для возврата нужно на новой ветке от main восстановить дерево выбранной версии отдельным коммитом и повторить проверку сборки и публикации. Переписывать историю не требуется.
 
 На сайте 1.5.1 переход с 885 до 899,08 м в 640×360 подтверждает реакцию на ввод, паузу и возврат. Отдельно проверена [гонка из главного меню](evidence/rendering/final/race/drive.json) и [экспорт CSV](evidence/rendering/final/race/drive.csv) с газом, рулём и торможением. Максимальный зарегистрированный угол колёс 16,42°, тормозное усилие 20,2 кН. Это короткий тест прохождения команд в другом, низком пресете. Даже там интервал кадра на SwiftShader при одновременных запусках доходил до 15,9 с. Он не подтверждает отзывчивость или реалистичность динамики. Проверка физического руля и геймпадов не проводилась.
 
@@ -64,6 +75,7 @@ npm ci
 node scripts/validation/build.mjs Apex-Hardware.html --rendering
 python scripts/validation/check.py Apex-Hardware.html --out /tmp/kit-smoke
 python evidence/rendering/check.py
+python evidence/daylight/match.py
 python scripts/visual/verify.py
 python scripts/visual/capture.py . /tmp/r2 --width 1920 --engine local --manifest scripts/visual/rendering.json --plain --quality 2 --warmup 0
 ```
