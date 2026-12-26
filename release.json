@@ -1,8 +1,8 @@
 {
-  "version": "1.3.1",
-  "revision": "a5ea340ac50ce8e7557e9cf1dfe350e04eff5e70",
-  "game": "be9075e4c511",
-  "style": "004fdca1be5d",
+  "version": "1.4.0",
+  "revision": "564d89c4acf014eb42320ed654e87a5516cd73c9",
+  "game": "30664cba7b5a",
+  "style": "cb58d7d07793",
   "assets": {
     "aerial_asphalt_01_Diffuse.jpg": "a85ce28b8e6e",
     "aerial_asphalt_01_Rough.jpg": "19ca745417e3",
@@ -40,6 +40,7 @@
     "grass_groundDiffuse.jpg": "a79cc5ed65af",
     "grass_ground_Diffuse_4k.webp": "f0c0d495562a",
     "grass_groundnor_gl.jpg": "e3a91b3d728e",
+    "grass_path_2Diffuse.jpg": "7f30b1637394",
     "gravel_ground_01Diffuse.jpg": "c3a12b0e3a93",
     "gravel_ground_01nor_gl.jpg": "3cfaadf0bbab",
     "heading.woff2": "59b48100622b",
@@ -54,6 +55,7 @@
     "mesh.webp": "1c8709603c0b",
     "overcast.hdr": "5f98aa01d43a",
     "painted_concretenor_gl.jpg": "a77238b963fa",
+    "parcel.glb": "88d1bd3cd728",
     "pitlane.jpg": "07d4f7133190",
     "pitlane_nor_gl.jpg": "1cee634adaf2",
     "plastered_wall_04Diffuse.webp": "dcc4c1c13bc5",
