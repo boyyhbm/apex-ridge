@@ -62,6 +62,7 @@ with Image.open("evidence/hd-joints/close.png") as im:
     assert im.size == (1920, 1080)
     im.verify()
 for name in (
+    "RENDERING_2",
     "PHASE_II_AUDIT",
     "PHASE_II_RESULTS",
     "PHASE_III",
@@ -80,6 +81,7 @@ for name in (
             assert Path(link.split("#")[0]).exists(), (name, link)
 assert len(status["visualCriteria"]) == 14
 for criterion in [
+    *status["rendering2"]["criteria"].values(),
     *status["phaseII"]["criteria"].values(),
     *status["phaseIII"]["criteria"].values(),
     *status["visualCriteria"].values(),
@@ -234,7 +236,7 @@ assets = (
 # Phase III shipped 64 files. Later Lab releases add the fascia and verge.
 # Validate the old subset against its own public manifest below, and every
 # local file (including additions) against the current full Pages checksums.
-published = read("evidence/grip/assets.json")
+published = read("evidence/rendering/final/assets.json")
 release = read("release.json")
 current_hashes = published["checked"]
 assert published["version"] == release["version"]

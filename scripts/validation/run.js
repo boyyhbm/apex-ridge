@@ -1,7 +1,9 @@
 import start from '../visual/harness.js'
-import scenes from '../visual/sector.json'
+import sector from '../visual/sector.json'
+import rendering from '../visual/rendering.json'
 import { strToU8, zipSync } from 'fflate'
 
+const scenes = LAB_RENDERING ? rendering : sector
 const $ = (q) => document.querySelector(q)
 const canvas = $('canvas'),
   status = $('#msg'),
@@ -9,6 +11,7 @@ const canvas = $('canvas'),
 const next = () => new Promise(requestAnimationFrame)
 const data = {
   revision: LAB_REVISION,
+  engine: LAB_RENDERING ? 'Rendering 2.0 · local' : 'Legacy',
   browser: navigator.userAgent,
   created: new Date().toISOString(),
   scenes: [],
@@ -59,7 +62,11 @@ async function record(soft) {
       recorder.onstop = yes
       recorder.onerror = (e) => no(e.error)
     })
-    window.setup(scenes.find((s) => s.id === 'approach'))
+    window.setup(
+      LAB_RENDERING
+        ? { ...scenes.find((s) => s.id === 'chase'), s: 837 }
+        : scenes.find((s) => s.id === 'approach'),
+    )
     recorder.start()
     const frames = await window.profileFrames([0, soft ? 8 : 300])
     await next()
@@ -105,7 +112,7 @@ async function run() {
   const viewport = { innerWidth: soft ? 640 : 1920, innerHeight: soft ? 360 : 1080, devicePixelRatio: 1 }
   let png
   const options = {
-    quality: soft ? 0 : 2,
+    quality: soft && !LAB_RENDERING ? 0 : 2,
     plain: true,
     viewport,
     paced: true,
@@ -115,9 +122,13 @@ async function run() {
       )
     },
   }
-  data.mode = soft ? 'Software smoke · Low' : 'Ultra · 1920 × 1080'
+  data.mode = LAB_RENDERING
+    ? 'Rendering 2.0 · ' + (soft ? 'SwiftShader / Software · 640 × 360' : '1920 × 1080')
+    : soft
+      ? 'Software smoke · Low'
+      : 'Ultra · 1920 × 1080'
   data.renderer = await start(options)
-  const set = soft ? scenes.filter((s) => ['chase', 'driver'].includes(s.id)) : scenes
+  const set = soft && !LAB_RENDERING ? scenes.filter((s) => ['chase', 'driver'].includes(s.id)) : scenes
   for (const [index, s] of set.entries()) {
     msg(7 + index * 5, data.mode + ' · Кадр ' + (index + 1) + ' / ' + set.length + ' · ' + s.id)
     await next()
@@ -131,7 +142,7 @@ async function run() {
   await next()
   data.runs = []
   for (const key of soft ? ['chase'] : ['chase', 'driver']) {
-    window.setup({ ...scenes.find((s) => s.id === key), s: 690, speed: 53 })
+    window.setup({ ...scenes.find((s) => s.id === key), s: LAB_RENDERING ? 808 : 690, speed: 53 })
     const rows = (await window.profileFrames([soft ? 1 : 30, soft ? 4 : 360])).filter((r) => r.i >= 0)
     const summary = stats(rows)
     data.runs.push({ camera: key, summary, rows })
@@ -148,6 +159,8 @@ async function run() {
     !data.visibility.length &&
     !document.hidden &&
     !data.errors.length &&
+    (!LAB_RENDERING ||
+      data.runs.every((run) => run.rows.every((row) => row.clampedSeconds === 0 && !row.impact))) &&
     data.scenes.every((s) => s.buffer.join('x') === '1920x1080' && s.quality === 2 && s.hdr && s.shadows)
   msg(
     100,

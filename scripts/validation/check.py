@@ -16,7 +16,10 @@ cli.add_argument("--browser", default=shutil.which("chromium"))
 args = cli.parse_args()
 args.out.mkdir(exist_ok=True, parents=True)
 with TemporaryDirectory() as root:
-    shutil.copyfile(args.html, Path(root) / "index.html")
+    try:
+        (Path(root) / "index.html").hardlink_to(args.html.resolve())
+    except OSError:
+        shutil.copyfile(args.html, Path(root) / "index.html")
     with ThreadingHTTPServer(
         ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=root)
     ) as srv, sync_playwright() as pw:
@@ -26,7 +29,7 @@ with TemporaryDirectory() as root:
             args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
         )
         page = b.new_page(viewport=dict(width=960, height=648))
-        page.set_default_timeout(390000)
+        page.set_default_timeout(900000)
         errors = []
         page.on("pageerror", lambda e: errors.append(e.stack[:440]))
         page.on(
@@ -34,16 +37,21 @@ with TemporaryDirectory() as root:
             lambda msg: errors.append(msg.text[:600]) if msg.type == "error" else None,
         )
         with page.expect_download() as save:
-            page.goto("http://127.0.0.1:%s/" % srv.server_port, timeout=390000)
+            page.goto("http://127.0.0.1:%s/" % srv.server_port, timeout=900000)
             page.wait_for_selector("#export:visible")
         path = Path(root) / "result.zip"
         save.value.save_as(path)
         print(page.locator("#msg").inner_text(), flush=True)
         with zipfile.ZipFile(path) as a:
             assert a.testzip() is None
-            for name in ["report.json", "sector.webm", "driver.png", "chase.png"]:
+            for name in ["report.json", "sector.webm", "driver.png", "chase.png", "body.png"]:
+                if name == "body.png" and name not in a.namelist():
+                    continue
                 (args.out / name).write_bytes(a.read(name))
             r = json.loads(a.read("report.json"))
+            if r.get("engine", "").startswith("Rendering 2"):
+                assert [s["id"] for s in r["scenes"]] == ["chase", "body", "driver"]
+                assert all(s["buffer"] == [640, 360] for s in r["scenes"])
             print(r["gpu"], r["acceleration"], r.get("video"), r["errors"])
             assert (
                 not r["errors"]

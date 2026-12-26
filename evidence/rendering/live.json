@@ -1,0 +1,166 @@
+{
+  "site": "https://boyyhbm.github.io/apex-ridge/",
+  "samples": [
+    {
+      "label": "initial",
+      "mode": "local",
+      "busy": false,
+      "playing": false,
+      "cam": 0,
+      "position": [
+        234.15991185745767,
+        -25.11621206041237,
+        334.29933528554767
+      ],
+      "quaternion": [
+        0.003192160102468427,
+        0.9928982603706111,
+        0.027387611224405386,
+        -0.11572715073963835
+      ],
+      "fov": 50.55,
+      "time": 5,
+      "s": 885,
+      "x": -0.48,
+      "v": 50,
+      "input": null,
+      "steer": null,
+      "buffer": [
+        640,
+        360
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "lost": false,
+      "error": 0
+    },
+    {
+      "label": "legacy",
+      "mode": "legacy",
+      "busy": false,
+      "playing": false,
+      "cam": 0,
+      "position": [
+        234.15991185745767,
+        -25.11621206041237,
+        334.29933528554767
+      ],
+      "quaternion": [
+        0.003192160102468427,
+        0.9928982603706111,
+        0.027387611224405386,
+        -0.11572715073963835
+      ],
+      "fov": 50.55,
+      "time": 5,
+      "s": 885,
+      "x": -0.48,
+      "v": 50,
+      "input": null,
+      "steer": null,
+      "buffer": [
+        640,
+        360
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "lost": false,
+      "error": 0
+    },
+    {
+      "label": "camera",
+      "mode": "local",
+      "busy": false,
+      "playing": false,
+      "cam": 4,
+      "position": [
+        232.91545807962098,
+        -25.994152524483294,
+        345.5532773131828
+      ],
+      "quaternion": [
+        -0.020795117071140002,
+        -0.22373110515538958,
+        -0.00477466309248184,
+        0.9744173429718391
+      ],
+      "fov": 35.6,
+      "time": 5,
+      "s": 885,
+      "x": -0.48,
+      "v": 50,
+      "input": null,
+      "steer": null,
+      "buffer": [
+        640,
+        360
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "lost": false,
+      "error": 0
+    },
+    {
+      "label": "paused",
+      "mode": "local",
+      "busy": false,
+      "playing": false,
+      "cam": 4,
+      "position": [
+        236.0077811645191,
+        -26.149776608396305,
+        360.1348919135108
+      ],
+      "quaternion": [
+        -0.028788987423314916,
+        -0.22022304629203152,
+        -0.0059855567345864944,
+        0.9750062446956814
+      ],
+      "fov": 35.6,
+      "time": 5.300000000000015,
+      "s": 899.9160866950695,
+      "x": 0.10984991826986176,
+      "v": 50.126634116187944,
+      "input": "keyboard",
+      "steer": -0.6125,
+      "buffer": [
+        640,
+        360
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "lost": false,
+      "error": 0
+    },
+    {
+      "label": "reset",
+      "mode": "local",
+      "busy": false,
+      "playing": false,
+      "cam": 4,
+      "position": [
+        232.91545807962098,
+        -25.994152524483294,
+        345.5532773131828
+      ],
+      "quaternion": [
+        -0.020795117071140002,
+        -0.22373110515538958,
+        -0.00477466309248184,
+        0.9744173429718391
+      ],
+      "fov": 35.6,
+      "time": 5,
+      "s": 885,
+      "x": -0.48,
+      "v": 50,
+      "input": null,
+      "steer": null,
+      "buffer": [
+        640,
+        360
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "lost": false,
+      "error": 0
+    }
+  ],
+  "errors": []
+}

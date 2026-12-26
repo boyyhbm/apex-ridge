@@ -1,5 +1,11 @@
 # Apex Ridge · Spa Lab
 
+## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.1
+
+[Основная игра](https://boyyhbm.github.io/apex-ridge/) · [Ехать в Rendering 2.0](https://boyyhbm.github.io/apex-ridge/rendering.html) · [Кузов 991](evidence/rendering/final/body.png) · [Подъём](evidence/rendering/final/chase.png) · [Кокпит](evidence/rendering/final/driver.png)
+
+В меню доступен отдельный дневной участок Spa. P запускает заезд, C меняет камеру, H скрывает панель, R сбрасывает машину. Переключение движка ставит симуляцию на паузу с сохранением ракурса. Снаружи эксперимент использует 991, для динамики и внутри по-прежнему 992. Визуальный статус **INCOMPLETE**.
+
 ## 1.4.1 · Кокпит Porsche 992 в Спа
 
 [Основная игра](https://boyyhbm.github.io/apex-ridge/) · [Тренировка у Raidillon](https://boyyhbm.github.io/apex-ridge/?sector=raidillon) · [APEX Photorealism Lab](https://boyyhbm.github.io/apex-ridge/photolab.html) · [Аппаратная проверка](https://boyyhbm.github.io/apex-ridge/photolab.html?bench)

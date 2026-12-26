@@ -1,5 +1,9 @@
 # Ассеты тестовой ветки
 
+## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.1
+
+[Подготовка GLB](scripts/art/r2/README.md) и [авторы, лицензии и изменения](licenses/rendering.txt). Две сетки 911 Carrera 4S предыдущего поколения, отдельный атлас светотехники, семь GLB окружения Poly Haven и HDR Kloofendal. Производные кузова распространяются по CC BY-SA 4.0, окружение CC0. [Хеши 77 файлов](evidence/rendering/final/assets.json) сверены с публичной выдачей.
+
 ## [Перехват руля](PHOTOREALISM_LAB.md) · 1.4.1
 
 Исходный assets/cockpit.glb сохранён. Поза перчаток layne адаптирована для дорожного обода, [CC BY 4.0](licenses/cars.txt). [Маска](scripts/art/coverage.py) вычислена по исходной альфе ardennes.webp с запасом 12 пикселей. Новых моделей третьих лиц в этом выпуске нет.

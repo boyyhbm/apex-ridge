@@ -1,10 +1,10 @@
 {
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
-  "productionRevision": "7c711b434190ebf6ff4979c7c6a5a47a6d61dec5",
-  "gameRevision": "9b9a46d01686437252634ad42969a63c70467287",
+  "productionRevision": "0724b125439877c1143cd79b13101418d99fda4f",
+  "gameRevision": "6c4f71f628b0b0c637da55e45b80ae2ae89847cc",
   "track": "Spa-Francorchamps",
-  "vehicle": "911 C4S Aerokit",
+  "vehicle": "911 Carrera 4S Aerokit 992 · Rendering 2.0 uses a 991 exterior and 992 seat and dynamics",
   "reference": "Gran Turismo 7 (PS5)",
   "minimumScoreEach": 9,
   "independentReview": false,
@@ -15,6 +15,9 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/rendering/final/body.png",
+        "evidence/rendering/candidate/body.png",
+        "evidence/rendering/legacy/body.png",
         "evidence/phase2/before/porsche.png",
         "evidence/phase2/current/porsche.png",
         "evidence/phase2/before/rear.png",
@@ -22,10 +25,11 @@
         "evidence/phase3/current/porsche.png"
       ],
       "references": [
+        "https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%289626546987%29.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
         "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
       ],
-      "reason": "Сохранились ступеньки на передней арке и грубые зазоры у воздухозаборника. В профиль неверно читается переход между решёткой и боковой вставкой."
+      "reason": "Внешность 991 и салон 992 принадлежат разным поколениям. Внешняя модель не имеет пилота и точного интерьера."
     },
     "vehicle_materials": {
       "category": "Материалы",
@@ -33,6 +37,9 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/rendering/final/body.png",
+        "evidence/rendering/candidate/body.png",
+        "evidence/rendering/legacy/body.png",
         "evidence/phase2/before/porsche.png",
         "evidence/phase2/current/porsche.png",
         "evidence/phase2/before/rear.png",
@@ -42,10 +49,11 @@
         "evidence/phase3/current/porsche.png"
       ],
       "references": [
+        "https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%289626546987%29.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
         "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_700x395/dam/pnr/2020/products/Aerokit/Gallery/b-Aufmacher_CZ20V07OX0009_low.jpeg/jcr:content/b-Aufmacher_CZ20V07OX0009_low.jpeg"
       ],
-      "reason": "В обратном ракурсе на 946 м светодиоды читаются хуже, чем в исходном кадре. За стеклом заметна красная полоса. Тормозные механизмы в тени теряют фактуру, на спицах слабый блик."
+      "reason": "На капоте теряется профиль из-за широкого белого блика. У шин и линз мало полутонов."
     },
     "lighting": {
       "category": "Освещение",
@@ -53,6 +61,9 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/rendering/final/body.png",
+        "evidence/rendering/candidate/body.png",
+        "evidence/rendering/legacy/body.png",
         "evidence/phase2/before/dusk.png",
         "evidence/phase2/current/dusk.png",
         "evidence/phase2/before/porsche.png",
@@ -66,12 +77,14 @@
         "evidence/photolab/side.mp4"
       ],
       "references": [
+        "https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%289626546987%29.jpg",
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
         "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/0012c5eb-ae30-48b6-8adc-5983c81a8266/rp-12h-spa-saturday-0154.jpg"
       ],
-      "reason": "Боковой свет B выбран по двум кадрам одной сцены с одинаковой матрицей камеры. Рассеянный свет в салоне приближённый."
+      "reason": "Небо, источник и локальная карта связаны, но у фар, стоек и кромки леса яркость не согласована с фотографией."
     },
     "shadows": {
       "category": "Тени",
@@ -79,6 +92,9 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/rendering/final/chase.png",
+        "evidence/rendering/candidate/chase.png",
+        "evidence/rendering/legacy/chase.png",
         "evidence/phase2/before/driver.png",
         "evidence/phase2/current/driver.png",
         "evidence/phase2/before/dusk.png",
@@ -88,10 +104,12 @@
         "evidence/competitive/hd/showers.png"
       ],
       "references": [
+        "https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%288824948364%29.jpg",
+        "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
       ],
-      "reason": "В 992 исключена невидимая сетка и скрытые детали, видимость солнца через окна приближена. Кромки теней от деревьев ещё грубы."
+      "reason": "Тень колёс приближённая. Под деревьями теряется структура грунта."
     },
     "reflections": {
       "category": "Отражения",
@@ -99,6 +117,10 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/rendering/final/body.png",
+        "evidence/rendering/candidate/body.png",
+        "evidence/rendering/legacy/body.png",
+        "evidence/rendering/global/body.png",
         "evidence/phase2/before/rear.png",
         "evidence/phase2/current/rear.png",
         "evidence/phase2/before/rain.png",
@@ -107,10 +129,12 @@
         "evidence/phase3/saturation/endurance.png"
       ],
       "references": [
+        "https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%289626546987%29.jpg",
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-04-en-20nov26?$800px--t$",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg"
       ],
-      "reason": "У двери есть разрывы блика, на мокром асфальте преобладает небо. Частичное обновление кубической карты не гарантирует синхронность всех граней."
+      "reason": "Тёмная полоса на двери соответствует окружению, но одна точка захвата не компенсирует параллакс."
     },
     "asphalt": {
       "category": "Асфальт",
@@ -118,6 +142,9 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/rendering/final/chase.png",
+        "evidence/rendering/candidate/chase.png",
+        "evidence/rendering/legacy/chase.png",
         "evidence/phase2/before/chase.png",
         "evidence/phase2/current/chase.png",
         "evidence/phase2/before/crest.png",
@@ -126,10 +153,13 @@
         "evidence/phase3/saturation/rain.png"
       ],
       "references": [
+        "https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%288824948364%29.jpg",
+        "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg",
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/166b3aac-0295-4eec-a315-3c18d33b276b/dsc-6805-1.jpg"
       ],
-      "reason": "Граница вылета слишком ровная. На подходе остался однообразный мелкий заполнитель, мало локальных швов и заплаток."
+      "reason": "Макроструктура покрытия однообразна вдали. Боковая кромка слишком ровная."
     },
     "environment": {
       "category": "Окружение",
@@ -137,6 +167,9 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/rendering/final/chase.png",
+        "evidence/rendering/candidate/chase.png",
+        "evidence/rendering/legacy/chase.png",
         "evidence/phase2/before/approach.png",
         "evidence/phase2/current/approach.png",
         "evidence/phase2/before/driver.png",
@@ -150,11 +183,14 @@
         "evidence/photolab/side.mp4"
       ],
       "references": [
+        "https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%288824948364%29.jpg",
+        "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg",
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
         "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$"
       ],
-      "reason": "Исправлены трибуна и служебная дорога. Уклон, дренаж и новые опоры не подтверждены съёмкой."
+      "reason": "Сохраняются регулярные ряды трибуны и пустоты у галереи, ограждения и дороги обслуживания."
     },
     "vegetation": {
       "category": "Растительность",
@@ -162,6 +198,9 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/rendering/final/chase.png",
+        "evidence/rendering/candidate/chase.png",
+        "evidence/rendering/legacy/chase.png",
         "evidence/phase2/before/crest.png",
         "evidence/phase2/current/crest.png",
         "evidence/phase2/before/rear.png",
@@ -174,10 +213,11 @@
         "evidence/grip/coverage/trim/run.json"
       ],
       "references": [
-        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
-        "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg"
+        "https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%288824948364%29.jpg",
+        "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg",
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$"
       ],
-      "reason": "Ближние срезы повторяют глубину ветвей исходных glTF. Дальние слои всё ещё выдают плоскости."
+      "reason": "На заднем плане повторяются силуэты. Остаются шум масок и резкие границы посадок."
     },
     "atmosphere": {
       "category": "Атмосфера",
@@ -185,6 +225,9 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/rendering/final/driver.png",
+        "evidence/rendering/candidate/driver.png",
+        "evidence/rendering/legacy/driver.png",
         "evidence/phase2/before/dusk.png",
         "evidence/phase2/current/dusk.png",
         "evidence/phase2/before/approach.png",
@@ -192,10 +235,13 @@
         "evidence/phase3/current/rain.png"
       ],
       "references": [
+        "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg",
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
+        "https://imperatoranton.github.io/severny-les/minus-34.html",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/0012c5eb-ae30-48b6-8adc-5983c81a8266/rp-12h-spa-saturday-0154.jpg"
       ],
-      "reason": "На дальнем рубеже деревьев заметна граница между лесом и фоном. Облака не дают пространственной тени."
+      "reason": "Плоский переход к горизонту, статическое освещение облаков. Полноценное рассеяние не реализовано."
     },
     "cockpit": {
       "category": "Кокпит",
@@ -203,6 +249,9 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/rendering/final/driver.png",
+        "evidence/rendering/candidate/driver.png",
+        "evidence/rendering/legacy/driver.png",
         "evidence/phase2/before/driver.png",
         "evidence/phase2/current/driver.png",
         "evidence/phase2/before/rain.png",
@@ -227,10 +276,11 @@
         "evidence/grip/sweep.json"
       ],
       "references": [
+        "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
-        "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg"
+        "https://imperatoranton.github.io/severny-les/minus-34.html"
       ],
-      "reason": "В 1.4.1 рукав больше не перекрывает трассу при 245°. Остались жёсткие пальцы и локальное проникновение в обод после перехвата. Не проведена калибровка кокпита."
+      "reason": "Прежний 992, упрощены приборы, соединения панели и дверей, отражения салона."
     },
     "camera": {
       "category": "Камеры",
@@ -238,6 +288,9 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/rendering/final/driver.png",
+        "evidence/rendering/candidate/driver.png",
+        "evidence/rendering/legacy/driver.png",
         "evidence/phase2/before/driver.png",
         "evidence/phase2/current/driver.png",
         "evidence/phase2/before/chase.png",
@@ -249,10 +302,13 @@
         "evidence/photolab/side.mp4"
       ],
       "references": [
+        "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg",
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
+        "https://imperatoranton.github.io/severny-les/minus-34.html",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-spec-iv-02-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
       ],
-      "reason": "Посадка, точка глаз и наклон изменены. Нет обмера реального водителя и калиброванной бортовой камеры."
+      "reason": "Сохранён угол и положение. Нет совмещённого с реальной записью проезда для проверки параллакса и движения головы."
     },
     "temporal_stability": {
       "category": "Движение",
@@ -260,6 +316,10 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/rendering/final/chase.png",
+        "evidence/rendering/candidate/chase.png",
+        "evidence/rendering/legacy/chase.png",
+        "evidence/rendering/final/motion/run.json",
         "evidence/phase2/before/chase.png",
         "evidence/phase2/current/chase.png",
         "evidence/phase2/move/chase.json",
@@ -276,10 +336,12 @@
         "evidence/grip/motion/grip.mp4"
       ],
       "references": [
+        "https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%288824948364%29.jpg",
+        "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/b90cfd5e-3110-4eaa-8750-9656fe68944a/2026-04-05-csf-bdg-167.jpg"
       ],
-      "reason": "Два коротких совпадающих проезда не подтверждают стабильность на аппаратном рендерере."
+      "reason": "Короткие диагностические MP4 с шагом 100 мс не позволяют оценить стабильность на аппаратной частоте."
     },
     "wet_track": {
       "category": "Вода",
@@ -310,6 +372,9 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/rendering/final/driver.png",
+        "evidence/rendering/candidate/driver.png",
+        "evidence/rendering/legacy/driver.png",
         "evidence/phase2/before/approach.png",
         "evidence/phase2/current/approach.png",
         "evidence/phase2/before/driver.png",
@@ -324,12 +389,15 @@
         "evidence/photolab/side.mp4"
       ],
       "references": [
+        "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/porsche_newsroom/Produkte/911/992/992-press-release/b-P18_0880.jpg/jcr:content/b-P18_0880.jpg",
+        "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$",
+        "https://imperatoranton.github.io/severny-les/minus-34.html",
         "https://www.gran-turismo.com/images/c/i19el50yNLKG3SH.jpg",
         "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$",
         "https://www.spa-francorchamps.be/assets/cache/166b3aac-0295-4eec-a315-3c18d33b276b/dsc-6805-1.jpg"
       ],
-      "reason": "Остаются неоднородная детализация салона, повторяющиеся деревья, тёмные участки под рулём и отличия от референсов."
+      "reason": "Разные поколения кузова и кокпита, несогласованная детализация леса, машины и трибуны."
     }
   },
   "technicalCriteria": {
@@ -355,8 +423,10 @@
     },
     "renderer": {
       "status": "PARTIAL",
-      "reason": "Рендер-граф и управление качеством выделены. Адаптеры камеры и трассы зависят от игрового состояния.",
+      "reason": "Rendering 2.0 с отдельным графом сцены и Legacy подключены к общей симуляции. Тестируется только сухой участок Spa.",
       "evidence": [
+        "src/r2/world.js",
+        "src/r2/main.js",
         "ENGINE_ARCHITECTURE.md",
         "evidence/modules-final.json"
       ]
@@ -380,8 +450,9 @@
     },
     "lighting_and_gi": {
       "status": "PARTIAL",
-      "reason": "Есть HDR, адаптация, экранное переотражение и окружение. Нет калибровки в люксах, полного непрямого освещения и подтверждения внеэкранного результата.",
+      "reason": "У R2 яркость карты HDR разделена на небо и солнечный источник. Оценки отражения земли и затенения не дают полного GI.",
       "evidence": [
+        "src/r2/light.js",
         "RENDERING_PIPELINE.md",
         "evidence/woodland/sunset.png",
         "src/sector-sun.js",
@@ -390,8 +461,11 @@
     },
     "vehicle_assets": {
       "status": "PARTIAL",
-      "reason": "Существующие модели с атрибуцией проверены. У внешних GLB нет UV и касательных. Обвес и салон не верифицированы по заводским данным.",
+      "reason": "Сборка GLB для 991 включает UV и LOD, салон 992 несовместим с внешностью предыдущего поколения.",
       "evidence": [
+        "scripts/art/r2/coupe.py",
+        "scripts/art/r2/pack.mjs",
+        "licenses/rendering.txt",
         "ASSET_INVENTORY.md",
         "licenses/cars.txt",
         "evidence/meshes.json",
@@ -402,8 +476,10 @@
     },
     "hybrid_reflections": {
       "status": "PARTIAL",
-      "reason": "Есть карта окружения, локальное зеркало и короткие экранные лучи. Динамические швы и затенённые области не прошли аппаратную проверку.",
+      "reason": "R2 использует локальную карту и PMREM. Нет коррекции параллакса, SSR или проверки мерцания на GPU.",
       "evidence": [
+        "evidence/rendering/global/body.png",
+        "evidence/rendering/candidate/body.png",
         "src/light.js",
         "src/pavement.js",
         "src/temporal.js",
@@ -440,8 +516,10 @@
     },
     "terrain_and_foliage": {
       "status": "PARTIAL",
-      "reason": "В секторе использованы слои текстурированных glTF с восстановленными направлениями ветвей. Остались видимые стыки, формы повторяются.",
+      "reason": "Детальные ближние посадки Poly Haven и прежние дальние пластины. Лес и обочина не прошли визуальную приёмку.",
       "evidence": [
+        "src/r2/bank.js",
+        "evidence/rendering/final/chase.png",
         "src/terrain.js",
         "src/verge.js",
         "evidence/woodland/speed.png",
@@ -592,8 +670,10 @@
     },
     "branch_isolation": {
       "status": "PASS",
-      "reason": "Выпуски до 1.2.1 проверены в dev до перемещения main. Ветки rollback сохранены.",
+      "reason": "Перед обоими обновлениями 1.5 созданы ветки rollback с полным SHA предыдущей рабочей версии.",
       "evidence": [
+        "evidence/rendering/publish.log",
+        "evidence/rendering/final/publish.log",
         "README.md",
         "scripts/export.mjs",
         "evidence/ui/smoke.txt",
@@ -606,8 +686,12 @@
     },
     "build_tests": {
       "status": "PASS",
-      "reason": "1.2.1 прошла 114 тестов и CI с заездом. По публичному адресу дополнительно проверен сенсорный режим в дождь. Для 1.2.0 сохранён публичный CSV.",
+      "reason": "Для 1.5.1 сохранены CI и проверка сервера, отдельные заезды R2 и основной игры.",
       "evidence": [
+        "evidence/rendering/final/test.log",
+        "evidence/rendering/final/ci.json",
+        "evidence/rendering/final/live.json",
+        "evidence/rendering/final/race/drive.json",
         "evidence/tests-after.txt",
         "evidence/ui/smoke.txt",
         "evidence/ui/export.txt",
@@ -642,6 +726,8 @@
     },
     "kit": {
       "evidence": [
+        "evidence/rendering/final/kit/report.json",
+        "evidence/rendering/final/kit/probe.json",
         "scripts/validation/run.js",
         "evidence/phase2/kit/report.json",
         "evidence/phase2/kit/probe.json",
@@ -657,7 +743,7 @@
         "evidence/phase3/v1.2.1/kit/result.png"
       ],
       "status": "PARTIAL",
-      "reason": "Версия 1.2.1, Linux SwiftShader. Архив с JSON, PNG и VP9 открывается. Из восьми запрошенных кадров декодировано шесть. Нужен замер на реальном ПК."
+      "reason": "Файл R2 для локальной проверки собран на 0724b12. На SwiftShader сохранены три PNG и семь декодируемых кадров из восьми. Требуется аппаратная проверка."
     }
   },
   "next": "NEXT_ACTIONS.md",
@@ -1218,6 +1304,75 @@
           "evidence/grip/experimental/lock.png",
           "evidence/grip/experimental/sweep.json",
           "evidence/grip/experimental/control.png"
+        ]
+      }
+    },
+    "gameRevision": "9b9a46d01686437252634ad42969a63c70467287",
+    "productionRevision": "7c711b434190ebf6ff4979c7c6a5a47a6d61dec5"
+  },
+  "rendering2": {
+    "status": "INCOMPLETE",
+    "report": "RENDERING_2.md",
+    "baseline": "7c711b434190ebf6ff4979c7c6a5a47a6d61dec5",
+    "version": "1.5.1",
+    "productionRevision": "0724b125439877c1143cd79b13101418d99fda4f",
+    "gameRevision": "6c4f71f628b0b0c637da55e45b80ae2ae89847cc",
+    "site": "https://boyyhbm.github.io/apex-ridge/rendering.html",
+    "scope": "Spa, dry daylight, solo, 640–1310 m, default 1920x1080",
+    "ownerReview": false,
+    "rollback": "rollback/pages-7f2e7f5e9aea7dcddafcbef4a3bd7ef37a7e0c06",
+    "criteria": {
+      "compare": {
+        "status": "PASS",
+        "reason": "Три камеры с одинаковой позой, кадры двух движков на общем состоянии. Это проверка сопоставимости.",
+        "evidence": [
+          "evidence/rendering/check.py",
+          "scripts/visual/rendering.json",
+          "evidence/rendering/final/live.json"
+        ]
+      },
+      "art": {
+        "status": "PARTIAL",
+        "reason": "Два LOD внешнего 991 с CC BY-SA 4.0, отдельные карты и CC0 окружение. Нет проверенной единой модели 992.",
+        "evidence": [
+          "licenses/rendering.txt",
+          "scripts/art/r2/README.md",
+          "assets/r2-car.glb",
+          "assets/r2-car-lod.glb"
+        ]
+      },
+      "publish": {
+        "status": "PASS",
+        "reason": "Главная страница, оба режима, хеши всех ресурсов и поездка через меню проверены на Pages.",
+        "evidence": [
+          "evidence/rendering/final/ci.json",
+          "evidence/rendering/final/publish.log",
+          "evidence/rendering/final/assets.json",
+          "evidence/rendering/final/race/drive.json"
+        ]
+      },
+      "r2_motion": {
+        "status": "PARTIAL",
+        "reason": "Доступны короткие отрезки с имитацией ввода и живой ввод клавиатуры. Стабильность длинного проезда не оценена.",
+        "evidence": [
+          "evidence/rendering/final/motion/run.json",
+          "evidence/rendering/final/live.json"
+        ]
+      },
+      "hardware": {
+        "status": "HARDWARE_VALIDATION_REQUIRED",
+        "reason": "Доступен SwiftShader. Нужны дискретная видеокарта, геймпад, руль, педали и тест на Windows.",
+        "evidence": [
+          "evidence/rendering/final/kit/report.json",
+          "evidence/rendering/final/kit/probe.json"
+        ]
+      },
+      "independent": {
+        "status": "INCOMPLETE",
+        "reason": "Владелец не подтвердил соответствие ни одному из визуальных ориентиров.",
+        "evidence": [
+          "evidence/rendering/references.json",
+          "RENDERING_2.md"
         ]
       }
     }

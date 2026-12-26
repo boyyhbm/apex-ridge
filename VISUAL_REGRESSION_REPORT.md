@@ -1,5 +1,9 @@
 # Проверка игровых кадров Spa
 
+## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.1
+
+[Три пары камер и промежуточный кузов](RENDERING_2.md) сверены численно. Архив включает отказ от [выступающей обшивки](evidence/rendering/iterations/v1/body.png) в пользу [внутренней поверхности крыши](evidence/rendering/final/body.png). [Сравнение в браузере](evidence/rendering/final/live.json) и [заезд из меню](evidence/rendering/final/race/drive.json) выполнены на опубликованной 1.5.1. Команда проверки — python evidence/rendering/check.py.
+
 ## [Перехват руля](PHOTOREALISM_LAB.md) · 1.4.1
 
 [Сравнение при четырёх углах и клавиатурный проезд](PHOTOREALISM_LAB.md). Проверены одинаковые параметры камеры, положение и свет. [Кадр из опубликованной лаборатории](evidence/grip/live/00.png), [видео](evidence/grip/motion/grip.mp4), [CI](evidence/grip/ci.json), [проверка материалов](evidence/grip/assets.json). Повторная проверка из корня проекта через `python evidence/grip/check.py`.
