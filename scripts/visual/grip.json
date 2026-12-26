@@ -1,0 +1,6 @@
+[
+  {"id": "bend", "s": 885, "cam": 3, "speed": 0, "wheelDegrees": -55},
+  {"id": "tight", "s": 885, "cam": 3, "speed": 0, "wheelDegrees": 105},
+  {"id": "lock", "s": 885, "cam": 3, "speed": 0, "wheelDegrees": 245},
+  {"id": "center", "s": 885, "cam": 3, "speed": 0, "wheelDegrees": 0}
+]

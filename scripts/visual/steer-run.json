@@ -1,0 +1,9 @@
+[
+  {
+    "id": "grip",
+    "s": 885,
+    "cam": 3,
+    "speed": 3,
+    "keys": [[1, "KeyD", true], [710, "KeyD", false], [1160, "KeyA", true], [1810, "KeyA", false]]
+  }
+]

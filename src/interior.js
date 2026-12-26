@@ -1,3 +1,5 @@
+import { driverArms } from './driver-arm.js'
+import { fit992 } from './grip.js'
 import { steeringTrim, roadMirror } from './driver-trim.js'
 import { instruments992 } from './instruments-992.js'
 import { mountCabin } from './spa-seat.js'
@@ -561,11 +563,12 @@ export function cockpit(scene, camera, assets, sunDir, treatment) {
   sleeves.roughnessMap = clothRough
   sleeves.normalMap = cloth
   sleeves.normalScale.set(0.58, 0.58)
-  const angle = { value: 0 }
+  const rig = driverArms()
+  let originalHands, fittedHands
   const arms = new T.Group()
   steering.add(arms)
   for (const side of [-1, 1]) {
-    const shape = new T.CylinderGeometry(0.068, 0.028, 0.272, 36, 32, false)
+    const shape = new T.CylinderGeometry(0.073, 0.032, 0.272, 48, 64, false)
     shape.rotateX(pi / 2)
     const v = shape.attributes.position
     for (let i = 0; i < v.count; i++) {
@@ -574,8 +577,12 @@ export function cockpit(scene, camera, assets, sunDir, treatment) {
         z = v.getZ(i) + 0.24
       const t = (z - 0.104) / 0.272,
         u = Math.atan2(y, x)
-      const width = 1 + 0.04 * Math.sin(52 * t + 2 * Math.cos(u * 2)) + 0.03 * Math.sin(94 * t - 3 * u)
-      v.setXYZ(i, side * (0.203 + 0.046 * t) + x * width * 0.84, -0.028 - 0.126 * t + y * width * 1.14, z)
+      const fold = 1 - T.MathUtils.smoothstep(t, 0.37, 0.88)
+      const width =
+        1 +
+        fold * (0.065 * Math.sin(52 * t + 2 * Math.cos(u * 2)) + 0.045 * Math.sin(94 * t - 3 * u)) +
+        0.025 * Math.sin(5 * u + 7 * t)
+      v.setXYZ(i, side * (0.203 + 0.046 * t) + x * width * 0.96, -0.028 - 0.126 * t + y * width * 1.14, z)
     }
     shape.computeVertexNormals()
     arms.add(new T.Mesh(shape, sleeves))
@@ -584,7 +591,13 @@ export function cockpit(scene, camera, assets, sunDir, treatment) {
     const material = controls[key]
     if (!material) continue
     const mount = key === 'gloves' ? arms : hub
-    mount.add(new T.Mesh(geo, material))
+    const mesh = new T.Mesh(geo, material)
+    mount.add(mesh)
+    if (key === 'gloves') {
+      originalHands = mesh
+      fittedHands = new T.Mesh(fit992(geo), material)
+      mount.add(fittedHands)
+    }
   }
   for (const side of [-1, 1]) {
     box(hub, anodized, side * 0.104, -0.004, -0.043, 0.044, 0.138, 0.007, 0.003, 0, side * 0.16, -side * 0.1)
@@ -683,7 +696,9 @@ export function cockpit(scene, camera, assets, sunDir, treatment) {
       parent.add(obj)
       geos.forEach((g) => g.dispose())
     }
-  const light = cabinLighting(cabinShadows(root, [sleeves, controls.gloves], angle), treatment)
+  // CPU bounds describe only the straight pose. Hands can sweep across the entire rim.
+  for (const mesh of arms.children) mesh.frustumCulled = false
+  const light = cabinLighting(cabinShadows(root, [sleeves, controls.gloves], rig), treatment)
   root.traverse((o) => {
     o.layers.set(3)
     if (!o.isMesh) return
@@ -811,27 +826,7 @@ export function cockpit(scene, camera, assets, sunDir, treatment) {
         `,
         )
 
-      shader.uniforms.turn = angle
-      shader.vertexShader =
-        'uniform float turn;\n' +
-        shader.vertexShader
-          .replace(
-            '#include <beginnormal_vertex>',
-            `
-        #include <beginnormal_vertex>
-        float release=smoothstep(.047,.332,position.z);
-        float a=-turn*release;
-        mat2 unwind=mat2(cos(a),sin(a),-sin(a),cos(a));
-        objectNormal.xy=unwind*objectNormal.xy;
-      `,
-          )
-          .replace(
-            '#include <begin_vertex>',
-            `
-        #include <begin_vertex>
-        transformed.xy=unwind*transformed.xy;
-      `,
-          )
+      rig.bind(shader)
     }
   }
   root.visible = false
@@ -868,7 +863,9 @@ export function cockpit(scene, camera, assets, sunDir, treatment) {
     root.position.set(driver.lateral, 0.003 + (c.heave - driver.heave) * 0.65, -driver.longitudinal)
     if (road.visible) mountCabin(root, camera, chassis, c)
     coupe.wheel.rotation.z = hub.rotation.z = driver.steer
-    arms.rotation.z = angle.value = driver.steer
+    originalHands.visible = !road.visible
+    fittedHands.visible = road.visible
+    rig.update(driver.steer)
     root.updateWorldMatrix(true, false)
     rearAge += dt
     displayAge += dt

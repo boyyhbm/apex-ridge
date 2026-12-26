@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // A 2.4 m light frustum works in cabin space, independently of the shadow
 // cascade that follows the road. Only the opaque interior casts into it.
-export function cabinShadows(root, flexible, turn) {
+export function cabinShadows(root, flexible, rig) {
   const scene = new T.Scene()
   const view = new T.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, 0.1, 3.5)
   const focus = new T.Vector3(0.215, -0.04, -0.632)
@@ -11,23 +11,12 @@ export function cabinShadows(root, flexible, turn) {
   })
   const depth = new T.MeshDepthMaterial({ side: T.DoubleSide, colorWrite: false })
   const fabric = depth.clone()
-  fabric.onBeforeCompile = (shader) => {
-    shader.uniforms.turn = turn
-    shader.vertexShader =
-      'uniform float turn;\n' +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `
-       #include <begin_vertex>
-       float a=-turn*smoothstep(.047,.332,position.z);
-       transformed.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*transformed.xy;
-    `,
-      )
-  }
+  fabric.onBeforeCompile = rig.bind
   root.traverse((o) => {
     if (!o.isMesh || !o.material.isMeshStandardMaterial) return
     const proxy = new T.Mesh(o.geometry, flexible.includes(o.material) ? fabric : depth)
     proxy.matrixAutoUpdate = false
+    proxy.frustumCulled = o.frustumCulled
     proxy.userData.source = o
     scene.add(proxy)
   })

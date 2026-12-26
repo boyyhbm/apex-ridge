@@ -66,3 +66,8 @@ gloves still come from the credited cockpit above.
 
 parcel.glb is an original unbranded approximation of the driver-side fascia
 for APEX RIDGE. Rebuild with scripts/art/parcel.py in Blender 4.3.
+
+APEX 1.4.1 adds another in-game adaptation of the CC BY 4.0 racing gloves by
+layne credited above. The 992 fit curls the fingers around a different rim,
+changes the thumb and palm volume and animates the wrist separately from
+the forearm. No change of the original author or licence is implied.

@@ -1,3 +1,4 @@
+import { coverage } from './crown-coverage.js'
 import { branchDepth } from './branch-depth.js'
 import * as T from 'three'
 import { frame, runoff, clearance } from './race.js'
@@ -34,7 +35,11 @@ export function crown(row, distant = false, relief = false) {
           col.push(gain, gain * 1.03, gain * 0.97)
           if (distant) uv.push((a + 0.5 + x * 0.494) / 2, 1 - (row + 0.996 - y * 0.992) / 5)
           else uv.push((layer + 0.5 + x * 0.494) / 6, 1 - (row + 0.996 - y * 0.992) / 6)
-          if (i && j) idx.push(k - cols - 2, k - cols - 1, k - 1, k - cols - 1, k, k - 1)
+          if (!i || !j) continue
+          // Keep the vertex lattice intact. Only omit indexed faces in empty
+          // cells of the six near projections. The merged LOD has its own UVs.
+          if (profile && !(coverage[row][layer * rows + j - 1] & (1 << (i - 1)))) continue
+          idx.push(k - cols - 2, k - cols - 1, k - 1, k - cols - 1, k, k - 1)
         }
     }
   const g = new T.BufferGeometry()

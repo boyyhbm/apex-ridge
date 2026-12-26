@@ -4,6 +4,7 @@
   const game = await import('/src/world.js')
   const sim = await import('/src/race.js')
   const { Race, setTrack } = sim
+  const { models } = await import('/src/models.js')
   const control = options.paced && (await import('/lab-pilot.mjs')).pacedRun
   const interpolate = options.paced && (await import('/src/driver.js')).interpolator
   const T = await import('three')
@@ -18,7 +19,9 @@
   const gpu = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)
   const timer = gl.getExtension('EXT_disjoint_timer_query_webgl2')
   const sleep = () => new Promise((r) => setTimeout(r, 5))
-  let r, d
+  const { InputManager } = await import('/src/input.js')
+  const prefs = { device: 'keyboard', abs: true, tc: true }
+  let r, d, input, tick
   window.setup = (desc) => {
     seed = 17141
     d = desc
@@ -33,6 +36,20 @@
     }
     r.me.x = d.x ?? -0.48
     r.me.brake = d.brake ?? 0
+    if (Number.isFinite(d.wheelDegrees)) {
+      // Static rig checks only. The driver view still receives the actual rack angle.
+      if (options.drive || options.paced) throw new Error('Use a static capture to set wheelDegrees')
+      const car = models[r.me.model]
+      r.me.delta = -d.wheelDegrees * Math.PI / (180 * car.lock)
+      if (Math.abs(r.me.delta) > car.maxLock) throw new RangeError('Outside the steering rack')
+    }
+    input = null
+    if (d.keys) {
+      if (!options.playbackHz || options.paced) throw new Error('Keys require offline --drive')
+      tick = 0
+      input = new InputManager()
+      for (const [ms, key, state] of d.keys) input.keyboard.enqueue(key, state, ms)
+    }
     r.time = 5
     r.countdown = 0
     r.setSurface(!!d.wet)
@@ -54,6 +71,7 @@
     x: r.me.x,
     v: r.me.v,
     gear: r.me.ratio,
+    wheelDegrees: -r.me.delta * models[r.me.model].lock * 180 / Math.PI,
     wet: r.wet,
     sunset: r.sunset,
     quality: quality(),
@@ -88,8 +106,12 @@
     if (query) gl.beginQuery(timer.TIME_ELAPSED_EXT, query)
     const a = performance.now()
     if (options.drive && !first)
-      for (let k = 0; k < 120 / playbackHz; k++)
-        r.step(1 / 120, { gas: 0.74, brake: 0, steer: 0, assist: true, tc: true, abs: true })
+      for (let k = 0; k < 120 / playbackHz; k++) {
+        const command = input
+          ? input.tick(prefs, r.me, 1 / 120, [], (++tick * 1000) / 120)
+          : { gas: 0.74, brake: 0, steer: 0, assist: true, tc: true, abs: true }
+        r.step(1 / 120, command)
+      }
     draw(r, d.cam, options.quality, first ? 0 : 1 / playbackHz)
     const submitted = performance.now()
     if (query) gl.endQuery(timer.TIME_ELAPSED_EXT)
@@ -108,6 +130,14 @@
       i,
       s: r.me.s,
       v: r.me.v,
+      ...(input && {
+        tick,
+        key: input.telemetry.sample?.rawSteer ?? 0,
+        command: input.last.steer,
+        wheelDegrees: -r.me.delta * models[r.me.model].lock * 180 / Math.PI,
+        lateralM: r.me.x,
+        impact: r.impact,
+      }),
       submitMs: submitted - a,
       syncMs: end - a,
       gpuMs,
