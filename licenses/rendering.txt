@@ -25,3 +25,9 @@ https://polyhaven.com/a/grass_medium_02
 https://polyhaven.com/a/concrete_road_barrier
 Modified canopy and mesh densities, joined opacity, WebP and meshopt compression.
 See also licenses/circuits.txt for Spa data and licenses/cars.txt for the existing car.
+
+r2-gallery.glb — original APEX RIDGE model generated with scripts/art/r2/gallery.py.
+Created for this project. No external model or image data embedded.
+Plan offsets use the same OSM-derived data as the circuit (see circuits.txt).
+Poly Haven concrete_wall_008 maps applied at runtime, CC0.
+https://polyhaven.com/a/concrete_wall_008

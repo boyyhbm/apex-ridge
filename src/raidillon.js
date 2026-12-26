@@ -212,7 +212,7 @@ export function shoulders(strip, side, m, curb, profile, start) {
     )
   }
 }
-export function landmarks(item, emit, m, ad, audience) {
+export function landmarks(item, emit, m, ad, audience, gallery) {
   const metal = (color, r = 0.56, met = 0.36) =>
     new T.MeshStandardMaterial({ color, roughness: r, metalness: met })
   const iron = metal(0x32383c),
@@ -329,8 +329,14 @@ export function landmarks(item, emit, m, ad, audience) {
     delta = b.clone().sub(a)
   const length = Math.hypot(delta.x, delta.z),
     yaw = Math.atan2(-delta.x, -delta.z)
-  const box = bay(s0, -x0, yaw, 5.9)
+  const box = bay(s0, -x0, yaw, gallery?.base ?? 5.9)
   const width = length / 18
+  const panes = gallery ? glazing.clone() : glazing
+  if (gallery) {
+    // The recess shelters the upper glazing from the sky.
+    panes.envMapIntensity = 0.36
+    panes.color.setHex(0x283536)
+  }
   // A continuous foundation below the terrace. Stagger the retaining
   // wall, precast joints and access portals against the grade.
   for (let j = 0; j < 9; j++) {
@@ -342,11 +348,34 @@ export function landmarks(item, emit, m, ad, audience) {
     const z = (i + 0.5) * width
     box('plinth', m.concrete, -9, -1, z, 18, 10, width + 0.03, 0.8)
     box('foot', m.concrete, -9, -8.8, z, 17.92, 5.75, width + 0.04, 0.52)
-    box('doorway', felt, 0.08, -1.69, z, 0.23, 4.24, width - 0.68)
-    box('windowSill', iron, 0.37, 1.22, z, 0.42, 0.23, width)
-    box('stud', aluminium, 0.28, -1.75, z - width * 0.5, 0.34, 5.1, 0.23)
-    if (i % 4 !== 3) box('ad', ad, 0.39, -0.06, z, width - 0.22, 1.7, 1, 0.95, 0, true)
-    box('windows', glazing, 0.13, 2.53, z, 0.28, 2.36, width)
+    if (!gallery) {
+      box('doorway', felt, 0.08, -1.69, z, 0.23, 4.24, width - 0.68)
+      box('windowSill', iron, 0.37, 1.22, z, 0.42, 0.23, width)
+      box('stud', aluminium, 0.28, -1.75, z - width * 0.5, 0.34, 5.1, 0.23)
+    } else {
+      if (i % 3 === 0) box('stanchion', aluminium, 0.14, 11, z - width * 0.5, 0.18, 13.5, 0.19, 0.56)
+      box('lintel', porcelain, 0.44, 3.8, z, 0.85, 0.19, width)
+      box('fin', aluminium, 0.52, 2.45, z, 0.52, 2.5, 0.1, 0.49)
+      box('facadeSeal', iron, 0.35, 3.32, z, 0.095, 0.061, width)
+    }
+    if (gallery ? [1, 5, 9, 14].includes(i) : i % 4 !== 3)
+      box('ad', ad, gallery ? 0.52 : 0.39, -0.06, z, width - 0.22, 1.7, 1, 0.95, 0, true)
+    if (gallery) {
+      for (let k = 0; k < 6; k++) {
+        const d = z + width * ((k + 0.5) / 6 - 0.5)
+        box(
+          'windows',
+          panes,
+          0.13,
+          2.53,
+          d,
+          0.28,
+          2.36,
+          width / 6 - 0.02,
+          0.38 + 0.24 * Math.cos(k * 11 + i * 2),
+        )
+      }
+    } else box('windows', glazing, 0.13, 2.53, z, 0.28, 2.36, width)
     for (let k = 0; k < 6; k++)
       box('frame', porcelain, 0.32, 2.53, z + width * (k / 6 - 0.5), 0.11, 2.6, 0.105)
     box('lip', porcelain, 0.24, 4, z, 0.91, 0.62, width + 0.1)
@@ -378,7 +407,7 @@ export function landmarks(item, emit, m, ad, audience) {
         0.46,
         0.44,
         width - 0.92,
-        0.36 + 0.08 * Math.sin(k * 21 + i * 14),
+        (gallery ? 0.205 - 0.007 * k : 0.36) + (gallery ? 0.028 : 0.08) * Math.sin(k * 21 + i * 14),
       )
     }
     box('back', felt, -18.62, 10.05, z, 0.42, 13.21, width + 0.13, 0.45)
@@ -393,7 +422,7 @@ export function landmarks(item, emit, m, ad, audience) {
     box('fascia', porcelain, 3, 18.2, z, 0.24, 0.84, width + 0.1)
     box('beam', aluminium, -7.43, 16.93, z, 20.54, 0.56, 0.25, 0.23, 0.07)
     box('brace', aluminium, -12.1, 15, z, 12, 0.33, 0.31, 0.26, 0.31)
-    box('light', porcelain, 1, 17.55, z, 1.41, 0.2, 3.72)
+    box('light', porcelain, 1, gallery ? 17.08 : 17.55, z, 1.41, 0.2, gallery ? 2.62 : 3.72)
     box('banister', aluminium, -8.9, 9.37, z - width * 0.5, 18.5, 0.085, 0.075, 0.85, -0.485)
   }
   emit()

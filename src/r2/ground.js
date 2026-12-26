@@ -43,8 +43,12 @@ export function canopyMask(center) {
         }
       }
   }
-  function apply(mat, assets) {
+  function apply(mat, assets, bank = false) {
     mat.roughness = 0.98
+    if (bank) {
+      mat.map = assets.aerial_grass_rockDiffuse
+      mat.customProgramCacheKey = () => 'gallery-soil'
+    }
     // Separate samplers so a renderer switch cannot change Legacy's filtering.
     const scan = (texture) => {
       const t = texture.clone()
@@ -78,7 +82,7 @@ export function canopyMask(center) {
           vec3 lawnB=texture2D(turf,lawn*.467).rgb;
           vec3 mud=texture2D(soil,rot*.376).rgb;
           float clumps=smoothstep(.03,.24,bank.g);
-          float bare=1.-smoothstep(.0,.032+.12*bank.r+.14*mud.r,vMapUv.x);
+          float bare=${bank ? '0.' : '1.-smoothstep(.0,.032+.12*bank.r+.14*mud.r,vMapUv.x)'};
           vec3 sod=mix(lawnA,lawnB,.25+.47*clumps)*vec3(.31,.60,.37);
           sod*=.55+.81*clumps+.63*min(bank.g,.35);
           float erosion=clamp(bare*.56+.18*smoothstep(.14,.31,mud.r)+.6*shade,0.,1.);

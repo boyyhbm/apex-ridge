@@ -82,7 +82,14 @@ export function terrain(scene, options = {}) {
     `,
       )
   }
-  if (spa) scene.add(valley(assets.grass_groundDiffuse))
+  if (spa) {
+    const far = valley(assets.grass_groundDiffuse)
+    if (options.gallery) {
+      options.turf(grass, assets, true)
+      far.material = grass
+    }
+    scene.add(far)
+  }
   const foliage = verge(scene, rock, options.grove)
   const turf = std(0x9dad55, {
     map: assets.grass_groundDiffuse,
@@ -552,6 +559,7 @@ export function terrain(scene, options = {}) {
           }
           if (spa && mat === grass) {
             h = spaGround(s, x, h)
+            if (options.gallery) h = options.gallery.bench(s, x, h)
             if (slice && x > 0 && x <= service(s) + 11) h = Math.min(-0.24, h)
           }
           if (x > 9.51 && mat === grass && pitApron(station(s, length))) h = Math.min(h, -0.19)
@@ -812,7 +820,9 @@ export function terrain(scene, options = {}) {
           const kind = variant < (italy ? 0.12 : spa ? 0.63 : 0.72) ? 0 : variant < 0.872 ? 1 : 2
           const height = h * (kind === 1 ? 0.71 : kind === 2 ? 0.85 : 1)
           // Leave the open infield, visible banks and grandstand sightlines clear.
-          if (spa && s > 635 && s < 1240 && x < (options.grove && s>790 && s<1140 ? 54 : side > 0 ? 36 : 31)) {
+          const byGallery = options.gallery && side < 0 && s > 1036 && s < 1226
+          const keepClear = byGallery ? 56 : options.grove && s > 790 && s < 1140 ? 54 : side > 0 ? 36 : 31
+          if (spa && s > 635 && s < 1240 && x < keepClear) {
             random()
             random()
             continue
@@ -954,7 +964,7 @@ export function terrain(scene, options = {}) {
      `,
       )
     }
-    if (spa) landmarks(item, emit, sector, banner, audience)
+    if (spa) landmarks(item, emit, sector, banner, audience, options.gallery)
     const seats = std(spa ? 0x9b2327 : italy ? 0x295a89 : 0x1e365a)
     const concrete = std(0xf4f3f0, {
       map: assets.concrete_wall_008_Diffuse,

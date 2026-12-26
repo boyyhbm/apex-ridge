@@ -39,12 +39,13 @@ let race,
   busy = true
 const camera = by('camera')
 const initial = params.get('shot')
-const shot = { driver: 3, body: 4, chase: 0, bonnet: 2, high: 1, tv: 5 }
+const shot = { rise: 0, stand: 4, summit: 0, driver: 3, body: 4, chase: 0, bonnet: 2, high: 1, tv: 5 }
 camera.value = String(Object.hasOwn(shot, initial) ? shot[initial] : 0)
 function reset() {
   race = new Race(3, 0, 1, 0)
   const c = race.me
-  c.s = initial === 'body' ? 874 : 885
+  const stations = { body: 874, rise: 1004, stand: 1090, summit: 1146 }
+  c.s = Object.hasOwn(stations, initial) ? stations[initial] : 885
   c.x = -0.48
   c.v = initial === 'driver' ? 60 : 50
   c.heading = 0
@@ -55,7 +56,8 @@ function reset() {
   race.setSurface(false)
   race.sunset = false
   race.plain = true
-  race.orbit = { angle: 2.46, range: 5.68, height: 1.02 }
+  race.orbit =
+    initial === 'stand' ? { angle: 1.42, range: 10, height: 3 } : { angle: 2.46, range: 5.68, height: 1.02 }
   sampler = interpolator(race)
   view = race
   lag = 0

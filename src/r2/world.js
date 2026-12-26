@@ -13,6 +13,7 @@ import { cockpit } from '../interior.js'
 import { coupe } from './coupe.js'
 import { daylight, probe } from './light.js'
 import { diffuseSky, canopyMask, lightWoodland } from './ground.js'
+import { installGallery } from './gallery.js'
 import { bank } from './bank.js'
 import { surface } from './surface.js'
 
@@ -22,6 +23,7 @@ export function preload() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const models = [
     'car',
+    'gallery',
     'fir_sapling_medium',
     'tree_small_02',
     'fern_02',
@@ -71,6 +73,7 @@ export function world(canvas, viewport = window, observe, variant = 'local') {
   const track = terrain(roadGroup, {
     surface,
     grove: true,
+    gallery: installGallery(roadGroup, media.gallery, assets),
     turf: roots.apply,
   })
   lightWoodland(roadGroup, skyLight)
