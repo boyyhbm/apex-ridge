@@ -16,7 +16,7 @@ import { updateCamera } from './camera.js'
 import { terrain } from './terrain.js'
 import { assets, filmScans } from './resources.js'
 export { preload, filmScans } from './resources.js'
-export function world(canvas, viewport = window, observe) {
+export function world(canvas, viewport = window, observe, treatment = 'B') {
   const { renderer, software } = createRenderer(canvas)
   const choose = graphicsQuality(software, matchMedia('(pointer:coarse)').matches)
   const scene = new T.Scene(),
@@ -82,7 +82,7 @@ export function world(canvas, viewport = window, observe) {
   }
   camera.layers.enable(1)
   camera.layers.enable(4)
-  const interior = cockpit(scene, camera, assets, sunDir)
+  const interior = cockpit(scene, camera, assets, sunDir, treatment)
   const head = driverView()
   const heroes = new Map()
   const cars = [
@@ -141,6 +141,7 @@ export function world(canvas, viewport = window, observe) {
   )
   function setLighting(dusk, cloud) {
     if (sky.dusk.value === +dusk && sky.overcast.value === +cloud) return
+    const midday = treatment === 'B' && activeTrack.id === 'spa' && !cloud && !dusk
     sky.overcast.value = +cloud
     sky.dusk.value = +dusk
     sky.clouds.value = dusk ? assets.sunset : assets.daylight
@@ -163,7 +164,17 @@ export function world(canvas, viewport = window, observe) {
       sun.intensity = dusk ? 0.46 : 1.04
     }
     if (dusk) sunDir.set(0.233, 0.218, -0.952)
-    else sunDir.set(0.526, 0.496, -0.692)
+    else if (midday) {
+      // The new key enters the cabin from the driver’s side. Rotate
+      // the cloud layer and the specular panorama through the same azimuth.
+      sunDir.set(0.863, 0.55, -0.258)
+      sun.color.setHex(0xfff5e7)
+      sun.intensity = 4.94
+    } else sunDir.set(0.526, 0.496, -0.692)
+    sky.cloudOffset.value = midday
+      ? (Math.atan2(-0.692, 0.526) - Math.atan2(-0.258, 0.863)) / (2 * Math.PI)
+      : 0
+    scene.environmentRotation.y += 2 * Math.PI * sky.cloudOffset.value
     sunDir.normalize()
     shadowRight.set(0, 1, 0).cross(sunDir).normalize()
     shadowUp.crossVectors(sunDir, shadowRight)

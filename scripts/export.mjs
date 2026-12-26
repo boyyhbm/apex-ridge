@@ -25,6 +25,7 @@ for (const file of readdirSync('assets')) {
   assets[file] = 'data:' + mime + ';base64,' + data
 }
 const inline = html
+  .replace('href="photolab.html"', 'href="https://boyyhbm.github.io/apex-ridge/photolab.html"')
   .replace(/<link[^>]*rel="preload"[^>]*>/, '')
   .replace(/<link[^>]*rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
   .replace(/<script defer src="game\.js(?:\?[^"]*)?"><\/script>/, '')

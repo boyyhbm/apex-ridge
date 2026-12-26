@@ -7,6 +7,7 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
     new T.SphereGeometry(1, 48, 32),
     new T.ShaderMaterial({
       uniforms: {
+        cloudOffset: { value: 0 },
         scattering: { value: skyLight() },
         clouds: { value: clouds },
         dusk: { value: -1 },
@@ -27,7 +28,7 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
     }`,
       fragmentShader: `
     uniform sampler2D sky,ridges,clouds,landscape,scattering;
-    uniform float hills,dusk,overcast;
+    uniform float hills,dusk,overcast,cloudOffset;
     uniform vec3 sun;
     varying vec3 ray;
     void main(){
@@ -82,7 +83,7 @@ export function atmosphere(scene, panorama, sun, rock, clouds, landscape) {
        // sky luminance and highlights locked to the directional light.
        float y=clamp(.489+rd.y*.2546/max(hills,.037),.005,.995);
        vec3 trees=texture2D(landscape,vec2(st.x+.247,y)).rgb;
-       vec3 skyColour=texture2D(clouds,vec2(st.x+.251,min(.999,.516+.463*asin(clamp(rd.y,0.,1.))))).rgb;
+       vec3 skyColour=texture2D(clouds,vec2(st.x+.251+cloudOffset,min(.999,.516+.463*asin(clamp(rd.y,0.,1.))))).rgb;
        float skyMask=smoothstep(.215,.535,trees.b)*smoothstep(.396,.52,y);
        vec3 hill=mix(trees*vec3(.69,.85,.82),air,.43+.25*pow(sunDot,10.));
        skyColour=mix(air*1.38,skyColour*vec3(1.45,1.54,1.72),smoothstep(.008,.123,rd.y));

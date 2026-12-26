@@ -80,7 +80,7 @@ function dialFace(g, c, time, accent) {
 }
 // The driver rig is built at metre scale in camera coordinates. Interior meshes are
 // excluded from the road reflection, cubemap and rear-view passes.
-export function cockpit(scene, camera, assets, sunDir) {
+export function cockpit(scene, camera, assets, sunDir, treatment) {
   const root = new T.Group(),
     hub = new T.Group()
   camera.add(root)
@@ -652,7 +652,7 @@ export function cockpit(scene, camera, assets, sunDir) {
     knob(hub, mat, (i - 6) * 0.0084, 0.068, 0.0127, 0.0031, 0.002)
   }
   const gauges = instruments992({ road, add, box, knob, black, steel, anodized })
-  const syncCabin = roadCabin({ road, add, box, knob, pipe, steel, leather, black, fleece, anodized })
+  const syncCabin = roadCabin({ road, add, box, knob, pipe, steel, leather, black, fleece, anodized, carbon })
   const coupe = flatSix({
     steering,
     cluster: detail.binnacles[0],
@@ -665,6 +665,15 @@ export function cockpit(scene, camera, assets, sunDir) {
     rubber,
     anodized,
   })
+  if (treatment === 'B') {
+    // Measured UVs, no scanned stitching wandering across the panel.
+    // Use the scanned grain normal instead of a second seam-bearing swatch.
+    syncCabin.mantle.normalMap = assets.leather_whitenor_gl.clone()
+    syncCabin.mantle.normalMap.repeat.setScalar(4.2)
+    syncCabin.mantle.normalScale.setScalar(0.43)
+    syncCabin.mantle.color.setHex(0x9a9892)
+    syncCabin.mantle.roughness = 0.91
+  }
   const trim = steeringTrim(coupe.wheel, add, box, steel)
   const touringMirror = roadMirror(road, add, box, display, black, anodized)
   for (const [parent, batch] of parts)
@@ -674,7 +683,7 @@ export function cockpit(scene, camera, assets, sunDir) {
       parent.add(obj)
       geos.forEach((g) => g.dispose())
     }
-  const light = cabinLighting(cabinShadows(root, [sleeves, controls.gloves], angle))
+  const light = cabinLighting(cabinShadows(root, [sleeves, controls.gloves], angle), treatment)
   root.traverse((o) => {
     o.layers.set(3)
     if (!o.isMesh) return
@@ -689,7 +698,12 @@ export function cockpit(scene, camera, assets, sunDir) {
           o.parent === road ||
           o.parent === competition ||
           detail.binnacles.includes(o.parent)) &&
-        (mat === fleece || mat === rubber || mat === carbon || mat === anodized || mat === black)
+        (mat === syncCabin.mantle ||
+          mat === fleece ||
+          mat === rubber ||
+          mat === carbon ||
+          mat === anodized ||
+          mat === black)
       )
         o.layers.enable(5)
     }
@@ -715,8 +729,9 @@ export function cockpit(scene, camera, assets, sunDir) {
       }`,
       )
   }
-  for (const mat of [fleece, leather]) {
-    mat.customProgramCacheKey = () => (mat === fleece ? 'dash-suede' : 'trim-leather')
+  for (const mat of [fleece, leather, syncCabin.mantle]) {
+    mat.customProgramCacheKey = () =>
+      mat === fleece ? 'dash-suede' : mat === leather ? 'trim-leather' : '992-skin'
     mat.onBeforeCompile = (shader) => {
       light.shade(shader)
       // Preserve the scanned grain when dyeing each panel charcoal.
@@ -728,6 +743,22 @@ export function cockpit(scene, camera, assets, sunDir) {
         roughnessFactor=clamp(roughnessFactor+.133,.74,1.);
       `,
         )
+      if (mat === syncCabin.mantle && treatment === 'B') {
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <map_fragment>',
+            `
+          float grain=texture2D(map,abs(fract(.5*vMapUv)*2.-1.)*vec2(.31,.28)+vec2(.65,.46)).g;
+          diffuseColor.rgb*=clamp(.142+.7*(grain-.10),.095,.185);`,
+          )
+          .replace(
+            '#include <roughnessmap_fragment>',
+            `
+          #include <roughnessmap_fragment>
+          roughnessFactor=clamp(.44+.42*roughnessFactor,.54,.79);`,
+          )
+        return
+      }
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <map_fragment>',
         mat === fleece
@@ -765,7 +796,7 @@ export function cockpit(scene, camera, assets, sunDir) {
         // Dark suede on the palm and knuckles. Preserve light seams and cuffs.
         if(touring){
           float dyed=smoothstep(.04,.23,diffuseColor.r-diffuseColor.g);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.039,.035,.032)*sqrt(diffuseColor.r),dyed*.97);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.092,.091,.088)*sqrt(diffuseColor.r),dyed*.97);
         }
         vec3 gloveP=vec3(abs(handPoint.x),handPoint.yz);
         float wrist=gloveP.z-.25*(gloveP.x-.2);

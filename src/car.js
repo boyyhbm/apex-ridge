@@ -64,6 +64,7 @@ export function haze(x, y = 1) {
 const fleet = new Map()
 const stampedShell = new WeakMap()
 const label = (id, full) => ['ar-91', 'ar-28', 'ar-46'][id] + (full ? '' : '-lod') + '.glb'
+export const dashParts = () => fleet.get('parcel.glb')
 export const cockpitParts = () => fleet.get('cockpit.glb')
 export function decodePart(m, file) {
   const g = m.geometry
@@ -104,16 +105,18 @@ export function decodePart(m, file) {
 export async function vehicleAssets() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   await Promise.all(
-    ['cockpit.glb', ...[0, 1, 2].flatMap((id) => [label(id, true), label(id, false)])].map(async (file) => {
-      const { scene } = await loader.loadAsync(assetURL(file))
-      scene.updateMatrixWorld(true)
-      const parts = new Map()
-      scene.traverse((m) => {
-        if (!m.isMesh) return
-        parts.set(m.name, decodePart(m, file))
-      })
-      fleet.set(file, parts)
-    }),
+    ['cockpit.glb', 'parcel.glb', ...[0, 1, 2].flatMap((id) => [label(id, true), label(id, false)])].map(
+      async (file) => {
+        const { scene } = await loader.loadAsync(assetURL(file))
+        scene.updateMatrixWorld(true)
+        const parts = new Map()
+        scene.traverse((m) => {
+          if (!m.isMesh) return
+          parts.set(m.name, decodePart(m, file))
+        })
+        fleet.set(file, parts)
+      },
+    ),
   )
 }
 // Some procedural trim shares the same materials as vertex-shaded meshes.

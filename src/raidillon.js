@@ -39,18 +39,32 @@ export function sectorMaterials(a) {
   verge.normalScale.set(0.27, 0.27)
   verge.onBeforeCompile = (shader) => {
     shader.uniforms.leaves = { value: a.grass_groundDiffuse }
+    shader.uniforms.trackSoil = { value: a.grass_path_2Diffuse }
+    // Project in metres so the runoff shape cannot stretch the macro cover.
+    // The scan's gravel shows through near the cut line, disappearing inland.
+    shader.vertexShader =
+      'varying vec2 grassPoint;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n grassPoint=position.xz;',
+      )
     shader.fragmentShader =
-      'uniform sampler2D leaves;\n' +
+      'varying vec2 grassPoint; uniform sampler2D leaves, trackSoil;\n' +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `
-     vec2 st=vMapUv;
-     vec3 grass=texture2D(map,st*.19).rgb;
-     vec3 leaf=texture2D(leaves,st*2.13).rgb;
-     vec3 fine=texture2D(map,st*1.83+grass.rg*.18).rgb;
-     vec3 soil=mix(grass,fine,.34)*diffuseColor.rgb;
-     diffuseColor.rgb=mix(soil,leaf*vec3(.53,.87,.61),.38)*(.42+2.3*leaf.g);
-    `,
+        vec2 st=grassPoint;
+        vec3 coarse=texture2D(map,st*.026).rgb;
+        vec2 r=mat2(.8,-.6,.6,.8)*st;
+        vec3 cover=texture2D(leaves,r*.102).rgb;
+        vec3 leaf=texture2D(leaves,st*.38).rgb;
+        vec3 sod=mix(leaf,cover,.62)*vec3(.335,.665,.37);
+        float loam=smoothstep(.03,.135,coarse.b-.43*coarse.r+.33*cover.r);
+        vec3 soil=texture2D(trackSoil,r*.26).rgb;
+        float fringe=1.-smoothstep(.0,.11,abs(vMapUv.x-.032)+.12*coarse.b);
+        float blade=.72+.48*smoothstep(.072,.18,coarse.g);
+        diffuseColor.rgb=mix(sod*blade,soil*vec3(.56,.62,.48),.29*loam+fringe*.44);
+        `,
       )
   }
   const plaster = mat(0xe4e1d8, a.plastered_wall_04Diffuse)
@@ -198,7 +212,7 @@ export function shoulders(strip, side, m, curb, profile, start) {
     )
   }
 }
-export function landmarks(item, emit, m, ad) {
+export function landmarks(item, emit, m, ad, audience) {
   const metal = (color, r = 0.56, met = 0.36) =>
     new T.MeshStandardMaterial({ color, roughness: r, metalness: met })
   const iron = metal(0x32383c),
@@ -317,14 +331,43 @@ export function landmarks(item, emit, m, ad) {
     yaw = Math.atan2(-delta.x, -delta.z)
   const box = bay(s0, -x0, yaw, 5.9)
   const width = length / 18
+  // A continuous foundation below the terrace. Stagger the retaining
+  // wall, precast joints and access portals against the grade.
+  for (let j = 0; j < 9; j++) {
+    box('returnPier', aluminium, -1 - 2 * j, -0.22, 0.01, 0.12, 8.5, 0.18, 0.58)
+    box('slot', iron, -1 - 2 * j, 2.06, -0.11, 1.56, 1.11, 0.25)
+    for (let k = 0; k < 4; k++) box('blade', felt, -1 - 2 * j, 1.67 + 0.26 * k, -0.255, 1.54, 0.12, 0.08)
+  }
   for (let i = 0; i < 18; i++) {
     const z = (i + 0.5) * width
     box('plinth', m.concrete, -9, -1, z, 18, 10, width + 0.03, 0.8)
+    box('foot', m.concrete, -9, -8.8, z, 17.92, 5.75, width + 0.04, 0.52)
+    box('doorway', felt, 0.08, -1.69, z, 0.23, 4.24, width - 0.68)
+    box('windowSill', iron, 0.37, 1.22, z, 0.42, 0.23, width)
+    box('stud', aluminium, 0.28, -1.75, z - width * 0.5, 0.34, 5.1, 0.23)
+    if (i % 4 !== 3) box('ad', ad, 0.39, -0.06, z, width - 0.22, 1.7, 1, 0.95, 0, true)
     box('windows', glazing, 0.13, 2.53, z, 0.28, 2.36, width)
     for (let k = 0; k < 6; k++)
       box('frame', porcelain, 0.32, 2.53, z + width * (k / 6 - 0.5), 0.11, 2.6, 0.105)
     box('lip', porcelain, 0.24, 4, z, 0.91, 0.62, width + 0.1)
     for (let k = 0; k < 21; k++) {
+      const occupied = Math.sin(i * 28 + k * 1.04) + Math.cos(k * 0.72 - i * 56) > -0.68
+      if (occupied && audience)
+        box(
+          'audience',
+          audience,
+          -0.93 - 0.82 * k,
+          4.94 + 0.432 * k,
+          z,
+          width - 1.04,
+          1.08,
+          1,
+          0.53 - 0.012 * k,
+          0,
+          true,
+        )
+      if (k % 3 === 0)
+        box('railpost', aluminium, -1 - 0.82 * k, 4.74 + 0.432 * k, z - width * 0.5, 0.055, 0.92, 0.055)
       box('steps', m.concrete, -1 - 0.82 * k, 4.15 + 0.216 * k, z, 0.84, 0.35 + 0.432 * k, width + 0.03, 0.29)
       box(
         'seat',
@@ -351,7 +394,7 @@ export function landmarks(item, emit, m, ad) {
     box('beam', aluminium, -7.43, 16.93, z, 20.54, 0.56, 0.25, 0.23, 0.07)
     box('brace', aluminium, -12.1, 15, z, 12, 0.33, 0.31, 0.26, 0.31)
     box('light', porcelain, 1, 17.55, z, 1.41, 0.2, 3.72)
-    if (i % 3 === 0) box('ad', ad, 0.18, -0.12, z, 7, 1.42, 1, 1, 0, true)
+    box('banister', aluminium, -8.9, 9.37, z - width * 0.5, 18.5, 0.085, 0.075, 0.85, -0.485)
   }
   emit()
 }

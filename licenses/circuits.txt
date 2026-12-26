@@ -116,3 +116,8 @@ Direct URLs, sizes and digests in evidence/phase3/assets.json.
 Kloofendal Overcast (Pure Sky) · Greg Zaal · Poly Haven CC0
 https://polyhaven.com/a/kloofendal_overcast_puresky
 Original 1K Radiance HDR panorama, used for cloud lighting, not a photograph of Spa.
+
+Eau Rouge verge and tree relief. Poly Haven CC0, https://polyhaven.com/license
+https://polyhaven.com/a/grass_path_2 (diffuse, original 1k JPG)
+src/branch-depth.js derives from vertex positions of the fir, pine and
+sapling glTFs named above, matched to the slices of the Ardennes atlas.

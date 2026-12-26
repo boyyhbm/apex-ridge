@@ -63,3 +63,6 @@ and position. The original projector geometry is retained with new lenses,
 trim and an exhaust valance. The unbranded leather steering wheel and
 five-dial cluster are original meshes built at runtime. The adapted
 gloves still come from the credited cockpit above.
+
+parcel.glb is an original unbranded approximation of the driver-side fascia
+for APEX RIDGE. Rebuild with scripts/art/parcel.py in Blender 4.3.

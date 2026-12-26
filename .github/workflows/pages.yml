@@ -22,9 +22,10 @@ jobs:
           cache: npm
       - run: npm ci && npm run build && npm test
       - run: node scripts/validation/events.mjs
-      - run: git diff --exit-code game.js index.html style.css release.json
-      - run: pip install playwright==1.55.0 && google-chrome --version
+      - run: git diff --exit-code game.js index.html style.css release.json photolab.js photolab.html
+      - run: pip install playwright==1.55.0 pillow && google-chrome --version
       - run: bash scripts/delivery/smoke.sh
+      - run: python scripts/visual/photolab.py /tmp/apex-smoke/photolab --software --small --drive
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
@@ -46,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/delivery/promote.sh
       - run: python scripts/delivery/assets.py > checksums.json
-      - run: pip install playwright==1.55.0 && python -u scripts/delivery/drive.py https://boyyhbm.github.io/apex-ridge/ published
+      - run: pip install playwright==1.55.0 pillow && python -u scripts/delivery/drive.py https://boyyhbm.github.io/apex-ridge/ published
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: pages-drive

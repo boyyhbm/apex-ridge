@@ -4,7 +4,7 @@ import { MathUtils as M, Quaternion, Vector3 } from 'three'
 // in a pitched local frame. Preserve its mounting angle as the eye moves.
 const anchor = new Vector3(-0.334, 1.109, 0.285)
 const mounting = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.041)
-const eye = new Vector3(-0.334, 1.12, 0.318)
+const eye = new Vector3(-0.334, 1.127, 0.364)
 const inverseView = new Quaternion()
 const shell = new Quaternion()
 const shift = new Vector3()
@@ -23,7 +23,7 @@ export function placeEye(camera, chassis, driver, c) {
   local.z += driver.longitudinal
   camera.position.copy(local.applyQuaternion(chassis.quaternion)).add(chassis.position)
   camera.fov = seatLens(c.v, camera.aspect)
-  camera.rotation.x -= 0.012
+  camera.rotation.x -= 0.045
 }
 
 // A cockpit in the view hierarchy needs the *inverse* of all head motion.

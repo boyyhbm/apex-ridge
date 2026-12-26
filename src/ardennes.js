@@ -1,3 +1,4 @@
+import { branchDepth } from './branch-depth.js'
 import * as T from 'three'
 import { frame, runoff, clearance } from './race.js'
 import { rootElevation } from './forest.js'
@@ -5,28 +6,36 @@ import { rows, step, x0, z0 } from './valley-data.js'
 
 // Two orthogonal sets of near/middle/far planes per tree, baked from
 // individual Poly Haven meshes. No camera rotation or per-frame atlas swaps.
-export function crown(row, distant = false) {
+export function crown(row, distant = false, relief = false) {
   const p = [],
     uv = [],
     norm = [],
     col = [],
     idx = []
+  // Nearby layers follow measured xyz positions of actual twigs instead
+  // of rotating flat cards. The coarse two-plane LOD stays unchanged.
+  const profile = relief && !distant && branchDepth[row]
+  const cols = profile ? 6 : 1,
+    rows = profile ? 10 : 1
   for (let a = 0; a < 2; a++)
     for (let d = -1; d <= 1; d++) {
       if (distant && d !== 0) continue
-      const i = p.length / 3
-      for (const y of [0, 1])
-        for (const x of [-1, 1]) {
-          const z = d * 0.113
-          p.push(a ? z : x * 0.3, y, a ? -x * 0.3 : z)
+      for (let j = 0; j <= rows; j++)
+        for (let i = 0; i <= cols; i++) {
+          const y = j / rows,
+            x = (2 * i) / cols - 1,
+            k = p.length / 3
+          const layer = 3 * a + d + 1
+          const depth = profile ? 0.001 * profile[77 * layer + 7 * j + i] : 0.113 * d
+          p.push(a ? depth : x * 0.3, y, a ? -x * 0.3 : depth)
           const n = new T.Vector3(a ? d * 0.66 : x, y * 0.46 + 0.23, a ? -x : d * 0.66).normalize()
           norm.push(n.x, n.y, n.z)
           const gain = (d === 0 ? 0.71 : 1) * (0.59 + y * 0.57)
           col.push(gain, gain * 1.03, gain * 0.97)
           if (distant) uv.push((a + 0.5 + x * 0.494) / 2, 1 - (row + 0.996 - y * 0.992) / 5)
-          else uv.push((a * 3 + d + 1.5 + x * 0.494) / 6, 1 - (row + 0.996 - y * 0.992) / 6)
+          else uv.push((layer + 0.5 + x * 0.494) / 6, 1 - (row + 0.996 - y * 0.992) / 6)
+          if (i && j) idx.push(k - cols - 2, k - cols - 1, k - 1, k - cols - 1, k, k - 1)
         }
-      idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2)
     }
   const g = new T.BufferGeometry()
   for (const [k, v, n] of [
@@ -101,7 +110,9 @@ export function ardennes(scene, map, wind, merged, under, normals) {
         `,
       )
   }
-  const shapes = [0, 1, 3, 4, 5].map((i) => crown(i)).concat([0, 1, 2, 3, 4].map((i) => crown(i, true)))
+  const shapes = [0, 1, 3, 4, 5]
+    .map((i) => crown(i, false, true))
+    .concat([0, 1, 2, 3, 4].map((i) => crown(i, true)))
   const shrub = new T.MeshLambertMaterial({
     color: 0xafb786,
     map: under,

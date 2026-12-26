@@ -18,6 +18,7 @@ if (release)
     'src',
     'assets',
     'index.html',
+    'photolab.html',
     'style.css',
     'package.json',
   ])
@@ -49,3 +50,11 @@ let html = tag(read('index.html'))
   )
 writeFileSync('index.html', html)
 writeFileSync('release.json', JSON.stringify({ version, revision, game, style, assets }, null, 2) + '\n')
+await build({ entryPoints: ['src/lab/main.js'], bundle: true, minify: true, outfile: 'photolab.js' })
+const lab = read('photolab.html')
+  .replace(/photolab.js\?v=[\w.-]+/, 'photolab.js?v=' + hash('photolab.js'))
+  .replace(
+    /<script>window.apexDigests=.*?<\/script>/,
+    '<script>window.apexDigests=' + JSON.stringify(assets) + '</script>',
+  )
+writeFileSync('photolab.html', lab)

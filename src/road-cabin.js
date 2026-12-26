@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { texture } from './car.js'
+import { texture, dashParts } from './car.js'
 import { frame, length, activeTrack } from './race.js'
 
 // Authoring coordinates in metres, relative to the neutral driver eye.
@@ -149,9 +149,40 @@ function navDisplay(road, add) {
   }
 }
 
-export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, fleece, anodized }) {
+export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, fleece, anodized, carbon }) {
   for (const s of [-1, 1]) add(road, sideTrim(s), fleece)
-  add(road, binnacleCover(), leather)
+  // The actual shelf, gauge hood, inlay, door and ventilators share an
+  // offline visibility bake. Keep them indexed and separate from the
+  // cabin's legacy unindexed geometry batches.
+  const nickel = steel.clone()
+  nickel.color.setHex(0xc8cac9)
+  nickel.roughness = 0.34
+  const mantle = leather.clone()
+  for (const slot of ['map', 'normalMap', 'roughnessMap']) {
+    mantle[slot] = leather[slot].clone()
+    mantle[slot].repeat.setScalar(3.2)
+  }
+  mantle.color.setHex(0x92908b)
+  mantle.normalScale.setScalar(0.52)
+  const inlay = carbon.clone()
+  inlay.map = inlay.bumpMap = carbon.map.clone()
+  inlay.map.repeat.setScalar(7)
+  const surfaces = {
+    Mantle: mantle,
+    Nickel: nickel,
+    Inlay: inlay,
+    Graphite: black,
+    Well: new T.MeshStandardMaterial({ color: 0x070709, roughness: 0.94 }),
+    Thread: new T.MeshStandardMaterial({ color: 0xab9987, roughness: 0.88 }),
+    Welt: anodized,
+  }
+  for (const [name, geo] of dashParts()) {
+    const material = surfaces[name]
+    material.side = T.DoubleSide
+    const panel = new T.Mesh(geo, material)
+    panel.name = '992/' + name
+    road.add(panel)
+  }
   // Cloth headliner rolls down into the upper windshield seal. The windscreen
   // reflection uses the same opaque shell as the primary camera.
   add(
@@ -169,7 +200,7 @@ export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, f
       48,
       (t, z, h) => [
         -0.535 + 1.55 * t,
-        0.252 - 0.035 * (2 * t - 1) ** 4 + h,
+        0.279 - 0.035 * (2 * t - 1) ** 4 + h,
         -0.601 + z + 0.041 * (2 * t - 1) ** 2,
       ],
     ),
@@ -178,22 +209,9 @@ export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, f
   const seal = []
   for (let i = 0; i <= 24; i++) {
     const t = i / 24
-    seal.push([-0.535 + 1.55 * t, 0.249 - 0.035 * (2 * t - 1) ** 4, -0.625 + 0.041 * (2 * t - 1) ** 2])
+    seal.push([-0.535 + 1.55 * t, 0.276 - 0.035 * (2 * t - 1) ** 4, -0.625 + 0.041 * (2 * t - 1) ** 2])
   }
   pipe(road, black, 0.004, seal)
-  // Upholstered reveal above the door speaker, running into the mirror foot.
-  pipe(road, leather, 0.019, [
-    [-0.489, -0.159, -0.878],
-    [-0.472, -0.142, -0.72],
-    [-0.482, -0.129, -0.467],
-    [-0.486, -0.122, -0.16],
-  ])
-  pipe(road, steel, 0.0025, [
-    [-0.47, -0.172, -0.86],
-    [-0.451, -0.159, -0.72],
-    [-0.461, -0.146, -0.467],
-    [-0.465, -0.139, -0.16],
-  ])
   const lip = steel.clone()
   lip.color.setHex(0xb7bdbe)
   lip.roughness = 0.42
@@ -251,8 +269,9 @@ export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, f
   // on the dash. Separate glass surround and the recessed face.
   const shroud = new T.CylinderGeometry(0.047, 0.051, 0.094, 64, 1, true, -Math.PI * 0.5, Math.PI)
   shroud.rotateX(-Math.PI * 0.5)
-  add(road, shroud, leather, x, y, z - 0.029)
-  box(road, leather, x, y - 0.038, z - 0.024, 0.103, 0.044, 0.087, 0.014)
+  add(road, shroud, mantle, x, y, z - 0.029)
+  add(road, new T.TorusGeometry(0.044, 0.0029, 12, 80), mantle, x, y, z + 0.0175)
+  box(road, mantle, x, y - 0.044, z - 0.038, 0.104, 0.052, 0.088, 0.024)
   knob(road, black, x, y, z, 0.041, 0.045)
   add(road, new T.TorusGeometry(0.04, 0.002, 8, 64), lip, x, y, z + 0.022)
   add(road, new T.CircleGeometry(0.038, 64), new T.MeshBasicMaterial({ map: clockFace() }), x, y, z + 0.023)
@@ -261,22 +280,6 @@ export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, f
   road.add(arm)
   box(arm, new T.MeshBasicMaterial({ color: 0xf0f0ec }), 0, 0.01, 0, 0.0016, 0.046, 0.001, 0)
   knob(road, steel, x, y, z + 0.025, 0.0033, 0.003)
-  // Trapezoidal side vents, five separate slats, recessed lever.
-  for (const side of [-1, 1]) {
-    const x = side < 0 ? -0.315 : 0.861
-    box(road, black, x, -0.229, -0.53, 0.145, 0.081, 0.027, 0.014)
-    for (let j = 0; j < 5; j++) {
-      const w = 0.12 - 0.006 * j
-      box(road, anodized, x - 0.003 * j * side, -0.26 + 0.014 * j, -0.515, w, 0.0037, 0.011, 0.001, -0.24)
-    }
-    box(road, lip, x, -0.232, -0.506, 0.032, 0.006, 0.009, 0.002)
-    pipe(road, steel, 0.002, [
-      [x - 0.069 * side, -0.266, -0.514],
-      [x - 0.069 * side, -0.202, -0.514],
-      [x + 0.033 * side, -0.2, -0.514],
-      [x + 0.067 * side, -0.265, -0.514],
-    ])
-  }
   // Continue the dark instrument strip across the dash. The glass sits
   // inside the rolled lip below the top pad rather than on a tablet stand.
   box(road, anodized, 0.353, -0.226, -0.546, 0.254, 0.104, 0.037, 0.009, -0.085)
@@ -286,19 +289,6 @@ export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, f
   for (const knobX of [0.238, 0.469]) {
     knob(road, black, knobX, -0.251, -0.513, 0.0085, 0.016)
     add(road, new T.TorusGeometry(0.0075, 0.0009, 8, 36), lip, knobX, -0.251, -0.504)
-  }
-  // Two rows sunk into the front face of the rolled instrument cowl.
-  const thread = leather.clone()
-  thread.color.setHex(0x95816f)
-  thread.map = thread.normalMap = thread.roughnessMap = null
-  for (let i = -35; i <= 35; i++) {
-    const u = i / 36,
-      x = 0.225 * u
-    const y = -0.052 - 0.045 * u * u - 0.024 * u ** 10
-    const slope = Math.atan((-0.09 * u - 0.24 * u ** 9) / 0.225)
-    for (const offset of [0, 0.0036]) {
-      box(road, thread, x, y - offset, -0.58 + 0.01 * u * u, 0.0043, 0.00072, 0.0009, 0, 0, 0, slope)
-    }
   }
   // A-pillar seals. Follow the actual pillar sweep at the glass edge.
   for (const side of [-1, 1]) {
@@ -322,8 +312,10 @@ export function roadCabin({ road, add, box, knob, pipe, steel, leather, black, f
     box(road, anodized, x, -0.305, -0.495, 0.029, 0.017, 0.007, 0.002, -0.18)
     box(road, lip, x, -0.307, -0.491, 0.014, 0.0013, 0.001, 0.0004)
   }
-  return (car, elapsed) => {
+  const sync = (car, elapsed) => {
     arm.rotation.z = (-Math.PI * elapsed) / 30
     drawMap(car)
   }
+  sync.mantle = mantle
+  return sync
 }

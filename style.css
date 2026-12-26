@@ -1577,6 +1577,7 @@ dialog:has(#inputGrid) {
 .wordmark {
   position: relative;
 }
+#lab-link,
 #version {
   position: absolute;
   left: 2px;
@@ -1587,6 +1588,11 @@ dialog:has(#inputGrid) {
   text-decoration: none;
   font: 600 10px Inter;
 }
+#lab-link {
+  left: 122px;
+  color: #fff;
+}
+#lab-link:hover,
 #version:hover {
   color: white;
   text-decoration: underline;

@@ -67,17 +67,30 @@ export function fittings({
     knob(parent, nickel, x, y, z + 0.001, 0.0035, 0.002)
     add(parent, new T.CylinderGeometry(0.0019, 0.0019, 0.0015, 6), black, x, y, z + 0.0016, pi / 2)
   }
-  add(root, dashCap(), fleece)
+  add(competition, dashCap(), fleece)
   box(root, carbon, 0.28, -0.298, -0.652, 1.71, 0.224, 0.17, 0.028, 0.132)
   // Recessed defroster louvers and the perimeter lip above each duct.
   for (const x of [-0.324, 0.394, 0.722]) {
     const y = -0.149 - 0.025 * (x - 0.223) ** 2
-    box(root, black, x, y, -0.854, 0.207, 0.008, 0.075, 0.004)
-    box(root, anodized, x, y + 0.002, -0.854, 0.199, 0.008, 0.07, 0.004)
-    box(root, black, x, y + 0.006, -0.854, 0.188, 0.003, 0.055, 0.001)
+    box(competition, black, x, y, -0.854, 0.207, 0.008, 0.075, 0.004)
+    box(competition, anodized, x, y + 0.002, -0.854, 0.199, 0.008, 0.07, 0.004)
+    box(competition, black, x, y + 0.006, -0.854, 0.188, 0.003, 0.055, 0.001)
     for (let i = -9; i <= 9; i++)
-      box(root, charcoal, x + i * 0.0094, y + 0.008, -0.854, 0.0027, 0.005, 0.057, 0.0008, 0, 0.088, 0.24)
-    box(root, anodized, x, y + 0.009, -0.854, 0.192, 0.005, 0.003, 0.001)
+      box(
+        competition,
+        charcoal,
+        x + i * 0.0094,
+        y + 0.008,
+        -0.854,
+        0.0027,
+        0.005,
+        0.057,
+        0.0008,
+        0,
+        0.088,
+        0.24,
+      )
+    box(competition, anodized, x, y + 0.009, -0.854, 0.192, 0.005, 0.003, 0.001)
   }
   // The seam follows the change of height and radius at the edges of the binnacle.
   const path = []
@@ -90,9 +103,9 @@ export function fittings({
     path.push([x, y, z])
     const slope = -(0.144 / 0.208) * (x / 0.208) ** 3 * rise - 0.05 * (x - 0.223)
     for (const dy of [-0.004, 0.003])
-      box(root, thread, x, y + dy, z + 0.00028, 0.0074, 0.00076, 0.0014, 0, 0, 0, slope)
+      box(competition, thread, x, y + dy, z + 0.00028, 0.0074, 0.00076, 0.0014, 0, 0, 0, slope)
   }
-  pipe(root, charcoal, 0.0016, path)
+  pipe(competition, charcoal, 0.0016, path)
   for (const x of [-0.322, 0.638]) {
     const y = -0.246,
       z = -0.491

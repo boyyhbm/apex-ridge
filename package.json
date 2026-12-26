@@ -1,6 +1,6 @@
 {
   "name": "apex-ridge",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "Browser racing game with three real-world circuits and Alpine Ring",
   "scripts": {
     "test": "node --test",

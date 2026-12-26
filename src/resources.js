@@ -53,6 +53,7 @@ export async function preload() {
         'asphalt_track_disp_2k.jpg',
         'asphalt_tracknor_gl.jpg',
         'grass_groundDiffuse.jpg',
+        'grass_path_2Diffuse.jpg',
         'gravel_ground_01Diffuse.jpg',
         'rock_face_04Diffuse.jpg',
         'rock_face_04nor_gl.jpg',

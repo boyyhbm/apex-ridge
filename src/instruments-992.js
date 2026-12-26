@@ -115,6 +115,27 @@ function screens() {
     512,
   )
 }
+// Two contoured outlines follow the falling shoulders of the gauge hood.
+// Preserve atlas scale across the aperture. A rectangular housing protruded
+// through the rolled cover at both ends when the driver looked downhill.
+export function gaugeOutline() {
+  const profile = new T.Shape()
+  profile.moveTo(0, 0.069)
+  profile.bezierCurveTo(0.074, 0.069, 0.175, 0.057, 0.206, 0.025)
+  profile.bezierCurveTo(0.227, 0.005, 0.23, -0.032, 0.22, -0.052)
+  profile.quadraticCurveTo(0.216, -0.059, 0.198, -0.059)
+  profile.lineTo(-0.198, -0.059)
+  profile.quadraticCurveTo(-0.216, -0.059, -0.22, -0.052)
+  profile.bezierCurveTo(-0.23, -0.032, -0.227, 0.005, -0.206, 0.025)
+  profile.bezierCurveTo(-0.175, 0.057, -0.074, 0.069, 0, 0.069)
+  return profile
+}
+export function clusterPane() {
+  const face = new T.ShapeGeometry(gaugeOutline(), 24)
+  const { position: p, uv } = face.attributes
+  for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / 0.448, 0.5 + p.getY(i) / 0.112)
+  return face
+}
 export function instruments992({ road, add, box, knob, black, steel, anodized }) {
   const y = -0.133,
     z = -0.575
@@ -122,15 +143,24 @@ export function instruments992({ road, add, box, knob, black, steel, anodized })
   bezel.roughness = 0.28
   bezel.color.setHex(0x9a9b97)
   // Mount the displays inside a continuous reveal behind the rim.
-  box(road, black, 0, y - 0.004, z - 0.038, 0.458, 0.133, 0.05, 0.024)
+  const surround = new T.ExtrudeGeometry(gaugeOutline(), {
+    depth: 0.043,
+    bevelSegments: 4,
+    bevelThickness: 0.004,
+    bevelSize: 0.004,
+    curveSegments: 24,
+  })
+  add(road, surround, black, 0, y - 0.004, z - 0.061)
+  const glass = clusterPane()
   const display = new T.MeshStandardMaterial({
-    color: 0x101419,
+    color: 0x23262b,
     emissive: 0xffffff,
     emissiveMap: screens(),
-    emissiveIntensity: 0.76,
-    roughness: 0.29,
+    emissiveIntensity: 0.64,
+    roughness: 0.22,
   })
-  add(road, new T.PlaneGeometry(0.448, 0.112), display, 0, y - 0.004, z - 0.012)
+  display.emissiveMap.wrapS = display.emissiveMap.wrapT = T.ClampToEdgeWrapping
+  add(road, glass, display, 0, y - 0.004, z - 0.012)
   const dial = new T.MeshStandardMaterial({
     color: 0x171719,
     emissive: 0xffffff,
@@ -147,6 +177,19 @@ export function instruments992({ road, add, box, knob, black, steel, anodized })
     add(road, new T.TorusGeometry(r, t, 10, 80), mat, 0, y, z + offset)
   }
   add(road, new T.CircleGeometry(0.055, 80), dial, 0, y, z)
+  const barrel = new T.CylinderGeometry(0.055, 0.055, 0.0068, 80, 1, true)
+  add(road, barrel, anodized, 0, y, z + 0.0034, Math.PI / 2)
+  add(road, new T.TorusGeometry(0.0558, 0.00088, 8, 80), bezel, 0, y, z + 0.0067)
+  const lens = new T.MeshPhysicalMaterial({
+    roughness: 0.125,
+    color: 0x10161b,
+    transparent: true,
+    opacity: 0.08,
+    depthWrite: false,
+    clearcoat: 1,
+    clearcoatRoughness: 0.11,
+  })
+  add(road, new T.CircleGeometry(0.0549, 80), lens, 0, y, z + 0.007)
   const hand = new T.Group()
   hand.position.set(0, y, z + 0.003)
   road.add(hand)

@@ -378,7 +378,7 @@ export function terrain(scene) {
   }
   function emit() {
     for (const [key, { mat, flat, items }] of batches) {
-      if (key === 'crowd') {
+      if (key === 'crowd' || key === 'eaaudience') {
         stands.fill(items, plane, mat)
         continue
       }
@@ -407,6 +407,27 @@ export function terrain(scene) {
     batches.clear()
   }
   const sector = spa && sectorMaterials(assets)
+  if (spa) {
+    // Exit lane delineators, service gate and direction beacons. All feet
+    // are on the far shoulder of the support road outside the player rail.
+    const porcelain = std(0xe4ded3, { roughness: 0.72 })
+    const strip = std(0xb72d19, { roughness: 0.39 })
+    const sign = std(0x1a2929, { roughness: 0.67 })
+    for (const s of [912, 931, 952, 970, 986, 1002, 1018, 1034, 1050, 1066, 1082]) {
+      const f = frame(s)
+      const x = service(s) + 2.09
+      const mark = (key, m, h, w, d, l) => item('ea' + key, m, f.at(x, h), [w, d, l], f.yaw)
+      mark('peg', porcelain, 0.86, 0.104, 1.43, 0.101)
+      mark('pegStripe', strip, 1.4, 0.109, 0.147, 0.113)
+      if (s === 931 || s === 1002) {
+        mark('pole', barrier, 2.4, 0.083, 4.76, 0.083)
+        mark('repeater', sign, 3.98, 0.92, 0.78, 0.176)
+        mark('sunshade', black, 4.38, 0.999, 0.055, 0.52)
+        mark('mounting', porcelain, 3.42, 0.24, 0.31, 0.14)
+      }
+    }
+    emit()
+  }
   for (const turn of activeTrack.turns) {
     if (spa && turn > 700 && turn < 1280) continue
     const side = curvature(turn) > 0 ? -1 : 1
@@ -727,7 +748,27 @@ export function terrain(scene) {
           if (!slice && j % 8 === 0)
             item('marker', red, f.at(side * (9.26 + extra), 0.66), [0.09, 0.24, 0.34], f.yaw)
         }
-        if (slice) continue
+        if (slice) {
+          // Downhill access is protected by a second, waist-high rail.
+          if (side > 0 && s >= 904 && s <= 1080 && j % 2 === 0) {
+            const x = service(s) + 2.08
+            item('eaSupport', barrier, f.at(x, 0.68), [0.068, 0.92, 0.066], f.yaw)
+            const a = f.at(x, 1.14),
+              b = frame(s + 4).at(service(s + 4) + 2.08, 1.14)
+            const run = b.clone().sub(a)
+            item(
+              'eaHandrail',
+              barrier,
+              a.lerp(b, 0.5),
+              [0.072, 0.067, run.length() + 0.04],
+              Math.atan2(-run.x, -run.z),
+              false,
+              1,
+              Math.asin(run.y / run.length()),
+            )
+          }
+          continue
+        }
         const bend = curvature(s)
         if (!paved && Math.abs(bend) > 0.008 && side * bend < 0 && j % 9 === 0)
           item(
@@ -821,7 +862,7 @@ export function terrain(scene) {
     }
     emit()
   }
-  if (spa) landmarks(item, emit, sector, banner)
+
   // Cantilevered grandstands. Each bay follows the local grade and tangent.
   if (real) {
     // One long alpha-tested texture per seating row keeps the spectators
@@ -912,6 +953,7 @@ export function terrain(scene) {
      `,
       )
     }
+    if (spa) landmarks(item, emit, sector, banner, audience)
     const seats = std(spa ? 0x9b2327 : italy ? 0x295a89 : 0x1e365a)
     const concrete = std(0xf4f3f0, {
       map: assets.concrete_wall_008_Diffuse,

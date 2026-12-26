@@ -18,7 +18,32 @@ export function mirrorEye(camera, glassFrame, mirror) {
   mirror.updateMatrixWorld()
 }
 
-export function cabinLighting(shadows) {
+// Analytic window solid angles and reflected aperture visibility in the
+// moving chassis frame. Approximate sky fill, not global illumination.
+const windowLight = `
+  vec3 leftRay=vec3(-.498,.061,-.375)-pCab;
+  vec3 rightRay=vec3(1.09,.061,-.375)-pCab;
+  vec3 frontRay=vec3(.245,.035,-.918)-pCab;
+  float vl=clamp(dot(Ncab,normalize(leftRay)),0.,1.)/(1.+8.*dot(leftRay,leftRay));
+  float vr=clamp(dot(Ncab,normalize(rightRay)),0.,1.)/(1.+8.*dot(rightRay,rightRay));
+  float vf=clamp(dot(Ncab,normalize(frontRay)),0.,1.)/(1.+4.*dot(frontRay,frontRay));
+  float windowFill=.84*(vl+vr)+.61*vf;
+  float footwell=smoothstep(-.4,-.14,pCab.y);
+  float occlusion=1.-.62*smoothstep(.15,.23,-pCab.y)*smoothstep(.41,.545,-pCab.z);
+  fill=(.27+.65*fill+windowFill)*mix(.57,1.,footwell)*occlusion;
+  float softness=.025+.42*roughnessFactor*roughnessFactor;
+  float wall=Rcab.x<0.?-.51:1.115;
+  vec3 edgeRay=pCab+Rcab*abs(wall-pCab.x)/max(.001,abs(Rcab.x));
+  float sideEdge=min(min(.238-edgeRay.y,edgeRay.y+.12),min(.32-edgeRay.z,edgeRay.z+.84-.93*edgeRay.y));
+  float screenDot=.91*Rcab.y-Rcab.z;
+  vec3 paneRay=pCab+Rcab*(pCab.z+.946-.91*pCab.y)/max(.002,screenDot);
+  float paneEdge=min(min(paneRay.y+.15,.25-paneRay.y),
+                  min(paneRay.x+.468-.27*paneRay.y,.967-.5*paneRay.y-paneRay.x));
+  float through=smoothstep(-softness,softness,max(sideEdge,paneEdge));
+  float openingRadiance=.58+through*(1.55+1.24*max(0.,Rcab.y));
+  reflectedLight.indirectSpecular*=mix(openingRadiance,.84,roughnessFactor*roughnessFactor)/(.29+1.94*visibleSky);
+`
+export function cabinLighting(shadows, treatment) {
   const local = { value: new T.Matrix4() },
     sun = { value: new T.Vector3() }
   const touring = { value: false }
@@ -78,6 +103,7 @@ export function cabinLighting(shadows) {
         // The dashboard top screens side light at the roots of the pillars.
         float sill=smoothstep(.30,.5,-pCab.x)*smoothstep(.47,.87,-pCab.z);
         fill*=1.-.40*sill;
+        ${treatment === 'B' ? windowLight : ''}
       }
       reflectedLight.directDiffuse*=sunlight;
       reflectedLight.directSpecular*=sunlight;
