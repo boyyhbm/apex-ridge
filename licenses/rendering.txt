@@ -31,3 +31,10 @@ Created for this project. No external model or image data embedded.
 Plan offsets use the same OSM-derived data as the circuit (see circuits.txt).
 Poly Haven concrete_wall_008 maps applied at runtime, CC0.
 https://polyhaven.com/a/concrete_wall_008
+
+Crest planting, r2-conifers.glb
+Poly Haven, CC0 1.0, https://polyhaven.com/license
+https://polyhaven.com/a/pine_tree_01
+https://polyhaven.com/a/fir_tree_01
+Reduced bole and branch meshes, resampled needle clusters, padded twig masks,
+UV repair and WebP textures. Input hashes in scripts/forest/sources.json.

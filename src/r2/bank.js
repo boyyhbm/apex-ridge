@@ -20,7 +20,7 @@ export function bank(group, media, roots, skyLight) {
     const bounds = new T.Box3().setFromObject(root, true)
     const foot = bounds.getCenter(new T.Vector3())
     foot.y = bounds.min.y
-    if (name === 'tree_small_02') foot.x = foot.z = 0
+    if (name === 'tree_small_02' || name === 'conifers') foot.x = foot.z = 0
     if (name === 'fir_sapling_medium') {
       foot.x = 5 * index
       foot.z = 0
@@ -33,7 +33,8 @@ export function bank(group, media, roots, skyLight) {
       if (mat.alphaTest) {
         // The needle masks cover many subpixel normals. Conserve the average
         // diffuse flux instead of resolving a separate GGX peak per needle.
-        const fir = name === 'fir_sapling_medium'
+        const crown = name === 'conifers'
+        const fir = name === 'fir_sapling_medium' || crown
         const grass = name === 'grass_medium_02'
         mat = new T.MeshLambertMaterial({
           name: mat.name,
@@ -44,6 +45,9 @@ export function bank(group, media, roots, skyLight) {
           alphaTest: grass ? 0.065 : fir ? 0.122 : 0.27,
           alphaToCoverage: !fir,
         })
+        // Art-directed needle albedo for the mix of green and dry shoots. Leave the
+        // separate bark material and direct light unchanged.
+        if (crown) mat.color.setRGB(0.76, 1.14, 0.89)
         mat.customProgramCacheKey = () => (grass ? 'meadow' : 'branch')
         mat.onBeforeCompile = (shader) => {
           if (grass)
@@ -100,7 +104,8 @@ export function bank(group, media, roots, skyLight) {
   }
   function plant(name, s, x, h, height, range, yaw = random() * 6.283) {
     const index = Math.floor(random() * media[name].children.length)
-    const key = [name, index, Math.floor(s / 52)].join(':')
+    const span = name === 'conifers' ? 104 : 52
+    const key = [name, index, Math.floor(s / span)].join(':')
     const src = specimen(name, index)
     const scale = height / src.height
     const dim = name === 'concrete_road_barrier'
@@ -114,7 +119,15 @@ export function bank(group, media, roots, skyLight) {
     if (!dim) roots.add(mount.position, height)
     const tone = dim ? 1 : 0.62 + random() * 0.48
     const tint = new T.Color(tone * (0.86 + 0.25 * random()), tone, tone * (0.91 + 0.26 * random()))
-    if (!packets.has(key)) packets.set(key, { src, range, center: 52 * (0.5 + Math.floor(s / 52)), rows: [] })
+    if (!packets.has(key))
+      packets.set(key, {
+        src,
+        range,
+        center: span * (0.5 + Math.floor(s / span)),
+        rows: [],
+        span,
+        reflect: dim || name === 'conifers',
+      })
     packets.get(key).rows.push({ matrix: mount.matrix.clone(), tint })
   }
   // Keep the rise beside the service lane open. The opposite bank has
@@ -177,8 +190,36 @@ export function bank(group, media, roots, skyLight) {
       .sub(frame(s - 0.5).at(service(s - 0.5) + 2.02))
     plant('concrete_road_barrier', s, x, -0.06, 0.827, 140, Math.atan2(-forward.z, forward.x))
   }
+  // Mature crowns follow both overlapping terrain meshes. Keep the service
+  // road, the open run-off, building footprint and back of the stand clear.
+  const surfaces = group.children.filter((o) => o.userData.slope || o.name === 'Spa valley')
+  const ray = new T.Raycaster()
+  const down = new T.Vector3(0, -1, 0)
+  ray.layers.enable(1)
+  group.updateMatrixWorld(true)
+  for (const [side, begin, end, depth] of [
+    [-1, 918, 1032, 14],
+    [1, 1006, 1370, 9],
+    [-1, 1218, 1370, 9],
+    [1, 1186, 1370, 3],
+    [-1, 1226, 1370, 3],
+  ]) {
+    for (let s = begin; s < end; s += 4.5 + random() * 5.2) {
+      const rail = 9.42 + runoff(s, side)
+      const edge = side > 0 ? Math.max(rail, service(s) + 2.4) : rail
+      const x = side * (edge + depth + random() * (depth < 6 ? 4 : 9))
+      if (Math.abs(x) > clearance(s, side) - 1) continue
+      const f = frame(s),
+        p = f.at(x)
+      ray.set(p.clone().setY(p.y + 70), down)
+      const [hit] = ray.intersectObjects(surfaces, false)
+      if (!hit) continue
+      const base = hit.point.y - p.y - 0.32
+      plant('conifers', s, x, base, depth < 6 ? 9 + random() * 7 : 15 + random() * 12, 460)
+    }
+  }
   const batches = []
-  for (const { src, center, range, rows } of packets.values()) {
+  for (const { src, center, range, rows, span, reflect } of packets.values()) {
     for (const { geometry, mat, local } of src.parts) {
       const chunk = new T.InstancedMesh(geometry, mat, rows.length)
       rows.forEach(({ matrix, tint }, i) => {
@@ -187,15 +228,15 @@ export function bank(group, media, roots, skyLight) {
       })
       chunk.userData.sector = true
       chunk.userData.landmark = range >= 140
-      if (range !== 140) chunk.layers.set(4)
+      if (!reflect) chunk.layers.set(4)
       chunk.receiveShadow = true
       chunk.castShadow = range >= 65
       chunk.name = 'Spa / ' + mat.name
       group.add(chunk)
-      batches.push({ chunk, center, range })
+      batches.push({ chunk, center, range: range + span / 2 })
     }
   }
   return (s) => {
-    for (const { chunk, center, range } of batches) chunk.visible = Math.abs(s - center) < range + 26
+    for (const { chunk, center, range } of batches) chunk.visible = Math.abs(s - center) < range
   }
 }

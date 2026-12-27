@@ -31,3 +31,15 @@ node --test test/gallery.test.js
 ```
 
 The GLB is uncompressed. The mesh remains under 60 KiB. Precast surfaces sample the existing Poly Haven concrete maps in the renderer. The GLB contains only the original geometry and material definitions.
+
+## Conifers on the crest
+
+Use the original fir_tree_01 and pine_tree_01 files from Poly Haven under CC0. The sibling scripts/forest/fetch.py script checks the hashes in scripts/forest/sources.json. Run it in the external staging directory, with room for at least 1.4 GB of binary sources plus the other entries in the catalog. Keep input file names as listed there. Build with the Node dependencies from this directory, then run the test at the repository root.
+
+```bash
+node "$ROOT/scripts/art/r2/conifers.mjs" . "$ROOT/assets/r2-conifers.glb"
+cd "$ROOT"
+node --test test/conifers.test.js
+```
+
+The six models retain the reduced wood and use occupied volumes of source shoots to distribute oriented needle patches. One fir trunk needs new cylindrical UVs. Isolate a connected twig with a transparent gutter before resizing, otherwise the next region of the pine atlas leaks into its mip chain. The experimental flags `--atlas` and `--fine` reproduce the earlier shared twig atlas and the more expensive curved geometry respectively. Omit both for the shipping asset.

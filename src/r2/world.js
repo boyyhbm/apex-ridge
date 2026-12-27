@@ -24,6 +24,7 @@ export function preload() {
   const models = [
     'car',
     'gallery',
+    'conifers',
     'fir_sapling_medium',
     'tree_small_02',
     'fern_02',

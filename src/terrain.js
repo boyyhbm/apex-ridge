@@ -602,6 +602,7 @@ export function terrain(scene, options = {}) {
       for (const g of groups) geo.addGroup(g.start, g.count, g.index)
       const mesh = new T.Mesh(geo, flatKerb ? [mat, flatKerb] : slice && mat === grass ? sector.verge : mat)
       mesh.receiveShadow = true
+      if (mat === grass && options.gallery) mesh.userData.slope = true
       if (raw || [road, white, curb, grass, gravel, turf, escape, apron].includes(mat)) mesh.layers.set(1)
       if (slice) mesh.userData.sector = true
       mesh.castShadow = casts
@@ -822,7 +823,10 @@ export function terrain(scene, options = {}) {
           // Leave the open infield, visible banks and grandstand sightlines clear.
           const byGallery = options.gallery && side < 0 && s > 1036 && s < 1226
           const keepClear = byGallery ? 56 : options.grove && s > 790 && s < 1140 ? 54 : side > 0 ? 36 : 31
-          if (spa && s > 635 && s < 1240 && x < keepClear) {
+          // The experimental planting strip replaces both legacy planes. Advance
+          // the seeded stream just as if we had built the pair.
+          const planted = options.grove && s >= 1140 && s < 1370 && x < extra + 37
+          if (planted || (spa && s > 635 && s < 1240 && x < keepClear)) {
             random()
             random()
             continue
@@ -866,7 +870,7 @@ export function terrain(scene, options = {}) {
               [height * ([0.36, 0.55, 0.872][kind] + 0.22 * random()), height, 1],
               rot + (q * PI) / 2,
               true,
-              brightness * (kind === 2 ? 1.64 : 1),
+              brightness * (kind === 2 ? 1.64 : 1) * (options.grove && s >= 1370 && s < 1860 ? 0.53 : 1),
             )
         }
       }
