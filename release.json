@@ -1,8 +1,8 @@
 {
-  "version": "1.5.4",
-  "revision": "0d5695e66aec62574a93f0b8ba8b3b57d9db877c",
-  "game": "15c541d87665",
-  "style": "c82143749108",
+  "version": "2.0.0-beta.1",
+  "revision": "416a9e289946b0b4e27df58914d1ef1d55fd4fd4",
+  "game": "0f2889af5602",
+  "style": "a8c02fc7afb6",
   "assets": {
     "aerial_asphalt_01_Diffuse.jpg": "a85ce28b8e6e",
     "aerial_asphalt_01_Rough.jpg": "19ca745417e3",
@@ -43,6 +43,7 @@
     "grass_path_2Diffuse.jpg": "7f30b1637394",
     "gravel_ground_01Diffuse.jpg": "c3a12b0e3a93",
     "gravel_ground_01nor_gl.jpg": "3cfaadf0bbab",
+    "grid.mp3": "abf1dc2afa5f",
     "heading.woff2": "59b48100622b",
     "hills.jpg": "0ceb5ca40fc8",
     "inter-cyrillic-600-normal.woff2": "6c2a37f82a67",
