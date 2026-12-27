@@ -43,6 +43,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     token,
     open = false,
     active = false,
+    prepared = false,
     seq = 0,
     frames = [],
     clock = 0,
@@ -176,12 +177,15 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
         if (['live', 'loading', 'countdown'].includes(room.phase)) {
           if (!active) {
             active = true
+            prepared = false
             frames = []
             last = 0
             shift = 0
             chooseTrack(room.track)
             chooseCar(room.players.find((v) => v.id === me).model)
             start()
+          } else if (prepared && !room.players.find((v) => v.id === me).loaded) {
+            send({ type: 'loaded' })
           }
         } else {
           if (active) {
@@ -433,6 +437,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
       r.sunset = false
     },
     loaded() {
+      prepared = true
       send({ type: 'loaded' })
     },
     stop() {

@@ -142,3 +142,16 @@ test('heading seam, packet gap, extrapolation bounded to 90 ms', () => {
   assert.equal(sample(frames, 50).cars[0].s, 2)
   assert.equal(sample(frames, 1000).cars[0].s, 4.8)
 })
+test('a long WebGL cold start reserves the grid beyond a normal heartbeat', () => {
+  const { user, advance } = setup(),
+    a = user(),
+    b = user()
+  a.create()
+  b.send('join', { code: a.peer.room.code, model: 0 })
+  for (const p of [a, b]) p.send('ready', { ready: true, model: 0 })
+  a.send('start')
+  advance(65000)
+  assert.ok(a.peer.p && b.peer.p)
+  for (const p of [a, b]) p.send('loaded')
+  assert.equal(a.peer.room.phase, 'countdown')
+})

@@ -272,7 +272,12 @@ export class Server {
   }
   tick() {
     const now = this.clock()
-    for (const c of this.peers) if (now - c.at > (c.auth ? 45000 : 10000)) c.close()
+    for (const c of this.peers) {
+      // Shader compilation can block JS longer than the ordinary heartbeat
+      // budget. The separate loading deadline still bounds room occupancy.
+      const grace = c.room?.phase === 'loading' ? 155000 : c.auth ? 45000 : 10000
+      if (now - c.at > grace) c.close()
+    }
     for (const r of this.rooms.values()) {
       for (const p of [...r.players]) if (!p.peer && now >= p.depart) this.remove(r, p)
       if (!r.players.length) continue
