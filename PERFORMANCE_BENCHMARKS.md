@@ -1,5 +1,9 @@
 # Производительность Spa
 
+## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.4
+
+[WebGL 2, SwiftShader, Chromium 156](evidence/crest/final/environment.json), 1920×1080, без прогрева, конкурирующая нагрузка. В [подъёме](evidence/crest/final/rise.json) 1682 вызова и 6 707 214 треугольников, на [вершине](evidence/crest/final/summit.json) 1202 и 2 814 895, в [кокпите](evidence/crest/final/driver.json) 959 и 4 195 405. Это полные кадры со вспомогательными проходами. На вершине треугольников на 28,9% больше, чем в 1.5.3. Проверка RTX 4070 открыта.
+
 ## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.3
 
 [Chromium 156 с программным WebGL 2](evidence/raidillon/final/environment.json), 1920×1080, без прогрева, конкурирующая нагрузка. В [подъёме](evidence/raidillon/final/rise.json) 1 461 вызов и 6 070 529 треугольников, syncMs 98 525. В [боковом виде](evidence/raidillon/final/stand.json) 1 107 вызовов и 3 154 875 треугольников, syncMs 44 872. Цифры включают вспомогательные проходы. Для вывода о 60 FPS этих данных недостаточно.

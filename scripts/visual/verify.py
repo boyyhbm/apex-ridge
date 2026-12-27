@@ -236,7 +236,7 @@ assets = (
 # Phase III shipped 64 files. Later Lab releases add the fascia and verge.
 # Validate the old subset against its own public manifest below, and every
 # local file (including additions) against the current full Pages checksums.
-published = read("evidence/raidillon/assets.json")
+published = read("evidence/crest/assets.json")
 release = read("release.json")
 current_hashes = published["checked"]
 assert published["version"] == release["version"]

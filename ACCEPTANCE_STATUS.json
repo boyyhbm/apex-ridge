@@ -1,8 +1,8 @@
 {
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
-  "productionRevision": "7b39c01bc8498e2f42b310bfc05f7df4d7021db4",
-  "gameRevision": "0c7e7806719d89a3e523925fb1e93379ac0bbf80",
+  "productionRevision": "8502b0b63c427663ee37f36388a61b0285ce428f",
+  "gameRevision": "0d5695e66aec62574a93f0b8ba8b3b57d9db877c",
   "track": "Spa-Francorchamps",
   "vehicle": "911 Carrera 4S Aerokit 992 · Rendering 2.0 uses a 991 exterior and 992 seat and dynamics",
   "reference": "Gran Turismo 7 (PS5)",
@@ -65,6 +65,8 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/crest/final/summit.png",
+        "evidence/crest/final/rise.png",
         "evidence/raidillon/final/body.png",
         "evidence/daylight/final/body.png",
         "evidence/rendering/final/body.png",
@@ -98,6 +100,8 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/crest/final/summit.png",
+        "evidence/crest/final/rise.png",
         "evidence/raidillon/final/body.png",
         "evidence/daylight/final/body.png",
         "evidence/rendering/final/chase.png",
@@ -125,6 +129,8 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/crest/final/summit.png",
+        "evidence/crest/final/rise.png",
         "evidence/raidillon/final/body.png",
         "evidence/daylight/final/body.png",
         "evidence/rendering/final/body.png",
@@ -152,6 +158,8 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/crest/final/summit.png",
+        "evidence/crest/final/rise.png",
         "evidence/raidillon/final/chase.png",
         "evidence/daylight/final/chase.png",
         "evidence/rendering/final/chase.png",
@@ -179,6 +187,8 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/crest/final/summit.png",
+        "evidence/crest/final/rise.png",
         "evidence/raidillon/final/stand.png",
         "evidence/raidillon/previous/stand.png",
         "evidence/raidillon/final/rise.png",
@@ -214,6 +224,10 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/crest/base/summit.png",
+        "evidence/crest/coverage/summit.png",
+        "evidence/crest/final/summit.png",
+        "evidence/crest/final/rise.png",
         "evidence/raidillon/final/summit.png",
         "evidence/daylight/final/chase.png",
         "evidence/rendering/final/chase.png",
@@ -228,14 +242,16 @@
         "evidence/photolab/live/00.png",
         "evidence/photolab/side.mp4",
         "evidence/grip/coverage/full/run.json",
-        "evidence/grip/coverage/trim/run.json"
+        "evidence/grip/coverage/trim/run.json",
+        "evidence/crest/roots.json",
+        "evidence/crest/roots.py"
       ],
       "references": [
         "https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_%28991%29_%288824948364%29.jpg",
         "https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-sugo-circuit-07-en-20nov26?$800px$"
       ],
-      "reason": "Изменились границы травы и тени под кронами. Редкие вершины и повторяющиеся силуэты дальнего леса видны из кокпита."
+      "reason": "Замена ближних перекрёстных плоскостей на объёмные деревья и тени видна на 1146 м. Вдали кроны ещё повторяются, вблизи заметны крупные участки хвои. Проверка в высоком FPS не проводилась."
     },
     "atmosphere": {
       "category": "Атмосфера",
@@ -243,6 +259,8 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/crest/final/summit.png",
+        "evidence/crest/final/rise.png",
         "evidence/raidillon/final/driver.png",
         "evidence/daylight/final/driver.png",
         "evidence/rendering/final/driver.png",
@@ -269,6 +287,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/crest/final/driver.png",
         "evidence/raidillon/final/driver.png",
         "evidence/daylight/final/driver.png",
         "evidence/rendering/final/driver.png",
@@ -310,6 +329,8 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/crest/final/summit.png",
+        "evidence/crest/final/rise.png",
         "evidence/raidillon/final/driver.png",
         "evidence/daylight/final/driver.png",
         "evidence/rendering/final/driver.png",
@@ -340,6 +361,8 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/crest/motion/run.json",
+        "evidence/crest/motion/run.mp4",
         "evidence/raidillon/final/chase.png",
         "evidence/raidillon/turn/run.json",
         "evidence/daylight/final/chase.png",
@@ -400,6 +423,8 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/crest/final/summit.png",
+        "evidence/crest/final/rise.png",
         "evidence/raidillon/final/driver.png",
         "evidence/daylight/final/driver.png",
         "evidence/rendering/final/driver.png",
@@ -522,6 +547,7 @@
       "status": "PARTIAL",
       "reason": "Расстояние от ограждения до выезда Endurance проверено после сглаживания. Отступы стен и построек по OSM, рельеф интерполирован. Служебная полоса остаётся декорацией за рельсом.",
       "evidence": [
+        "evidence/crest/final/rise.png",
         "evidence/raidillon/final/rise.png",
         "evidence/raidillon/final/stand.png",
         "evidence/raidillon/rejected/stand.png",
@@ -553,6 +579,9 @@
       "status": "PARTIAL",
       "reason": "Детальные ближние посадки Poly Haven и прежние дальние пластины. Лес и обочина не прошли визуальную приёмку.",
       "evidence": [
+        "evidence/crest/final/summit.png",
+        "evidence/crest/trim/summit.png",
+        "evidence/crest/coverage/summit.png",
         "evidence/raidillon/final/summit.png",
         "evidence/raidillon/final/stand.png",
         "evidence/daylight/final/chase.png",
@@ -569,7 +598,9 @@
         "scripts/forest/sources.json",
         "scripts/forest/bake.py",
         "src/ardennes.js",
-        "evidence/phase2/current/crest.png"
+        "evidence/phase2/current/crest.png",
+        "evidence/crest/roots.json",
+        "evidence/crest/roots.py"
       ]
     },
     "weather": {
@@ -596,6 +627,8 @@
       "status": "PASS",
       "reason": "Физика 120 Гц. Десять сценариев в трёх профилях при четырёх частотах кадров. В отдельном тесте событий идентичны состояния на каждом из 240 тактов. Длительные зависания вне протокола.",
       "evidence": [
+        "evidence/crest/inputs.json",
+        "evidence/crest/inputs.mjs",
         "evidence/raidillon/turn/simulation.json",
         "evidence/raidillon/motion/simulation.json",
         "evidence/daylight/paired.json",
@@ -687,6 +720,9 @@
       "status": "PARTIAL",
       "reason": "Для Phase III сверены пять пар кадров и короткий фрагмент движения. Не хватает продолжительных аппаратных заездов.",
       "evidence": [
+        "evidence/crest/verify.py",
+        "evidence/crest/live/run.json",
+        "evidence/crest/difference.json",
         "evidence/raidillon/verify.py",
         "evidence/raidillon/live/run.json",
         "evidence/daylight/match.py",
@@ -720,6 +756,7 @@
       "status": "PASS",
       "reason": "Перед обоими обновлениями 1.5 созданы ветки rollback с полным SHA предыдущей рабочей версии.",
       "evidence": [
+        "evidence/crest/publish.log",
         "evidence/raidillon/publish.log",
         "evidence/daylight/publish.log",
         "evidence/rendering/publish.log",
@@ -738,6 +775,8 @@
       "status": "PASS",
       "reason": "Для 1.5.1 сохранены CI и проверка сервера, отдельные заезды R2 и основной игры.",
       "evidence": [
+        "evidence/crest/ci.json",
+        "evidence/crest/test.log",
         "evidence/raidillon/ci.json",
         "evidence/raidillon/test.log",
         "evidence/daylight/ci.json",
@@ -780,6 +819,8 @@
     },
     "kit": {
       "evidence": [
+        "evidence/crest/kit/report.json",
+        "evidence/crest/kit/probe.json",
         "evidence/raidillon/kit/report.json",
         "evidence/raidillon/kit/probe.json",
         "evidence/daylight/kit/report.json",
@@ -1372,18 +1413,24 @@
     "status": "INCOMPLETE",
     "report": "RENDERING_2.md",
     "baseline": "7c711b434190ebf6ff4979c7c6a5a47a6d61dec5",
-    "version": "1.5.3",
-    "productionRevision": "7b39c01bc8498e2f42b310bfc05f7df4d7021db4",
-    "gameRevision": "0c7e7806719d89a3e523925fb1e93379ac0bbf80",
+    "version": "1.5.4",
+    "productionRevision": "8502b0b63c427663ee37f36388a61b0285ce428f",
+    "gameRevision": "0d5695e66aec62574a93f0b8ba8b3b57d9db877c",
     "site": "https://boyyhbm.github.io/apex-ridge/rendering.html",
     "scope": "Spa, dry daylight, solo, 640–1310 m, default 1920x1080",
     "ownerReview": false,
-    "rollback": "rollback/pages-42534dc7a36324806a4680f0595249f14c044e7d",
+    "rollback": "rollback/pages-7b39c01bc8498e2f42b310bfc05f7df4d7021db4",
     "criteria": {
       "compare": {
         "status": "PASS",
-        "reason": "Шесть пар кадров 1920×1080 при одинаковых ракурсах и прямое переключение движков на Pages. Визуальная оценка остаётся открытой.",
+        "reason": "Три пары 1920×1080 при одинаковых ракурсах и освещении. Серия A–E в 1120×630. Сопоставление на Pages проверено отдельно. Художественная оценка открыта.",
         "evidence": [
+          "evidence/crest/verify.py",
+          "evidence/crest/difference.json",
+          "evidence/crest/final/rise.png",
+          "evidence/crest/final/summit.png",
+          "evidence/crest/final/driver.png",
+          "evidence/crest/interactive.log",
           "evidence/raidillon/verify.py",
           "evidence/raidillon/previous/stand.png",
           "evidence/raidillon/final/stand.png",
@@ -1403,6 +1450,9 @@
         "status": "PARTIAL",
         "reason": "Два LOD внешнего 991 с CC BY-SA 4.0, отдельные карты и CC0 окружение. Нет проверенной единой модели 992.",
         "evidence": [
+          "evidence/crest/final/summit.png",
+          "evidence/crest/coverage/summit.png",
+          "evidence/crest/base/summit.png",
           "evidence/raidillon/final/stand.png",
           "evidence/raidillon/expected-failure.log",
           "evidence/daylight/stages/paint/body.png",
@@ -1416,8 +1466,13 @@
       },
       "publish": {
         "status": "PASS",
-        "reason": "Главная страница, оба режима, хеши всех ресурсов и поездка через меню проверены на Pages.",
+        "reason": "Проверены версия в меню, страницы, скрипты, стили, 79 ресурсов на Pages и заезд на вершине с переключением движков.",
         "evidence": [
+          "evidence/crest/publish.log",
+          "evidence/crest/ci.json",
+          "evidence/crest/pages.json",
+          "evidence/crest/assets.json",
+          "evidence/crest/live/run.json",
           "evidence/raidillon/publish.log",
           "evidence/raidillon/ci.json",
           "evidence/raidillon/assets.json",
@@ -1434,8 +1489,12 @@
       },
       "r2_motion": {
         "status": "PARTIAL",
-        "reason": "При 97,2 км/ч машина осталась на полотне. При 129,6 км/ч и коротких нажатиях выехала за кромку. Условия входа различаются. Оба сценария воспроизводятся в 1.5.2 и 1.5.3.",
+        "reason": "Повтор команд на 42534dc и 8502b0b не выявил изменений результатов. На 97,2 км/ч при −0,8 м однократное нажатие D на 120 мс привело к выезду, 620 мс сохранили траекторию в границах. Это контроль отрезка длиной 1,4 с. Нужен замер на реальном GPU.",
         "evidence": [
+          "evidence/crest/motion/run.json",
+          "evidence/crest/motion/run.mp4",
+          "evidence/crest/inputs.mjs",
+          "evidence/crest/inputs.json",
           "evidence/raidillon/motion/run.json",
           "evidence/raidillon/turn/run.json",
           "evidence/raidillon/turn/run.mp4",
@@ -1451,6 +1510,8 @@
         "status": "HARDWARE_VALIDATION_REQUIRED",
         "reason": "Доступен SwiftShader. Нужны дискретная видеокарта, геймпад, руль, педали и тест на Windows.",
         "evidence": [
+          "evidence/crest/kit/report.json",
+          "evidence/crest/kit/probe.json",
           "evidence/raidillon/kit/report.json",
           "evidence/raidillon/kit/probe.json",
           "evidence/daylight/kit/report.json",
@@ -1463,6 +1524,8 @@
         "status": "INCOMPLETE",
         "reason": "Владелец не подтвердил соответствие ни одному из визуальных ориентиров.",
         "evidence": [
+          "evidence/crest/final/summit.png",
+          "evidence/crest/final/driver.png",
           "evidence/raidillon/final/body.png",
           "evidence/raidillon/final/chase.png",
           "evidence/raidillon/final/driver.png",

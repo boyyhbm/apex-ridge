@@ -1,0 +1,906 @@
+[
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": -0.8,
+    "speed": 27,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        330,
+        "KeyD",
+        true
+      ],
+      [
+        450,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ],
+      [
+        970,
+        "KeyD",
+        true
+      ],
+      [
+        1080,
+        "KeyD",
+        false
+      ]
+    ],
+    "mode": "motion",
+    "ticks": 168,
+    "finalX": -7.440363368621006,
+    "finalS": 1028.5474435178282,
+    "peakCenter": 7.440363368621006,
+    "peakWheel": 8.573504231802655,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": -0.8,
+    "speed": 27,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ],
+      [
+        1160,
+        "KeyD",
+        false
+      ]
+    ],
+    "mode": "turn",
+    "ticks": 168,
+    "finalX": -3.986911347498883,
+    "finalS": 1029.2554350204346,
+    "peakCenter": 3.986911347498883,
+    "peakWheel": 4.85102186522893,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": -0.8,
+    "speed": 27,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        120,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ]
+    ],
+    "mode": 120,
+    "ticks": 168,
+    "finalX": -7.400233939173697,
+    "finalS": 1028.5601813450219,
+    "peakCenter": 7.400233939173697,
+    "peakWheel": 8.535840024370286,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": -0.8,
+    "speed": 27,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        350,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ]
+    ],
+    "mode": 350,
+    "ticks": 168,
+    "finalX": -6.307148197586966,
+    "finalS": 1028.863728790595,
+    "peakCenter": 6.307148197586966,
+    "peakWheel": 7.404555022332705,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": -0.8,
+    "speed": 27,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        620,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ]
+    ],
+    "mode": 620,
+    "ticks": 168,
+    "finalX": -4.902917446015894,
+    "finalS": 1029.1518127868537,
+    "peakCenter": 4.902917446015894,
+    "peakWheel": 5.926341385060981,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": -0.8,
+    "speed": 27,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ],
+      [
+        890,
+        "KeyD",
+        false
+      ]
+    ],
+    "mode": 890,
+    "ticks": 168,
+    "finalX": -4.275860051683607,
+    "finalS": 1029.234950750158,
+    "peakCenter": 4.275860051683607,
+    "peakWheel": 5.230748034673314,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": 1.6,
+    "speed": 27,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        330,
+        "KeyD",
+        true
+      ],
+      [
+        450,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ],
+      [
+        970,
+        "KeyD",
+        true
+      ],
+      [
+        1080,
+        "KeyD",
+        false
+      ]
+    ],
+    "mode": "motion",
+    "ticks": 168,
+    "finalX": -5.154691849235758,
+    "finalS": 1029.2540133925913,
+    "peakCenter": 5.154691849235758,
+    "peakWheel": 6.291451402364905,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": 1.6,
+    "speed": 27,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ],
+      [
+        1160,
+        "KeyD",
+        false
+      ]
+    ],
+    "mode": "turn",
+    "ticks": 168,
+    "finalX": -1.7037731903517768,
+    "finalS": 1029.9802100946135,
+    "peakCenter": 1.7037731903517768,
+    "peakWheel": 2.5725860435101806,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": 1.6,
+    "speed": 27,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        120,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ]
+    ],
+    "mode": 120,
+    "ticks": 168,
+    "finalX": -5.1160551084243195,
+    "finalS": 1029.2665118538234,
+    "peakCenter": 5.1160551084243195,
+    "peakWheel": 6.255372364163029,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": 1.6,
+    "speed": 27,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        350,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ]
+    ],
+    "mode": 350,
+    "ticks": 168,
+    "finalX": -4.026202571310345,
+    "finalS": 1029.5763450619454,
+    "peakCenter": 4.026202571310345,
+    "peakWheel": 5.127615253126004,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": 1.6,
+    "speed": 27,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        620,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ]
+    ],
+    "mode": 620,
+    "ticks": 168,
+    "finalX": -2.620765395379656,
+    "finalS": 1029.8738942329785,
+    "peakCenter": 2.620765395379656,
+    "peakWheel": 3.6484443338903656,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": 1.6,
+    "speed": 27,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ],
+      [
+        890,
+        "KeyD",
+        false
+      ]
+    ],
+    "mode": 890,
+    "ticks": 168,
+    "finalX": -1.9917686629287867,
+    "finalS": 1029.9584841677554,
+    "peakCenter": 1.9917686629287867,
+    "peakWheel": 2.95088676196204,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": -0.8,
+    "speed": 36,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        330,
+        "KeyD",
+        true
+      ],
+      [
+        450,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ],
+      [
+        970,
+        "KeyD",
+        true
+      ],
+      [
+        1080,
+        "KeyD",
+        false
+      ]
+    ],
+    "mode": "motion",
+    "ticks": 168,
+    "finalX": -11.229833730238052,
+    "finalS": 1038.722885928599,
+    "peakCenter": 11.229833730238052,
+    "peakWheel": 12.395063817007058,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": -0.8,
+    "speed": 36,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ],
+      [
+        1160,
+        "KeyD",
+        false
+      ]
+    ],
+    "mode": "turn",
+    "ticks": 168,
+    "finalX": -7.852585995379645,
+    "finalS": 1039.6601158056358,
+    "peakCenter": 7.852585995379645,
+    "peakWheel": 8.810867687650617,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": -0.8,
+    "speed": 36,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        120,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ]
+    ],
+    "mode": 120,
+    "ticks": 168,
+    "finalX": -11.196731493454113,
+    "finalS": 1038.7355399251608,
+    "peakCenter": 11.196731493454113,
+    "peakWheel": 12.364159850124874,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": -0.8,
+    "speed": 36,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        350,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ]
+    ],
+    "mode": 350,
+    "ticks": 168,
+    "finalX": -10.16120238204149,
+    "finalS": 1039.0893789467127,
+    "peakCenter": 10.16120238204149,
+    "peakWheel": 11.302736477309576,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": -0.8,
+    "speed": 36,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        620,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ]
+    ],
+    "mode": 620,
+    "ticks": 168,
+    "finalX": -8.711766855804484,
+    "finalS": 1039.4934524076066,
+    "peakCenter": 8.711766855804484,
+    "peakWheel": 9.79557684977655,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": -0.8,
+    "speed": 36,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ],
+      [
+        890,
+        "KeyD",
+        false
+      ]
+    ],
+    "mode": 890,
+    "ticks": 168,
+    "finalX": -8.086025762722052,
+    "finalS": 1039.6246718266725,
+    "peakCenter": 8.086025762722052,
+    "peakWheel": 9.11226837374797,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": 1.6,
+    "speed": 36,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        330,
+        "KeyD",
+        true
+      ],
+      [
+        450,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ],
+      [
+        970,
+        "KeyD",
+        true
+      ],
+      [
+        1080,
+        "KeyD",
+        false
+      ]
+    ],
+    "mode": "motion",
+    "ticks": 168,
+    "finalX": -8.998593119755709,
+    "finalS": 1039.5478344637445,
+    "peakCenter": 8.998593119755709,
+    "peakWheel": 10.16777654700011,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": 1.6,
+    "speed": 36,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ],
+      [
+        1160,
+        "KeyD",
+        false
+      ]
+    ],
+    "mode": "turn",
+    "ticks": 168,
+    "finalX": -5.6204803449581675,
+    "finalS": 1040.5029794027964,
+    "peakCenter": 5.6204803449581675,
+    "peakWheel": 6.584117752778685,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": 1.6,
+    "speed": 36,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        120,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ]
+    ],
+    "mode": 120,
+    "ticks": 168,
+    "finalX": -8.965180475817958,
+    "finalS": 1039.5605865057362,
+    "peakCenter": 8.965180475817958,
+    "peakWheel": 10.136537602548824,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": 1.6,
+    "speed": 36,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        350,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ]
+    ],
+    "mode": 350,
+    "ticks": 168,
+    "finalX": -7.9281251219820374,
+    "finalS": 1039.920983088747,
+    "peakCenter": 7.9281251219820374,
+    "peakWheel": 9.073750270399398,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": 1.6,
+    "speed": 36,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        620,
+        "KeyD",
+        false
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ]
+    ],
+    "mode": 620,
+    "ticks": 168,
+    "finalX": -6.4810368718821,
+    "finalS": 1040.3315514916467,
+    "peakCenter": 6.4810368718821,
+    "peakWheel": 7.569426527724754,
+    "impact": false
+  },
+  {
+    "id": "run",
+    "s": 990,
+    "cam": 0,
+    "x": 1.6,
+    "speed": 36,
+    "keys": [
+      [
+        0,
+        "KeyW",
+        true
+      ],
+      [
+        0,
+        "KeyD",
+        true
+      ],
+      [
+        820,
+        "KeyW",
+        false
+      ],
+      [
+        890,
+        "KeyD",
+        false
+      ]
+    ],
+    "mode": 890,
+    "ticks": 168,
+    "finalX": -5.855298415467357,
+    "finalS": 1040.4659382389602,
+    "peakCenter": 5.855298415467357,
+    "peakWheel": 6.8866065705809785,
+    "impact": false
+  }
+]

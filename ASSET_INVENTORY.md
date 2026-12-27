@@ -1,5 +1,9 @@
 # Ассеты тестовой ветки
 
+## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.4
+
+[Проверены 79 ресурсов](evidence/crest/assets.json). Добавлен [r2-conifers.glb](assets/r2-conifers.glb), 556 804 байта. По три варианта Poly Haven fir_tree_01 и pine_tree_01, CC0. 867–1884 треугольника на экземпляр. [Источники и SHA-256](scripts/forest/sources.json), [сборка](scripts/art/r2/README.md), [проверка](test/conifers.test.js).
+
 ## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.3
 
 [Проверены 78 ресурсов](evidence/raidillon/assets.json). Единственный новый файл [r2-gallery.glb](assets/r2-gallery.glb) занимает 58 384 байта. [Исходная модель Blender](scripts/art/r2/gallery.py), [процесс экспорта](scripts/art/r2/README.md) и [происхождение](licenses/rendering.txt). Пять поверхностей с UV, нормалями и касательными. Форма по фотографиям и профилю симуляции приближённая.

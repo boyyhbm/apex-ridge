@@ -1,0 +1,47 @@
+[
+  {
+    "view": "rise",
+    "variant": "final",
+    "changed": [
+      681,
+      121,
+      1920,
+      951
+    ],
+    "calls": 1682,
+    "triangles": 6707214,
+    "syncMs": 59509,
+    "ssim": 0.9402688200728971,
+    "lpips": 0.04595564305782318
+  },
+  {
+    "view": "summit",
+    "variant": "final",
+    "changed": [
+      89,
+      128,
+      1920,
+      929
+    ],
+    "calls": 1202,
+    "triangles": 2814895,
+    "syncMs": 32990.10000000894,
+    "ssim": 0.8562625799167664,
+    "lpips": 0.08891282975673676
+  },
+  {
+    "view": "driver",
+    "variant": "final",
+    "changed": [
+      0,
+      17,
+      1759,
+      564
+    ],
+    "calls": 959,
+    "triangles": 4195405,
+    "syncMs": 74806.5,
+    "ssim": 0.9855264748783962,
+    "lpips": 0.007628409191966057
+  }
+]

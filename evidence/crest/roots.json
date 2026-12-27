@@ -1,0 +1,1238 @@
+{
+  "surfaces": 89,
+  "trees": [
+    {
+      "species": "bark_pine_tree_01",
+      "station": 918,
+      "distance": 39.637357065433896,
+      "depth": 0.3522595852567463,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 925,
+      "distance": 39.15462655129081,
+      "depth": 0.2824547134275548,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 932,
+      "distance": 38.85891745723437,
+      "depth": 0.3150655911198328,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 937,
+      "distance": 42.87203811006896,
+      "depth": 0.3606549956823386,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 984,
+      "distance": 46.044659499461,
+      "depth": 0.27768961963708705,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1029,
+      "distance": 52.091943891439854,
+      "depth": 0.22168268222985432,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1005,
+      "distance": 40.08147873449359,
+      "depth": 0.10853639052605502,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1037,
+      "distance": 33.16918345634028,
+      "depth": 0.2762065000738545,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 946,
+      "distance": 43.24985113317155,
+      "depth": 0.2550025605941926,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 962,
+      "distance": 45.03036257478455,
+      "depth": 0.24877348190544524,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 989,
+      "distance": 51.429906244634914,
+      "depth": 0.1697230511019825,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1019,
+      "distance": 35.74880111834096,
+      "depth": 0.2372150539436575,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1027,
+      "distance": 34.516505064767266,
+      "depth": 0.46959916136995616,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 952,
+      "distance": 40.10461214871548,
+      "depth": 0.3568815659068747,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1021,
+      "distance": 48.48601286631334,
+      "depth": 0.30035922790605696,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 957,
+      "distance": 46.54474122111441,
+      "depth": 0.3041594976668165,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1006,
+      "distance": 50.362682310529635,
+      "depth": 0.2862511271407442,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1013,
+      "distance": 54.34024243552505,
+      "depth": 0.28630299505780954,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1033,
+      "distance": 37.04505072024746,
+      "depth": 0.47516387672412463,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 968,
+      "distance": 48.845427479269915,
+      "depth": 0.2321646488227742,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 976,
+      "distance": 43.342739654786754,
+      "depth": 0.21100520078456952,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1013,
+      "distance": 33.180326778181325,
+      "depth": 0.24941388826857747,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 998,
+      "distance": 47.88815499561918,
+      "depth": 0.20607217420914026,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1048,
+      "distance": 34.89222556647872,
+      "depth": 0.3424718514779954,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1070,
+      "distance": 32.40082019255628,
+      "depth": 0.4116294504302829,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1094,
+      "distance": 36.930881782718586,
+      "depth": 0.4439284096698657,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1053,
+      "distance": 34.23420768012697,
+      "depth": 0.3763857933191588,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1079,
+      "distance": 36.17690305091303,
+      "depth": 0.49271085419350413,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1062,
+      "distance": 30.634844806951836,
+      "depth": 0.35857868753204514,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1107,
+      "distance": 36.79210382868298,
+      "depth": 0.3526943802616387,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1121,
+      "distance": 42.034549979561305,
+      "depth": 0.26465548614783074,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1137,
+      "distance": 37.65745329673996,
+      "depth": 0.5515974254087581,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1083,
+      "distance": 29.946738735431104,
+      "depth": 0.03051141695634385,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1100,
+      "distance": 36.3475673401844,
+      "depth": 0.6688071039993844,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1112,
+      "distance": 34.12088029800575,
+      "depth": 0.6964498961192618,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1127,
+      "distance": 36.21351202100051,
+      "depth": 0.2609600150336462,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1144,
+      "distance": 40.472733411799624,
+      "depth": 0.24751328728503097,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1154,
+      "distance": 38.13964517982616,
+      "depth": 0.47116875437718875,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1217,
+      "distance": 41.99702467379852,
+      "depth": 0.2734994300454616,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1229,
+      "distance": 35.77206245683285,
+      "depth": 0.17262577819040814,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1162,
+      "distance": 43.454614524543864,
+      "depth": 0.28718434155884154,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1237,
+      "distance": 42.5819690353742,
+      "depth": 0.24543560921183882,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1203,
+      "distance": 30.294659032265496,
+      "depth": 0.3244652610890313,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1218,
+      "distance": 31.19764021485659,
+      "depth": 0.2549357174689817,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1228,
+      "distance": 32.257040504824495,
+      "depth": 0.3170635791384484,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1244,
+      "distance": 29.159160551994503,
+      "depth": 0.3361279565065445,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1172,
+      "distance": 40.099220239335736,
+      "depth": 0.3357560337390595,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1223,
+      "distance": 35.17953224928835,
+      "depth": 0.36402423683101404,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1227,
+      "distance": 36.76005154218503,
+      "depth": 0.4046611466087313,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1218,
+      "distance": 42.41261581174767,
+      "depth": 0.5901110729457457,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1186,
+      "distance": 32.64430946292038,
+      "depth": 0.338771327127958,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1181,
+      "distance": 40.42052976029722,
+      "depth": 0.440349567228111,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1233,
+      "distance": 40.06141349212803,
+      "depth": 0.3021204091531615,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1225,
+      "distance": 38.80390662462624,
+      "depth": 0.4625496179543802,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1244,
+      "distance": 31.250994373919546,
+      "depth": 0.3794563310466401,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1240,
+      "distance": 26.328348478325072,
+      "depth": 0.38892191062448944,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1188,
+      "distance": 39.56029727128846,
+      "depth": 0.22591397418561598,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1195,
+      "distance": 42.097133395192756,
+      "depth": 0.20886547717033466,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1210,
+      "distance": 41.9964545081805,
+      "depth": 0.4389368951496664,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1246,
+      "distance": 41.71218840531042,
+      "depth": 0.3766998324715587,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1236,
+      "distance": 33.573199637102604,
+      "depth": 0.46819682950669517,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1195,
+      "distance": 31.9253901002391,
+      "depth": 0.23435240566612947,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1211,
+      "distance": 30.33033969107403,
+      "depth": 0.43867193387256975,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1234,
+      "distance": 32.54051354204051,
+      "depth": 0.2505693922906289,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1233,
+      "distance": 28.96088887256682,
+      "depth": 0.44801071337255394,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1205,
+      "distance": 40.41898040177197,
+      "depth": 0.36331915789592983,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1225,
+      "distance": 28.617552521632263,
+      "depth": 0.24022810293990915,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1253,
+      "distance": 41.39366696531881,
+      "depth": 0.44442893180199405,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1268,
+      "distance": 38.72270582227266,
+      "depth": 0.344859138069495,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1289,
+      "distance": 38.87067884322534,
+      "depth": 0.45691987567968795,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1313,
+      "distance": 41.82130090359175,
+      "depth": 0.2274646797426101,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1330,
+      "distance": 38.36195540824017,
+      "depth": 0.2658133634504196,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1288,
+      "distance": 30.203113349656828,
+      "depth": 0.43264110245966947,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1301,
+      "distance": 24.265722208083016,
+      "depth": 0.436215331966082,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1338,
+      "distance": 28.65339575936234,
+      "depth": 0.27083621696560556,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1279,
+      "distance": 32.765064679841345,
+      "depth": 0.24842417317039178,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1312,
+      "distance": 29.721479889863602,
+      "depth": 0.30049080427846775,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1341,
+      "distance": 30.181763134366605,
+      "depth": 0.4574620318593645,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1263,
+      "distance": 36.548243780136694,
+      "depth": 0.38980093279944583,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1296,
+      "distance": 29.435398723304953,
+      "depth": 0.30446726816366265,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1313,
+      "distance": 24.378547552034302,
+      "depth": 0.3286780697537779,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1258,
+      "distance": 29.54905138085447,
+      "depth": 0.27234387047838027,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1295,
+      "distance": 30.605674911508416,
+      "depth": 0.20864574310253658,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1301,
+      "distance": 28.94814461905856,
+      "depth": 0.3910324199030413,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1318,
+      "distance": 29.511756810845856,
+      "depth": 0.18975886835173128,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1262,
+      "distance": 22.90858949893146,
+      "depth": 0.227372851923775,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1310,
+      "distance": 16.279485021156226,
+      "depth": 0.16380320942829485,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1350,
+      "distance": 15.863141889665814,
+      "depth": 0.21444542399927968,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1274,
+      "distance": 38.340353725297014,
+      "depth": 0.34990625042313184,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1281,
+      "distance": 35.74910386891264,
+      "depth": 0.40321234270751916,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1249,
+      "distance": 35.36701235984409,
+      "depth": 0.2881179125101454,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1254,
+      "distance": 28.815786904338495,
+      "depth": 0.3186012961515843,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1262,
+      "distance": 31.08663249648465,
+      "depth": 0.24168992368450404,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1306,
+      "distance": 26.26094516275806,
+      "depth": 0.3342918627073459,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1250,
+      "distance": 31.501531055308323,
+      "depth": 0.40250406071621114,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1287,
+      "distance": 29.40600585747582,
+      "depth": 0.4026612941781167,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1328,
+      "distance": 32.48443344670937,
+      "depth": 0.2501080935377331,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1279,
+      "distance": 22.31795965660024,
+      "depth": 0.2462105428217285,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1285,
+      "distance": 19.078538341764162,
+      "depth": 0.42996374730660136,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1318,
+      "distance": 16.775943059141873,
+      "depth": 0.23418682720324568,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1298,
+      "distance": 39.94779915962187,
+      "depth": 0.2803885624649496,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1267,
+      "distance": 31.89253472034804,
+      "depth": 0.2001380208924104,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1321,
+      "distance": 21.565186811015234,
+      "depth": 0.28297295162199987,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1347,
+      "distance": 26.515050419479085,
+      "depth": 0.31757911083764157,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1263,
+      "distance": 31.251387843968725,
+      "depth": 0.347134984911861,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1307,
+      "distance": 30.577772991839613,
+      "depth": 0.25120149234221856,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1346,
+      "distance": 30.274683707560648,
+      "depth": 0.23985630943091962,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1305,
+      "distance": 36.10754822319982,
+      "depth": 0.23535440640866057,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1273,
+      "distance": 26.837563845032577,
+      "depth": 0.3969843269865123,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1281,
+      "distance": 26.956509421511804,
+      "depth": 0.3642597593520236,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1334,
+      "distance": 30.211152243538926,
+      "depth": 0.5024802109486046,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1248,
+      "distance": 24.366390461884407,
+      "depth": 0.38223060719788293,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1296,
+      "distance": 19.79776410541194,
+      "depth": 0.33000991587594797,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1333,
+      "distance": 17.803679829829775,
+      "depth": 0.17060312073850525,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1322,
+      "distance": 37.54136808057192,
+      "depth": 0.2863681806645104,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1336,
+      "distance": 42.54842213283544,
+      "depth": 0.37632095761469486,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1345,
+      "distance": 38.553265940088394,
+      "depth": 0.391828476311602,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1328,
+      "distance": 26.166100528325803,
+      "depth": 0.4001967836528024,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1272,
+      "distance": 30.972715310695207,
+      "depth": 0.25910697201760513,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1254,
+      "distance": 22.95720611786762,
+      "depth": 0.278687422312089,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1272,
+      "distance": 22.599918324749734,
+      "depth": 0.2841551368530162,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1291,
+      "distance": 19.411183749525172,
+      "depth": 0.23871439116423687,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1302,
+      "distance": 19.027353682325415,
+      "depth": 0.3440006594043581,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1324,
+      "distance": 14.254435258372833,
+      "depth": 0.16627301963575292,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1343,
+      "distance": 17.007669596705696,
+      "depth": 0.35845645388211267,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1353,
+      "distance": 38.98074315890597,
+      "depth": 0.16701786196158253,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1360,
+      "distance": 38.28385218191986,
+      "depth": 0.2535214531743719,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1367,
+      "distance": 38.34266541569863,
+      "depth": 0.5400809127787056,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1363,
+      "distance": 26.582486218976282,
+      "depth": 0.5400917659082012,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1353,
+      "distance": 31.83583758059734,
+      "depth": 0.08981402695113161,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1363,
+      "distance": 15.275406346684072,
+      "depth": 0.41328220862668275,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1356,
+      "distance": 22.046311812514645,
+      "depth": 0.33464294873724043,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_fir_tree_01",
+      "station": 1369,
+      "distance": 23.271982222758485,
+      "depth": 0.24966062964205094,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1361,
+      "distance": 30.11902296634803,
+      "depth": 0.3465716842443243,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1355,
+      "distance": 17.429573919699227,
+      "depth": 0.23240737808227152,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1368,
+      "distance": 30.812234468131404,
+      "depth": 0.20182512344821646,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    },
+    {
+      "species": "bark_pine_tree_01",
+      "station": 1367,
+      "distance": 16.948180383923095,
+      "depth": 0.1673954387651122,
+      "ground": "bank",
+      "shadow": true,
+      "probe": true
+    }
+  ]
+}
