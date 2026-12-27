@@ -1,3 +1,4 @@
+import { gridClock } from './grid-clock.js'
 import { publicGrid } from './grid-endpoint.js'
 import { readMessage } from './validate.js'
 import { protocol, version, vehicles, tracks, modes } from '../content/index.js'
@@ -50,7 +51,6 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     prepared = false,
     seq = 0,
     frames = [],
-    clock = 0,
     rtt = 0,
     beat,
     retry,
@@ -71,7 +71,8 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
   const send = (m) => {
     if (ws?.readyState === 1) ws.send(JSON.stringify(m))
   }
-  const tick = () => Date.now() + clock
+  const clock = gridClock()
+  const tick = clock.serverTime
   const link = () =>
     location.origin +
     location.pathname +
@@ -126,7 +127,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     socket.onopen = () => {
       send({ type: 'hello', protocol, version, name: p.pilot.name, token })
       const ping = () => {
-        send({ type: 'ping', echo: Date.now() })
+        send(clock.ping())
         if (!room) send({ type: 'list' })
       }
       ping()
@@ -153,8 +154,9 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
         return
       }
       if (m.type === 'pong') {
-        rtt = Date.now() - m.echo
-        clock = m.t + rtt / 2 - Date.now()
+        const measured = clock.pong(m)
+        if (measured === undefined) return
+        rtt = measured
         if ($('latency')) $('latency').textContent = rtt + ' мс'
       } else if (m.type === 'error') {
         status(errors[m.code] || 'Проверьте подключение')
@@ -661,7 +663,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
       return room?.phase
     },
     get countdown() {
-      return room?.start ? Math.max(0, (room.start - tick()) / 1000) : 4
+      return clock.remaining(room)
     },
     setup(r) {
       const slot = room.players.find((v) => v.id === me).slot
@@ -673,6 +675,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     },
     loaded() {
       prepared = true
+      send(clock.ping())
       send({ type: 'loaded' })
     },
     stop() {
