@@ -1,0 +1,23 @@
+name: Public APEX GRID second network
+on:
+  push:
+    branches: [validation/grid-wan]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  guest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts/validation
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --omit=dev
+      - run: node scripts/validation/wan.mjs guest
