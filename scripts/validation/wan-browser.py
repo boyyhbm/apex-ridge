@@ -38,7 +38,7 @@ def listen(raw):
             print(role, key, report["events"][key], flush=True)
         if key == "countdown":
             report["start"] = r["start"]
-        if key == "results":
+        if key == "results" and "results" not in report:
             report["results"] = [[v["name"], v["result"]] for v in r["players"]]
     if m["type"] == "snapshot" and len(m["cars"]) == 2:
         report["snapshots"] += 1
@@ -109,6 +109,7 @@ with sync_playwright() as pw:
         p.click("#ready")
         if host:
             p.wait_for_selector("#begin:enabled")
+        p.wait_for_timeout(450)
         p.screenshot(path=out/"lobby.png")
         p.set_viewport_size(dict(width=640,height=360))
         if host:
@@ -120,8 +121,25 @@ with sync_playwright() as pw:
         assert report["start"] and not errors
         print(json.dumps(report),flush=True)
         p.set_viewport_size(dict(width=1920,height=1080))
+        p.wait_for_timeout(600)
+        order = p.inner_text("#roster")
+        assert len(report["results"]) == 2 and all(
+            driver in order and f"{seconds:.3f}" in order for driver, seconds in report["results"]
+        )
         p.screenshot(path=out/"results.png")
-        p.wait_for_timeout(2000)
+        if host:
+            p.wait_for_timeout(6500)
+        else:
+            p.wait_for_selector("#begin:enabled", timeout=35000)
+            assert p.inner_text("#roster") == order
+            p.wait_for_timeout(400)
+            p.screenshot(path=out/"after-leave.png")
+            p.click("#begin")
+            p.wait_for_selector("#ready")
+            assert p.locator("#roster .field").count()==1
+            assert "Audi" not in p.inner_text("#roster")
+            report["retainedFinish"]=True
+            print("Finish order kept, hosting transferred and active roster restored", flush=True)
         p.click("#leave")
         (out/"run.json").write_text(json.dumps(report,indent=2))
     finally:
