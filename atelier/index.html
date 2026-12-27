@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>APEX RIDGE · Выбор художественного направления</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111416" />
+    <link rel="icon" href="../assets/mark.svg" />
+    <link
+      rel="preload"
+      href="../assets/manrope-cyrillic-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="edition.css" />
+    <script type="module" src="edition.js"></script>
+  </head>
+  <body>
+    <main id="review" hidden>
+      <header>
+        <span id="brand"></span><span>Художественная проба &nbsp; / &nbsp; β.6</span
+        ><a href="../">Играть в β.5 ↗</a>
+      </header>
+      <section class="proof">
+        <figure>
+          <a id="open" title="Открыть интерактивный вариант"><img id="picture" alt="" /></a>
+        </figure>
+        <aside>
+          <p class="label">ГЛАВНОЕ МЕНЮ</p>
+          <nav id="editions" aria-label="Выбрать концепцию"></nav>
+          <p id="description"></p>
+          <a id="try">Открыть меню <span>↗</span></a>
+          <button id="pick">Скопировать выбор</button>
+          <output id="message" aria-live="polite"></output>
+        </aside>
+      </section>
+      <section class="proof-tools">
+        <nav id="sources" aria-label="Режим сравнения">
+          <button data-source="screen">В браузере</button>
+          <button data-source="proof">Исходный концепт</button>
+          <button data-source="original">Версия β.5</button>
+        </nav>
+        <a id="fullsize" target="_blank" rel="noopener">1920 × 1080 ↗</a>
+      </section>
+      <footer>
+        Это иллюстрации для меню. Изменения не затрагивают заезды. Для выбора отправьте в чат букву A, B или
+        C. <a href="report.html">Разбор и референсы ↗</a>
+      </footer>
+    </main>
+    <div id="space" hidden></div>
+    <div class="block" id="progress" role="status">APEX RIDGE</div>
+    <dialog id="mix">
+      <form method="dialog">
+        <small>APEX RIDGE</small>
+        <h2>Звук меню</h2>
+        <label
+          >Действия <output id="level"></output><input id="effects" type="range" min="0" max="100" step="5"
+        /></label>
+        <label
+          >Музыка <output id="tune"></output><input id="music" type="range" min="0" max="100" step="5"
+        /></label>
+        <button>Готово</button>
+      </form>
+    </dialog>
+    <div id="notice" hidden role="status"></div>
+    <noscript>Для сравнения включите JavaScript в браузере.</noscript>
+  </body>
+</html>
