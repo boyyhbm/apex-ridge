@@ -1,0 +1,15 @@
+{
+  "kind": "accelerated simulation and encode/decode, no sockets",
+  "seconds": 300,
+  "clients": 8,
+  "snapshots": 48000,
+  "bytes": 153038872,
+  "wallMs": 17287.928789,
+  "cpuUs": {
+    "user": 10200427,
+    "system": 278249
+  },
+  "peakSampledRss": 90869760,
+  "p95BatchMs": 6.171619999999166,
+  "p99BatchMs": 36.55187699999988
+}

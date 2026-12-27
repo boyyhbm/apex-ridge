@@ -1,5 +1,9 @@
 # Производительность Spa
 
+## [The Racing Experience](RACING_EXPERIENCE.md) · 2.0.0-beta.1
+
+При искусственной задержке 20–250 мс локальный сервер workerd передавал 19,08–20,08 снимка в секунду с учётом пропусков. [Исходные измерения](evidence/experience/final-sweep.log) фиксируют время сервера. Это не FPS графики. Результаты замера RTX 4070 и публичного соединения пока отсутствуют.
+
 ## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.4
 
 [WebGL 2, SwiftShader, Chromium 156](evidence/crest/final/environment.json), 1920×1080, без прогрева, конкурирующая нагрузка. В [подъёме](evidence/crest/final/rise.json) 1682 вызова и 6 707 214 треугольников, на [вершине](evidence/crest/final/summit.json) 1202 и 2 814 895, в [кокпите](evidence/crest/final/driver.json) 959 и 4 195 405. Это полные кадры со вспомогательными проходами. На вершине треугольников на 28,9% больше, чем в 1.5.3. Проверка RTX 4070 открыта.

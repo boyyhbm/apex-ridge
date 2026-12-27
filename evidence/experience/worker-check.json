@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-12-27T08:55:50.739Z",
+  "url": "http://127.0.0.1:3982",
+  "id": "local",
+  "info": {
+    "ok": true,
+    "protocol": "grid-1",
+    "version": "ar-91@1,ar-28@1,ar-46@1,spa@1,monza@1,spielberg@1,alpine@1"
+  },
+  "result": {
+    "delay": 0,
+    "rtt": 1.7272727272727273,
+    "drops": 0,
+    "inBytes": 163000,
+    "outBytes": 22368,
+    "hz": 20.83707562421412,
+    "largestSnapshotGap": 61,
+    "both": [
+      117,
+      117
+    ],
+    "results": [
+      [
+        "Red",
+        5.458584027977026
+      ],
+      [
+        "Silver",
+        5.562667749060671
+      ]
+    ]
+  },
+  "play": null
+}

@@ -1,0 +1,5 @@
+{"delay":20,"rtt":29.454545454545453,"drops":22,"inBytes":157766,"outBytes":21532,"hz":19.075040489472737,"largestSnapshotGap":109,"both":[107,110],"results":[["Red",5.458584027977026],["Silver",5.562667749060671]]}
+{"delay":50,"rtt":54,"drops":22,"inBytes":161792,"outBytes":21417,"hz":19.956850053937433,"largestSnapshotGap":97,"both":[112,113],"results":[["Red",5.458584027977026],["Silver",5.562667749060671]]}
+{"delay":100,"rtt":103.77272727272727,"drops":22,"inBytes":162986,"outBytes":21417,"hz":20.075282308657467,"largestSnapshotGap":96,"both":[113,115],"results":[["Red",5.458584027977026],["Silver",5.562667749060671]]}
+{"delay":150,"rtt":157.61904761904762,"drops":22,"inBytes":160512,"outBytes":21354,"hz":19.494584837545126,"largestSnapshotGap":96,"both":[109,109],"results":[["Red",5.458584027977026],["Silver",5.562667749060671]]}
+{"delay":250,"rtt":252.57142857142858,"drops":20,"inBytes":161692,"outBytes":21357,"hz":19.974806550296922,"largestSnapshotGap":97,"both":[112,112],"results":[["Red",5.458584027977026],["Silver",5.562667749060671]]}

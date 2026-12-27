@@ -1,0 +1,9 @@
+{"track":"spa","phase":"countdown","simultaneous":true}
+{"name":"Silver","checkpoint":1,"distance":1752.958,"tick":6788}
+{"name":"Red","checkpoint":1,"distance":1752.054,"tick":6811}
+{"name":"Silver","checkpoint":2,"distance":3503.596,"tick":14426}
+{"name":"Red","checkpoint":2,"distance":3503.453,"tick":14466}
+{"name":"Silver","checkpoint":3,"distance":5253.451,"tick":22685}
+{"name":"Red","checkpoint":3,"distance":5254.049,"tick":22737}
+{"name":"Silver","checkpoint":4,"distance":7004.377,"tick":29336}
+{"finish":[["Silver",244.42560695392172],["Red",244.82422998243314]],"clients":[{"name":"Silver","received":3634164,"sent":799045,"count":5089,"maxOffset":2,"maxSpeed":52.8,"marks":[[1,1752.958,6788],[2,3503.596,14426],[3,5253.451,22685],[4,7004.377,29336]],"meanRTT":0.8549019607843137},{"name":"Red","received":3633914,"sent":800306,"count":5089,"maxOffset":2,"maxSpeed":52.795,"marks":[[1,1752.054,6811],[2,3503.453,14466],[3,5254.049,22737]],"meanRTT":0.7764705882352941}],"elapsedMs":248805,"lobby":true}

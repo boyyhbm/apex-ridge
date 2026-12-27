@@ -1,0 +1,54 @@
+hub
+collection
+garage
+drive
+circuit
+rooms
+0 lobby [False]
+0 lobby [False, False]
+1 lobby [False, False]
+1 lobby [False, False]
+0 lobby [False, False]
+0 lobby [False, False]
+1 lobby [False, False]
+lobby
+loading
+1 loading [False, False]
+0 loading [False, False]
+0 loading [True, False]
+0 countdown [True, True]
+1 loading [True, False]
+0 countdown [True, True]
+1 countdown [True, True]
+1 countdown [True, True]
+green
+0 live [True, True]
+1 live [True, True]
+0 results [True, True]
+1 results [True, True]
+grid-one
+grid-two
+drive-one
+drive-two
+results
+MULTIPLAYER   /   GT
+
+Подключено   5 мс
+
+Результаты
+
+Спринт · 120 м · Ghost · 2/2
+
+1. Марк
+911 C4S
+5.231 с
+2. Алекс (вы)
+R8 LMS
+5.459 с
+Вернуться в лоббиПокинуть комнату
+ОТКРЫТАЯ КОМНАТА
+F441DAF5
+Скопировать приглашение
+1 lobby [False, False]
+0 lobby [False, False]
+1 lobby [False, False]

@@ -1,5 +1,9 @@
 # Ассеты тестовой ветки
 
+## [The Racing Experience](RACING_EXPERIENCE.md) · 2.0.0-beta.1
+
+[Фактические хеши 80 опубликованных ресурсов](evidence/experience/live-assets.json). Инструментальная композиция assets/grid.mp3 создана для меню с помощью Sound. Иллюстрация на главном экране отделена от трёхмерного гаража. Список пакетов и границы поддержки описаны в [CONTENT.md](CONTENT.md).
+
 ## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.4
 
 [Проверены 79 ресурсов](evidence/crest/assets.json). Добавлен [r2-conifers.glb](assets/r2-conifers.glb), 556 804 байта. По три варианта Poly Haven fir_tree_01 и pine_tree_01, CC0. 867–1884 треугольника на экземпляр. [Источники и SHA-256](scripts/forest/sources.json), [сборка](scripts/art/r2/README.md), [проверка](test/conifers.test.js).

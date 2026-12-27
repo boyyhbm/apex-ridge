@@ -1,5 +1,9 @@
 # Проверка игровых кадров Spa
 
+## [The Racing Experience](RACING_EXPERIENCE.md) · 2.0.0-beta.1
+
+[Основные экраны](evidence/experience/complete.jpg), [путь из меню](evidence/experience/journey.webm) и [два клиента](evidence/experience/sprint.mp4). Спринты проверены локально с программным WebGL. Публичный WSS и визуальная приёмка владельцем остаются открытыми.
+
 ## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.4
 
 [Пары 1.5.3 и 1.5.4](RENDERING_2.md) в 1920×1080. [SSIM / LPIPS](evidence/crest/difference.json) — rise 0.9403 / 0.0460 · summit 0.8563 / 0.0889 · driver 0.9855 / 0.0076. Изменения при совпадающем объективе и положении автомобиля. Большее расхождение на вершине объясняется заменой посадок. [Ввод и контакты колёс](evidence/crest/inputs.json) сопоставлены с 1.5.2.
