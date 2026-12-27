@@ -120,18 +120,31 @@ with sync_playwright() as pw:
         laps.append(dict(start=starts[0][-1], results=finishes[0][-1], received=list(map(len, movement))))
         print(laps[-1], flush=True)
         a.screenshot(path=out / f"results-{n}.png")
-        a.click("#begin")
-        for p in (a, g):
-            p.wait_for_selector("#ready")
+        if n == 0:
+            a.click("#begin")
+            for p in (a, g):
+                p.wait_for_selector("#ready")
+    # The leader leaves at the finish. Transfer the controls, retain the
+    # classification until the remaining driver explicitly returns to the lobby.
+    order = g.inner_text("#roster")
+    assert len(laps[-1]["results"]) == 2 and all(
+        name in order and f"{seconds:.3f}" in order for name, seconds in laps[-1]["results"]
+    )
     a.click("#leave")
-    g.wait_for_selector("#begin")
+    g.wait_for_selector("#begin:enabled")
+    assert g.inner_text("#roster") == order
+    g.screenshot(path=out / "finish-after-host-left.png")
+    g.click("#begin")
+    g.wait_for_selector("#ready")
+    assert g.locator("#roster .field").count() == 1
+    assert "Porsche" not in g.inner_text("#roster")
     g.click("#leave")
     assert all(origins) and len(set(origins[0]+origins[1])) == 1
     assert not public or origins[0][0] == expected
     assert not errors, errors
     assert all(value <= 4 for readings in counts for value in readings), counts
     report = dict(public=public, site=site, origin=origins[0][0], reconnect=True, independentNetworks=False,
-                  rounds=laps, countdown=counts, errors=errors)
+                  rounds=laps, countdown=counts, retainedFinish=True, returnedWithOneDriver=True, errors=errors)
     (out / "acceptance.json").write_text(json.dumps(report, indent=2))
     print(report)
     browser.close()

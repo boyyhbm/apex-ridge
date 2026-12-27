@@ -1,3 +1,4 @@
+import { updateRoom } from './grid-results.js'
 import { gridClock } from './grid-clock.js'
 import { gridRoute } from './grid-route.js'
 import { readMessage } from './validate.js'
@@ -186,7 +187,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
         connected = true
         status('Подключено')
       } else if (m.type === 'room') {
-        room = m.room
+        room = updateRoom(room, m.room)
         if (['live', 'loading', 'countdown'].includes(room.phase)) {
           if (!active) {
             active = true
@@ -460,6 +461,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     }
     const host = room.host === me,
       results = room.phase === 'results',
+      rows = results ? room.classification : room.players,
       self = room.players.find((v) => v.id === me),
       track = tracksFor(room)
     const code = esc(alias(room))
@@ -494,11 +496,11 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
         modes[room.mode] +
         (room.mode === 'race' ? ' · ' + room.laps + ' кр.' : '') +
         ' · Ghost · ' +
-        room.players.length +
+        rows.length +
         '/' +
         room.cap +
         '</p><div id="roster">' +
-        room.players.map(entry).join('') +
+        rows.map(entry).join('') +
         '</div>' +
         (results
           ? ''
