@@ -1,7 +1,7 @@
 {
-  "version": "1.5.3",
-  "revision": "0c7e7806719d89a3e523925fb1e93379ac0bbf80",
-  "game": "d440690426c8",
+  "version": "1.5.4",
+  "revision": "0d5695e66aec62574a93f0b8ba8b3b57d9db877c",
+  "game": "15c541d87665",
   "style": "c82143749108",
   "assets": {
     "aerial_asphalt_01_Diffuse.jpg": "a85ce28b8e6e",
@@ -64,6 +64,7 @@
     "r2-car-lod.glb": "87a098b429b8",
     "r2-car.glb": "4ff357a78cc2",
     "r2-concrete_road_barrier.glb": "18d5ed00c00e",
+    "r2-conifers.glb": "2d56536aa344",
     "r2-day.hdr": "a24bde75b467",
     "r2-fern_02.glb": "682a1c701228",
     "r2-fir_sapling_medium.glb": "8f54dd4ddb76",
