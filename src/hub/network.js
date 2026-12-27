@@ -63,6 +63,11 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
   const invitation = new URLSearchParams(location.hash.slice(1))
   let invite = invitation.get('join')
   if (invitation.has('host') && parse(invitation.get('host')) !== endpoint) endpoint = ''
+  // A hash-only navigation doesn't start a new document. Run the normal
+  // invitation flow, including confirmation of an unfamiliar Worker origin.
+  window.addEventListener('hashchange', () => {
+    if (!room && !$('menu').hidden && location.hash.startsWith('#join=')) location.reload()
+  })
   const send = (m) => {
     if (ws?.readyState === 1) ws.send(JSON.stringify(m))
   }
@@ -176,7 +181,15 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
         rooms = m.rooms
         paintList()
       } else if (m.type === 'left') {
+        // A voluntary leave already cleared the local state. A late ACK must not
+        // discard a new deep link typed in the same tab, or reset a new form.
+        if (!room) {
+          send({ type: 'list' })
+          return
+        }
+        const wasDriving = active
         clear()
+        if (wasDriving) exit(true)
         send({ type: 'list' })
         paint()
       } else if (m.type === 'joined') {

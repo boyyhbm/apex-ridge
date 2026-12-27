@@ -42,7 +42,8 @@ with sync_playwright() as pw:
  g.click('#join');g.wait_for_selector('#ready')
  assert g.inner_text('#roomCode').strip()==code
  g.click('#leave');g.wait_for_selector('#host')
- g.goto(link);g.reload();g.wait_for_selector('#ready')
+ g.goto(link);g.wait_for_selector('#ready')
+ assert g.inner_text('#roomCode').strip()==code
  g.click('#ready');a.click('#ready');a.wait_for_selector('#begin:enabled')
  a.screenshot(path=out/'lobby.png')
  a.click('#leave')

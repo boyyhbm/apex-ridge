@@ -5,7 +5,7 @@ import json,sys,shutil,time
 site=sys.argv[1]
 folder=Path(sys.argv[2])
 folder.mkdir(exist_ok=True,parents=True)
-endpoint=sys.argv[3] if len(sys.argv)>3 else 'ws://127.0.0.1:3971/grid'
+endpoint=sys.argv[3] if len(sys.argv)>3 else None
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding'])
  errors=[]; got=[[],[]]
@@ -21,7 +21,9 @@ with sync_playwright() as pw:
   p.on("pageerror",lambda e:(errors.append(e.stack),print(i,e.stack[:300],flush=True)))
   p.on("console",lambda e: print(i,e.text[:170],flush=True) if e.type=='error' else None)
   p.on('websocket',lambda ws:ws.on('framereceived',lambda msg:listen(msg,i)))
-  p.add_init_script('localStorage.apex=JSON.stringify('+json.dumps(dict(cam=1,quality=0,sound=False,light=0,server=endpoint,pilot=dict(id='test'+str(i),name=name,history=[],favorites=[])))+')')
+  options=dict(cam=1,quality=0,sound=False,light=0,pilot=dict(id='test'+str(i),name=name,history=[],favorites=[]))
+  if endpoint:options['server']=endpoint
+  p.add_init_script('localStorage.apex=JSON.stringify('+json.dumps(options)+')')
   return p
  a=new(0,'Алекс');g=new(1,'Марк')
  def snap(p,n):
