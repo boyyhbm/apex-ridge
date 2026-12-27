@@ -8,8 +8,17 @@ export function navigation({ menu, modal, back, change, prefs }) {
   const hint = (type) => {
     if (device === type) return
     device = type
+    menu.dataset.device = type
     const [a, b] = type === 'pad' ? ['A', 'B'] : type === 'ps' ? ['×', '○'] : ['Enter', 'Esc']
-    hints.innerHTML = '<kbd>' + a + '</kbd> Выбор <kbd>' + b + '</kbd> Назад'
+    hints.innerHTML =
+      '<kbd>' +
+      a +
+      '</kbd> Выбор <kbd>' +
+      b +
+      '</kbd> Назад' +
+      '<span class="switchHint"><kbd>' +
+      (type === 'key' ? 'Q / E' : type === 'ps' ? 'L1 / R1' : 'LB / RB') +
+      '</kbd> Автомобиль</span>'
   }
   hint('key')
   function sound(yes) {
@@ -40,7 +49,7 @@ export function navigation({ menu, modal, back, change, prefs }) {
     }
     const el = focused(),
       dialog = modal.open
-    if (!pad && el.matches('input:not([type=checkbox]),select') && key !== 'Escape') return
+    if (!pad && el.matches('input:not([type=checkbox],[type=range])') && key !== 'Escape') return
     if (key === 'Escape') {
       if (dialog) document.getElementById('close')?.click()
       else back()
@@ -60,19 +69,16 @@ export function navigation({ menu, modal, back, change, prefs }) {
       for (const e of ['input', 'change']) el.dispatchEvent(new Event(e, { bubbles: true }))
       return true
     }
-    if (el.closest('.routes')) {
-      if (dx) {
-        const id = el.id
-        change(dx)
-        document.getElementById(id)?.focus()
+    if (el.closest('.dock')) {
+      const col = [...el.closest('.dock').children]
+      const d = dx || dy
+      if (d < 0 && col[0] === el && dy < 0) {
+        document.getElementById('pilot').focus()
         return true
       }
-      const target = dy > 0 ? el.nextElementSibling : el.previousElementSibling
-      if (target?.matches('button')) {
-        target.focus()
-        sound(false)
-        return true
-      }
+      col[(col.indexOf(el) + d + col.length) % col.length].focus()
+      sound(false)
+      return true
     }
     const list = [...(dialog ? modal : menu).querySelectorAll('button,a[href],input,select,summary')].filter(
       (n) => n.getClientRects().length && !n.disabled && n.tabIndex !== -1,
@@ -102,6 +108,15 @@ export function navigation({ menu, modal, back, change, prefs }) {
     (e) => {
       if (menu.hidden && !modal.open) return
       hint('key')
+      if (
+        !modal.open &&
+        ['home', 'studio'].includes(menu.dataset.screen) &&
+        ['KeyQ', 'KeyE'].includes(e.code)
+      ) {
+        change(e.code === 'KeyQ' ? -1 : 1)
+        e.preventDefault()
+        return
+      }
       if (navigate(e.key, false)) {
         e.stopImmediatePropagation()
         e.preventDefault()
@@ -125,6 +140,14 @@ export function navigation({ menu, modal, back, change, prefs }) {
     for (const p of navigator.getGamepads?.() || []) {
       if (!p) continue
       const key = [0, 1, 12, 13, 14, 15, 4, 5].find((i) => p.buttons[i]?.pressed)
+      if ((key === 4 || key === 5) && !modal.open && ['home', 'studio'].includes(menu.dataset.screen)) {
+        if (previous.get(p.index) !== key) {
+          hint(/sony|duals|054c/i.test(p.id) ? 'ps' : 'pad')
+          change(key === 4 ? -1 : 1)
+        }
+        previous.set(p.index, key)
+        continue
+      }
       const k =
         {
           0: 'Enter',

@@ -29,10 +29,20 @@ with sync_playwright() as pw:
  press(13)
  assert a.evaluate("document.activeElement.id")=='online'
  press(0)
- a.wait_for_selector('#create')
+ a.click('#host');a.wait_for_selector('#create')
+ a.fill('#roomName','Spa Club')
  a.select_option('#private','1');a.click('#create')
  a.wait_for_selector('#ready')
- g.goto(a.input_value('#link'));g.wait_for_selector('#ready')
+ code=a.inner_text('#roomCode').strip()
+ assert len(code)==6 and 'Spa Club' in a.inner_text('#stage')
+ link=a.input_value('#link')
+ assert '#join='+code in link
+ g.goto(sys.argv[1]);g.click('#online');g.click('#byCode')
+ for ch in code:g.click('[data-key="'+ch+'"]')
+ g.click('#join');g.wait_for_selector('#ready')
+ assert g.inner_text('#roomCode').strip()==code
+ g.click('#leave');g.wait_for_selector('#host')
+ g.goto(link);g.reload();g.wait_for_selector('#ready')
  g.click('#ready');a.click('#ready');a.wait_for_selector('#begin:enabled')
  a.screenshot(path=out/'lobby.png')
  a.click('#leave')

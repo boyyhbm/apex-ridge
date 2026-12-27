@@ -5,7 +5,7 @@ import sys
 root = Path(__file__).resolve().parents[2]
 files = ['wrangler.jsonc', 'package.json', 'package-lock.json', 'ONLINE.md', 'Deploy-Grid.cmd',
          'scripts/delivery/verify-grid.mjs', 'scripts/validation/grid.mjs',
-         'scripts/validation/grid-lap.mjs', 'scripts/validation/grid-driver.mjs']
+         'scripts/validation/grid-lap.mjs', 'scripts/validation/grid-driver.mjs', 'scripts/validation/capacity.mjs']
 files.extend('src/' + s + '.js' for s in
              'contacts spa layouts pit condition sector-map ride spa-data models dynamics race tyre line'.split())
 for pattern in ('licenses/*.txt', 'server/*.js', 'src/content/*.js', 'src/content/*/*.json'):

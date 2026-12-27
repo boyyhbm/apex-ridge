@@ -5,6 +5,29 @@ import { fields, hz } from '../src/content/wire.js'
 const unit = (x) => (Number.isFinite(x) ? clamp(x, 0, 1) : 0)
 const neutral = () => ({ gas: 0, brake: 0, steer: 0, clutch: 0, abs: true, tc: true })
 const id = () => crypto.randomUUID().replaceAll('-', '')
+// The opaque id keeps grid-1 clients interoperable. Invites use a separate human alphabet.
+export const alphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
+function shortCode(rooms) {
+  let key
+  do {
+    key = ''
+    while (key.length < 6) {
+      for (const byte of crypto.getRandomValues(new Uint8Array(8))) {
+        if (byte < Math.floor(256 / alphabet.length) * alphabet.length)
+          key += alphabet[byte % alphabet.length]
+        if (key.length === 6) break
+      }
+    }
+  } while ([...rooms.values()].some((room) => room.short === key))
+  return key
+}
+const roomTitle = (s) =>
+  typeof s === 'string'
+    ? s
+        .replace(/[<>\x00-\x1f\u202a-\u202e\u2066-\u2069]/g, '')
+        .trim()
+        .slice(0, 32)
+    : ''
 const dt = 1 / 120
 const allowedModel = (n) => Number.isInteger(n) && !!vehicles[n]
 const fail = (c, code) => c.send({ type: 'error', code })
@@ -63,6 +86,8 @@ function advance(r, p) {
 function info(r) {
   return {
     code: r.code,
+    short: r.short,
+    title: r.title,
     host: r.host,
     mode: r.mode,
     phase: r.phase,
@@ -107,8 +132,8 @@ export class Server {
   constructor(clock = Date.now) {
     this.clock = clock
   }
-  connect(send, close) {
-    const peer = { send, close, at: this.clock(), refill: this.clock(), credit: 70 }
+  connect(send, close, quota = {}) {
+    const peer = { send, close, quota, at: this.clock(), refill: this.clock(), credit: 70 }
     this.peers.add(peer)
     return peer
   }
@@ -183,7 +208,19 @@ export class Server {
     }
     if (!c.p && ['create', 'join'].includes(m.type)) {
       if (!allowedModel(m.model)) return fail(c, 'content')
-      let r = this.rooms.get(m.code)
+      let r
+      if (m.type === 'join') {
+        const q = c.quota
+        if (!q.window || now - q.window >= 60000) Object.assign(q, { window: now, misses: 0 })
+        if (q.misses >= 8 || now - (q.failedAt ?? -Infinity) < 500) return fail(c, 'rate')
+        const key = typeof m.code === 'string' ? m.code.trim().toUpperCase() : ''
+        r = this.rooms.get(key) || [...this.rooms.values()].find((x) => x.short === key)
+        if (!r) {
+          q.misses++
+          q.failedAt = now
+          return fail(c, 'missing')
+        }
+      }
       if (m.type === 'create') {
         if (this.rooms.size >= 8 || now - (c.created ?? -Infinity) < 1800) return fail(c, 'limit')
         const route = tracks.find((t) => t.id === m.track)
@@ -201,6 +238,9 @@ export class Server {
         } while (this.rooms.has(code))
         r = {
           code,
+          short: shortCode(this.rooms),
+          title: roomTitle(m.title) || route.name,
+          activity: now,
           mode: m.mode,
           cap: m.cap,
           private: m.private === true,
@@ -221,6 +261,7 @@ export class Server {
       const p = { id: id().slice(0, 12), token: id(), name: c.name, model: m.model, ready: false, slot }
       if (!r.host) r.host = p.id
       if (r.phase === 'live') grid(r, p)
+      r.activity = now
       r.players.push(p)
       this.attach(c, r, p)
       return
@@ -229,6 +270,9 @@ export class Server {
     if (!p) return fail(c, 'room')
     if (m.type === 'leave') return this.remove(r, p)
     if (m.type === 'ready' && r.phase === 'lobby' && allowedModel(m.model)) {
+      if (now - (p.lastReady ?? -Infinity) < 100) return fail(c, 'rate')
+      p.lastReady = now
+      r.activity = now
       p.ready = !!m.ready
       p.model = m.model
       return update(r)
@@ -241,6 +285,7 @@ export class Server {
       return update(r)
     }
     if (m.type === 'loaded' && p.sim) {
+      if (p.loaded) return
       p.loaded = true
       if (r.phase === 'loading' && r.players.every((v) => v.loaded && v.peer)) countdown(r, now)
       else update(r)
@@ -257,6 +302,7 @@ export class Server {
       p.seq = m.seq
       p.input = controls(m, p.model)
       p.inputAt = now
+      if (p.input.gas > 0.02 || Math.abs(p.input.steer) > 0.03) r.activity = now
       if (p.input.manual && [-1, 1].includes(m.shift)) changeGear(p.sim.me, m.shift)
       return
     }
@@ -281,6 +327,10 @@ export class Server {
     for (const r of this.rooms.values()) {
       for (const p of [...r.players]) if (!p.peer && now >= p.depart) this.remove(r, p)
       if (!r.players.length) continue
+      if (['lobby', 'results', 'live'].includes(r.phase) && now - r.activity >= 900000) {
+        for (const v of [...r.players]) this.remove(r, v)
+        continue
+      }
       if (r.phase === 'loading') {
         if (now >= r.deadline) lobby(r)
         else if (r.players.every((p) => p.loaded && p.peer)) countdown(r, now)
@@ -311,6 +361,7 @@ export class Server {
         })
       }
       if (finished) {
+        r.activity = now
         r.phase = 'results'
         r.players.sort((a, b) => (+a.result || Infinity) - (+b.result || Infinity))
         update(r)

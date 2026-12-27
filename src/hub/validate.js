@@ -7,6 +7,8 @@ function room(r) {
   return (
     r &&
     /^[A-F0-9]{8}$/.test(r.code) &&
+    (r.short === undefined || (typeof r.short === 'string' && /^[2-9A-HJKMNP-Z]{6}$/.test(r.short))) &&
+    (r.title === undefined || (typeof r.title === 'string' && r.title.length <= 32)) &&
     Object.hasOwn(modes, r.mode) &&
     tracks.some((t) => t.id === r.track) &&
     Number.isInteger(r.cap) &&

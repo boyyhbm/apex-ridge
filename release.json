@@ -1,8 +1,8 @@
 {
-  "version": "2.0.0-beta.1",
+  "version": "2.0.0-beta.2",
   "revision": "4d671c0c6869376351a0e412dd6b1f80068c6d50",
-  "game": "33289d6cc485",
-  "style": "a8c02fc7afb6",
+  "game": "02b3940a6263",
+  "style": "9dbb4f4ae893",
   "assets": {
     "aerial_asphalt_01_Diffuse.jpg": "a85ce28b8e6e",
     "aerial_asphalt_01_Rough.jpg": "19ca745417e3",
@@ -29,6 +29,9 @@
     "asphalt_track_nor_gl_4k.webp": "38b8b498eb3d",
     "asphalt_tracknor_gl.jpg": "8128b176ab78",
     "canopy.png": "dd0b3314bce0",
+    "club-28.webp": "bae8d7c5e5d0",
+    "club-46.webp": "6c64f9ff6fe6",
+    "club-91.webp": "a189042baf41",
     "cockpit.glb": "6552eb854fa2",
     "concrete_wall_008_Diffuse.jpg": "a203166d280d",
     "concrete_wall_008_nor_gl.jpg": "83cd3fa2c7cb",
@@ -44,6 +47,7 @@
     "gravel_ground_01Diffuse.jpg": "c3a12b0e3a93",
     "gravel_ground_01nor_gl.jpg": "3cfaadf0bbab",
     "grid.mp3": "abf1dc2afa5f",
+    "gridline.webp": "768a0d571993",
     "heading.woff2": "59b48100622b",
     "hills.jpg": "0ceb5ca40fc8",
     "inter-cyrillic-600-normal.woff2": "6c2a37f82a67",
@@ -52,9 +56,12 @@
     "inter-latin-800-normal.woff2": "a7d0a50f15d3",
     "leather_whitenor_gl.jpg": "b986d838ee96",
     "m4.png": "864d5c35e862",
+    "manrope-cyrillic-wght-normal.woff2": "b287fa8950a9",
+    "manrope-latin-wght-normal.woff2": "8f0d4877beac",
     "mark.svg": "71420c8a6b27",
     "mesh.webp": "1c8709603c0b",
     "overcast.hdr": "5f98aa01d43a",
+    "paddock.webp": "40c8b6ce4785",
     "painted_concretenor_gl.jpg": "a77238b963fa",
     "parcel.glb": "88d1bd3cd728",
     "pitlane.jpg": "07d4f7133190",
@@ -83,6 +90,12 @@
     "scuba_suede_Rough.jpg": "4f920efccd71",
     "scuba_suedenor_gl.jpg": "a7cebb00aed7",
     "sunset.jpg": "c0560aa49b58",
-    "tree.png": "be85a3071583"
+    "tree.png": "be85a3071583",
+    "unbounded-cyrillic-wght-normal.woff2": "56c5f0b75b12",
+    "unbounded-latin-wght-normal.woff2": "b7b61764a39d",
+    "venue-alpine.webp": "2b7aa7f6976e",
+    "venue-monza.webp": "3d7847b27deb",
+    "venue-spa.webp": "802c311a5d2d",
+    "venue-spielberg.webp": "89d5e4a1dcaf"
   }
 }

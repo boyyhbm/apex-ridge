@@ -12,7 +12,7 @@ export class Paddock {
         server.close(1000, 'Session closed')
       } catch {}
     })
-    this.net.attach(server)
+    this.net.attach(server, request.headers.get('CF-Connecting-IP'))
     return new Response(null, { status: 101, webSocket: browser })
   }
 }

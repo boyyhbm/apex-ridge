@@ -32,7 +32,7 @@ with sync_playwright() as pw:
  a.click('#useCar');snap(a,'drive')
  a.click('#route');a.click('[data-track=spa]');snap(a,'circuit')
  a.click('#driveFrom');a.click('#back')
- a.click('#online');a.wait_for_selector('#create');a.select_option('#netMode','sprint');snap(a,'rooms')
+ a.click('#online');a.wait_for_selector('#host');snap(a,'rooms');a.click('#host');a.wait_for_selector('#create');a.select_option('#netMode','sprint');snap(a,'create')
  a.click('#create');a.wait_for_selector('#ready');link=a.input_value('#link')
  g.goto(link);g.wait_for_selector('#ready')
  a.click('#ready');g.click('#ready');a.wait_for_selector('#begin:enabled')

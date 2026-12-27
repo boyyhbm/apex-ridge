@@ -1,3 +1,4 @@
+import { publicGrid } from './grid-endpoint.js'
 import { readMessage } from './validate.js'
 import { protocol, version, vehicles, tracks, modes } from '../content/index.js'
 import { fields, sample } from '../content/wire.js'
@@ -21,10 +22,11 @@ const errors = {
   ready: 'Нужны два готовых участника',
   limit: 'Лимит комнат. Повторите позже.',
   room: 'Сессия истекла',
+  rate: 'Слишком много попыток. Подождите минуту.',
 }
 const local = ['localhost', '127.0.0.1'].includes(location.hostname)
 const cloud = /^wss:\/\/[\w-]+\.[\w-]+\.workers\.dev\/grid$/
-const defaults = local ? 'ws://127.0.0.1:3971/grid' : ''
+const defaults = local ? 'ws://127.0.0.1:3971/grid' : publicGrid
 function parse(s) {
   s =
     s
@@ -35,6 +37,8 @@ function parse(s) {
   return cloud.test(s) || (local && /^ws:\/\/(127.0.0.1|localhost):\d+\/grid$/.test(s)) ? s : ''
 }
 export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, dialog }) {
+  let page = 'main'
+  const alias = (r) => r.short || r.code
   let stage,
     ws,
     rooms = [],
@@ -58,7 +62,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     connected = false
   const invitation = new URLSearchParams(location.hash.slice(1))
   let invite = invitation.get('join')
-  if (invite && invitation.has('host') && parse(invitation.get('host')) !== endpoint) endpoint = ''
+  if (invitation.has('host') && parse(invitation.get('host')) !== endpoint) endpoint = ''
   const send = (m) => {
     if (ws?.readyState === 1) ws.send(JSON.stringify(m))
   }
@@ -67,10 +71,12 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     location.origin +
     location.pathname +
     '#join=' +
-    room.code +
+    alias(room) +
     (cloud.test(endpoint) ? '&host=' + encodeURIComponent(endpoint) : '')
   function status(s) {
     notice = s
+    $('gridState').dataset.state = connected ? 'live' : attempts ? 'lost' : ''
+    $('gridState').title = s || 'APEX GRID'
     if ($('netStatus')) $('netStatus').textContent = s
     if ($('netHud')) $('netHud').textContent = s
   }
@@ -83,8 +89,11 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     }
     ws = null
     connected = false
+    $('gridState').dataset.state = ''
+    $('gridState').title = endpoint ? 'Подключиться к APEX GRID' : 'Сервер не выбран'
   }
   function clear() {
+    page = 'main'
     room = null
     token = null
     me = null
@@ -107,6 +116,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
       return
     }
     status('Подключение…')
+    if (!active && !room) paint()
     const socket = (ws = new WebSocket(endpoint))
     socket.onopen = () => {
       send({ type: 'hello', protocol, version, name: p.pilot.name, token })
@@ -123,6 +133,10 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
       status('Связь потеряна · повторное подключение')
       if (attempts++ < 6) retry = setTimeout(connect, Math.min(4000, 500 * attempts))
       else {
+        if (room) {
+          clear()
+          if ($('menu').hidden) exit(true)
+        }
         status('Сервер недоступен. Проверьте адрес и соединение.')
         if (!active) paint()
       }
@@ -144,6 +158,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
           paint()
         }
       } else if (m.type === 'welcome') {
+        rooms = []
         const expired = !!token
         connected = true
         attempts = 0
@@ -214,105 +229,302 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     if (!$('roomList')) return
     const html =
       rooms
-        .map(
-          (r) =>
-            `<button class="pick" data-code="${r.code}">${outline(tracksFor(r))}<div>${tracksFor(r).name} · ${r.players.length}/${r.cap}<br>${modes[r.mode]} · ${phases[r.phase]}</div></button>`,
-        )
-        .join('') || '<p>Открытых комнат пока нет</p>'
-    if ($('roomList').dataset.saved !== html) {
-      $('roomList').innerHTML = html
-      $('roomList').dataset.saved = html
+        .map((r) => {
+          const track = tracksFor(r)
+          const available = allowed(r)
+          return (
+            '<button class="pick" data-code="' +
+            r.code +
+            '" ' +
+            (available ? '' : 'disabled') +
+            '>' +
+            outline(track) +
+            '<div><b>' +
+            esc(r.title || track.name) +
+            '</b><br>' +
+            track.name +
+            ' · ' +
+            modes[r.mode] +
+            '</div><span>' +
+            r.players.length +
+            '/' +
+            r.cap +
+            ' · ' +
+            phases[r.phase] +
+            '</span></button>'
+          )
+        })
+        .join('') || '<p>Открытых комнат пока нет. Создайте первую или войдите по коду.</p>'
+    const list = $('roomList')
+    if (list.dataset.saved !== html) {
+      const current = document.activeElement?.dataset.code
+      list.innerHTML = html
+      list.dataset.saved = html
+      if (current) list.querySelector('[data-code="' + current + '"]')?.focus()
     }
   }
-  const tracksFor = (r) => ({
-    ...tracks.find((t) => t.id === r.track),
-    outline: circuits.find((t) => t.id === r.track).outline,
-  })
+  const tracksFor = (r) => circuits.find((t) => t.id === r.track)
+  const allowed = (r) =>
+    r.players.length < r.cap && (r.phase === 'lobby' || (r.mode === 'practice' && r.phase === 'live'))
+  const go = (tab) => {
+    page = tab
+    paint()
+  }
   function paint() {
     if (!open || active || !stage.classList.contains('online')) return
-    const header = `<small>MULTIPLAYER &nbsp; / &nbsp; GT</small><p><span id="netStatus">${esc(notice)}</span> &nbsp; <b id="latency">${rtt ? rtt + ' мс' : ''}</b></p>`
+    const layout = room ? (room.phase === 'results' ? 'results' : 'lobby') : connected ? page : 'server'
+    stage.dataset.grid = layout
+    const header =
+      '<div class="gridHead"><div class="gridLogo">APEX <em>GRID</em></div><p role="status"><span id="netStatus">' +
+      esc(notice) +
+      '</span> &nbsp; <b id="latency">' +
+      (connected && rtt ? rtt + ' мс' : '') +
+      '</b></p></div>'
+    const sheet = (html, aside = '') => {
+      stage.innerHTML = '<section class="sheet">' + header + html + '</section>' + aside
+    }
     if (!connected) {
-      stage.innerHTML = `<section class="sheet">${header}<h2>Сетевой сервер</h2><p>Введите адрес сервера APEX RIDGE. При подключении он увидит имя пилота и команды управления.</p><input id="server" aria-label="Адрес сервера" placeholder="https://apex-ridge-grid.…workers.dev" value="${esc(endpoint || invitation.get('host') || '')}">${button('connect', 'Подключиться', true)}<p><a href="https://github.com/boyyhbm/apex-ridge/blob/main/ONLINE.md" target="_blank" rel="noopener">Как запустить бесплатный сервер</a></p></section>`
+      const url = endpoint || invitation.get('host') || ''
+      sheet(
+        '<h2>' +
+          (endpoint ? 'Подключение' : 'Сетевая игра') +
+          '</h2><p>' +
+          (endpoint
+            ? 'Соединение с сервером APEX GRID.'
+            : url
+              ? 'Подтвердите адрес из приглашения. Сервер увидит имя пилота и ввод.'
+              : 'Общий сервер пока не подключён. Можно присоединиться к серверу организатора.') +
+          '</p><label>Адрес сервера<input id="server" aria-label="Адрес сервера" placeholder="https://apex-ridge-grid.…workers.dev" value="' +
+          esc(url) +
+          '"></label>' +
+          button('connect', endpoint ? 'Повторить подключение' : 'Подключиться', true) +
+          '<p><a href="https://github.com/boyyhbm/apex-ridge/blob/main/ONLINE.md" target="_blank" rel="noopener">Как включить сервер через GitHub</a></p>',
+      )
       $('connect').onclick = () => {
         const url = parse($('server').value)
         if (!url) return status('Нужен адрес сервера workers.dev')
         p.server = endpoint = url
+        attempts = 0
         save()
         connect()
       }
-      $('connect').focus()
+      $('server').onkeydown = (e) => {
+        if (e.key === 'Enter') $('connect').click()
+      }
+      $('connect').focus({ preventScroll: true })
       return
     }
+    const change = (tab) => () => go(tab)
+    const join = (code) => send({ type: 'join', code, model: +($('netCar')?.value ?? p.model) })
     if (!room) {
-      stage.innerHTML = `<div class="sheet">${header}<h2>Комнаты</h2>${carSelect()}<div class="pair"><input id="code" maxlength="8" placeholder="Код комнаты" aria-label="Код комнаты">${button('join', 'Войти')}</div><div id="roomList"></div>${button('address', 'Сменить сервер')}</div><div class="detail"><small>Новая сессия</small><h2>Создать заезд</h2>${select(
-        'netTrack',
-        'Трасса',
-        tracks.map((t) => [t.id, t.name]),
-        p.track,
-      )}${select(
-        'netMode',
-        'Режим',
-        ['practice', 'race', 'sprint'].map((k) => [k, modes[k]]),
-        'race',
-      )}${select(
-        'netLaps',
-        'Круги',
-        [1, 2, 3, 5].map((n) => [n, n]),
-        1,
-      )}${select(
-        'cap',
-        'Мест',
-        [2, 3, 4, 5, 6, 7, 8].map((n) => [n, n]),
-        2,
-      )}${select(
-        'private',
-        'Доступ',
-        [
-          [0, 'Открытая'],
-          [1, 'По коду'],
-        ],
-        0,
-      )}<p>День · сухо · Ghost — без контакта между машинами</p>${button('create', 'Создать комнату', true)}</div>`
-      $('netMode').onchange = () => ($('netLaps').parentNode.hidden = $('netMode').value !== 'race')
-      $('create').onclick = () =>
-        send({
-          type: 'create',
-          model: +$('netCar').value,
-          track: $('netTrack').value,
-          mode: $('netMode').value,
-          laps: +$('netLaps').value,
-          cap: +$('cap').value,
-          private: !!+$('private').value,
-        })
-      const join = (code) => send({ type: 'join', code, model: +$('netCar').value })
-      $('join').onclick = () => join($('code').value.trim().toUpperCase())
-      $('roomList').onclick = (e) => {
-        const code = e.target.closest('button')?.dataset.code
-        if (code) join(code)
+      if (page === 'main') {
+        sheet(
+          '<h2>Сетевая игра</h2><div class="gridMenu">' +
+            button('quick', 'Быстрый вход', true) +
+            button('browse', 'Открытые комнаты') +
+            button('host', 'Создать комнату') +
+            button('byCode', 'Войти по коду') +
+            '</div><p>До 8 пилотов · Ghost &nbsp; / &nbsp; Без контакта машин</p>' +
+            button('address', 'Сменить сервер'),
+        )
+        $('quick').onclick = () => {
+          const best = rooms.filter(allowed).sort((a, b) => b.players.length - a.players.length)[0]
+          if (!best) {
+            status('Свободных комнат пока нет')
+            send({ type: 'list' })
+            return
+          }
+          join(best.code)
+        }
+        $('browse').onclick = change('list')
+        $('host').onclick = change('create')
+        $('byCode').onclick = change('code')
+        $('address').onclick = () => {
+          disconnect()
+          endpoint = ''
+          status('')
+          paint()
+        }
+        $('quick').focus({ preventScroll: true })
+      } else if (page === 'list') {
+        sheet(
+          '<h2>Открытые комнаты</h2>' +
+            carSelect() +
+            '<div id="roomList"></div><div class="pair">' +
+            button('byCode', 'По коду') +
+            button('host', 'Создать комнату', true) +
+            '</div>',
+        )
+        $('roomList').onclick = (e) => {
+          const code = e.target.closest('button')?.dataset.code
+          if (code) join(code)
+        }
+        $('host').onclick = change('create')
+        $('byCode').onclick = change('code')
+        paintList()
+        send({ type: 'list' })
+        ;(stage.querySelector('#roomList button:enabled') || $('host')).focus({ preventScroll: true })
+      } else if (page === 'code') {
+        sheet(
+          '<h2>Вход по коду</h2><input id="code" maxlength="8" autocomplete="off" spellcheck="false" aria-label="Код комнаты" placeholder="— — — — — —"><div id="keypad">' +
+            Array.from('23456789ABCDEFGHJKMNPQRSTUVWXYZ')
+              .map((k) => '<button data-key="' + k + '">' + k + '</button>')
+              .join('') +
+            '<button data-key="del" aria-label="Стереть">⌫</button></div>' +
+            button('join', 'Войти в комнату', true),
+        )
+        const input = $('code')
+        input.oninput = () => {
+          input.value = input.value.toUpperCase().replace(/[^0-9A-Z]/g, '')
+        }
+        input.onkeydown = (e) => {
+          if (e.key === 'Enter') $('join').click()
+        }
+        $('keypad').onclick = (e) => {
+          const k = e.target.dataset.key
+          if (k) {
+            input.value = k === 'del' ? input.value.slice(0, -1) : (input.value + k).slice(0, 8)
+          }
+        }
+        $('join').onclick = () => {
+          const v = input.value.trim().toUpperCase()
+          if (!/^(?:[2-9A-HJKMNP-Z]{6}|[A-F0-9]{8})$/.test(v)) return status('Проверьте код приглашения')
+          join(v)
+        }
+        if ($('menu').dataset.device === 'key') input.focus({ preventScroll: true })
+        else $('keypad').querySelector('button').focus()
+      } else {
+        sheet(
+          '<h2>Новая комната</h2><input aria-label="Название комнаты" placeholder="Название комнаты" id="roomName" maxlength="32">' +
+            carSelect() +
+            select(
+              'netTrack',
+              'Автодром',
+              tracks.map((t) => [t.id, t.name]),
+              p.track,
+            ) +
+            select(
+              'netMode',
+              'Режим',
+              ['practice', 'race', 'sprint'].map((k) => [k, modes[k]]),
+              'race',
+            ) +
+            select(
+              'netLaps',
+              'Круги',
+              [1, 2, 3, 5].map((n) => [n, n]),
+              1,
+            ) +
+            select(
+              'cap',
+              'Пилоты',
+              [2, 3, 4, 5, 6, 7, 8].map((n) => [n, n]),
+              2,
+            ) +
+            select(
+              'private',
+              'Доступ',
+              [
+                [0, 'Открытая'],
+                [1, 'По приглашению'],
+              ],
+              0,
+            ) +
+            '<p>День · сухо · Ghost</p>' +
+            button('create', 'Создать комнату', true),
+        )
+        $('roomName').value = p.pilot.name + ' · GT'
+        $('netMode').onchange = () => ($('netLaps').parentNode.hidden = $('netMode').value !== 'race')
+        $('create').onclick = () =>
+          send({
+            type: 'create',
+            title: $('roomName').value,
+            model: +$('netCar').value,
+            track: $('netTrack').value,
+            mode: $('netMode').value,
+            laps: +$('netLaps').value,
+            cap: +$('cap').value,
+            private: !!+$('private').value,
+          })
+        $('create').focus({ preventScroll: true })
       }
-      $('address').onclick = () => {
-        disconnect()
-        status('')
-        paint()
-      }
-      paintList()
-      $('create').focus({ preventScroll: true })
       return
     }
     const host = room.host === me,
       results = room.phase === 'results',
       self = room.players.find((v) => v.id === me),
       track = tracksFor(room)
-    stage.innerHTML = `<section class="sheet">${header}<h2>${results ? 'Результаты' : track.name}</h2><p>${modes[room.mode]} ${room.mode === 'race' ? '· ' + room.laps + ' кр.' : ''} · Ghost · ${room.players.length}/${room.cap}</p>${room.players.map((v, i) => `<div class="field">${results ? i + 1 + '. ' : ''}${esc(v.name)}${v.id === me ? ' (вы)' : ''}<b>${vehicles[v.model].short}</b><b>${results ? (typeof v.result === 'number' ? v.result.toFixed(3) + ' с' : 'DNF') : !v.connected ? 'Нет связи' : v.ready ? 'Готов' : 'В лобби'}</b></div>`).join('')}${results ? '' : carSelect() + button('ready', self.ready ? 'Снять готовность' : 'Готов', !self.ready)}${host ? button('begin', results ? 'Вернуться в лобби' : 'Старт', true) : '<p>Старт и возврат в лобби у организатора</p>'}${button('leave', 'Покинуть комнату')}</section><section class="detail"><small>${room.private ? 'По приглашению' : 'Открытая комната'}</small><h2>${room.code}</h2>${outline(track)}${button('invite', 'Скопировать приглашение')}<input id="link" aria-label="Ссылка на комнату" readonly value="${esc(link())}"></section>`
+    const code = esc(alias(room))
+    const entry = (v, i) =>
+      '<div class="field"><em>' +
+      (i + 1).toString().padStart(2, '0') +
+      '</em><span>' +
+      esc(v.name) +
+      (v.id === me ? ' (вы)' : '') +
+      (v.id === room.host && !results ? ' · Автор' : '') +
+      '</span><b>' +
+      vehicles[v.model].short +
+      '</b><b class="' +
+      (v.ready ? 'ready' : '') +
+      '">' +
+      (results
+        ? typeof v.result === 'number'
+          ? v.result.toFixed(3) + ' с'
+          : 'DNF'
+        : !v.connected
+          ? 'Нет связи'
+          : v.ready
+            ? 'Готов'
+            : 'В лобби') +
+      '</b></div>'
+    sheet(
+      '<h2>' +
+        (results ? 'Результаты' : esc(room.title || track.name)) +
+        '</h2><p>' +
+        track.name +
+        ' · ' +
+        modes[room.mode] +
+        (room.mode === 'race' ? ' · ' + room.laps + ' кр.' : '') +
+        ' · Ghost · ' +
+        room.players.length +
+        '/' +
+        room.cap +
+        '</p><div id="roster">' +
+        room.players.map(entry).join('') +
+        '</div>' +
+        (results
+          ? ''
+          : carSelect() + button('ready', self.ready ? 'Снять готовность' : 'Готов', !self.ready)) +
+        (host
+          ? button('begin', results ? 'Вернуться в лобби' : 'Старт', true)
+          : '<p>Старт и возврат в лобби у организатора</p>') +
+        button('leave', 'Покинуть комнату'),
+      '<section class="detail"><small>' +
+        (room.private ? 'По приглашению' : 'Открытая комната') +
+        '</small><h2 id="roomCode">' +
+        code +
+        '</h2>' +
+        outline(track) +
+        '<div class="pair">' +
+        button('copyCode', 'Копировать код') +
+        button('invite', 'Скопировать ссылку') +
+        '</div><input id="link" aria-label="Ссылка на комнату" readonly value="' +
+        esc(link()) +
+        '"></section>',
+    )
     $('leave').onclick = leave
-    $('invite').onclick = async () => {
+    const copy = (value, msg) => async () => {
       try {
-        await navigator.clipboard.writeText(link())
-        status('Ссылка скопирована')
+        await navigator.clipboard.writeText(value)
+        status(msg)
       } catch {
+        $('link').value = value
         $('link').select()
+        status('Скопируйте выделенный текст')
       }
     }
+    $('invite').onclick = copy(link(), 'Ссылка скопирована')
+    $('copyCode').onclick = copy(alias(room), 'Код скопирован')
     if (!results) {
       $('netCar').value = self.model
       const ready = (ready) => send({ type: 'ready', ready, model: +$('netCar').value })
@@ -331,7 +543,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
   function sendInput(u) {
     if (!connected || !active || !['countdown', 'live'].includes(room.phase)) return
     const dir = +!!u.up - +!!u.down
-    if (performance.now() - last < 44 && dir === shift) return
+    if (performance.now() - last < 50 && dir === shift) return
     last = performance.now()
     const { gas, brake, clutch, steer, roadAngle, direct, stability, manual, abs, tc, hand, reverse } = u
     send({
@@ -395,7 +607,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     ]
     race.online = true
     $('netHud').textContent = connected
-      ? 'GHOST · ' +
+      ? 'GRID · GHOST · ' +
         rtt +
         ' мс  /  ' +
         grid.map((v) => v.name).join(' · ') +
@@ -403,7 +615,12 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
       : notice
   }
   return {
+    get configured() {
+      return !!endpoint
+    },
     open(el) {
+      page = 'main'
+      attempts = 0
       open = true
       stage = el
       paint()
@@ -412,6 +629,11 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     back() {
       if (room) {
         leave()
+        return true
+      }
+      if (page !== 'main' && connected) {
+        page = 'main'
+        paint()
         return true
       }
       open = false

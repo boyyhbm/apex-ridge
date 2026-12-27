@@ -23,14 +23,36 @@ export async function inspect(canvas, id) {
   room.dispose()
   pmrem.dispose()
   scene.environment = env.texture
+  // Keep the car centred on a real ground plane. The mirrored model shares buffers.
+  const mirror = mesh.clone()
+  mirror.scale.y = -1
+  const tiles = new T.Mesh(
+    new T.PlaneGeometry(90, 90),
+    new T.MeshStandardMaterial({
+      color: 0xb8b4ad,
+      roughness: 0.36,
+      metalness: 0.18,
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: false,
+    }),
+  )
+  tiles.rotation.x = -Math.PI / 2
+  tiles.renderOrder = -10
+  scene.add(tiles, mirror)
+  scene.fog = new T.FogExp2(0xe4e1db, 0.021)
+  scene.background = new T.Color(0xe4e1db)
+  const rim = new T.DirectionalLight(0xd0e5ff, 2.1)
+  rim.position.set(-5, 3, 4)
+  scene.add(rim)
   const sun = new T.DirectionalLight(0xffeed9, 2.4)
   sun.position.set(3, 5, -2)
   scene.add(mesh, sun, new T.HemisphereLight(0xdce7ff, 0x443630, 0.7))
   const orbit = new OrbitControls(camera, canvas)
-  camera.position.set(4.7, 1.9, -5.8)
+  camera.position.set(5.45, 1.59, -5.25)
   orbit.target.y = 0.66
   orbit.enablePan = false
-  orbit.maxPolarAngle = 1.61
+  orbit.maxPolarAngle = 1.535
   orbit.minDistance = 2
   orbit.maxDistance = 19
   orbit.update()
@@ -41,7 +63,7 @@ export async function inspect(canvas, id) {
     if (!w || !h) return
     renderer.setSize(w, h, false)
     camera.aspect = w / h
-    camera.fov = (2 * Math.atan(Math.max(0.23, 0.395 / camera.aspect)) * 180) / Math.PI
+    camera.fov = (2 * Math.atan(Math.max(0.181, 0.401 / camera.aspect)) * 180) / Math.PI
     camera.updateProjectionMatrix()
     paint()
   })
@@ -56,6 +78,8 @@ export async function inspect(canvas, id) {
     resize.disconnect()
     orbit.dispose()
     env.dispose()
+    tiles.geometry.dispose()
+    tiles.material.dispose()
     renderer.dispose()
     renderer.forceContextLoss()
   }

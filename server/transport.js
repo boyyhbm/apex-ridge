@@ -1,6 +1,7 @@
 import { Server } from './core.js'
 import { protocol, version } from '../src/content/index.js'
-export const health = () => JSON.stringify({ ok: true, protocol, version })
+export const health = () =>
+  JSON.stringify({ ok: true, protocol, version, grid: 2, physicsHz: 120, snapshotHz: 20 })
 export function originOK(origin) {
   return (
     !origin ||
@@ -19,29 +20,35 @@ export function service() {
     if (!visits.has(ip)) visits.set(ip, { start: now, count: 0 })
     return ++visits.get(ip).count <= 24
   }
-  function attach(socket) {
-    if (!clock)
-      clock = setInterval(() => {
-        hub.tick()
-        if (!hub.peers.size && !hub.rooms.size) {
-          clearInterval(clock)
-          clock = null
-        }
-      }, 16)
+  function attach(socket, ip) {
+    function step() {
+      hub.tick()
+      if (!hub.peers.size && !hub.rooms.size) {
+        clock = null
+        return
+      }
+      const active = [...hub.rooms.values()].some((r) => r.phase === 'live' || r.phase === 'countdown')
+      clock = setTimeout(step, active ? 16 : 250)
+    }
+    if (!clock) clock = setTimeout(step, 16)
     const close = () => {
       try {
         socket.close(4000, 'Session expired')
       } catch {}
       drop()
     }
-    const peer = hub.connect((msg) => {
-      if (socket.readyState !== 1 || socket.bufferedAmount > 131072) return
-      try {
-        socket.send(JSON.stringify(msg))
-      } catch {
-        close()
-      }
-    }, close)
+    const peer = hub.connect(
+      (msg) => {
+        if (socket.readyState !== 1 || socket.bufferedAmount > 131072) return
+        try {
+          socket.send(JSON.stringify(msg))
+        } catch {
+          close()
+        }
+      },
+      close,
+      visits.get(ip),
+    )
     const drop = () => {
       if (hub.peers.has(peer)) hub.disconnect(peer)
     }

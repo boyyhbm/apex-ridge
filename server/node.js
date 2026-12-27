@@ -12,7 +12,7 @@ const server = createServer((req, res) => {
 })
 server.on('upgrade', (req, s, head) => {
   if (req.url !== '/grid' || !originOK(req.headers.origin) || !net.accept(s.remoteAddress)) return s.destroy()
-  ws.handleUpgrade(req, s, head, (socket) => net.attach(socket))
+  ws.handleUpgrade(req, s, head, (socket) => net.attach(socket, s.remoteAddress))
 })
 server.listen(Number(process.env.PORT || 3971), process.env.HOST || '127.0.0.1', () =>
   console.info('Grid listening', server.address().port),

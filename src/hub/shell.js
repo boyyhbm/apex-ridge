@@ -1,7 +1,8 @@
 import { models } from '../models.js'
 import { circuits, activeTrack } from '../race.js'
 import { modes, manufacturers } from '../content/index.js'
-import { assetURL } from '../asset-url.js'
+import { board, headquarters, picture } from './art.js'
+import { platform } from './platform.js'
 import { icon } from '../icons.js'
 import { navigation } from './nav.js'
 import { inspect } from './showroom.js'
@@ -19,16 +20,19 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
     favorites: [],
     history: [],
   })
+  const notify = platform()
+  $('gridState').onclick = () => go('online')
+  $('gridState').title = online.configured ? 'Подключиться к серверу' : 'Выбрать сервер'
   let current = 'home',
     last,
     cleanup,
     prev = 'home'
   const tabs = [
-    ['drive', 'Drive', 'Одиночный заезд'],
-    ['online', 'Multiplayer', 'Сетевая игра'],
+    ['drive', 'Drive', 'Заезд'],
+    ['online', 'Multiplayer', 'APEX GRID'],
     ['studio', 'Garage', 'Гараж'],
     ['circuits', 'Circuits', 'Автодромы'],
-    ['cars', 'Collection', 'Каталог машин'],
+    ['cars', 'Collection', 'Коллекция'],
   ]
   const prefsList = (id, title, list) =>
     select(
@@ -40,7 +44,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
   function identity() {
     $('pilot').innerHTML = '<b>' + esc(Array.from(profile.name)[0].toUpperCase()) + '</b>' + esc(profile.name)
     menu.classList.toggle('still', !!p.still)
-    menu.style.setProperty('--cover', 'url("' + assetURL(models[p.model].cover) + '")')
+    menu.style.setProperty('--cover', 'url("' + board(models[p.model]) + '")')
   }
   const passport = () =>
     `<div class="passport"><small>GT &nbsp; / &nbsp; ${models[p.model].drivetrain}</small><strong>${models[p.model].name}</strong><span>${models[p.model].maximumKW} кВт &nbsp; · &nbsp; ${models[p.model].mass} кг</span></div>`
@@ -70,8 +74,11 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
     cleanup = null
     identity()
     menu.dataset.screen = id
+    delete menu.dataset.point
+    menu.style.setProperty('--circuit', picture(activeTrack.image || 'paddock.webp'))
     $('back').hidden = id === 'home'
     $('pilot').disabled = id === 'online'
+    $('gridState').disabled = id === 'online'
     stage.className = 'page ' + id
     document.getElementById('dayPeriod').parentElement.append(garage, options, launch)
     stage.innerHTML = ''
@@ -79,12 +86,10 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
     const v = models[p.model],
       t = activeTrack
     if (id === 'home') {
-      stage.innerHTML = `<nav class="routes"><small>APEX HUB</small>${tabs.map(([k, a, b]) => `<button id="${k}" data-route="${k}"><em>${a}</em><span>${b}</span></button>`).join('')}</nav>${passport()}<div class="quick"></div>`
-      stage.querySelectorAll('[data-route]').forEach((n) => (n.onclick = () => go(n.id)))
-      stage.querySelector('.quick').append(garage)
+      headquarters(stage, menu, tabs, v, t, go, garage)
     } else if (id === 'drive') {
       const free = p.mode === 'practice'
-      stage.innerHTML = `<div class="sheet"><small>DRIVE &nbsp; / &nbsp; Стартовая решётка</small><h2>${t.name}</h2><div class="trackrow">${outline(t)}<div>${t.country} · ${(t.length / 1000).toFixed(3)} км<br>${t.layouts[0].name} · ${t.weather[p.surface]}<br>${p.light ? 'Закат' : 'День'}</div></div><div class="pair">${button('route', 'Сменить трассу')}${button('vehicle', v.short)}</div>${select(
+      stage.innerHTML = `<div class="sheet"><small>Drive &nbsp; / &nbsp; ${free ? 'Практика' : 'Стартовая решётка'}</small><h2>${t.name}</h2><div class="trackrow">${outline(t)}<div>${t.country} · ${(t.length / 1000).toFixed(3)} км<br>${t.layouts[0].name} · ${t.weather[p.surface]}<br>${p.light ? 'Закат' : 'День'}</div></div><div class="pair">${button('route', 'Сменить трассу')}${button('vehicle', v.short)}</div>${select(
         'soloMode',
         'Режим',
         [
@@ -136,7 +141,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
             canvas.nextElementSibling.textContent = 'Модель недоступна · проверьте WebGL 2 и подключение'
         })
     } else if (id === 'circuits') {
-      stage.innerHTML = `<section class="sheet"><small>CIRCUITS &nbsp; / &nbsp; Европа</small><h2>Автодромы</h2><input id="find" placeholder="Трасса или страна" aria-label="Поиск"><div id="routes"></div></section><section class="detail"><small>${t.country} &nbsp; / &nbsp; ${t.location}</small><h2>${t.name}</h2>${outline(t)}<div class="facts">${(t.length / 1000).toFixed(3)} км · ${t.corners ? t.corners + ' пов. · ' : ''}${t.clockwise ? 'По часовой стрелке' : ''}<br>Рекорд &nbsp; ${p.records[t.id] ? time(p.records[t.id]) : '—'}<br>${t.weather.join(' · ')}</div>${select(
+      stage.innerHTML = `<section class="sheet"><small>CIRCUITS &nbsp; / &nbsp; Европа</small><h2>Автодромы</h2><input id="find" placeholder="Трасса или страна" aria-label="Поиск"><div id="routes"></div></section><section class="detail"><div class="destination" role="img" aria-label="Трасса в игре · ${t.name}"></div><small>${t.country} &nbsp; / &nbsp; ${t.location}</small><h2>${t.name}</h2><div class="routeData">${outline(t)}<div class="facts">${(t.length / 1000).toFixed(3)} км · ${t.corners ? t.corners + ' пов. · ' : ''}${t.clockwise === null ? '' : t.clockwise ? 'По часовой стрелке' : 'Против часовой стрелки'}<br>Рекорд &nbsp; ${p.records[t.id] ? time(p.records[t.id]) : '—'}<br>${t.weather.join(' · ')}<br>Практика · Гонка · Спринт</div></div>${select(
         'config',
         'Конфигурация',
         t.layouts.map((l) => [l.id, l.name]),
@@ -152,7 +157,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
             )
             .map(
               (r) =>
-                `<button class="pick ${r === t ? 'chosen' : ''}" data-track="${r.id}">${outline(r)}${r.name}</button>`,
+                `<button class="pick ${r === t ? 'chosen' : ''}" data-track="${r.id}">${outline(r)}<span><b>${r.name}</b><em>${r.country} · ${r.location}</em></span></button>`,
             )
             .join('') || '<p>Нет совпадений</p>'
       }
@@ -186,7 +191,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
         ['name', 'По названию'],
         ['power', 'По мощности'],
         ['fav', 'Избранное'],
-      ])}<div id="catalog"></div></section><div class="detail"><small>${v.manufacturer} / ${v.category}</small><h2>${v.name}</h2>${select('versus', 'Сравнить с', [['', '—'], ...models.flatMap((m, i) => (m === v ? [] : [[i, m.short]]))])}<div id="spec"></div><div class="pair">${button('fav', '')}${button('present', 'В гараж', true)}</div></div>`
+      ])}<div id="catalog"></div></section><div class="detail"><div class="modelPlate" role="img" aria-label="Иллюстрация · ${v.name}"></div><small>${v.manufacturer} / ${v.category}</small><h2>${v.name}</h2>${select('versus', 'Сравнить с', [['', '—'], ...models.flatMap((m, i) => (m === v ? [] : [[i, m.short]]))])}<div id="spec"></div><div class="pair">${button('fav', '')}${button('present', 'В гараж', true)}</div></div>`
       const favorites = profile.favorites
       const list = () => {
         $('fav').textContent = favorites.includes(v.id) ? 'Убрать из избранного' : 'В избранное'
@@ -206,14 +211,14 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
             )
             .map(
               (m) =>
-                `<button class="pick ${m === v ? 'chosen' : ''}" data-model="${models.indexOf(m)}">${m.name}</button>`,
+                `<button class="pick ${m === v ? 'chosen' : ''}" data-model="${models.indexOf(m)}"><b>${m.name}</b><em>${m.maximumKW} кВт</em></button>`,
             )
             .join('') || '<p>Нет совпадений</p>'
       }
       stage.querySelector('.sheet').oninput = list
       list()
       $('catalog').onclick = (e) => {
-        const i = e.target.dataset.model
+        const i = e.target.closest('[data-model]')?.dataset.model
         if (i != null) {
           const filters = [...stage.querySelectorAll('.sheet input,.sheet select')].map((f) => [
             f.id,
@@ -246,7 +251,8 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
         go('home')
       }
     } else if (id === 'online') online.open(stage)
-    if (id === 'home') ($(last) || $('drive')).focus()
+    if (id === 'home')
+      (stage.querySelector('[data-route="' + last + '"]') || $('drive')).focus({ preventScroll: true })
     else if (id === 'drive') launch.focus({ preventScroll: true })
     else if (id !== 'online') stage.querySelector('button')?.focus({ preventScroll: true })
   }
@@ -261,7 +267,10 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
       ['Компоновка', (v) => v.drive],
     ]
     return data
-      .map(([n, fn]) => `<div class="field">${n}<b>${fn(v)}</b>${w ? '<b>' + fn(w) + '</b>' : ''}</div>`)
+      .map(
+        ([n, fn]) =>
+          `<div class="field"><span>${n}</span><b>${fn(v)}</b>${w ? '<b>' + fn(w) + '</b>' : ''}</div>`,
+      )
       .join('')
   }
   $('pilot').onclick = () => go('profile')
@@ -270,11 +279,15 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
   $('nextCar').onclick = () => carBy(1)
   $('modal').addEventListener('close', () => {
     identity()
+    notify?.()
     if (current === 'drive' && !menu.hidden && !$('modal').open && !menu.classList.contains('loading'))
       go('drive')
   })
   function busy(on) {
     if (on) {
+      $('loadWhere').textContent = 'Стартовая решётка  /  ' + activeTrack.country
+      $('loadName').textContent = activeTrack.name
+      $('loadCar').textContent = models[p.model].name + '   ·   ' + activeTrack.layouts[0].name
       quiet()
       cleanup?.()
       cleanup = null
@@ -288,7 +301,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
   }
   intro.onclick = done
   const art = new Image()
-  art.src = assetURL(models[p.model].cover)
+  art.src = board(models[p.model])
   let n = 0
   Promise.allSettled(
     [art.decode(), document.fonts.ready].map((q) =>

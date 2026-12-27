@@ -1,5 +1,6 @@
 {
   "id": "alpine",
+  "image": "venue-alpine.webp",
   "name": "Alpine Ring",
   "country": "Швейцария",
   "version": 1,
