@@ -1,63 +1,63 @@
 {
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
-  "productionRevision": "4a67036de2f7a03e52902e4f14c180e50b3c5f6c",
-  "gameRevision": "8b8713606adebd22343d3d3b3ab5410656c4bdf5",
+  "productionRevision": "c02a74a9fd615a91d94df713afdaeded4c63d61f",
+  "gameRevision": "f630154e822b6a9b9cd7d103c3f6370d93300df4",
   "racingExperience": {
-    "version": "2.0.0-beta.3",
-    "productionRevision": "4a67036de2f7a03e52902e4f14c180e50b3c5f6c",
-    "gameRevision": "8b8713606adebd22343d3d3b3ab5410656c4bdf5",
+    "version": "2.0.0-beta.5",
+    "productionRevision": "c02a74a9fd615a91d94df713afdaeded4c63d61f",
+    "gameRevision": "f630154e822b6a9b9cd7d103c3f6370d93300df4",
     "site": "https://boyyhbm.github.io/apex-ridge/",
     "status": "INCOMPLETE",
-    "publicServer": null,
-    "cloud": "Workers Free SQLite DO, requires owner authorization",
-    "rollback": "ab8fc5880f3a3947dbd5b72fb8d1788d51174f0f",
-    "ci": "https://github.com/boyyhbm/apex-ridge/actions/runs/52140335643",
+    "publicServer": "wss://apex-ridge.mazapoytt.workers.dev/grid",
+    "cloud": "Cloudflare Worker apex-ridge + Paddock Durable Object. Live WSS measured. Account plan, CPU and daily billing counters are not exposed by the service.",
+    "rollback": "d5d8952cba4174f1d634104f93138721a564c080",
+    "ci": "https://github.com/boyyhbm/apex-ridge/actions/runs/52177713133",
     "acceptance": {
       "A": {
-        "status": "BLOCKED",
-        "evidence": "src/hub/grid-endpoint.js",
-        "detail": "Owner deployment and its public workers.dev URL required."
+        "status": "VERIFIED",
+        "evidence": "evidence/grid-public/health.json",
+        "detail": "The deployed Worker returned compatible protocol and content. Public WSS upgrade verified from two networks."
       },
       "B": {
-        "status": "BLOCKED",
-        "evidence": "evidence/hq/pages-ui.log",
-        "detail": "Default endpoint intentionally unbound until HTTPS and WSS checks pass."
+        "status": "VERIFIED",
+        "evidence": "evidence/grid-public/acceptance.json",
+        "detail": "Two fresh Chromium profiles entered APEX GRID from the default Pages URL. No custom endpoint."
       },
       "C": {
-        "status": "IMPLEMENTED",
-        "evidence": "evidence/hq/create.webp",
-        "detail": "Named custom rooms work in local workerd. Public check pending."
+        "status": "VERIFIED",
+        "evidence": "evidence/grid-public/host-create.webp",
+        "detail": "A public Spa sprint and a separate invitation-only room were created via Pages."
       },
       "D": {
-        "status": "IMPLEMENTED",
-        "evidence": "test/grid-social.test.js",
-        "detail": "Six symbols without 0, 1, I, L or O. Active-room collisions retried."
+        "status": "VERIFIED",
+        "evidence": "evidence/grid-public/live-lobby.webp",
+        "detail": "Six-character code and host-free invitation in a private room. Screenshots refer to expired sessions."
       },
       "E": {
-        "status": "IMPLEMENTED",
-        "evidence": "scripts/delivery/public-grid.py",
-        "detail": "Fresh guest joined by code then invitation on local workerd."
+        "status": "VERIFIED",
+        "evidence": "evidence/grid-public/acceptance.json",
+        "detail": "Guest joined by code, left, followed the link and resumed the same driver after a forced disconnect."
       },
       "F": {
-        "status": "IMPLEMENTED",
-        "evidence": "evidence/hq/lobby.webp",
-        "detail": "Two local browser contexts. Internet acceptance outstanding."
+        "status": "VERIFIED",
+        "evidence": "evidence/grid-public/host-lobby.webp",
+        "detail": "Both pilots in the same room. See also guest-lobby.webp."
       },
       "G": {
-        "status": "INCOMPLETE",
-        "evidence": "evidence/hq/local-rounds.json",
-        "detail": "Two real local sprints, no external WSS or independent network test."
+        "status": "VERIFIED",
+        "evidence": "evidence/grid-public/browsers.json",
+        "detail": "Two separate browser hosts reached the same finish. A second test ran successive sprints and a pair of protocol clients finished a full Spa lap."
       },
       "H": {
-        "status": "BLOCKED",
-        "evidence": "wrangler.jsonc",
-        "detail": "No permanent Worker verified. No local host required after binding."
+        "status": "VERIFIED",
+        "evidence": "evidence/grid-public/wan.json",
+        "detail": "Cloudflare hosted the simulation. No owner machine, tunnel or local server. Rooms do not survive a Worker restart."
       },
       "I": {
         "status": "INCOMPLETE",
-        "evidence": "evidence/hq/quota2.json",
-        "detail": "Short local measurements only. Account analytics and deployed CPU limits unverified."
+        "evidence": "evidence/grid-public/practice.json",
+        "detail": "Real 2, 4 and 8 pilot samples. Daily capacity estimates only. Account usage including other Workers and actual CPU time remain unknown."
       },
       "J": {
         "status": "VERIFIED",
@@ -91,20 +91,21 @@
       },
       "P": {
         "status": "VERIFIED",
-        "evidence": "evidence/hq/drive3.json",
-        "detail": "Production drive and CI regression checks. Physical wheel not tested."
+        "evidence": "evidence/grid-public/beta4-drive.json",
+        "detail": "Published solo drive on beta.4. Beta.5 CI reran input, drive, rendering and Photo Lab checks. Physical wheel not tested."
       },
       "Q": {
         "status": "VERIFIED",
-        "evidence": "evidence/hq/assets-beta3.json",
-        "detail": "Default URL, Pages revision, browser and resource checks."
+        "evidence": "evidence/grid-public/assets.json",
+        "detail": "Default URL, deployed Pages revision and published assets checked."
       },
       "R": {
-        "status": "VERIFIED",
-        "evidence": "INTERFACE.md",
-        "detail": "Remote rollback references recorded. Restore not executed. No deployed backend to roll back."
+        "status": "IMPLEMENTED",
+        "evidence": "evidence/grid-public/pages.log",
+        "detail": "Remote Pages rollback branch checked. Worker source unchanged. No destructive rollback drill or Cloudflare deployment ID."
       }
-    }
+    },
+    "browserRun": "https://github.com/boyyhbm/apex-ridge/actions/runs/52178536015"
   },
   "track": "Spa-Francorchamps",
   "vehicle": "911 Carrera 4S Aerokit 992 · Rendering 2.0 uses a 991 exterior and 992 seat and dynamics",

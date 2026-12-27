@@ -1,0 +1,55 @@
+{
+  "workspace": {
+    "role": "host",
+    "page": "https://boyyhbm.github.io/apex-ridge/",
+    "revision": "f630154e822b6a9b9cd7d103c3f6370d93300df4",
+    "events": {
+      "lobby": 8.916,
+      "loading": 11.947,
+      "countdown": 25.432,
+      "live": 28.687,
+      "results": 58.408
+    },
+    "snapshots": 620,
+    "moved": true,
+    "server": "wss://apex-ridge.mazapoytt.workers.dev/grid",
+    "start": 1798409183645,
+    "results": [
+      [
+        "Porsche",
+        29.00347936299362
+      ],
+      [
+        "Audi",
+        29.674488166663632
+      ]
+    ]
+  },
+  "github": {
+    "role": "guest",
+    "page": "https://boyyhbm.github.io/apex-ridge/",
+    "revision": "f630154e822b6a9b9cd7d103c3f6370d93300df4",
+    "events": {
+      "lobby": 13.643,
+      "loading": 15.616,
+      "countdown": 28.886,
+      "live": 32.394,
+      "results": 62.109
+    },
+    "snapshots": 620,
+    "moved": true,
+    "server": "wss://apex-ridge.mazapoytt.workers.dev/grid",
+    "start": 1798409183645,
+    "results": [
+      [
+        "Porsche",
+        29.00347936299362
+      ],
+      [
+        "Audi",
+        29.674488166663632
+      ]
+    ],
+    "retainedFinish": true
+  }
+}

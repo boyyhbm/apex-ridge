@@ -1,0 +1,41 @@
+{
+  "script": "https://github.com/boyyhbm/apex-ridge/blob/9ada2d67ab915fdbcbf7290ff53894ddd15782b6/scripts/validation/wan.mjs",
+  "guestRun": "https://github.com/boyyhbm/apex-ridge/actions/runs/52147299185",
+  "transport": "wss://apex-ridge.mazapoytt.workers.dev/grid",
+  "workspace": {
+    "name": "Host-9ada2d67ab",
+    "started": 1798393592298,
+    "count": 120,
+    "moved": true,
+    "bytes": 84200,
+    "meanRTT": 142.22222222222223,
+    "result": [
+      [
+        "Host-9ada2d67ab",
+        5.223649126695555
+      ],
+      [
+        "Guest-9ada2d67ab",
+        5.674904899544713
+      ]
+    ]
+  },
+  "github": {
+    "name": "Guest-9ada2d67ab",
+    "started": 1798393592298,
+    "count": 120,
+    "moved": true,
+    "bytes": 83231,
+    "meanRTT": 180.22222222222223,
+    "result": [
+      [
+        "Host-9ada2d67ab",
+        5.223649126695555
+      ],
+      [
+        "Guest-9ada2d67ab",
+        5.674904899544713
+      ]
+    ]
+  }
+}

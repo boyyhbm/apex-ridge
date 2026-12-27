@@ -1,10 +1,10 @@
 # Следующие шаги для Spa
 
-## [Racing Headquarters](INTERFACE.md) · 2.0.0-beta.3
+## [Публичный APEX GRID](evidence/grid-public/README.md) · 2.0.0-beta.5
 
-1. Получить от владельца только публичный адрес Cloudflare. Рабочая инструкция в [ONLINE.md](ONLINE.md).
-2. Запустить `node scripts/delivery/bind-grid.mjs https://apex-ridge-grid.SUBDOMAIN.workers.dev`. После проверки выпустить привязку через dev и CI. Проверить опубликованный клиент через `python scripts/delivery/public-grid.py https://boyyhbm.github.io/apex-ridge/ /tmp/grid-live`. Сохранить измерения облачных квот и проверить разные сети. Перезапуск Durable Object теряет комнаты.
-3. Получить отзыв по [трём вариантам](INTERFACE.md), проверить дистанцию до ТВ, реальный DualSense, Xbox и MOZA R3. До этого графическая реконструкция остаётся на паузе.
+1. Сверить в Cloudflare реальные запросы, CPU и время Durable Objects с [оценками](ONLINE.md). Проверить план и запас суточной квоты. Секреты для этого передавать не нужно.
+2. Получить независимую оценку [трёх вариантов меню](INTERFACE.md) и удобства совместной гонки. Следующая физическая проверка — телевизор, Xbox, DualSense и MOZA R3.
+3. Перед масштабированием проверить долгие сессии, перезапуск Paddock и восстановление состояния. В этой версии нет контактов между машинами. Графическая реконструкция остаётся на [контрольной точке](GRAPHICS_CHECKPOINT.md).
 
 ## Архив · [The Racing Experience](RACING_EXPERIENCE.md) · 2.0.0-beta.1
 

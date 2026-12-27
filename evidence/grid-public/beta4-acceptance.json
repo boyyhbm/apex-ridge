@@ -1,0 +1,50 @@
+{
+  "public": true,
+  "site": "https://boyyhbm.github.io/apex-ridge/",
+  "origin": "wss://apex-ridge.mazapoytt.workers.dev/grid",
+  "reconnect": true,
+  "independentNetworks": false,
+  "rounds": [
+    {
+      "start": 1798408459871,
+      "results": [
+        [
+          "Porsche",
+          5.223649126695555
+        ],
+        [
+          "Audi",
+          5.484373269537838
+        ]
+      ],
+      "received": [
+        116,
+        116
+      ]
+    },
+    {
+      "start": 1798408479970,
+      "results": [
+        [
+          "Porsche",
+          5.223649126695555
+        ],
+        [
+          "Audi",
+          5.484373269537838
+        ]
+      ],
+      "received": [
+        116,
+        116
+      ]
+    }
+  ],
+  "countdown": [
+    [
+      2
+    ],
+    []
+  ],
+  "errors": []
+}

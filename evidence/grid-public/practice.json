@@ -1,0 +1,35 @@
+[
+  {
+    "n": 2,
+    "rooms": 1,
+    "seconds": 12.051,
+    "incoming": 488,
+    "bytes": 321534,
+    "physicsHz": 120,
+    "snapshotHz": 20.833333333333332,
+    "perHour": 7289.021657953696,
+    "hours": 13.718987909836066
+  },
+  {
+    "n": 4,
+    "rooms": 1,
+    "seconds": 12.05,
+    "incoming": 976,
+    "bytes": 1226536,
+    "physicsHz": 120,
+    "snapshotHz": 20.833333333333332,
+    "perHour": 14579.253112033195,
+    "hours": 6.858787568306011
+  },
+  {
+    "n": 8,
+    "rooms": 1,
+    "seconds": 12.049,
+    "incoming": 1952,
+    "bytes": 4774953,
+    "physicsHz": 119.95967741935483,
+    "snapshotHz": 20.833333333333332,
+    "perHour": 29160.9262179434,
+    "hours": 3.428972017304189
+  }
+]
