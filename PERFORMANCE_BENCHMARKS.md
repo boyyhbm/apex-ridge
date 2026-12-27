@@ -1,5 +1,9 @@
 # Производительность Spa
 
+## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.3
+
+[Chromium 156 с программным WebGL 2](evidence/raidillon/final/environment.json), 1920×1080, без прогрева, конкурирующая нагрузка. В [подъёме](evidence/raidillon/final/rise.json) 1 461 вызов и 6 070 529 треугольников, syncMs 98 525. В [боковом виде](evidence/raidillon/final/stand.json) 1 107 вызовов и 3 154 875 треугольников, syncMs 44 872. Цифры включают вспомогательные проходы. Для вывода о 60 FPS этих данных недостаточно.
+
 ## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.2
 
 [Chromium 156, SwiftShader, 1920×1080](evidence/daylight/final/environment.json), по одному кадру без прогрева. Счётчики относятся ко всему интервалу захвата с дополнительными проходами.

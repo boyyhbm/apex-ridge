@@ -1,0 +1,96 @@
+{
+  "scene": {
+    "id": "stand",
+    "s": 1090,
+    "cam": 4,
+    "angle": 1.42,
+    "range": 10,
+    "height": 3,
+    "speed": 50
+  },
+  "meta": {
+    "eye": [
+      258.4939715914396,
+      -5.433972656022945,
+      527.481625965644
+    ],
+    "quaternion": [
+      0.04690534494832889,
+      0.8711621647619874,
+      0.08489602245922168,
+      -0.4813200979318126
+    ],
+    "fov": 35.6,
+    "near": 0.1,
+    "far": 420,
+    "focalMM": 30.659691390865806,
+    "camera": 4,
+    "time": 5,
+    "model": 0,
+    "s": 1090,
+    "x": -0.48,
+    "v": 50,
+    "gear": 4,
+    "wheelDegrees": -0.0,
+    "wet": false,
+    "sunset": false,
+    "quality": 2,
+    "hdr": true,
+    "buffer": [
+      1920,
+      1080
+    ],
+    "exposure": 1.04,
+    "shadows": true,
+    "sun": 5.84898,
+    "sunDirection": [
+      -0.6370260271463087,
+      0.6140215589310385,
+      -0.46602077840595013
+    ],
+    "plain": true,
+    "damage": {
+      "nose": 0,
+      "tail": 0,
+      "left": 0,
+      "right": 0,
+      "engine": 0,
+      "suspension": 0
+    },
+    "traffic": [
+      {
+        "s": 1090,
+        "x": -0.48,
+        "v": 50,
+        "model": 0
+      }
+    ],
+    "shadowResolution": 3072,
+    "loadedWebP": [
+      "ardennes.webp",
+      "ardennes_nor_gl.webp",
+      "ardennes-lod.webp",
+      "aerial_grass_rockDiffuse.webp",
+      "asphalt_pit_laneDiffuse.webp",
+      "plastered_wall_04Diffuse.webp",
+      "mesh.webp",
+      "r2-lamps.webp"
+    ]
+  },
+  "samples": [
+    {
+      "i": 0,
+      "s": 1090,
+      "v": 50,
+      "submitMs": 187.1000000089407,
+      "syncMs": 39592.20000000298,
+      "gpuMs": 39282.777092,
+      "calls": 1112,
+      "triangles": 3162467,
+      "geometries": 202,
+      "textures": 71,
+      "heap": 143876362,
+      "mainThreadMs": 78.90899999999945
+    }
+  ]
+}

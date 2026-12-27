@@ -1,5 +1,9 @@
 # Ассеты тестовой ветки
 
+## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.3
+
+[Проверены 78 ресурсов](evidence/raidillon/assets.json). Единственный новый файл [r2-gallery.glb](assets/r2-gallery.glb) занимает 58 384 байта. [Исходная модель Blender](scripts/art/r2/gallery.py), [процесс экспорта](scripts/art/r2/README.md) и [происхождение](licenses/rendering.txt). Пять поверхностей с UV, нормалями и касательными. Форма по фотографиям и профилю симуляции приближённая.
+
 ## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.2
 
 [Проверены 77 ресурсов](evidence/daylight/assets.json), тот же набор файлов и SHA-256, что в 1.5.1. Для правой обочины 792–1120 м используются пять вариантов из Poly Haven grass_medium_02. Земля использует grass_ground, grass_path_2 и aerial_grass_rock. [Лицензии](licenses/rendering.txt).

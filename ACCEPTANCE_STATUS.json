@@ -1,8 +1,8 @@
 {
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
-  "productionRevision": "42534dc7a36324806a4680f0595249f14c044e7d",
-  "gameRevision": "3e61783e5fee62f462f4425c43a5f77a0979502b",
+  "productionRevision": "7b39c01bc8498e2f42b310bfc05f7df4d7021db4",
+  "gameRevision": "0c7e7806719d89a3e523925fb1e93379ac0bbf80",
   "track": "Spa-Francorchamps",
   "vehicle": "911 Carrera 4S Aerokit 992 · Rendering 2.0 uses a 991 exterior and 992 seat and dynamics",
   "reference": "Gran Turismo 7 (PS5)",
@@ -15,6 +15,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/raidillon/final/body.png",
         "evidence/daylight/final/body.png",
         "evidence/rendering/final/body.png",
         "evidence/rendering/candidate/body.png",
@@ -38,6 +39,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/raidillon/final/body.png",
         "evidence/daylight/final/body.png",
         "evidence/rendering/final/body.png",
         "evidence/rendering/candidate/body.png",
@@ -63,6 +65,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/raidillon/final/body.png",
         "evidence/daylight/final/body.png",
         "evidence/rendering/final/body.png",
         "evidence/rendering/candidate/body.png",
@@ -95,6 +98,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/raidillon/final/body.png",
         "evidence/daylight/final/body.png",
         "evidence/rendering/final/chase.png",
         "evidence/rendering/candidate/chase.png",
@@ -121,6 +125,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/raidillon/final/body.png",
         "evidence/daylight/final/body.png",
         "evidence/rendering/final/body.png",
         "evidence/rendering/candidate/body.png",
@@ -147,6 +152,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/raidillon/final/chase.png",
         "evidence/daylight/final/chase.png",
         "evidence/rendering/final/chase.png",
         "evidence/rendering/candidate/chase.png",
@@ -173,6 +179,9 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/raidillon/final/stand.png",
+        "evidence/raidillon/previous/stand.png",
+        "evidence/raidillon/final/rise.png",
         "evidence/daylight/final/chase.png",
         "evidence/rendering/final/chase.png",
         "evidence/rendering/candidate/chase.png",
@@ -197,7 +206,7 @@
         "https://www.spa-francorchamps.be/assets/cache/a52f8eca-f70a-404e-8635-86a97a34a715/getasset-r8.jpg",
         "https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-screenshot-ps5-06-en-05aug21?$800px$"
       ],
-      "reason": "Грунт перекрывает окна галереи. Уклон дороги не согласован с горизонтальным этажом трибуны."
+      "reason": "Грунт выведен из проёмов. Остаются однообразная текстура стен и кресел, открытая площадка у торца и недостаточная плотность леса на горизонте."
     },
     "vegetation": {
       "category": "Растительность",
@@ -205,6 +214,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/raidillon/final/summit.png",
         "evidence/daylight/final/chase.png",
         "evidence/rendering/final/chase.png",
         "evidence/rendering/candidate/chase.png",
@@ -233,6 +243,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/raidillon/final/driver.png",
         "evidence/daylight/final/driver.png",
         "evidence/rendering/final/driver.png",
         "evidence/rendering/candidate/driver.png",
@@ -258,6 +269,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/raidillon/final/driver.png",
         "evidence/daylight/final/driver.png",
         "evidence/rendering/final/driver.png",
         "evidence/rendering/candidate/driver.png",
@@ -298,6 +310,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/raidillon/final/driver.png",
         "evidence/daylight/final/driver.png",
         "evidence/rendering/final/driver.png",
         "evidence/rendering/candidate/driver.png",
@@ -327,6 +340,8 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/raidillon/final/chase.png",
+        "evidence/raidillon/turn/run.json",
         "evidence/daylight/final/chase.png",
         "evidence/daylight/motion/run.json",
         "evidence/rendering/final/chase.png",
@@ -385,6 +400,7 @@
       "score": null,
       "assessment": "preliminary",
       "evidence": [
+        "evidence/raidillon/final/driver.png",
         "evidence/daylight/final/driver.png",
         "evidence/rendering/final/driver.png",
         "evidence/rendering/candidate/driver.png",
@@ -506,6 +522,9 @@
       "status": "PARTIAL",
       "reason": "Расстояние от ограждения до выезда Endurance проверено после сглаживания. Отступы стен и построек по OSM, рельеф интерполирован. Служебная полоса остаётся декорацией за рельсом.",
       "evidence": [
+        "evidence/raidillon/final/rise.png",
+        "evidence/raidillon/final/stand.png",
+        "evidence/raidillon/rejected/stand.png",
         "evidence/spw-samples.csv",
         "evidence/lap-woodland.json",
         "licenses/circuits.txt",
@@ -534,6 +553,8 @@
       "status": "PARTIAL",
       "reason": "Детальные ближние посадки Poly Haven и прежние дальние пластины. Лес и обочина не прошли визуальную приёмку.",
       "evidence": [
+        "evidence/raidillon/final/summit.png",
+        "evidence/raidillon/final/stand.png",
         "evidence/daylight/final/chase.png",
         "evidence/daylight/stages/meadow2/chase.png",
         "src/r2/bank.js",
@@ -575,6 +596,8 @@
       "status": "PASS",
       "reason": "Физика 120 Гц. Десять сценариев в трёх профилях при четырёх частотах кадров. В отдельном тесте событий идентичны состояния на каждом из 240 тактов. Длительные зависания вне протокола.",
       "evidence": [
+        "evidence/raidillon/turn/simulation.json",
+        "evidence/raidillon/motion/simulation.json",
         "evidence/daylight/paired.json",
         "evidence/daylight/motion/run.json",
         "scripts/visual/simulation.mjs",
@@ -664,6 +687,8 @@
       "status": "PARTIAL",
       "reason": "Для Phase III сверены пять пар кадров и короткий фрагмент движения. Не хватает продолжительных аппаратных заездов.",
       "evidence": [
+        "evidence/raidillon/verify.py",
+        "evidence/raidillon/live/run.json",
         "evidence/daylight/match.py",
         "evidence/daylight/paired.json",
         "evidence/daylight/live/run.json",
@@ -695,6 +720,7 @@
       "status": "PASS",
       "reason": "Перед обоими обновлениями 1.5 созданы ветки rollback с полным SHA предыдущей рабочей версии.",
       "evidence": [
+        "evidence/raidillon/publish.log",
         "evidence/daylight/publish.log",
         "evidence/rendering/publish.log",
         "evidence/rendering/final/publish.log",
@@ -712,6 +738,8 @@
       "status": "PASS",
       "reason": "Для 1.5.1 сохранены CI и проверка сервера, отдельные заезды R2 и основной игры.",
       "evidence": [
+        "evidence/raidillon/ci.json",
+        "evidence/raidillon/test.log",
         "evidence/daylight/ci.json",
         "evidence/daylight/test.log",
         "evidence/rendering/final/test.log",
@@ -752,6 +780,8 @@
     },
     "kit": {
       "evidence": [
+        "evidence/raidillon/kit/report.json",
+        "evidence/raidillon/kit/probe.json",
         "evidence/daylight/kit/report.json",
         "evidence/daylight/kit/probe.json",
         "evidence/rendering/final/kit/report.json",
@@ -1342,18 +1372,23 @@
     "status": "INCOMPLETE",
     "report": "RENDERING_2.md",
     "baseline": "7c711b434190ebf6ff4979c7c6a5a47a6d61dec5",
-    "version": "1.5.2",
-    "productionRevision": "42534dc7a36324806a4680f0595249f14c044e7d",
-    "gameRevision": "3e61783e5fee62f462f4425c43a5f77a0979502b",
+    "version": "1.5.3",
+    "productionRevision": "7b39c01bc8498e2f42b310bfc05f7df4d7021db4",
+    "gameRevision": "0c7e7806719d89a3e523925fb1e93379ac0bbf80",
     "site": "https://boyyhbm.github.io/apex-ridge/rendering.html",
     "scope": "Spa, dry daylight, solo, 640–1310 m, default 1920x1080",
     "ownerReview": false,
-    "rollback": "rollback/pages-0724b125439877c1143cd79b13101418d99fda4f",
+    "rollback": "rollback/pages-42534dc7a36324806a4680f0595249f14c044e7d",
     "criteria": {
       "compare": {
         "status": "PASS",
-        "reason": "Три камеры с одинаковой позой, кадры двух движков на общем состоянии. Это проверка сопоставимости.",
+        "reason": "Шесть пар кадров 1920×1080 при одинаковых ракурсах и прямое переключение движков на Pages. Визуальная оценка остаётся открытой.",
         "evidence": [
+          "evidence/raidillon/verify.py",
+          "evidence/raidillon/previous/stand.png",
+          "evidence/raidillon/final/stand.png",
+          "evidence/raidillon/final/rise.png",
+          "evidence/raidillon/final/summit.png",
           "evidence/daylight/paired.json",
           "evidence/daylight/match.py",
           "evidence/daylight/final/body.png",
@@ -1368,6 +1403,8 @@
         "status": "PARTIAL",
         "reason": "Два LOD внешнего 991 с CC BY-SA 4.0, отдельные карты и CC0 окружение. Нет проверенной единой модели 992.",
         "evidence": [
+          "evidence/raidillon/final/stand.png",
+          "evidence/raidillon/expected-failure.log",
           "evidence/daylight/stages/paint/body.png",
           "evidence/daylight/stages/shell/body.png",
           "evidence/daylight/final/chase.png",
@@ -1381,6 +1418,10 @@
         "status": "PASS",
         "reason": "Главная страница, оба режима, хеши всех ресурсов и поездка через меню проверены на Pages.",
         "evidence": [
+          "evidence/raidillon/publish.log",
+          "evidence/raidillon/ci.json",
+          "evidence/raidillon/assets.json",
+          "evidence/raidillon/live/run.json",
           "evidence/daylight/publish.log",
           "evidence/daylight/ci.json",
           "evidence/daylight/assets.json",
@@ -1393,8 +1434,12 @@
       },
       "r2_motion": {
         "status": "PARTIAL",
-        "reason": "Доступны короткие отрезки с имитацией ввода и живой ввод клавиатуры. Стабильность длинного проезда не оценена.",
+        "reason": "При 97,2 км/ч машина осталась на полотне. При 129,6 км/ч и коротких нажатиях выехала за кромку. Условия входа различаются. Оба сценария воспроизводятся в 1.5.2 и 1.5.3.",
         "evidence": [
+          "evidence/raidillon/motion/run.json",
+          "evidence/raidillon/turn/run.json",
+          "evidence/raidillon/turn/run.mp4",
+          "evidence/raidillon/replay.mjs",
           "evidence/daylight/motion/run.json",
           "evidence/daylight/motion/APEX-Spa-152.mp4",
           "evidence/daylight/paired.json",
@@ -1406,6 +1451,8 @@
         "status": "HARDWARE_VALIDATION_REQUIRED",
         "reason": "Доступен SwiftShader. Нужны дискретная видеокарта, геймпад, руль, педали и тест на Windows.",
         "evidence": [
+          "evidence/raidillon/kit/report.json",
+          "evidence/raidillon/kit/probe.json",
           "evidence/daylight/kit/report.json",
           "evidence/daylight/kit/probe.json",
           "evidence/rendering/final/kit/report.json",
@@ -1416,6 +1463,9 @@
         "status": "INCOMPLETE",
         "reason": "Владелец не подтвердил соответствие ни одному из визуальных ориентиров.",
         "evidence": [
+          "evidence/raidillon/final/body.png",
+          "evidence/raidillon/final/chase.png",
+          "evidence/raidillon/final/driver.png",
           "evidence/daylight/final/body.png",
           "evidence/daylight/final/chase.png",
           "evidence/daylight/final/driver.png",

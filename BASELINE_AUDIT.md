@@ -1,5 +1,9 @@
 # APEX RIDGE · исходная версия 2cf62b8
 
+## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.3
+
+[1.5.2 при 1090 м](evidence/raidillon/previous/stand.png) показывает грунт перед окнами. В [первой сборке](evidence/raidillon/rejected/stand.png) проёмы видны, но в две нижние секции входит второй слой рельефа. [Проверка](evidence/raidillon/expected-failure.log) воспроизвела ошибку в 45,8 м от торца.
+
 ## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.2
 
 За исходный материал цикла принят [прежний графитовый кузов](evidence/rendering/final/body.png). Капот терял контур в свету, на обочине были тёмные пучки, освещение дальних деревьев не учитывало рассеянный свет неба. В [парных снимках](evidence/daylight/paired.json) сохранены измерения камер и различия света.
