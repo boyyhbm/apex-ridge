@@ -1,64 +1,70 @@
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import { assetURL } from './asset-url.js'
 import * as T from 'three'
+import { models } from './models.js'
 import { vehicleAssets } from './car.js'
 const load = new T.TextureLoader()
 export const assets = {}
-export async function preload() {
+export async function preload(progress = () => {}) {
+  const files = [
+    'aerial_asphalt_01_Diffuse.jpg',
+    'aerial_asphalt_01_Rough.jpg',
+    'concrete_wall_008_Diffuse.jpg',
+    'concrete_wall_008_nor_gl.jpg',
+    'fabric_leather_01_Diffuse.jpg',
+    'fabric_leather_01_Rough.jpg',
+    'fabric_leather_01_nor_gl.jpg',
+    'scuba_suede_Rough.jpg',
+    'tree.png',
+    'canopy.png',
+    'sapling.png',
+    'ardennes.webp',
+    'ardennes_nor_gl.webp',
+    'ardennes-lod.webp',
+    'aerial_grass_rockDiffuse.webp',
+    'asphalt_pit_laneDiffuse.webp',
+    'plastered_wall_04Diffuse.webp',
+    'asphalt_pit_lanenor_gl.jpg',
+    'asphalt_pit_laneRough.jpg',
+    'plastered_wall_04nor_gl.jpg',
+    'plastered_wall_04Rough.jpg',
+    'mesh.webp',
+    'daylight.jpg',
+    'sunset.jpg',
+    'pitlane.jpg',
+    'pitlane_nor_gl.jpg',
+    'hills.jpg',
+    'scuba_suedeDiffuse.jpg',
+    'scuba_suedenor_gl.jpg',
+    'leather_whitenor_gl.jpg',
+    'alps.png',
+    'grass_groundnor_gl.jpg',
+    'gravel_ground_01nor_gl.jpg',
+    'asphalt_trackRough.jpg',
+    'painted_concretenor_gl.jpg',
+    'asphalt_trackDiffuse.jpg',
+    'asphalt_track_disp_2k.jpg',
+    'asphalt_tracknor_gl.jpg',
+    'grass_groundDiffuse.jpg',
+    'grass_path_2Diffuse.jpg',
+    'gravel_ground_01Diffuse.jpg',
+    'rock_face_04Diffuse.jpg',
+    'rock_face_04nor_gl.jpg',
+    'asphalt_02Diffuse.jpg',
+  ]
+  const total = files.length + 3 + 2 * models.length
+  let done = 0
+  const complete = () => progress(++done, total)
   await Promise.all([
-    vehicleAssets(),
+    vehicleAssets(undefined, complete),
     new HDRLoader().loadAsync(assetURL('overcast.hdr')).then((t) => {
       t.mapping = T.EquirectangularReflectionMapping
       t.wrapS = T.RepeatWrapping
       assets.overcast = t
+      complete()
     }),
     Promise.all(
-      [
-        'aerial_asphalt_01_Diffuse.jpg',
-        'aerial_asphalt_01_Rough.jpg',
-        'concrete_wall_008_Diffuse.jpg',
-        'concrete_wall_008_nor_gl.jpg',
-        'fabric_leather_01_Diffuse.jpg',
-        'fabric_leather_01_Rough.jpg',
-        'fabric_leather_01_nor_gl.jpg',
-        'scuba_suede_Rough.jpg',
-        'tree.png',
-        'canopy.png',
-        'sapling.png',
-        'ardennes.webp',
-        'ardennes_nor_gl.webp',
-        'ardennes-lod.webp',
-        'aerial_grass_rockDiffuse.webp',
-        'asphalt_pit_laneDiffuse.webp',
-        'plastered_wall_04Diffuse.webp',
-        'asphalt_pit_lanenor_gl.jpg',
-        'asphalt_pit_laneRough.jpg',
-        'plastered_wall_04nor_gl.jpg',
-        'plastered_wall_04Rough.jpg',
-        'mesh.webp',
-        'daylight.jpg',
-        'sunset.jpg',
-        'pitlane.jpg',
-        'pitlane_nor_gl.jpg',
-        'hills.jpg',
-        'scuba_suedeDiffuse.jpg',
-        'scuba_suedenor_gl.jpg',
-        'leather_whitenor_gl.jpg',
-        'alps.png',
-        'grass_groundnor_gl.jpg',
-        'gravel_ground_01nor_gl.jpg',
-        'asphalt_trackRough.jpg',
-        'painted_concretenor_gl.jpg',
-        'asphalt_trackDiffuse.jpg',
-        'asphalt_track_disp_2k.jpg',
-        'asphalt_tracknor_gl.jpg',
-        'grass_groundDiffuse.jpg',
-        'grass_path_2Diffuse.jpg',
-        'gravel_ground_01Diffuse.jpg',
-        'rock_face_04Diffuse.jpg',
-        'rock_face_04nor_gl.jpg',
-        'asphalt_02Diffuse.jpg',
-      ].map(async (file) => {
+      files.map(async (file) => {
         const t = await load.loadAsync(assetURL(file))
         t.colorSpace =
           file.includes('_disp_') || file.includes('Rough') || file.includes('nor_gl')
@@ -71,6 +77,7 @@ export async function preload() {
             ? 8
             : 4
         assets[file.split('.')[0]] = t
+        complete()
       }),
     ),
   ])

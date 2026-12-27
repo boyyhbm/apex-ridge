@@ -92,6 +92,8 @@ export function world(canvas, viewport = window, observe, treatment = 'B') {
     ),
   ]
   scene.add(...cars.slice(1))
+  const pool = new Map()
+  const defaults = cars.slice()
   const coat = reflections(renderer, scene, cars)
   const detailShadows = bodyShadows(renderer, scene, sunDir)
   function selectVehicle(id) {
@@ -300,6 +302,20 @@ export function world(canvas, viewport = window, observe, treatment = 'B') {
         : 0
     cars.forEach((g, i) => {
       const c = race.cars[i]
+      if (i && c) {
+        const id = race.online ? c.model : defaults[i].model
+        const key = i + ':' + id
+        if (g.model !== id || !!g.remote !== !!race.online) {
+          scene.remove(g)
+          if (race.online && !pool.has(key)) {
+            const guest = car(models[id].color, false, id)
+            guest.remote = true
+            pool.set(key, guest)
+          }
+          g = cars[i] = race.online ? pool.get(key) : defaults[i]
+          scene.add(g)
+        }
+      }
       g.visible = !!c && Math.abs(wrap(c.s - me.s + length / 2, length) - length / 2) < (q ? 210 : 110)
       if (!g.visible) return
       const a = frame(c.s)

@@ -1,0 +1,94 @@
+{
+  "id": "monza",
+  "name": "Monza",
+  "country": "Италия",
+  "version": 1,
+  "region": "Европа",
+  "location": "Монца",
+  "corners": 11,
+  "clockwise": true,
+  "turns": [
+    621,
+    1872,
+    2220,
+    2570,
+    3642,
+    4834
+  ],
+  "sectors": [
+    [
+      0,
+      "Rettifilo"
+    ],
+    [
+      785,
+      "Curva Grande"
+    ],
+    [
+      1580,
+      "Roggia"
+    ],
+    [
+      2090,
+      "Lesmo 1"
+    ],
+    [
+      2430,
+      "Lesmo 2"
+    ],
+    [
+      2870,
+      "Serraglio"
+    ],
+    [
+      3350,
+      "Ascari"
+    ],
+    [
+      4490,
+      "Parabolica"
+    ],
+    [
+      5110,
+      "Rettifilo"
+    ]
+  ],
+  "layouts": [
+    {
+      "id": "monza",
+      "name": "Grand Prix",
+      "meters": 5793
+    }
+  ],
+  "geometry": "monza",
+  "collision": "frame",
+  "terrain": "terrain.js",
+  "environment": "world.js",
+  "materials": "pavement.js",
+  "start": {
+    "step": 7,
+    "offset": -5,
+    "lane": 2
+  },
+  "pit": "pit.js",
+  "checkpoints": [
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "limits": "runoff",
+  "line": "line.js",
+  "weather": [
+    "Сухо",
+    "Дождь",
+    "После дождя"
+  ],
+  "cameras": "camera.js",
+  "lod": "render-core.js",
+  "loader": "resources.js",
+  "network": {
+    "physics": 1
+  },
+  "license": "licenses/circuits.txt"
+}

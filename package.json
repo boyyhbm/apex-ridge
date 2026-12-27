@@ -1,6 +1,6 @@
 {
   "name": "apex-ridge",
-  "version": "1.5.4",
+  "version": "2.0.0-beta.1",
   "description": "Browser racing game with three real-world circuits and Alpine Ring",
   "scripts": {
     "test": "node --test",
@@ -8,7 +8,8 @@
     "export": "node scripts/export.mjs",
     "hardware": "node scripts/validation/build.mjs",
     "release": "node scripts/delivery/build.mjs --release",
-    "smoke": "bash scripts/delivery/smoke.sh"
+    "smoke": "bash scripts/delivery/smoke.sh",
+    "server": "node server/node.js"
   },
   "repository": {
     "type": "git",
@@ -20,7 +21,8 @@
   },
   "homepage": "https://github.com/boyyhbm/apex-ridge#readme",
   "dependencies": {
-    "three": "0.180.0"
+    "three": "0.180.0",
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

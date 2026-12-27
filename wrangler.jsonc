@@ -1,0 +1,9 @@
+{
+ "name":"apex-ridge-grid",
+ "main":"server/worker.js",
+ "alias":{"three":"./server/math.js"},
+ "compatibility_date":"2025-11-01",
+ "workers_dev":true,
+ "durable_objects":{"bindings":[{"name":"GRID","class_name":"Paddock"}]},
+ "migrations":[{"tag":"v1","new_sqlite_classes":["Paddock"]}]
+}

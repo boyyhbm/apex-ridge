@@ -1,0 +1,68 @@
+{
+  "id": "ar-91",
+  "version": 1,
+  "manufacturer": "Porsche",
+  "name": "Porsche 911 C4S Aerokit",
+  "short": "911 C4S",
+  "drive": "Заднемоторная",
+  "year": 2020,
+  "generation": "992",
+  "category": "GT",
+  "drivetrain": "AWD",
+  "color": 14804461,
+  "accent": 7990988,
+  "physics": {
+    "mass": 1330,
+    "wheelbase": 2.45,
+    "frontLoad": 0.395,
+    "power": 0.985,
+    "aero": 1.96,
+    "lock": 9.1,
+    "maxLock": 0.5178391890667177,
+    "track": 1.61,
+    "cg": 0.45,
+    "inertia": 0.22,
+    "rollBalance": 0.46,
+    "frontDrive": 0.29,
+    "brakeBias": 0.585,
+    "torque": 512,
+    "peak": 5120,
+    "shiftTime": 0.09,
+    "drag": 0.53,
+    "ratios": [
+      0,
+      3.32,
+      2.18,
+      1.61,
+      1.29,
+      1.055,
+      0.91
+    ],
+    "finalDrive": 3.8,
+    "maximumKW": 365,
+    "rideHz": [
+      3.03,
+      3.32
+    ],
+    "unsprung": 39,
+    "antiRoll": 73000,
+    "friction": 1.365,
+    "differential": 0.81
+  },
+  "exterior": "ar-91.glb",
+  "lod": "ar-91-lod.glb",
+  "interior": "cockpit.glb",
+  "textures": "embedded + shared",
+  "materials": "car.js",
+  "audio": "sound.js",
+  "cameras": "camera.js",
+  "animations": "wheels.js",
+  "liveries": [
+    14804461
+  ],
+  "cover": "cover.png",
+  "network": {
+    "physics": 1
+  },
+  "license": "licenses/cars.txt"
+}

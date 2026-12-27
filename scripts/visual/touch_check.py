@@ -60,6 +60,7 @@ with sync_playwright() as pw:
     assert page.input_value("#surface") == ("1" if args.rain else "0")
     page.tap("#done")
     assert page.inner_text("#carName").find("911 C4S") >= 0
+    page.tap("#drive")
     assert page.input_value("#rivals") == "0"
     assert page.locator("#menu").get_attribute("data-track") == "spa"
     page.tap("#start")

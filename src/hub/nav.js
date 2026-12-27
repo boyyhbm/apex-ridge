@@ -1,0 +1,158 @@
+import { assetURL } from '../asset-url.js'
+export function navigation({ menu, modal, back, change, prefs }) {
+  const hints = document.getElementById('hints')
+  const music = new Audio()
+  music.loop = true
+  let ctx,
+    device = ''
+  const hint = (type) => {
+    if (device === type) return
+    device = type
+    const [a, b] = type === 'pad' ? ['A', 'B'] : type === 'ps' ? ['×', '○'] : ['Enter', 'Esc']
+    hints.innerHTML = '<kbd>' + a + '</kbd> Выбор <kbd>' + b + '</kbd> Назад'
+  }
+  hint('key')
+  function sound(yes) {
+    if (!prefs.sound || menu.hidden || menu.classList.contains('loading')) return
+    if (!music.src) music.src = assetURL('grid.mp3')
+    music.volume = (prefs.music ?? 0.27) * prefs.volume
+    if (music.paused && music.volume) music.play().catch(() => {})
+    if (!window.AudioContext || !navigator.userActivation.hasBeenActive) return
+    ctx ??= new AudioContext()
+    const o = ctx.createOscillator(),
+      g = ctx.createGain(),
+      now = ctx.currentTime
+    o.type = 'sine'
+    o.frequency.value = yes ? 670 : 380
+    o.frequency.exponentialRampToValueAtTime(yes ? 1240 : 220, now + 0.05)
+    g.gain.setValueAtTime(0.052 * prefs.volume, now)
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.07)
+    o.connect(g).connect(ctx.destination)
+    o.start()
+    o.stop(now + 0.08)
+  }
+  const focused = () => document.activeElement
+  function navigate(key, pad) {
+    if (menu.hidden && !modal.open) return
+    if (document.getElementById('opening')) {
+      document.getElementById('opening').click()
+      return true
+    }
+    const el = focused(),
+      dialog = modal.open
+    if (!pad && el.matches('input:not([type=checkbox]),select') && key !== 'Escape') return
+    if (key === 'Escape') {
+      if (dialog) document.getElementById('close')?.click()
+      else back()
+      return true
+    }
+    if (key === 'Enter' && pad) {
+      el.click()
+      return true
+    }
+    const dx = +(key === 'ArrowRight') - +(key === 'ArrowLeft'),
+      dy = +(key === 'ArrowDown') - +(key === 'ArrowUp')
+    if (!dx && !dy) return
+    if (dx && el.matches('select,input[type=range]')) {
+      if (el.matches('select'))
+        el.selectedIndex = Math.min(el.options.length - 1, Math.max(0, el.selectedIndex + dx))
+      else dx > 0 ? el.stepUp() : el.stepDown()
+      for (const e of ['input', 'change']) el.dispatchEvent(new Event(e, { bubbles: true }))
+      return true
+    }
+    if (el.closest('.routes')) {
+      if (dx) {
+        const id = el.id
+        change(dx)
+        document.getElementById(id)?.focus()
+        return true
+      }
+      const target = dy > 0 ? el.nextElementSibling : el.previousElementSibling
+      if (target?.matches('button')) {
+        target.focus()
+        sound(false)
+        return true
+      }
+    }
+    const list = [...(dialog ? modal : menu).querySelectorAll('button,a[href],input,select,summary')].filter(
+      (n) => n.getClientRects().length && !n.disabled && n.tabIndex !== -1,
+    )
+    const pos = (n) => {
+      const r = n.getBoundingClientRect()
+      return [r.x + r.width / 2, r.y + r.height / 2]
+    }
+    const [x, y] = pos(el)
+    let best = Infinity,
+      chosen
+    for (const n of list) {
+      const [a, b] = pos(n),
+        d = (a - x) * dx + (b - y) * dy
+      const cost = d + Math.abs(dx * (b - y) + dy * (a - x)) * 3
+      if (d > 3 && cost < best) {
+        best = cost
+        chosen = n
+      }
+    }
+    ;(chosen || list[0])?.focus()
+    sound(false)
+    return true
+  }
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (menu.hidden && !modal.open) return
+      hint('key')
+      if (navigate(e.key, false)) {
+        e.stopImmediatePropagation()
+        e.preventDefault()
+      }
+    },
+    true,
+  )
+  document.addEventListener('click', () => {
+    if (menu.hidden || menu.classList.contains('loading') || !prefs.sound) music.pause()
+    else sound(true)
+  })
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) music.pause()
+  })
+  modal.addEventListener('close', () => {
+    if (!menu.hidden) document.querySelector('#stage button:not(:disabled)')?.focus()
+  })
+  const previous = new Map()
+  setInterval(() => {
+    if (document.hidden || (menu.hidden && !modal.open)) return
+    for (const p of navigator.getGamepads?.() || []) {
+      if (!p) continue
+      const key = [0, 1, 12, 13, 14, 15, 4, 5].find((i) => p.buttons[i]?.pressed)
+      const k =
+        {
+          0: 'Enter',
+          1: 'Escape',
+          12: 'ArrowUp',
+          13: 'ArrowDown',
+          14: 'ArrowLeft',
+          15: 'ArrowRight',
+          4: 'ArrowLeft',
+          5: 'ArrowRight',
+        }[key] ||
+        (p.mapping === 'standard'
+          ? Math.abs(p.axes[1]) > 0.65
+            ? p.axes[1] > 0
+              ? 'ArrowDown'
+              : 'ArrowUp'
+            : Math.abs(p.axes[0]) > 0.65
+              ? p.axes[0] > 0
+                ? 'ArrowRight'
+                : 'ArrowLeft'
+              : ''
+          : '')
+      if (k && k !== previous.get(p.index)) {
+        hint(/sony|duals|054c/i.test(p.id) ? 'ps' : 'pad')
+        navigate(k, true)
+      }
+      previous.set(p.index, k)
+    }
+  }, 45)
+  return () => music.pause()
+}

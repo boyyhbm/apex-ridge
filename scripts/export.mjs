@@ -20,6 +20,7 @@ for (const file of readdirSync('assets')) {
     woff2: 'font/woff2',
     jpg: 'image/jpeg',
     png: 'image/png',
+    mp3: 'audio/mpeg',
     webp: 'image/webp',
   }[file.split('.').pop()]
   const data = readFileSync('assets/' + file).toString('base64')
@@ -34,7 +35,7 @@ const inline = html
   .replace(/assets\/([\w.-]+)(?:\?v=[\w.-]+)?/g, (_, name) => assets[name])
 const textures = Object.fromEntries(
   Object.entries(assets).filter(
-    ([name]) => /\.(jpg|png|glb|hdr|webp)$/.test(name) && !['cover.png', 'r8.png', 'm4.png'].includes(name),
+    ([name]) => /\.(jpg|png|glb|hdr|webp|mp3)$/.test(name),
   ),
 )
 const credits = ['inter', 'barlow-condensed', 'three', 'meshoptimizer', 'cars', 'circuits']

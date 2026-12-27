@@ -1,4 +1,4 @@
-import { assetURL } from './asset-url.js'
+import { geometry as loadGeometry } from './content/loader.js'
 import { pressJoints, aerokit, panelDetail } from './coachwork.js'
 import { finishSurface } from './surface.js'
 import { panels } from './panels.js'
@@ -63,7 +63,7 @@ export function haze(x, y = 1) {
 }
 const fleet = new Map()
 const stampedShell = new WeakMap()
-const label = (id, full) => ['ar-91', 'ar-28', 'ar-46'][id] + (full ? '' : '-lod') + '.glb'
+const label = (id, full) => models[id][full ? 'exterior' : 'lod']
 export const dashParts = () => fleet.get('parcel.glb')
 export const cockpitParts = () => fleet.get('cockpit.glb')
 export function decodePart(m, file) {
@@ -102,12 +102,13 @@ export function decodePart(m, file) {
   if (file === 'ar-91.glb' && m.name === 'paint') stampedShell.set(decoded, pressJoints(decoded.clone()))
   return decoded
 }
-export async function vehicleAssets() {
+export async function vehicleAssets(ids = models.map((_, i) => i), progress = () => {}) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   await Promise.all(
-    ['cockpit.glb', 'parcel.glb', ...[0, 1, 2].flatMap((id) => [label(id, true), label(id, false)])].map(
+    ['cockpit.glb', 'parcel.glb', ...ids.flatMap((id) => [label(id, true), label(id, false)])].map(
       async (file) => {
-        const { scene } = await loader.loadAsync(assetURL(file))
+        if (fleet.has(file)) return progress(file)
+        const { scene } = await loadGeometry(loader, file)
         scene.updateMatrixWorld(true)
         const parts = new Map()
         scene.traverse((m) => {
@@ -115,6 +116,7 @@ export async function vehicleAssets() {
           parts.set(m.name, decodePart(m, file))
         })
         fleet.set(file, parts)
+        progress(file)
       },
     ),
   )

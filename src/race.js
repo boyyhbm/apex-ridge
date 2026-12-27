@@ -32,84 +32,21 @@ const points = [
   [-110, 254],
   [-29, 148],
 ]
-export const circuits = [
-  {
-    id: 'spa',
-    name: 'Spa-Francorchamps',
-    country: 'Бельгия',
-    turns: [242, 907, 2281, 2864, 3151, 3654, 4345, 4832, 6068, 6610],
-    sectors: [
-      [0, 'La Source'],
-      [660, 'Eau Rouge'],
-      [1030, 'Raidillon'],
-      [1240, 'Kemmel'],
-      [2140, 'Les Combes'],
-      [2450, 'Malmedy'],
-      [2690, 'Bruxelles'],
-      [3010, 'Speaker’s Corner'],
-      [3390, 'Pouhon'],
-      [4100, 'Fagnes'],
-      [4680, 'Stavelot'],
-      [4960, 'Paul Frère'],
-      [5600, 'Blanchimont'],
-      [6360, 'Bus Stop'],
-    ],
-  },
-  {
-    id: 'monza',
-    name: 'Monza',
-    country: 'Италия',
-    turns: [621, 1872, 2220, 2570, 3642, 4834],
-    sectors: [
-      [0, 'Rettifilo'],
-      [785, 'Curva Grande'],
-      [1580, 'Roggia'],
-      [2090, 'Lesmo 1'],
-      [2430, 'Lesmo 2'],
-      [2870, 'Serraglio'],
-      [3350, 'Ascari'],
-      [4490, 'Parabolica'],
-      [5110, 'Rettifilo'],
-    ],
-  },
-  {
-    id: 'spielberg',
-    name: 'Red Bull Ring',
-    country: 'Австрия',
-    turns: [326, 1269, 2073, 2606, 2894, 3634, 3867],
-    sectors: [
-      [0, 'Niki Lauda'],
-      [640, 'T2'],
-      [1040, 'T3'],
-      [1770, 'T4'],
-      [2170, 'T5'],
-      [2410, 'T6'],
-      [2770, 'T7'],
-      [3010, 'T8'],
-      [3420, 'Jochen Rindt'],
-      [3780, 'T10'],
-    ],
-  },
-  {
-    id: 'alpine',
-    name: 'Alpine Ring',
-    country: 'Швейцария',
-    turns: [350, 640, 880, 1050, 1225, 1575, 1845, 2115, 2345, 2710],
-    sectors: [],
-  },
-]
+import { tracks } from './content/index.js'
+export const circuits = tracks.map((t) => ({ ...t }))
 const alpine = new CatmullRomCurve3(
   points.map(([x, z]) => new Vector3(x, 0, z)),
   true,
 )
 alpine.arcLengthDivisions = 4000
 circuits.forEach((c) => {
-  c.length = layouts[c.id]?.length ?? alpine.getLength()
-  c.outline = layouts[c.id]?.points ?? alpine.getSpacedPoints(200).map((p) => p.toArray())
+  c.length = layouts[c.geometry]?.length ?? alpine.getLength()
+  c.outline = layouts[c.geometry]?.points ?? alpine.getSpacedPoints(200).map((p) => p.toArray())
 })
 // Only one circuit is active. The renderer, tyre physics, timing and AI all use
 // this same metre-spaced table, including negative start-grid distances.
 const speedProfiles = new Map()
+const tables = new WeakMap()
 export let length, activeTrack
 let path, N, bends
 export function setTrack(id) {
@@ -119,7 +56,12 @@ export function setTrack(id) {
   activeTrack = track
   length = track.length
   N = Math.round(length)
-  const real = layouts[track.id]
+  // Server sessions select their immutable road tables before each synchronous tick.
+  if (tables.has(track)) {
+    ;({ path, bends, margins, widths } = tables.get(track))
+    return track
+  }
+  const real = layouts[track.geometry]
   const curve = real
     ? new CatmullRomCurve3(
         real.points.map((p, i) => {
@@ -169,6 +111,7 @@ export function setTrack(id) {
       return profile
     })
   }
+  tables.set(track, { path, bends, margins, widths })
   return track
 }
 // Limit the space available to scenery by the nearest other section of
@@ -281,7 +224,7 @@ export class Race {
       const row = i ? rivals - i + 1 : 0
       return {
         i,
-        s: -(rivals - row) * 7 - 5,
+        s: activeTrack.start.offset - (rivals - row) * activeTrack.start.step,
         x: row % 2 ? -2 : 2,
         grid: row % 2 ? -2 : 2,
         v: 0,
@@ -290,7 +233,7 @@ export class Race {
         steer: 0,
         brake: 0,
         lap: 1,
-        model: i ? i % 3 : model,
+        model: i ? i % models.length : model,
         circuit: length,
         spa: activeTrack.id === 'spa',
         ...chassis(),

@@ -1,0 +1,68 @@
+{
+  "id": "ar-28",
+  "version": 1,
+  "manufacturer": "Audi",
+  "name": "Audi R8 LMS",
+  "short": "R8 LMS",
+  "drive": "Среднемоторная",
+  "year": null,
+  "generation": null,
+  "category": "GT",
+  "drivetrain": "RWD",
+  "color": 13440273,
+  "accent": 16732226,
+  "physics": {
+    "mass": 1345,
+    "wheelbase": 2.65,
+    "frontLoad": 0.435,
+    "power": 1,
+    "aero": 2.66,
+    "lock": 9.8,
+    "maxLock": 0.4886921905584123,
+    "track": 1.67,
+    "cg": 0.38,
+    "inertia": 0.213,
+    "rollBalance": 0.48,
+    "frontDrive": 0,
+    "brakeBias": 0.604,
+    "torque": 550,
+    "peak": 6100,
+    "shiftTime": 0.069,
+    "drag": 0.681,
+    "ratios": [
+      0,
+      3.01,
+      2.122,
+      1.62,
+      1.32,
+      1.125,
+      0.96
+    ],
+    "finalDrive": 3.99,
+    "maximumKW": 407,
+    "rideHz": [
+      3.56,
+      3.72
+    ],
+    "unsprung": 37,
+    "antiRoll": 91000,
+    "friction": 1.478,
+    "differential": 0.965
+  },
+  "exterior": "ar-28.glb",
+  "lod": "ar-28-lod.glb",
+  "interior": "cockpit.glb",
+  "textures": "embedded + shared",
+  "materials": "car.js",
+  "audio": "sound.js",
+  "cameras": "camera.js",
+  "animations": "wheels.js",
+  "liveries": [
+    13440273
+  ],
+  "cover": "r8.png",
+  "network": {
+    "physics": 1
+  },
+  "license": "licenses/cars.txt"
+}

@@ -1,0 +1,118 @@
+{
+  "id": "spa",
+  "name": "Spa-Francorchamps",
+  "country": "Бельгия",
+  "version": 1,
+  "region": "Европа",
+  "location": "Ставло",
+  "corners": 19,
+  "clockwise": true,
+  "turns": [
+    242,
+    907,
+    2281,
+    2864,
+    3151,
+    3654,
+    4345,
+    4832,
+    6068,
+    6610
+  ],
+  "sectors": [
+    [
+      0,
+      "La Source"
+    ],
+    [
+      660,
+      "Eau Rouge"
+    ],
+    [
+      1030,
+      "Raidillon"
+    ],
+    [
+      1240,
+      "Kemmel"
+    ],
+    [
+      2140,
+      "Les Combes"
+    ],
+    [
+      2450,
+      "Malmedy"
+    ],
+    [
+      2690,
+      "Bruxelles"
+    ],
+    [
+      3010,
+      "Speaker’s Corner"
+    ],
+    [
+      3390,
+      "Pouhon"
+    ],
+    [
+      4100,
+      "Fagnes"
+    ],
+    [
+      4680,
+      "Stavelot"
+    ],
+    [
+      4960,
+      "Paul Frère"
+    ],
+    [
+      5600,
+      "Blanchimont"
+    ],
+    [
+      6360,
+      "Bus Stop"
+    ]
+  ],
+  "layouts": [
+    {
+      "id": "spa",
+      "name": "Grand Prix",
+      "meters": 7004
+    }
+  ],
+  "geometry": "spa",
+  "collision": "frame",
+  "terrain": "terrain.js",
+  "environment": "world.js",
+  "materials": "pavement.js",
+  "start": {
+    "step": 7,
+    "offset": -5,
+    "lane": 2
+  },
+  "pit": "pit.js",
+  "checkpoints": [
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "limits": "runoff",
+  "line": "line.js",
+  "weather": [
+    "Сухо",
+    "Дождь",
+    "После дождя"
+  ],
+  "cameras": "camera.js",
+  "lod": "render-core.js",
+  "loader": "resources.js",
+  "network": {
+    "physics": 1
+  },
+  "license": "licenses/circuits.txt"
+}

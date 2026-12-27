@@ -1,0 +1,99 @@
+{
+  "id": "spielberg",
+  "name": "Red Bull Ring",
+  "country": "Австрия",
+  "version": 1,
+  "region": "Европа",
+  "location": "Шпильберг",
+  "corners": 10,
+  "clockwise": true,
+  "turns": [
+    326,
+    1269,
+    2073,
+    2606,
+    2894,
+    3634,
+    3867
+  ],
+  "sectors": [
+    [
+      0,
+      "Niki Lauda"
+    ],
+    [
+      640,
+      "T2"
+    ],
+    [
+      1040,
+      "T3"
+    ],
+    [
+      1770,
+      "T4"
+    ],
+    [
+      2170,
+      "T5"
+    ],
+    [
+      2410,
+      "T6"
+    ],
+    [
+      2770,
+      "T7"
+    ],
+    [
+      3010,
+      "T8"
+    ],
+    [
+      3420,
+      "Jochen Rindt"
+    ],
+    [
+      3780,
+      "T10"
+    ]
+  ],
+  "layouts": [
+    {
+      "id": "spielberg",
+      "name": "Grand Prix",
+      "meters": 4318
+    }
+  ],
+  "geometry": "spielberg",
+  "collision": "frame",
+  "terrain": "terrain.js",
+  "environment": "world.js",
+  "materials": "pavement.js",
+  "start": {
+    "step": 7,
+    "offset": -5,
+    "lane": 2
+  },
+  "pit": "pit.js",
+  "checkpoints": [
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "limits": "runoff",
+  "line": "line.js",
+  "weather": [
+    "Сухо",
+    "Дождь",
+    "После дождя"
+  ],
+  "cameras": "camera.js",
+  "lod": "render-core.js",
+  "loader": "resources.js",
+  "network": {
+    "physics": 1
+  },
+  "license": "licenses/circuits.txt"
+}

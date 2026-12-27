@@ -63,6 +63,7 @@ with tempfile.TemporaryDirectory() as root:
         page.goto(url)
         assert page.title() == "Apex Ridge — Spa-Francorchamps", page.title()
         assert "911 C4S" in page.inner_text("#carName")
+        page.click("#drive")
         page.select_option("#rivals", "0")
         page.click("#settings")
         assert page.input_value("#surface") == "0"

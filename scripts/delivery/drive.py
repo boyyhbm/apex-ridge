@@ -29,6 +29,7 @@ with sync_playwright() as pw:
     assert release["revision"][:7] in version and release["version"] in version, version
     print(site, version, flush=True)
     page.screenshot(path=out / "menu.png")
+    page.click("#drive")
     page.select_option("#rivals", "0")
     page.click("#settings")
     page.select_option("#quality", "0")

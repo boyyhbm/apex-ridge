@@ -1,0 +1,68 @@
+{
+  "id": "ar-46",
+  "version": 1,
+  "manufacturer": "BMW",
+  "name": "BMW M4 · Widebody",
+  "short": "M4",
+  "drive": "Переднемоторная",
+  "year": null,
+  "generation": null,
+  "category": "GT",
+  "drivetrain": "RWD",
+  "color": 16760585,
+  "accent": 16764450,
+  "physics": {
+    "mass": 1380,
+    "wheelbase": 2.812,
+    "frontLoad": 0.505,
+    "power": 1.065,
+    "aero": 2.27,
+    "lock": 10.3,
+    "maxLock": 0.5235987755982988,
+    "track": 1.64,
+    "cg": 0.455,
+    "inertia": 0.198,
+    "rollBalance": 0.54,
+    "frontDrive": 0,
+    "brakeBias": 0.626,
+    "torque": 568,
+    "peak": 4530,
+    "shiftTime": 0.093,
+    "drag": 0.625,
+    "ratios": [
+      0,
+      3.12,
+      2.12,
+      1.6,
+      1.285,
+      1.08,
+      0.94
+    ],
+    "finalDrive": 3.93,
+    "maximumKW": 397,
+    "rideHz": [
+      3.16,
+      3.39
+    ],
+    "unsprung": 42,
+    "antiRoll": 82000,
+    "friction": 1.388,
+    "differential": 0.928
+  },
+  "exterior": "ar-46.glb",
+  "lod": "ar-46-lod.glb",
+  "interior": "cockpit.glb",
+  "textures": "embedded + shared",
+  "materials": "car.js",
+  "audio": "sound.js",
+  "cameras": "camera.js",
+  "animations": "wheels.js",
+  "liveries": [
+    16760585
+  ],
+  "cover": "m4.png",
+  "network": {
+    "physics": 1
+  },
+  "license": "licenses/cars.txt"
+}

@@ -72,7 +72,7 @@ function chooseCar(id) {
   $('carName').title =
     model.drive + ' компоновка · ' + model.mass + ' кг · база ' + Math.round(model.wheelbase * 1000) + ' мм'
   $('carClass').style.setProperty('--swatch', '#' + model.color.toString(16).padStart(6, '0'))
-  $('carClass').textContent = 'GT   /   0' + (prefs.model + 1) + ' из 03'
+  $('carClass').textContent = model.category + '   /   ' + (prefs.model + 1) + ' из ' + models.length
   save()
 }
 $('prevCar').onclick = () => chooseCar(prefs.model - 1)
@@ -200,9 +200,9 @@ function applyOptions() {
   if (state !== 'paused' && state !== 'race' && state !== 'loading') return
   if (!race) return
   for (const car of race.cars) car.damageEnabled = prefs.damage
-  race.setSurface(prefs.surface !== 0, prefs.surface === 2)
+  race.setSurface(!online.active && prefs.surface !== 0, prefs.surface === 2)
   race.plain = !!prefs.plain
-  race.sunset = prefs.light === 1
+  race.sunset = !online.active && prefs.light === 1
   if (prefs.line) {
     race.line = race.ideal
     race.line.update(race.me, race.time, true)
@@ -268,10 +268,25 @@ function settings(close) {
           '">',
       ) +
       '</div>' +
+      row(
+        'Музыка меню',
+        '<input type="range" min="0" max="1" step=".05" id="music" value="' + (prefs.music ?? 0.27) + '">',
+      ) +
+      row('Отключить анимацию', '<input type="checkbox" id="still" ' + (prefs.still ? 'checked' : '') + '>') +
       button('done', 'Готово'),
     close,
   )
-  for (const key of ['quality', 'cam', 'surface', 'light', 'grid', 'volume', ...toggles.map(([k]) => k)]) {
+  for (const key of [
+    'quality',
+    'cam',
+    'surface',
+    'light',
+    'grid',
+    'volume',
+    'music',
+    'still',
+    ...toggles.map(([k]) => k),
+  ]) {
     const el = $(key)
     el.oninput = () => {
       prefs[key] = el.type === 'checkbox' ? el.checked : +el.value
@@ -585,10 +600,22 @@ function watchReplay() {
 }
 function pause() {
   if (state !== 'race' && state !== 'paused') return
+  clearInterval(onlineClock)
   cancelAnimationFrame(ticket)
   state = 'paused'
   inputs.reset()
   silence()
+  if (online.active) {
+    online.stop()
+    dialog(
+      'Сессия продолжается',
+      button('resume', 'Вернуться на трассу') + button('disconnect', 'Покинуть комнату', true),
+      resume,
+    )
+    $('resume').onclick = resume
+    $('disconnect').onclick = online.leave
+    return
+  }
   dialog(
     'Пауза',
     button('resume', 'Продолжить') +
@@ -613,16 +640,21 @@ function pause() {
 function resume() {
   modal.close()
   state = 'race'
-  previous = performance.now()
+  previous = lastPaint = performance.now()
+  clearInterval(onlineClock)
+  if (online.active) onlineClock = setInterval(() => simulate(performance.now()), 12)
   ticket = requestAnimationFrame(loop)
 }
-function exit() {
+function exit(networkReturn = false) {
+  clearInterval(onlineClock)
+  cancelAnimationFrame(ticket)
   modal.close()
   inputs.reset()
   silence()
   state = 'menu'
   $('race').hidden = true
   $('menu').hidden = false
+  hub.go(networkReturn === true ? 'online' : 'home')
 }
 let drag
 const orbit = () => (race.orbit ??= { angle: -0.578, height: 0.615, range: 5.73 })
@@ -660,15 +692,6 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (e.repeat) return
-  if (
-    state === 'menu' &&
-    !modal.open &&
-    !e.target.closest('select') &&
-    ['ArrowLeft', 'ArrowRight'].includes(e.code)
-  ) {
-    chooseCar(prefs.model + (e.code === 'ArrowRight' ? 1 : -1))
-    return
-  }
   if (state === 'race') {
     e.preventDefault()
     inputs.keyboard.enqueue(e.code, true, e.timeStamp)
@@ -679,7 +702,7 @@ window.addEventListener('keydown', (e) => {
       prefs.cam = prefs.cam === 5 ? (prefs.drivingView ?? 3) : 5
       save()
     }
-    if (e.code === 'KeyI') pitMenu()
+    if (!online.active && e.code === 'KeyI') pitMenu()
     if (e.code === 'KeyH') race.hideLine = $('race').classList.toggle('clean')
     const quick = { KeyL: 'line', KeyT: 'telemetry', KeyV: 'condition' }[e.code]
     if (quick) {
@@ -687,7 +710,7 @@ window.addEventListener('keydown', (e) => {
       save()
       applyOptions()
     }
-    if (e.code === 'KeyR' && remaining <= 0) {
+    if (!online.active && e.code === 'KeyR' && remaining <= 0) {
       race.reset()
       display.save()
     }
@@ -748,58 +771,8 @@ function chooseTrack(id) {
   prefs.track = track.id
   $('menu').dataset.track = track.id
   updateLightLabel()
-  $('trackTitle').innerHTML = {
-    spa: 'SPA<span>FRANCORCHAMPS</span>',
-    monza: 'MONZA',
-    spielberg: 'RED BULL <br>RING',
-    alpine: 'ALPINE <br>RING',
-  }[track.id]
-  $('length').textContent = distance(track)
-  $('country').textContent = track.country
-  $('flag').className = 'flag ' + track.id
   document.title = 'Apex Ridge — ' + track.name
   save()
-}
-$('chooseTrack').onclick = () => {
-  dialog(
-    'Выбор трассы',
-    circuits
-      .map((track) => {
-        const project = projection(track)
-        const path = track.outline
-          .filter((p, i) => !(i % 2))
-          .map(([x, , z]) => project(x, z).map(Math.round).join(','))
-          .join(' ')
-        const best = prefs.records[track.id]
-        return (
-          '<button class="track" data-route="' +
-          track.id +
-          '" aria-pressed="' +
-          (prefs.track === track.id) +
-          '"><svg viewBox="0 0 510 360" aria-hidden="true"><path d="M' +
-          path +
-          'Z" stroke="currentColor" fill="none" stroke-width="14" stroke-linejoin="round"/></svg><span><strong>' +
-          track.name +
-          '</strong><span class="location"><span class="flag ' +
-          track.id +
-          '"></span>' +
-          track.country +
-          ' · ' +
-          distance(track) +
-          '</span>' +
-          (best ? '<small>Лучший ' + time(best) + '</small>' : '') +
-          '</span>' +
-          icon('right') +
-          '</button>'
-        )
-      })
-      .join(''),
-  )
-  for (const button of panel.querySelectorAll('[data-route]'))
-    button.onclick = () => {
-      chooseTrack(button.dataset.route)
-      modal.close()
-    }
 }
 chooseTrack(prefs.track)
 function minimap() {
@@ -847,7 +820,14 @@ function hud() {
   $('best').textContent = best ? 'Лучший  ' + time(best) : ''
   const sector = activeTrack.sectors.findLast(([s]) => s <= wrap(m.s, length))
   $('corner').textContent = sector && m.s >= 0 ? sector[1] : ''
-  const count = remaining > 0 ? Math.ceil(remaining) : race.time < 0.77 ? 'СТАРТ' : ''
+  const count =
+    online.active && online.phase === 'loading'
+      ? 'Ожидание'
+      : remaining > 0
+        ? Math.ceil(remaining)
+        : race.time < 0.77
+          ? 'СТАРТ'
+          : ''
   if (count !== shown) {
     shown = count
     $('count').classList.toggle('num', typeof count === 'number')
@@ -878,6 +858,7 @@ function hud() {
   minimap()
 }
 function finish() {
+  hub.record(race)
   state = 'finish'
   silence()
   inputs.reset()
@@ -897,18 +878,25 @@ function finish() {
   if ($('csv')) $('csv').onclick = () => history.download()
   $('exit').onclick = exit
 }
-function loop(t) {
+// Do not starve control packets between slow WebGL presents. The two
+// schedulers share one timestamp and one fixed-step accumulator.
+let onlineClock, lastPaint
+function simulate(t) {
   if (state !== 'race') return
   const elapsed = t - previous
   const dt = Math.max(0, Math.min(elapsed / 1000, 0.12))
   previous = t
   const pads = devices()
-  if (remaining > 0) remaining -= dt
-  else {
+  if (online.active) remaining = online.countdown
+  if (remaining > 0) {
+    if (!online.active) remaining -= dt
+    else if (online.phase === 'countdown') online.sendInput(inputs.tick(prefs, race.me, 1 / 120, pads, t))
+  } else {
     accumulator += dt
     while (accumulator >= 1 / 120) {
       const sampleStart = prefs.telemetry ? performance.now() : 0
       const controls = inputs.tick(prefs, race.me, 1 / 120, pads, t - accumulator * 1000 + 1000 / 120)
+      if (online.active) online.sendInput(controls)
       const sampleEnd = prefs.telemetry ? performance.now() : 0
       if (prefs.manual && !race.pit.active) {
         const shift = +!!controls.up - +!!controls.down
@@ -939,7 +927,7 @@ function loop(t) {
         }
         history.tick(race)
       }
-      if (race.splits.length > lap && !practice) {
+      if (race.splits.length > lap && !practice && !online.active) {
         prefs.records[prefs.track] = Math.min(prefs.records[prefs.track] || Infinity, race.splits.at(-1))
         save()
       }
@@ -947,12 +935,28 @@ function loop(t) {
     }
   }
   inputs.feedback.update(race, prefs, inputs.devices, t)
+}
+function loop(t) {
+  if (state !== 'race') return
+  const dt = Math.max(0, Math.min((t - lastPaint) / 1000, 0.12))
+  lastPaint = t
+  if (!online.active || t > previous) simulate(t)
   updateSound(prefs, race, inputs.last)
   race.countdown = remaining
   race.line?.update(race.me, race.time)
-  draw(display.sample(accumulator * 120), prefs.cam, prefs.quality, dt)
-  hud()
-  if (race.finished) finish()
+  if (online.active) {
+    online.draw(race, dt)
+    try {
+      draw(race, prefs.cam, prefs.quality, dt)
+      hud()
+    } finally {
+      race.cars = [race.me]
+    }
+  } else {
+    draw(display.sample(accumulator * 120), prefs.cam, prefs.quality, dt)
+    hud()
+  }
+  if (race.finished && !online.active) finish()
   else ticket = requestAnimationFrame(loop)
 }
 async function start() {
@@ -960,19 +964,39 @@ async function start() {
   modal.close()
   inputs.reset()
   soundInit()
+  const remote = online.active
   state = 'loading'
-  const btn = $('start'),
+  hub.busy(true)
+  const btn = startButton,
     html = btn.innerHTML
   btn.disabled = true
   btn.textContent = 'Загрузка трассы…'
   try {
     if (!draw) {
-      loading ??= Promise.all([preload(), document.fonts.ready])
+      loading ??= Promise.all([
+        preload((loaded, total) => {
+          $('loadTrack').max = total
+          $('loadTrack').value = loaded
+        }),
+        document.fonts.ready,
+      ])
       await loading
       draw = world($('view'))
     }
-    race = new Race(prefs.laps, prefs.rivals, prefs.level, prefs.model)
-    if (practice && prefs.track === 'spa' && prefs.grid === 0) {
+    if (remote && !online.active) {
+      exit(true)
+      return
+    }
+    race = remote
+      ? new Race(999, 0, 1, prefs.model)
+      : new Race(
+          prefs.mode === 'practice' ? 999 : prefs.laps,
+          prefs.mode === 'practice' ? 0 : prefs.rivals,
+          prefs.level,
+          prefs.model,
+        )
+    if (remote) online.setup(race)
+    else if (practice && prefs.track === 'spa' && prefs.grid === 0) {
       const shift = 717 - race.me.s
       for (const car of race.cars) {
         car.s += shift
@@ -990,22 +1014,40 @@ async function start() {
     shown = null
     $('menu').hidden = true
     $('race').hidden = false
+    $('pit').hidden = remote
+    $('netHud').hidden = !remote
     $('race').classList.remove('clean')
     race.countdown = remaining
+    if (remote) {
+      remaining = 4
+      online.draw(race, 0)
+    }
     draw(race, prefs.cam, prefs.quality, 0)
     hud()
+    if (remote) {
+      race.cars = [race.me]
+      online.loaded()
+    }
     resume()
   } catch (e) {
     console.error(e)
     loading = null
-    exit()
+    if (remote) online.leave()
+    else exit()
     dialog(
       'Ошибка загрузки',
       '<p>Проверьте соединение и поддержку WebGL 2. Включите аппаратное ускорение в браузере и повторите запуск.</p>',
     )
   } finally {
     btn.innerHTML = html
+    hub.busy(false)
     btn.disabled = false
   }
 }
-$('start').onclick = start
+const startButton = $('start')
+startButton.onclick = start
+import { shell } from './hub/shell.js'
+import { network } from './hub/network.js'
+const online = network({ prefs, save, chooseTrack, chooseCar, start, dialog, exit })
+const hub = shell({ prefs, save, chooseCar, chooseTrack, time, start, online })
+if (query.get('concept') === 'rail') $('menu').classList.add('rail')

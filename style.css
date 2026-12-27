@@ -1606,8 +1606,772 @@ dialog:has(#inputGrid) {
   left: 208px;
   color: #ff9879;
 }
-#render-link:hover { text-decoration: underline; }
+#render-link:hover {
+  text-decoration: underline;
+}
 @media (max-width: 630px) {
-  #render-link { left: 122px; }
-  #lab-link { top: calc(100% + 17px); left: 2px; }
+  #render-link {
+    left: 122px;
+  }
+  #lab-link {
+    top: calc(100% + 17px);
+    left: 2px;
+  }
+}
+
+/* APEX HUB · The Racing Experience */
+#menu {
+  --red: #ff492f;
+  display: grid;
+  grid-template-rows: clamp(62px, 11vh, 118px) minmax(0, 1fr) clamp(47px, 8vh, 92px);
+  padding: 0 5vw;
+  background: #090e13;
+  isolation: isolate;
+}
+#menu:before,
+#menu:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+#menu:before {
+  background: var(--cover) 60% center/cover no-repeat;
+  animation: arrive 0.65s ease-out;
+}
+#menu:after {
+  background:
+    linear-gradient(90deg, #090e14ed, rgba(8, 13, 18, 0.67) 22%, transparent 53%),
+    linear-gradient(#05070a9c, transparent 23%, transparent 66%, #070a0eee);
+}
+#menu:not([data-screen='home']):after {
+  background:
+    linear-gradient(90deg, #0b1016f7 20%, #0b10168c 48%, #080b0f66),
+    linear-gradient(#080b0fa6, transparent 24%, #080b0fe8);
+}
+#menu:is([data-screen='circuits'], [data-screen='online'], [data-screen='cars']):after {
+  background: linear-gradient(105deg, #0b1015 14%, #101419ec 48%, #0b1015aa);
+}
+#menu[data-screen='studio']:before {
+  background: radial-gradient(ellipse at 68% 58%, #999fa2, #51585d 35%, #161b20 76%);
+}
+#menu[data-screen='studio']:after {
+  background:
+    linear-gradient(90deg, #0b1016f7, #0b101699 28%, transparent 56%),
+    linear-gradient(#11161da8, transparent 28%, transparent 68%, #0d1218d9);
+}
+@keyframes arrive {
+  from {
+    transform: scale(1.026);
+    opacity: 0.25;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0.15;
+    transform: translateY(9px);
+  }
+}
+#menu.still *,
+#menu.still:before {
+  animation: none;
+  transition: none;
+}
+#menu header,
+#deck {
+  display: flex;
+  position: static;
+  align-items: center;
+  gap: 1.6vw;
+  height: auto;
+  background: none;
+  padding: 0;
+  justify-content: space-between;
+}
+#menu header {
+  border-bottom: 1px solid #ffffff36;
+}
+#menu .brand {
+  font: clamp(20px, 2.1vw, 42px) Race;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+  transform: skew(-7deg);
+}
+#menu .brand img {
+  width: 1.55em;
+}
+#menu #back {
+  margin-right: auto;
+  min-width: 38px;
+  min-height: 38px;
+  border-left: 1px solid #ffffff55;
+}
+#menu .tools {
+  gap: clamp(5px, 0.8vw, 20px);
+}
+#menu .tools .icon,
+#menu #controls,
+#menu #garage .icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: static;
+  width: clamp(34px, 2.8vw, 58px);
+  height: clamp(34px, 2.8vw, 58px);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+#menu .tools button:hover,
+#menu #garage .icon:hover,
+#menu .tools button:focus-visible {
+  background: #ffffff20;
+}
+#pilot {
+  font-size: clamp(13px, 1vw, 22px);
+  padding-right: 1.5vw;
+  border-right: 1px solid #fff4;
+}
+#pilot b,
+#menu kbd {
+  font: 800 0.86em Inter;
+  background: #eff1f2;
+  color: #151c21;
+  padding: 0.26em 0.55em;
+}
+#pilot b {
+  font: 1.55em Race;
+  transform: skew(-9deg);
+  padding: 0.12em 0.5em;
+}
+#deck {
+  border-top: 1px solid #ffffff38;
+  color: #d4d7da;
+  font-size: clamp(12px, 0.89vw, 21px);
+}
+#deck > div {
+  display: flex;
+  gap: 1vw;
+  align-items: center;
+}
+#deck a {
+  position: static;
+  display: inline;
+  color: #cad0d5;
+  font: 600 clamp(11px, 0.82vw, 19px) Inter;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+  text-decoration: none;
+}
+#deck a:hover {
+  opacity: 1;
+  color: white;
+}
+#deck kbd + kbd {
+  margin-left: 1vw;
+}
+.page {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5vw;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 3vh 6px;
+  animation: rise 0.2s ease-out;
+  font-size: clamp(14px, 1.04vw, 23px);
+}
+.page small,
+#waiting small {
+  display: block;
+  color: #edeff0;
+  letter-spacing: 0.24em;
+  font: 800 clamp(11px, 0.82vw, 19px) Inter;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+.page small:before {
+  content: '';
+  display: inline-block;
+  width: 2em;
+  height: 0.2em;
+  background: var(--red);
+  margin-right: 0.9em;
+  vertical-align: middle;
+}
+.routes {
+  display: grid;
+  justify-items: start;
+  gap: clamp(4px, 0.9vh, 18px);
+  align-self: safe center;
+}
+.routes small {
+  margin-bottom: 2vh;
+}
+.routes button {
+  position: relative;
+  outline: none;
+  justify-content: start;
+  padding: 0.08em 0;
+  gap: 1.1vw;
+  transition: padding 0.16s;
+}
+.routes button em {
+  font: clamp(36px, min(5.2vw, 8.35vh), 158px)/0.98 Race;
+  text-transform: uppercase;
+  letter-spacing: -0.012em;
+  transform: skew(-8deg);
+  color: #e0e2e4;
+  opacity: 0.78;
+}
+.routes button span {
+  align-self: center;
+  opacity: 0;
+  font: 600 clamp(12px, 1vw, 20px) Inter;
+}
+.routes button:is(:hover, :focus) {
+  padding-left: 1.55vw;
+}
+.routes button:is(:hover, :focus):before {
+  content: '';
+  background: var(--red);
+  width: 0.55vw;
+  position: absolute;
+  left: 0.28vw;
+  top: 11%;
+  bottom: 7%;
+  transform: skew(-10deg);
+}
+.routes button:is(:hover, :focus) :is(em, span) {
+  color: white;
+  opacity: 1;
+}
+.routes:has(button:hover) button:focus:not(:hover) span,
+.routes:has(button:hover) button:focus:not(:hover):before {
+  display: none;
+}
+.passport,
+.quick {
+  position: absolute;
+  bottom: 5vh;
+  right: 0;
+  text-align: right;
+}
+.passport strong {
+  display: block;
+  font: clamp(26px, 2.4vw, 70px) Race;
+  text-transform: uppercase;
+  margin: 0.15em 0;
+}
+.passport span,
+.page p,
+.facts {
+  font-size: 0.88em;
+  color: #d0d5da;
+  line-height: 1.65;
+}
+.quick {
+  right: auto;
+  left: 0;
+  display: none;
+}
+#menu #garage {
+  display: flex;
+  position: static;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  margin: 1vh 0;
+  text-align: center;
+  padding: 0;
+  width: 100%;
+}
+#menu #garage > div {
+  width: auto;
+}
+#menu #carName {
+  font-size: 0.88em;
+}
+.sheet,
+.detail {
+  align-self: safe center;
+  flex: 0 0 min(41%, 750px);
+  max-width: 100%;
+  padding: 1vh 0;
+}
+.detail {
+  margin-left: auto;
+  flex-basis: 46%;
+}
+.detail h2,
+.sheet h2,
+#waiting h2 {
+  font:
+    clamp(32px, 3.8vw, 102px)/1.07 Race,
+    Inter,
+    sans-serif;
+  letter-spacing: -0.018em;
+  margin: 0.25em 0 0.36em;
+  overflow-wrap: anywhere;
+}
+.sheet h3 {
+  margin: 1.3em 0 0.4em;
+}
+.page .outline {
+  width: 100%;
+  height: auto;
+  max-height: 34vh;
+  display: block;
+  margin: 1em auto;
+}
+.trackrow,
+.pair,
+.field,
+.pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+.trackrow {
+  color: #eceeef;
+  font-size: 0.95em;
+  line-height: 1.6;
+  justify-content: flex-start;
+}
+.trackrow .outline {
+  width: 34%;
+  margin: 0 1.3vw 1vh 0;
+  max-height: 14vh;
+}
+.pair {
+  gap: 8px;
+}
+.pair > * {
+  flex: 1;
+}
+.field,
+.pick {
+  width: 100%;
+  border-bottom: 1px solid #fff3;
+  min-height: clamp(39px, 5vh, 75px);
+  padding: 0.56em 0.24em;
+  line-height: 1.3;
+  font-size: 0.91em;
+  color: #cad1d7;
+}
+.field b {
+  margin-left: auto;
+  color: white;
+  text-align: right;
+}
+.field select {
+  color: white;
+  max-width: 64%;
+  text-align: right;
+  background: #ffffff0b;
+  padding: 0.25em 0.6em;
+  border-radius: 0;
+}
+.pick {
+  justify-content: flex-start;
+  color: #fff;
+  padding: 0.8em 0.8em;
+  border-left: 3px solid transparent;
+  text-align: left;
+}
+.pick .outline {
+  margin: 0 1em 0 0;
+  width: 20%;
+  height: 2.9em;
+}
+.pick.chosen {
+  border-left-color: var(--red);
+  background: #ffffff18;
+}
+.page input:not([type='checkbox']) {
+  background: #090c1259;
+  border: 1px solid #fff5;
+  color: white;
+  width: 100%;
+  padding: 0.85em;
+  font: inherit;
+  margin: 0.5em 0;
+}
+.page .action,
+#menu #start,
+#panel button:not(.icon) {
+  border-radius: 1px;
+  box-shadow: none;
+  font: 800 0.86em Inter;
+  min-height: clamp(40px, 5.1vh, 84px);
+  height: auto;
+  padding: 0.85em 1em;
+  border: 1px solid #ffffff50;
+  width: 100%;
+  margin: 0.36em 0;
+  line-height: 1.2;
+}
+.page .action:hover,
+.pick:hover {
+  background: #ffffff2a;
+}
+.page .action.launch,
+#menu #start,
+#panel .primary {
+  background: #ee402a;
+  color: white;
+  border: 0;
+}
+#menu .action.launch:hover,
+#menu #start:hover {
+  background: #ff5438;
+}
+#menu .action:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+#menu #options {
+  display: flex;
+  gap: 1vw;
+  padding: 1.25em 0;
+  width: 100%;
+  justify-content: space-between;
+  height: auto;
+  position: static;
+  margin: 0;
+}
+#menu .option {
+  display: flex;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  gap: 7px;
+  flex: auto;
+}
+#menu .option .caption {
+  font-size: clamp(9px, 0.74vw, 17px);
+}
+#menu .option .value {
+  font-size: 1em;
+}
+#menu .option > svg {
+  display: none;
+}
+.showroom {
+  position: absolute;
+  right: 0;
+  top: 3%;
+  width: 60%;
+  height: 94%;
+  text-align: center;
+}
+.specs {
+  flex-basis: 37%;
+  z-index: 1;
+}
+.showroom canvas {
+  width: 100%;
+  height: 92%;
+  touch-action: none;
+  display: block;
+}
+.showroom small {
+  position: absolute;
+  inset: 48% 0 auto;
+}
+.showroom .action {
+  width: 46px;
+  min-height: 36px;
+  margin: 0 12px;
+  padding: 4px;
+  vertical-align: middle;
+}
+#opening,
+#waiting {
+  position: fixed;
+  inset: 0;
+  background: #0a0e12;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  font: 5vw Race;
+}
+#opening img {
+  width: 10vw;
+}
+#opening progress,
+#waiting progress {
+  width: min(300px, 60vw);
+  height: 4px;
+  accent-color: var(--red);
+}
+#waiting {
+  font-size: 18px;
+}
+#modal {
+  background: #11161c;
+  border: 1px solid #fff3;
+  border-top: 3px solid var(--red);
+  border-radius: 0;
+  box-shadow: none;
+}
+#modal::backdrop {
+  background: #070b10bc;
+  backdrop-filter: none;
+}
+#modal .title {
+  letter-spacing: -0.03em;
+}
+#modal button,
+#modal select,
+#modal input {
+  border-radius: 1px;
+}
+#menu.rail .home {
+  align-items: flex-end;
+}
+.rail .routes {
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  width: 100%;
+  gap: 3vw;
+}
+.rail .routes button em {
+  font-size: 3.3vw;
+}
+.rail .home .passport {
+  top: 6vh;
+  bottom: auto;
+}
+.rail .routes button span {
+  display: none;
+}
+@media (max-height: 700px) {
+  .page {
+    padding: 10px 6px;
+  }
+  .page .field {
+    min-height: 31px;
+    padding: 0.3em 0;
+  }
+  .page .action,
+  #menu #start {
+    min-height: 31px;
+    padding: 0.65em;
+  }
+  .page .sheet {
+    flex-basis: 48%;
+  }
+  .routes {
+    gap: 2px;
+  }
+  .routes small {
+    margin-bottom: 6px;
+  }
+  #menu #options {
+    padding: 0.75em 0;
+  }
+}
+@media (max-width: 930px) {
+  #menu {
+    padding: 0 3vw;
+  }
+  .sheet {
+    flex-basis: 47%;
+  }
+  .specs {
+    flex-basis: 41%;
+  }
+  .page {
+    gap: 3vw;
+  }
+  .field {
+    gap: 6px;
+  }
+  .field b {
+    font-size: 0.9em;
+  }
+  .routes button span {
+    display: none;
+  }
+  #deck #version {
+    display: none;
+  }
+  .page .action {
+    padding: 8px;
+  }
+  .page .pair {
+    gap: 5px;
+  }
+  #menu .tools {
+    gap: 3px;
+  }
+}
+@media (max-width: 690px), (max-height: 435px) {
+  #menu {
+    grid-template-rows: 50px minmax(0, 1fr) 32px;
+  }
+  #menu .tools svg,
+  #menu #controls svg {
+    width: 18px;
+    height: 18px;
+  }
+  #menu .brand {
+    font-size: 17px;
+  }
+  #pilot {
+    font-size: 0;
+    padding-right: 2px;
+  }
+  #pilot b {
+    font-size: 17px;
+  }
+  #menu .tools .icon,
+  #menu #controls {
+    width: 28px;
+    height: 34px;
+  }
+  #menu header {
+    gap: 1vw;
+  }
+  #deck #hints {
+    font-size: 10px;
+  }
+  #deck #lab-link {
+    display: none;
+  }
+  .page:not(.home) {
+    display: block;
+  }
+  .sheet,
+  .detail {
+    width: 100%;
+    padding: 8px 0;
+  }
+  .page:not(.home) .passport {
+    display: none;
+  }
+  .routes button em {
+    font-size: clamp(22px, 9vh, 46px);
+  }
+  .passport {
+    bottom: 2vh;
+  }
+  .passport strong {
+    font-size: 20px;
+  }
+  .passport small,
+  .passport span {
+    font-size: 10px;
+  }
+  .showroom {
+    position: relative;
+    width: 100%;
+    height: 60vh;
+    min-height: 240px;
+    top: 0;
+  }
+  .showroom canvas {
+    height: 80%;
+  }
+  .page .field {
+    min-height: 38px;
+  }
+  #menu .page #garage {
+    width: 100%;
+  }
+}
+@media (orientation: portrait) {
+  #menu:before {
+    background-position: 76% 50%;
+  }
+  #menu:after {
+    background: linear-gradient(#090c11b8, transparent 27%, #090c11a6 56%, #090c11);
+  }
+  .routes {
+    align-self: flex-end;
+    margin-bottom: 12vh;
+  }
+  .routes button em {
+    font-size: clamp(26px, 5vh, 60px);
+  }
+  .routes button span {
+    display: block;
+    font-size: 12px;
+    margin-left: 10px;
+  }
+  .passport {
+    left: 0;
+    text-align: left;
+  }
+  .passport strong {
+    font-size: 24px;
+  }
+  .routes button:is(:hover, :focus) {
+    padding-left: 14px;
+  }
+  .routes button:is(:hover, :focus):before {
+    width: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu *,
+  #menu:before {
+    animation: none;
+    transition: none;
+  }
+}
+.page .showroom canvas {
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 89%, transparent);
+}
+#menu[data-screen='circuits']:before {
+  background-image: linear-gradient(115deg, #090f14, #263645);
+}
+#menu[data-screen='circuits']:after {
+  background: repeating-radial-gradient(ellipse at 87% 90%, #fff0 0 39px, #ffffff0a 40px 41px);
+}
+@media (orientation: portrait) {
+  #menu:before {
+    background: var(--cover) 78% 12% / auto 55% no-repeat;
+  }
+  #menu:after {
+    background: linear-gradient(#060a0e8c, transparent 23%, #090e13 54%);
+  }
+}
+#netHud {
+  position: absolute;
+  left: 50%;
+  bottom: 16%;
+  transform: translateX(-50%);
+  background: #0b0e13c9;
+  color: white;
+  font: 600 clamp(11px, 1vw, 18px) Inter;
+  padding: 0.55em 1em;
+  text-align: center;
+  max-width: 85vw;
+  overflow-wrap: anywhere;
+}
+.page a {
+  color: white;
+}
+#link {
+  font-size: 0.77em;
+}
+#roomList {
+  max-height: 32vh;
+  overflow: auto;
+}
+.online .field b {
+  overflow-wrap: anywhere;
+}
+#menu.loading #stage {
+  visibility: hidden;
 }

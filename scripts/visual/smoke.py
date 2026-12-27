@@ -23,6 +23,7 @@ with sync_playwright() as p:
     )
     page.goto(sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000/")
     assert page.inner_text("#dayPeriod") == "Закат"
+    page.click("#drive")
     page.select_option("#rivals", "2")
     page.click("#settings")
     assert page.input_value("#cam") == "3"
