@@ -1,5 +1,5 @@
 {
- "name":"apex-ridge-grid",
+ "name":"apex-ridge",
  "main":"server/worker.js",
  "alias":{"three":"./server/math.js"},
  "compatibility_date":"2025-11-01",

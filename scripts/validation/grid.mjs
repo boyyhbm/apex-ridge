@@ -1,3 +1,4 @@
+import { globalAgent as tlsAgent } from 'node:https'
 import { WebSocket } from 'ws'
 import { protocol, version } from '../../src/content/index.js'
 import { setTimeout as wait } from 'node:timers/promises'
@@ -25,7 +26,10 @@ async function run(delay) {
     }
   }
   async function driver(name, token) {
-    const ws = new WebSocket(url, { origin: 'https://boyyhbm.github.io' })
+    const ws = new WebSocket(url, {
+      origin: 'https://boyyhbm.github.io',
+      ...(url.startsWith('wss:') ? { agent: tlsAgent } : {}),
+    })
     const inbound = schedule(),
       outbound = schedule()
     const c = { ws, frames: [], rtt: [], errors: [], seq: 0 }

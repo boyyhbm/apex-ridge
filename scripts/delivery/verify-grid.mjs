@@ -6,14 +6,18 @@ import { resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { compatible } from '../../src/content/index.js'
 
+export function workerName(url) {
+  return /^https:\/\/(apex-ridge(?:-grid)?)\.[a-z0-9-]+\.workers\.dev$/.exec(url)?.[1]
+}
+
 export function target(output) {
   const receipt = output
     .trim()
     .split(/\r?\n/)
     .map((line) => JSON.parse(line))
     .findLast((row) => row.type === 'deploy')
-  const url = receipt?.targets?.find((s) => /^https:\/\/apex-ridge-grid\.[a-z0-9-]+\.workers\.dev$/.test(s))
-  if (receipt?.worker_name !== 'apex-ridge-grid' || !url || !receipt.version_id)
+  const url = receipt?.targets?.find((s) => workerName(s) && workerName(s) === receipt.worker_name)
+  if (!url || !receipt.version_id)
     throw new Error('No matching workers.dev deployment in the Wrangler receipt')
   return { url, id: receipt.version_id }
 }

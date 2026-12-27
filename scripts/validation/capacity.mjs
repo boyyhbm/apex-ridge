@@ -1,3 +1,4 @@
+import { globalAgent as tlsAgent } from 'node:https'
 // Run only against your own staging endpoint. All entrants are synthetic, in private practice.
 import { WebSocket } from 'ws'
 import { protocol, version } from '../../src/content/index.js'
@@ -17,7 +18,10 @@ async function measure(n, rooms) {
     live = false
   const sockets = []
   function pilot(name) {
-    const ws = new WebSocket(url, { origin: 'https://boyyhbm.github.io' })
+    const ws = new WebSocket(url, {
+      origin: 'https://boyyhbm.github.io',
+      ...(url.startsWith('wss:') ? { agent: tlsAgent } : {}),
+    })
     const c = {
       ws,
       frames: [],
@@ -106,12 +110,17 @@ async function measure(n, rooms) {
     }
   }
 }
-for (const [n, k] of [
-  [2, 1],
-  [4, 1],
-  [8, 1],
-  [8, 2],
-]) {
+// Public runs default to a single pair. Keep the 16-pilot stress case on staging.
+const cases = url.startsWith('wss:')
+  ? [[Number(process.argv[3] || 2), 1]]
+  : [
+      [2, 1],
+      [4, 1],
+      [8, 1],
+      [8, 2],
+    ]
+for (const [n, k] of cases) {
+  assert.ok([2, 4, 8].includes(n))
   await measure(n, k)
-  await wait(n===8 && k===1?26000:300)
+  await wait(n === 8 && k === 1 ? 26000 : 300)
 }

@@ -1,10 +1,11 @@
+import { globalAgent as tlsAgent } from 'node:https'
 // End to end test, never imported by game or server. No gate fixtures or state writes.
 import { WebSocket } from 'ws'
 import assert from 'node:assert/strict'
 import { setTimeout as wait } from 'node:timers/promises'
 import { fields } from '../../src/content/wire.js'
 import { protocol, version, tracks } from '../../src/content/index.js'
-import { circuitDriver } from './grid-driver.mjs'
+import { remoteDriver } from './grid-driver.mjs'
 const url = process.argv[2] || 'ws://127.0.0.1:3971/grid'
 const track = 'spa'
 const gates = tracks.find((t) => t.id === track).checkpoints
@@ -17,8 +18,11 @@ const until = async (check, ms = 12000) => {
   }
 }
 function connect(name, model) {
-  const drive = circuitDriver(track, model)
-  const ws = new WebSocket(url, { origin: 'https://boyyhbm.github.io' })
+  const drive = remoteDriver(track, model)
+  const ws = new WebSocket(url, {
+    origin: 'https://boyyhbm.github.io',
+    ...(url.startsWith('wss:') ? { agent: tlsAgent } : {}),
+  })
   const stats = { name, received: 0, sent: 0, count: 0, maxOffset: 0, maxSpeed: 0, marks: [], rtt: [] }
   const send = (type, body = {}) => {
     const msg = JSON.stringify({ type, ...body })
@@ -40,6 +44,8 @@ function connect(name, model) {
     const car = m.cars.find((c) => c.id === player.id)
     const c = Object.fromEntries(fields.map((f, i) => [f, car.values[i]]))
     stats.count++
+    if (stats.count % 400 === 1)
+      console.log(JSON.stringify({ name, tick: m.tick, metres: c.s, offset: c.x, speed: c.v }))
     stats.maxOffset = Math.max(stats.maxOffset, Math.abs(c.x))
     stats.maxSpeed = Math.max(stats.maxSpeed, c.v)
     if (car.checkpoint > stats.marks.length) {
@@ -48,7 +54,8 @@ function connect(name, model) {
       console.log(JSON.stringify({ name, checkpoint: car.checkpoint, distance: c.s, tick: m.tick }))
     }
     if (stats.count % 20 === 1) send('ping', { echo: Date.now() })
-    if (car.finish === null) send('input', { ...drive(c), seq: stats.count })
+    if (car.finish === null)
+      send('input', drive(c, car.seq, stats.count, Math.min(...stats.rtt.slice(-6), 150)))
   })
   return player
 }

@@ -1,5 +1,5 @@
 // Validation driver only. A single client consumes the same telemetry as a remote player.
-import { setTrack, curvature, frame, limit, clamp } from '../../src/race.js'
+import { Race, setTrack, curvature, frame, limit, clamp } from '../../src/race.js'
 import { vehicles } from '../../src/content/index.js'
 export function circuitDriver(id, model) {
   setTrack(id)
@@ -20,5 +20,26 @@ export function circuitDriver(id, model) {
       roadAngle,
       steer: roadAngle / maxLock,
     }
+  }
+}
+
+// The interval between observing telemetry and the server receiving the steering
+// command is about one RTT. Project the commands already in flight through
+// the same chassis. This test client can only send inputs, never vehicle state.
+export function remoteDriver(id, model) {
+  const drive = circuitDriver(id, model)
+  const prediction = new Race(2, 0, 1, model)
+  let history = []
+  return (state, ack, seq, rtt) => {
+    const steps = Math.round(clamp(rtt, 0, 240) * 0.12)
+    Object.assign(prediction.me, state)
+    history = history.filter((cmd) => cmd.seq >= ack && cmd.seq >= seq - 8)
+    for (let i = 0; i < steps; i++) {
+      const cmd = history.find((c) => c.seq === seq - Math.ceil((steps - i) / 6)) || history.at(-1)
+      if (cmd) prediction.step(1 / 120, cmd)
+    }
+    const input = { ...drive(prediction.me), seq }
+    history.push(input)
+    return input
   }
 }

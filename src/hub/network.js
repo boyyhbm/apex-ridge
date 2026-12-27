@@ -1,5 +1,5 @@
 import { gridClock } from './grid-clock.js'
-import { publicGrid } from './grid-endpoint.js'
+import { gridRoute } from './grid-route.js'
 import { readMessage } from './validate.js'
 import { protocol, version, vehicles, tracks, modes } from '../content/index.js'
 import { fields, sample } from '../content/wire.js'
@@ -25,19 +25,9 @@ const errors = {
   room: 'Сессия истекла',
   rate: 'Слишком много попыток. Подождите минуту.',
 }
-const local = ['localhost', '127.0.0.1'].includes(location.hostname)
-const cloud = /^wss:\/\/[\w-]+\.[\w-]+\.workers\.dev\/grid$/
-const defaults = local ? 'ws://127.0.0.1:3971/grid' : publicGrid
-function parse(s) {
-  s =
-    s
-      .trim()
-      .replace(/^https:/, 'wss:')
-      .replace(/\/(health|grid)\/?$/, '')
-      .replace(/\/$/, '') + '/grid'
-  return cloud.test(s) || (local && /^ws:\/\/(127.0.0.1|localhost):\d+\/grid$/.test(s)) ? s : ''
-}
 export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, dialog }) {
+  const invitation = new URLSearchParams(location.hash.slice(1))
+  const { initial, defaults, parse, fragment } = gridRoute(location.hostname, p.server, invitation)
   let page = 'main'
   const alias = (r) => r.short || r.code
   let stage,
@@ -55,14 +45,12 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     beat,
     retry,
     attempts = 0,
-    endpoint = parse(p.server || defaults),
+    endpoint = initial,
     last = 0,
     shift = 0,
     notice = '',
     connected = false
-  const invitation = new URLSearchParams(location.hash.slice(1))
   let invite = invitation.get('join')
-  if (invitation.has('host') && parse(invitation.get('host')) !== endpoint) endpoint = ''
   // A hash-only navigation doesn't start a new document. Run the normal
   // invitation flow, including confirmation of an unfamiliar Worker origin.
   window.addEventListener('hashchange', () => {
@@ -73,12 +61,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
   }
   const clock = gridClock()
   const tick = clock.serverTime
-  const link = () =>
-    location.origin +
-    location.pathname +
-    '#join=' +
-    alias(room) +
-    (cloud.test(endpoint) ? '&host=' + encodeURIComponent(endpoint) : '')
+  const link = () => location.origin + location.pathname + fragment(alias(room), endpoint)
   function status(s) {
     notice = s
     $('gridState').dataset.state = connected ? 'live' : attempts ? 'lost' : ''
@@ -308,13 +291,23 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
             ? 'Соединение с сервером APEX GRID.'
             : url
               ? 'Подтвердите адрес из приглашения. Сервер увидит имя пилота и ввод.'
-              : 'Общий сервер пока не подключён. Можно присоединиться к серверу организатора.') +
+              : 'Выберите общий сервер или укажите адрес организатора.') +
           '</p><label>Адрес сервера<input id="server" aria-label="Адрес сервера" placeholder="https://apex-ridge-grid.…workers.dev" value="' +
           esc(url) +
           '"></label>' +
           button('connect', endpoint ? 'Повторить подключение' : 'Подключиться', true) +
-          '<p><a href="https://github.com/boyyhbm/apex-ridge/blob/main/ONLINE.md" target="_blank" rel="noopener">Как включить сервер через GitHub</a></p>',
+          (endpoint !== defaults ? button('shared', 'Вернуться на общий сервер') : '') +
+          '<p><a href="https://github.com/boyyhbm/apex-ridge/blob/main/ONLINE.md" target="_blank" rel="noopener">Как начать заезд с другом</a></p>',
       )
+      if ($('shared'))
+        $('shared').onclick = () => {
+          clear()
+          delete p.server
+          endpoint = defaults
+          attempts = 0
+          save()
+          connect()
+        }
       $('connect').onclick = () => {
         const url = parse($('server').value)
         if (!url) return status('Нужен адрес сервера workers.dev')
@@ -652,6 +645,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
         return true
       }
       open = false
+      if (!endpoint) endpoint = parse(p.server) || defaults
       disconnect()
       clear()
       return false

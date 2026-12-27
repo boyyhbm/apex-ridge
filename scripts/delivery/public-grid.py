@@ -75,6 +75,8 @@ with sync_playwright() as pw:
     code = a.inner_text("#roomCode").strip()
     link = a.input_value("#link")
     assert len(code) == 6 and "#join=" + code in link
+    if public:
+        assert link == site.split("#")[0] + "#join=" + code, "unexpected host override"
     g.click("#byCode")
     g.fill("#code", code)
     g.click("#join")

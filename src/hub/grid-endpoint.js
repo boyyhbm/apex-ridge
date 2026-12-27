@@ -1,2 +1,2 @@
-// Set by scripts/delivery/bind-grid.mjs only after a successful external smoke test.
-export const publicGrid = ''
+// Validated public origin, no credentials.
+export const publicGrid = 'wss://apex-ridge.mazapoytt.workers.dev/grid'

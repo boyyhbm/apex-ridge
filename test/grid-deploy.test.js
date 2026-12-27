@@ -27,3 +27,10 @@ test('Grid smoke checks protocol and content before any public room is opened', 
   await assert.rejects(get('{"ok":true}'), /Incompatible/)
   await assert.rejects(get(JSON.stringify({ ...JSON.parse(payload()), version: 'old' })), /Incompatible/)
 })
+
+test('Worker from Git integration must match the name in the deployment receipt', () => {
+  const url = 'https://apex-ridge.mazapoytt.workers.dev'
+  const receipt = { type: 'deploy', worker_name: 'apex-ridge', version_id: 'v1', targets: [url] }
+  assert.equal(target(JSON.stringify(receipt)).url, url)
+  assert.throws(() => target(JSON.stringify({ ...receipt, worker_name: 'apex-ridge-grid' })))
+})

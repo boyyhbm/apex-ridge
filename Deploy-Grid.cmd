@@ -4,7 +4,7 @@ cd /d "%~dp0"
 where npm >nul || (echo Install Node.js 24 from nodejs.org && pause && exit /b 1)
 node -e "process.exit(Number(process.versions.node.split('.')[0]) >= 24 ? 0 : 1)" || (echo Install Node.js 24 && pause && exit /b 1)
 echo Deploy APEX RIDGE Grid to your Cloudflare Workers Free account
-echo Stay on the Free plan. This updates apex-ridge-grid and runs a two-client test.
+echo Stay on the Free plan. This updates apex-ridge and runs a two-client test.
 set "WRANGLER_SEND_METRICS=false"
 if not exist ".wrangler" mkdir ".wrangler"
 set "WRANGLER_OUTPUT_FILE_PATH=%CD%\.wrangler\grid.ndjson"
