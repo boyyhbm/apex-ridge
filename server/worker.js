@@ -6,6 +6,12 @@ export class Paddock {
     if (!this.net.accept(request.headers.get('CF-Connecting-IP'))) return new Response(null, { status: 429 })
     const [browser, server] = Object.values(new WebSocketPair())
     server.accept()
+    // Explicitly acknowledge close frames on Workers compatibility dates before 2026.
+    server.addEventListener('close', () => {
+      try {
+        server.close(1000, 'Session closed')
+      } catch {}
+    })
     this.net.attach(server)
     return new Response(null, { status: 101, webSocket: browser })
   }
