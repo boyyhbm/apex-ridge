@@ -1,4 +1,4 @@
-name: Public APEX GRID second network
+name: Pages race from a second network
 on:
   push:
     branches: [validation/grid-wan]
@@ -8,16 +8,19 @@ permissions:
 jobs:
   guest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
-            src
+            src/hub
             scripts/validation
-      - uses: actions/setup-node@v7.2.0
+      - run: pip install playwright==1.55.0 && python -m playwright install ffmpeg
+      - run: python -u scripts/validation/wan-browser.py guest /tmp/guest
+      - uses: actions/upload-artifact@v7.0.2
+        if: success()
         with:
-          node-version: 24
-      - run: npm ci --ignore-scripts --omit=dev
-      - run: node scripts/validation/wan.mjs guest
+          name: guest
+          path: /tmp/guest/
+          retention-days: 7
