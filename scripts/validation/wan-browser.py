@@ -61,7 +61,13 @@ with sync_playwright() as pw:
     p = ctx.new_page()
     p.set_default_timeout(185000)
     p.on("websocket",connect)
-    p.on("pageerror",lambda e: errors.append(str(e)))
+    def report_error(e):
+        print("Browser error",str(e)[:250],flush=True)
+        errors.append(str(e))
+    p.on("pageerror",report_error)
+    p.on("response", lambda r:print("Asset HTTP", r.status, r.url.split("?")[0][:100], flush=True) if r.status>=400 else None)
+    p.on("requestfailed",lambda r:print("Request failed",r.failure,r.url.split("?")[0][:100],flush=True))
+    p.on("console",lambda m:print("Console error", m.text[:230],flush=True) if m.type=="error" else None)
     opts = dict(quality=0, sound=False, cam=1, model=int(host), light=0,
                 pilot=dict(id=name, name=name, history=[], favorites=[]))
     p.add_init_script("localStorage.apex=JSON.stringify(" + json.dumps(opts) + ");" + """
@@ -70,13 +76,18 @@ with sync_playwright() as pw:
     Object.defineProperty(navigator,'getGamepads',{value:()=>[controls]})
     controls.buttons[7].value=""" + ("0.10" if host else "0.092"))
     try:
-        p.goto(base)
+        p.goto(base,wait_until="domcontentloaded")
+        print("Page loaded",p.inner_text("#version"),flush=True)
         assert release["revision"][:7] in p.inner_text("#version")
-        p.wait_for_selector("#opening",state="detached")
+        p.wait_for_selector("#drive",state="attached",timeout=30000)
+        if p.locator("#opening").is_visible():
+            p.locator("#opening").evaluate("btn=>btn.click()")
+        p.wait_for_selector("#opening",state="detached",timeout=15000)
         p.screenshot(path=out/"home.png")
         p.click("#online")
         p.wait_for_selector("#host",timeout=30000)
         assert origins == [target]
+        print("Connected",origins[0],flush=True)
         report["server"] = origins[0]
         p.screenshot(path=out/"grid.png")
         if host:
@@ -92,8 +103,9 @@ with sync_playwright() as pw:
             p.click("#browse")
             p.locator("#roomList .pick").filter(has_text=title).click(timeout=90000)
         p.wait_for_selector("#ready")
-        p.wait_for_function("name=>document.querySelector('#stage').innerText.includes(name)",arg=other,timeout=105000)
+        p.wait_for_function("() => document.querySelector('#stage').innerText.includes('2/2')",timeout=100000)
         assert p.input_value("#link") == base + "#join=" + p.inner_text("#roomCode").strip()
+        assert other in p.inner_text("#stage")
         p.click("#ready")
         if host:
             p.wait_for_selector("#begin:enabled")
@@ -113,6 +125,8 @@ with sync_playwright() as pw:
         p.click("#leave")
         (out/"run.json").write_text(json.dumps(report,indent=2))
     finally:
+        if "results" not in report:
+            print("Phases seen",list(report["events"]),flush=True)
         ctx.close()
         p.video.save_as(out/"drive.webm")
         p.video.delete()
