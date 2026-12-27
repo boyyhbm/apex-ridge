@@ -1,3 +1,7 @@
+# [Актуальная проверка beta.3](INTERFACE.md)
+
+Публичный сервер пока не привязан. [Подключить Workers Free](ONLINE.md). Ниже архив первой бета-версии.
+
 # APEX RIDGE · The Racing Experience · 2.0.0-beta.1
 
 **INCOMPLETE** · [GitHub Pages](https://boyyhbm.github.io/apex-ridge/) · [Комплект сервера](https://boyyhbm.github.io/apex-ridge/APEX-Grid-Free.zip) · [Инструкция](ONLINE.md) · [Критерии A–S](ACCEPTANCE_STATUS.json)

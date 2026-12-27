@@ -1,170 +1,108 @@
 {
   "status": "INCOMPLETE",
   "branch": "dev/spa-visual-lab",
-  "productionRevision": "c88d82cd8a37e613927dbcd0a8111c3f4143a3a9",
-  "gameRevision": "4d671c0c6869376351a0e412dd6b1f80068c6d50",
+  "productionRevision": "4a67036de2f7a03e52902e4f14c180e50b3c5f6c",
+  "gameRevision": "8b8713606adebd22343d3d3b3ab5410656c4bdf5",
   "racingExperience": {
-    "version": "2.0.0-beta.1",
-    "productionRevision": "c88d82cd8a37e613927dbcd0a8111c3f4143a3a9",
-    "gameRevision": "4d671c0c6869376351a0e412dd6b1f80068c6d50",
+    "version": "2.0.0-beta.3",
+    "productionRevision": "4a67036de2f7a03e52902e4f14c180e50b3c5f6c",
+    "gameRevision": "8b8713606adebd22343d3d3b3ab5410656c4bdf5",
     "site": "https://boyyhbm.github.io/apex-ridge/",
     "status": "INCOMPLETE",
     "publicServer": null,
-    "cloud": "Workers Free / SQLite Durable Objects, local workerd validation only",
-    "lastUIBuild": "584e107e99850cd1b161cb811cad188460faef38",
-    "rollback": "8502b0b63c427663ee37f36388a61b0285ce428f",
+    "cloud": "Workers Free SQLite DO, requires owner authorization",
+    "rollback": "ab8fc5880f3a3947dbd5b72fb8d1788d51174f0f",
+    "ci": "https://github.com/boyyhbm/apex-ridge/actions/runs/52140335643",
     "acceptance": {
       "A": {
-        "status": "IMPLEMENTED",
-        "criterion": "APEX HUB",
-        "scope": "Два варианта просмотрены. Выбор требует оценки владельца.",
-        "evidence": [
-          "evidence/experience/pages.png"
-        ]
+        "status": "BLOCKED",
+        "evidence": "src/hub/grid-endpoint.js",
+        "detail": "Owner deployment and its public workers.dev URL required."
       },
       "B": {
-        "status": "INCOMPLETE",
-        "criterion": "Визуальная целостность",
-        "scope": "Основные переходы отсняты. Остаются проверка на устройствах и независимая оценка.",
-        "evidence": [
-          "evidence/experience/complete.jpg"
-        ]
+        "status": "BLOCKED",
+        "evidence": "evidence/hq/pages-ui.log",
+        "detail": "Default endpoint intentionally unbound until HTTPS and WSS checks pass."
       },
       "C": {
-        "status": "HARDWARE_VALIDATION_REQUIRED",
-        "criterion": "Навигация",
-        "scope": "Мышь и клавиатура в Chromium, Gamepad API проверен синтетически.",
-        "evidence": [
-          "evidence/experience/controls.log"
-        ]
+        "status": "IMPLEMENTED",
+        "evidence": "evidence/hq/create.webp",
+        "detail": "Named custom rooms work in local workerd. Public check pending."
       },
       "D": {
-        "status": "VERIFIED",
-        "criterion": "3D-гараж",
-        "scope": "Проверены смена модели и переход к заезду.",
-        "evidence": [
-          "evidence/experience/garage.png"
-        ]
+        "status": "IMPLEMENTED",
+        "evidence": "test/grid-social.test.js",
+        "detail": "Six symbols without 0, 1, I, L or O. Active-room collisions retried."
       },
       "E": {
-        "status": "VERIFIED",
-        "criterion": "Каталог трасс",
-        "scope": "Четыре маршрута из данных. Схемы по осевой линии.",
-        "evidence": [
-          "evidence/experience/complete.jpg"
-        ]
+        "status": "IMPLEMENTED",
+        "evidence": "scripts/delivery/public-grid.py",
+        "detail": "Fresh guest joined by code then invitation on local workerd."
       },
       "F": {
         "status": "IMPLEMENTED",
-        "criterion": "Манифесты машин",
-        "scope": "Интерфейс использует реестр. Для иной платформы нужны адаптеры геометрии и физики.",
-        "evidence": [
-          "CONTENT.md"
-        ]
+        "evidence": "evidence/hq/lobby.webp",
+        "detail": "Two local browser contexts. Internet acceptance outstanding."
       },
       "G": {
-        "status": "IMPLEMENTED",
-        "criterion": "Манифесты трасс",
-        "scope": "Меню использует реестр. Новую геометрию нужно подготовить отдельно.",
-        "evidence": [
-          "CONTENT.md"
-        ]
+        "status": "INCOMPLETE",
+        "evidence": "evidence/hq/local-rounds.json",
+        "detail": "Two real local sprints, no external WSS or independent network test."
       },
       "H": {
-        "status": "VERIFIED",
-        "criterion": "Сервер",
-        "scope": "Node и workerd проверены локально. Публичный хост отдельно в I.",
-        "evidence": [
-          "evidence/experience/worker-check.json"
-        ]
+        "status": "BLOCKED",
+        "evidence": "wrangler.jsonc",
+        "detail": "No permanent Worker verified. No local host required after binding."
       },
       "I": {
-        "status": "BLOCKED",
-        "criterion": "Публичная сессия",
-        "scope": "Нет входа владельца в Cloudflare и опубликованного WSS.",
-        "evidence": [
-          "ONLINE.md"
-        ]
+        "status": "INCOMPLETE",
+        "evidence": "evidence/hq/quota2.json",
+        "detail": "Short local measurements only. Account analytics and deployed CPU limits unverified."
       },
       "J": {
         "status": "VERIFIED",
-        "criterion": "Соперники",
-        "scope": "Два изолированных профиля Chromium, локальные сокеты, Ghost.",
-        "evidence": [
-          "evidence/experience/sprint.mp4"
-        ]
+        "evidence": "ONLINE.md",
+        "detail": "No paid service enabled or purchased during development."
       },
       "K": {
-        "status": "VERIFIED",
-        "criterion": "Совместная гонка",
-        "scope": "Спринт в браузере, круг в двух локальных программных клиентах.",
-        "evidence": [
-          "evidence/experience/lap-final.log"
-        ]
+        "status": "IMPLEMENTED",
+        "evidence": "INTERFACE.md",
+        "detail": "Three live concepts. Owner selection open."
       },
       "L": {
-        "status": "VERIFIED",
-        "criterion": "Серверный результат",
-        "scope": "Сверены финишный протокол, время и четыре отсечки в обоих клиентах.",
-        "evidence": [
-          "evidence/experience/lap-final.log"
-        ]
+        "status": "INCOMPLETE",
+        "evidence": "INTERFACE.md",
+        "detail": "Review package includes before and after frames. Awaiting owner assessment."
       },
       "M": {
-        "status": "INCOMPLETE",
-        "criterion": "Физика и рендереры",
-        "scope": "Проверены программные регрессии. Нет полного аппаратного сравнения.",
-        "evidence": [
-          "evidence/experience/final-tests.log"
-        ]
+        "status": "HARDWARE_VALIDATION_REQUIRED",
+        "evidence": "scripts/delivery/hub.py",
+        "detail": "Synthetic D-pad and DualSense test only. Physical devices and television pending."
       },
       "N": {
         "status": "VERIFIED",
-        "criterion": "Профили",
-        "scope": "Проверены сохранение и чтение в браузере.",
-        "evidence": [
-          "evidence/experience/controls.log"
-        ]
+        "evidence": "INTERFACE.md",
+        "detail": "Real Chromium captures with curated external links. Some references are gameplay or trailers."
       },
       "O": {
-        "status": "VERIFIED",
-        "criterion": "Pages",
-        "scope": "Сверены опубликованные страницы, ресурсы и пакет.",
-        "evidence": [
-          "evidence/experience/public-kit.json"
-        ]
+        "status": "IMPLEMENTED",
+        "evidence": "INTERFACE.md",
+        "detail": "Three live URLs and interactive archive provided. No independent signoff."
       },
       "P": {
-        "status": "IMPLEMENTED",
-        "criterion": "Откат",
-        "scope": "Ветка с 1.5.4 и предыдущая beta.1 сохранены. Для первого Worker истории ещё нет.",
-        "evidence": [
-          "ONLINE.md"
-        ]
+        "status": "VERIFIED",
+        "evidence": "evidence/hq/drive3.json",
+        "detail": "Production drive and CI regression checks. Physical wheel not tested."
       },
       "Q": {
-        "status": "IMPLEMENTED",
-        "criterion": "Расширение",
-        "scope": "Документированы шаги и границы поддержки новых данных.",
-        "evidence": [
-          "CONTENT.md"
-        ]
+        "status": "VERIFIED",
+        "evidence": "evidence/hq/assets-beta3.json",
+        "detail": "Default URL, Pages revision, browser and resource checks."
       },
       "R": {
-        "status": "INCOMPLETE",
-        "criterion": "Ошибки",
-        "scope": "Локальные испытания прошли. Публичная нагрузка и длительные разрывы остаются.",
-        "evidence": [
-          "evidence/experience/final-sweep.log"
-        ]
-      },
-      "S": {
-        "status": "INCOMPLETE",
-        "criterion": "Приёмка владельцем",
-        "scope": "Сайт и комплект доступны. Требуются две сети и решение владельца.",
-        "evidence": [
-          "RACING_EXPERIENCE.md"
-        ]
+        "status": "VERIFIED",
+        "evidence": "INTERFACE.md",
+        "detail": "Remote rollback references recorded. Restore not executed. No deployed backend to roll back."
       }
     }
   },
@@ -1699,6 +1637,171 @@
           "evidence/daylight/final/driver.png",
           "evidence/rendering/references.json",
           "RENDERING_2.md"
+        ]
+      }
+    }
+  },
+  "racingExperienceBeta1": {
+    "version": "2.0.0-beta.1",
+    "productionRevision": "c88d82cd8a37e613927dbcd0a8111c3f4143a3a9",
+    "gameRevision": "4d671c0c6869376351a0e412dd6b1f80068c6d50",
+    "site": "https://boyyhbm.github.io/apex-ridge/",
+    "status": "INCOMPLETE",
+    "publicServer": null,
+    "cloud": "Workers Free / SQLite Durable Objects, local workerd validation only",
+    "lastUIBuild": "584e107e99850cd1b161cb811cad188460faef38",
+    "rollback": "8502b0b63c427663ee37f36388a61b0285ce428f",
+    "acceptance": {
+      "A": {
+        "status": "IMPLEMENTED",
+        "criterion": "APEX HUB",
+        "scope": "Два варианта просмотрены. Выбор требует оценки владельца.",
+        "evidence": [
+          "evidence/experience/pages.png"
+        ]
+      },
+      "B": {
+        "status": "INCOMPLETE",
+        "criterion": "Визуальная целостность",
+        "scope": "Основные переходы отсняты. Остаются проверка на устройствах и независимая оценка.",
+        "evidence": [
+          "evidence/experience/complete.jpg"
+        ]
+      },
+      "C": {
+        "status": "HARDWARE_VALIDATION_REQUIRED",
+        "criterion": "Навигация",
+        "scope": "Мышь и клавиатура в Chromium, Gamepad API проверен синтетически.",
+        "evidence": [
+          "evidence/experience/controls.log"
+        ]
+      },
+      "D": {
+        "status": "VERIFIED",
+        "criterion": "3D-гараж",
+        "scope": "Проверены смена модели и переход к заезду.",
+        "evidence": [
+          "evidence/experience/garage.png"
+        ]
+      },
+      "E": {
+        "status": "VERIFIED",
+        "criterion": "Каталог трасс",
+        "scope": "Четыре маршрута из данных. Схемы по осевой линии.",
+        "evidence": [
+          "evidence/experience/complete.jpg"
+        ]
+      },
+      "F": {
+        "status": "IMPLEMENTED",
+        "criterion": "Манифесты машин",
+        "scope": "Интерфейс использует реестр. Для иной платформы нужны адаптеры геометрии и физики.",
+        "evidence": [
+          "CONTENT.md"
+        ]
+      },
+      "G": {
+        "status": "IMPLEMENTED",
+        "criterion": "Манифесты трасс",
+        "scope": "Меню использует реестр. Новую геометрию нужно подготовить отдельно.",
+        "evidence": [
+          "CONTENT.md"
+        ]
+      },
+      "H": {
+        "status": "VERIFIED",
+        "criterion": "Сервер",
+        "scope": "Node и workerd проверены локально. Публичный хост отдельно в I.",
+        "evidence": [
+          "evidence/experience/worker-check.json"
+        ]
+      },
+      "I": {
+        "status": "BLOCKED",
+        "criterion": "Публичная сессия",
+        "scope": "Нет входа владельца в Cloudflare и опубликованного WSS.",
+        "evidence": [
+          "ONLINE.md"
+        ]
+      },
+      "J": {
+        "status": "VERIFIED",
+        "criterion": "Соперники",
+        "scope": "Два изолированных профиля Chromium, локальные сокеты, Ghost.",
+        "evidence": [
+          "evidence/experience/sprint.mp4"
+        ]
+      },
+      "K": {
+        "status": "VERIFIED",
+        "criterion": "Совместная гонка",
+        "scope": "Спринт в браузере, круг в двух локальных программных клиентах.",
+        "evidence": [
+          "evidence/experience/lap-final.log"
+        ]
+      },
+      "L": {
+        "status": "VERIFIED",
+        "criterion": "Серверный результат",
+        "scope": "Сверены финишный протокол, время и четыре отсечки в обоих клиентах.",
+        "evidence": [
+          "evidence/experience/lap-final.log"
+        ]
+      },
+      "M": {
+        "status": "INCOMPLETE",
+        "criterion": "Физика и рендереры",
+        "scope": "Проверены программные регрессии. Нет полного аппаратного сравнения.",
+        "evidence": [
+          "evidence/experience/final-tests.log"
+        ]
+      },
+      "N": {
+        "status": "VERIFIED",
+        "criterion": "Профили",
+        "scope": "Проверены сохранение и чтение в браузере.",
+        "evidence": [
+          "evidence/experience/controls.log"
+        ]
+      },
+      "O": {
+        "status": "VERIFIED",
+        "criterion": "Pages",
+        "scope": "Сверены опубликованные страницы, ресурсы и пакет.",
+        "evidence": [
+          "evidence/experience/public-kit.json"
+        ]
+      },
+      "P": {
+        "status": "IMPLEMENTED",
+        "criterion": "Откат",
+        "scope": "Ветка с 1.5.4 и предыдущая beta.1 сохранены. Для первого Worker истории ещё нет.",
+        "evidence": [
+          "ONLINE.md"
+        ]
+      },
+      "Q": {
+        "status": "IMPLEMENTED",
+        "criterion": "Расширение",
+        "scope": "Документированы шаги и границы поддержки новых данных.",
+        "evidence": [
+          "CONTENT.md"
+        ]
+      },
+      "R": {
+        "status": "INCOMPLETE",
+        "criterion": "Ошибки",
+        "scope": "Локальные испытания прошли. Публичная нагрузка и длительные разрывы остаются.",
+        "evidence": [
+          "evidence/experience/final-sweep.log"
+        ]
+      },
+      "S": {
+        "status": "INCOMPLETE",
+        "criterion": "Приёмка владельцем",
+        "scope": "Сайт и комплект доступны. Требуются две сети и решение владельца.",
+        "evidence": [
+          "RACING_EXPERIENCE.md"
         ]
       }
     }

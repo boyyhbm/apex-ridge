@@ -1,0 +1,133 @@
+[
+  {
+    "track": "spa",
+    "phase": "countdown",
+    "simultaneous": true
+  },
+  {
+    "name": "Silver",
+    "checkpoint": 1,
+    "distance": 1753.496,
+    "tick": 6797
+  },
+  {
+    "name": "Red",
+    "checkpoint": 1,
+    "distance": 1752.5,
+    "tick": 6822
+  },
+  {
+    "name": "Silver",
+    "checkpoint": 2,
+    "distance": 3502.209,
+    "tick": 14430
+  },
+  {
+    "name": "Red",
+    "checkpoint": 2,
+    "distance": 3502.262,
+    "tick": 14472
+  },
+  {
+    "name": "Silver",
+    "checkpoint": 3,
+    "distance": 5254.624,
+    "tick": 22698
+  },
+  {
+    "name": "Red",
+    "checkpoint": 3,
+    "distance": 5255.793,
+    "tick": 22757
+  },
+  {
+    "name": "Silver",
+    "checkpoint": 4,
+    "distance": 7004.224,
+    "tick": 29345
+  },
+  {
+    "name": "Red",
+    "checkpoint": 4,
+    "distance": 7004.099,
+    "tick": 29394
+  },
+  {
+    "finish": [
+      [
+        "Silver",
+        244.51206638429232
+      ],
+      [
+        "Red",
+        244.94796725772918
+      ]
+    ],
+    "clients": [
+      {
+        "name": "Silver",
+        "received": 3323860,
+        "sent": 730052,
+        "count": 4653,
+        "maxOffset": 2,
+        "maxSpeed": 52.8,
+        "marks": [
+          [
+            1,
+            1753.496,
+            6797
+          ],
+          [
+            2,
+            3502.209,
+            14430
+          ],
+          [
+            3,
+            5254.624,
+            22698
+          ],
+          [
+            4,
+            7004.224,
+            29345
+          ]
+        ],
+        "meanRTT": 4.506437768240343
+      },
+      {
+        "name": "Red",
+        "received": 3323565,
+        "sent": 731099,
+        "count": 4653,
+        "maxOffset": 2,
+        "maxSpeed": 52.796,
+        "marks": [
+          [
+            1,
+            1752.5,
+            6822
+          ],
+          [
+            2,
+            3502.262,
+            14472
+          ],
+          [
+            3,
+            5255.793,
+            22757
+          ],
+          [
+            4,
+            7004.099,
+            29394
+          ]
+        ],
+        "meanRTT": 4.510729613733906
+      }
+    ],
+    "elapsedMs": 249259,
+    "lobby": true
+  }
+]

@@ -1,0 +1,55 @@
+{
+  "public": false,
+  "site": "http://127.0.0.1:3961/",
+  "origin": "ws://127.0.0.1:3971/grid",
+  "reconnect": true,
+  "independentNetworks": false,
+  "rounds": [
+    {
+      "start": 1798390322744,
+      "results": [
+        [
+          "Porsche",
+          5.223649126695555
+        ],
+        [
+          "Audi",
+          5.484373269537837
+        ]
+      ],
+      "received": [
+        108,
+        108
+      ]
+    },
+    {
+      "start": 1798390341560,
+      "results": [
+        [
+          "Porsche",
+          5.223649126695555
+        ],
+        [
+          "Audi",
+          5.484373269537837
+        ]
+      ],
+      "received": [
+        109,
+        109
+      ]
+    }
+  ],
+  "countdown": [
+    [
+      4,
+      4
+    ],
+    [
+      3,
+      4,
+      3
+    ]
+  ],
+  "errors": []
+}
