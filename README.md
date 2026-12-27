@@ -1,4 +1,8 @@
-# Apex Ridge · Spa Lab
+# APEX RIDGE · The Racing Experience
+
+[Открыть игру](https://boyyhbm.github.io/apex-ridge/) · [Бесплатный сервер для Windows](https://boyyhbm.github.io/apex-ridge/APEX-Grid-Free.zip) · [Инструкция](ONLINE.md) · [Пакеты контента](CONTENT.md) · [Графическая контрольная точка](GRAPHICS_CHECKPOINT.md)
+
+В **2.0.0-beta.1** доступны одиночная игра, 3D-гараж, коллекция и выбор трассы. Для сетевой практики, спринта и гонки требуется отдельный сервер. Публичный адрес по умолчанию пока не настроен. Для собственного сервера на Workers Free достаточно одного развёртывания на группу. Для поездки по приглашению достаточно браузера. Выпуск 2.0 остаётся в статусе **INCOMPLETE**.
 
 ## [Rendering 2.0 Beta](RENDERING_2.md) · 1.5.4
 

@@ -298,7 +298,10 @@ export class Server {
         r.tick++
         for (const p of r.players) advance(r, p)
       }
-      if (now >= r.next) {
+      // A timing gate can fall between sends. Always queue the authoritative
+      // finish frame before the ordered WebSocket switches clients to results.
+      const finished = r.mode !== 'practice' && r.players.every((p) => p.result != null)
+      if (now >= r.next || finished) {
         r.next = now + 1000 / hz - 4
         broadcast(r, {
           type: 'snapshot',
@@ -307,7 +310,7 @@ export class Server {
           cars: r.players.filter((p) => p.loaded).map((p) => state(p, r)),
         })
       }
-      if (r.mode !== 'practice' && r.players.every((p) => p.result != null)) {
+      if (finished) {
         r.phase = 'results'
         r.players.sort((a, b) => (+a.result || Infinity) - (+b.result || Infinity))
         update(r)

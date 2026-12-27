@@ -155,3 +155,31 @@ test('a long WebGL cold start reserves the grid beyond a normal heartbeat', () =
   for (const p of [a, b]) p.send('loaded')
   assert.equal(a.peer.room.phase, 'countdown')
 })
+test('the final lap gate reaches both clients before results even between periodic snapshots', () => {
+  const { user, advance } = setup()
+  const a = user(),
+    b = user()
+  a.create()
+  const room = a.peer.room
+  b.send('join', { code: room.code, model: 1 })
+  for (const p of [a, b]) p.send('ready', { ready: true, model: 0 })
+  a.send('start')
+  for (const p of [a, b]) p.send('loaded')
+  advance(3500)
+  room.next += 100
+  for (const p of room.players) {
+    p.checkpoint = room.route.checkpoints.length - 1
+    Object.assign(p.sim.me, { s: p.sim.me.circuit - 0.1, v: 10 })
+  }
+  advance(50)
+  for (const p of [a, b]) {
+    const [frame, results] = p.messages.slice(-2)
+    assert.equal(results.room.phase, 'results')
+    assert.equal(frame.type, 'snapshot')
+    assert.equal(frame.cars.length, 2)
+    for (const car of frame.cars) {
+      assert.equal(car.checkpoint, room.route.checkpoints.length)
+      assert.equal(car.finish, results.room.players.find((v) => v.id === car.id).result)
+    }
+  }
+})
