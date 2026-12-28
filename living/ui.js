@@ -49,7 +49,7 @@ export function plate(root, opt, audio) {
  ${Object.entries(sliders)
    .map(([k, l]) => bar(k, l, audio.mix[k]))
    .join('')}
- <a href="living/review.html">Living World · beta.6 &nbsp; ↗</a></section>
+ <a href="living/review.html">Living World · beta.7 &nbsp; ↗</a></section>
  <div id="pk-notice" hidden></div>
  <button id="pk-reveal" hidden>Вернуть меню</button>`
   $('pk-level').selectedIndex = opt.quality

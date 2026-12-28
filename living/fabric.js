@@ -66,7 +66,13 @@ export function palette(tex) {
       }
   })
   const m = {
-    roof: standard(0xb6bcc0, 0.49, 0.42),
+    bench: standard(0x41494b, 0.13, 0.61),
+    seating: standard(0xffffff, 0.07, 0.5, { side: T.DoubleSide }),
+    floor: standard(0x798280, 0.11, 0.44),
+    tool: standard(0x37536b, 0.3, 0.49),
+    rubber: standard(0x1f2121, 0, 0.84),
+    dark: standard(0x302e29, 0.02, 0.94),
+    roof: standard(0x9ca4a7, 0.48, 0.46),
     titanium: standard(0xb9c0c5, 0.64, 0.34),
     steel: standard(0x788087, 0.7, 0.39),
     truss: standard(0x41494c, 0.6, 0.37),
@@ -76,18 +82,18 @@ export function palette(tex) {
     curb: standard(0xd9d3c8, 0.06, 0.65),
     road: standard(0xfbfafa, 0.025, 0.71, { map: repeat(tex.asphalt, 0.104) }),
     apron: standard(0xe0dcd2, 0.04, 0.68, { map: repeat(tex.asphalt.clone(), 0.15) }),
-    grass: standard(0xabbd74, 0.01, 0.95, { map: repeat(tex.turf, 0.09) }),
+    grass: standard(0x91ab71, 0.01, 0.95, { map: repeat(tex.turf, 0.09) }),
     hedge: standard(0x53692f, 0.01, 0.88),
-    red: standard(0xc42219, 0.32, 0.4),
+    red: standard(0x8c211c, 0.21, 0.49),
     white: standard(0xe2ded3, 0.04, 0.64),
-    glazing: standard(0x284344, 0.43, 0.134, {
+    glazing: standard(0x51707d, 0.57, 0.112, {
       side: T.DoubleSide,
       transparent: true,
-      opacity: 0.56,
+      opacity: 0.45,
       depthWrite: false,
       envMapIntensity: 1.04,
     }),
-    smoked: standard(0x1b2c34, 0.43, 0.22, { envMapIntensity: 1.45 }),
+    smoked: standard(0x20333b, 0.56, 0.18, { envMapIntensity: 1.45 }),
     warm: standard(0x704d33, 0.22, 0.52),
     gold: standard(0xffedcd, 0.25, 0.3, { emissive: 0xffc674 }),
     lamp: standard(0xfff8d7, 0, 0.43, { emissive: 0xffe6ac }),
@@ -124,6 +130,34 @@ export function palette(tex) {
     c.fillStyle = g
     c.fillRect(0, 0, 128, 128)
   })
+  if (tex.mesh) {
+    tex.mesh.colorSpace = T.SRGBColorSpace
+    m.fence = new T.MeshLambertMaterial({
+      map: repeat(tex.mesh, 1),
+      alphaTest: 0.28,
+      alphaToCoverage: true,
+      side: T.DoubleSide,
+    })
+  }
+  for (const [mat, n] of [
+    [m.concrete, 0.24],
+    [m.floor, 0.3],
+    [m.curb, 0.35],
+    [m.tiles, 0.27],
+    [m.apron, 0.15],
+    [m.road, 0.104],
+  ]) {
+    const asphalt = mat === m.road || mat === m.apron
+    const source = asphalt ? tex.aggregate : tex.formwork
+    if (source) {
+      mat.normalMap = repeat(source.clone(), n)
+      mat.normalScale.setScalar(asphalt ? 0.44 : 0.21)
+    }
+    if (asphalt && tex.wear) {
+      mat.roughnessMap = repeat(tex.wear.clone(), n)
+      mat.roughness = 1
+    }
+  }
   return m
 }
 // Per-building, per-material indexed batches. Metre-based UVs keep paving, seams
