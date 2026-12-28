@@ -1,0 +1,50 @@
+// Display each credit with its photo. Each reproduction retains its own ShareAlike terms.
+const united = {
+  author: 'United Autosports',
+  license: 'CC BY-SA 2.0',
+  terms: 'https://creativecommons.org/licenses/by-sa/2.0/',
+}
+export const photos = [
+  {
+    ...united,
+    asset: 'spa',
+    track: 'spa',
+    caption: 'Линия подъёма на Радийон',
+    subject: '2022 4 Hours of Spa-Francorchamps – Circuit',
+    date: '23.09.2022',
+    source: 'https://www.flickr.com/photos/unitedautosports/52387982694/',
+    file: '2022_4_Hours_of_Spa-Francorchamps_-_Circuit.jpg',
+  },
+  {
+    ...united,
+    asset: 'monza',
+    track: 'monza',
+    caption: 'Торможение перед шиканой',
+    subject: '2022 6 Hours of Monza – The trrack',
+    date: '08.07.2022',
+    source: 'https://www.flickr.com/photos/unitedautosports/52246981513/',
+    file: '2022_6_Hours_of_Monza_-_The_trrack.jpg',
+  },
+  {
+    asset: 'spielberg',
+    track: 'spielberg',
+    caption: 'Кольцо в долине Мура',
+    subject: 'Luftaufnahme (c)Red Bull Ring',
+    date: '06.09.2022',
+    author: 'Vanessa Machelett',
+    source: 'https://commons.wikimedia.org/wiki/File:Luftaufnahme_(c)Red_Bull_Ring.jpg',
+    file: 'Luftaufnahme_%28c%29Red_Bull_Ring.jpg',
+    license: 'CC BY-SA 4.0',
+    terms: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  },
+  {
+    ...united,
+    asset: 'paddock',
+    track: 'spa',
+    caption: 'Пит-лейн перед выездом',
+    subject: '2022 Le Mans Cup – Pit lane at Spa',
+    date: '23.09.2022',
+    source: 'https://www.flickr.com/photos/unitedautosports/52387966868/',
+    file: '2022_Le_Mans_Cup_-_Pit_lane_at_Spa.jpg',
+  },
+]

@@ -1,0 +1,149 @@
+body {
+  background: #f9f4ed;
+  color: #191d21;
+}
+main {
+  width: min(90vw, 158vh);
+  margin: auto;
+}
+header > span:nth-child(2),
+footer {
+  color: #5d5c56;
+}
+header > a,
+footer > a {
+  color: inherit;
+}
+#brand {
+  margin: 0;
+}
+.strip {
+  display: grid;
+  grid-template-columns: 66% 1fr;
+  gap: 4%;
+}
+figure,
+img {
+  width: 100%;
+  margin: 0;
+  display: block;
+  aspect-ratio: 3/2;
+}
+figure {
+  background: #ede8df;
+}
+section {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#place {
+  letter-spacing: 0.18em;
+  font-size: 0.81em;
+  text-transform: uppercase;
+}
+h1 {
+  font-size: clamp(23px, min(2.6vw, 4.2vh), 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+  margin: 0.4em 0;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 1.17em;
+  letter-spacing: -0.02em;
+  margin-top: 0.7em;
+}
+#map {
+  width: 88%;
+  max-height: 24vh;
+  align-self: center;
+}
+#features {
+  border-bottom: 1px solid #aaa49b;
+  padding: 0 0 0.7em;
+  font-weight: 800;
+  font-size: 0.93em;
+}
+#credit {
+  font-size: 0.77em;
+  font-weight: 500;
+  line-height: 1.65;
+  margin: 0;
+}
+#credit a {
+  border-bottom: 1px solid #a69d92;
+}
+nav,
+#selections {
+  display: flex;
+  align-items: center;
+}
+nav {
+  margin-top: 2.1vh;
+  gap: 2%;
+  border-block: 1px solid #aba69e;
+}
+#selections {
+  width: 100%;
+  justify-content: space-between;
+}
+nav > button {
+  font-size: 1.6em;
+}
+#selections button {
+  padding: 1em 0.2em;
+  border-bottom: 3px solid transparent;
+}
+#selections button[aria-pressed='true'] {
+  color: #ae321b;
+  border-color: #dc3e21;
+}
+button:hover,
+a:hover {
+  color: #ae321b;
+}
+footer {
+  padding: 1.5em 0;
+  font-size: 0.76em;
+  flex-wrap: wrap;
+}
+#feedback {
+  position: absolute;
+  top: 15vh;
+  left: 8vw;
+  background: #f9f4ed;
+}
+@media (max-aspect-ratio: 4/3), (max-width: 950px) {
+  main {
+    width: 92vw;
+  }
+  .strip {
+    display: block;
+  }
+  section {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    margin-top: 1.1em;
+  }
+  section > div:last-child {
+    grid-column: span 2;
+  }
+  #selections {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #selections button {
+    text-align: left;
+    font-size: 0.84em;
+  }
+  nav {
+    gap: 4vw;
+  }
+  #place {
+    font-size: 0.66em;
+  }
+  #features {
+    font-size: 0.84em;
+  }
+}

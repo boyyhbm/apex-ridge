@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>APEX RIDGE · Фотоматериалы автодромов</title>
+    <link rel="icon" href="../../assets/mark.svg" />
+    <link rel="stylesheet" href="../edition.css" />
+    <link rel="stylesheet" href="print.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <a id="brand" href="../" aria-label="Сравнить меню"></a
+        ><span>Автодромы &nbsp; / &nbsp; Фотоматериалы</span><a href="../report.html">К разбору ↗</a>
+      </header>
+      <div class="strip">
+        <figure>
+          <a id="image"><img id="photo" alt="" /></a>
+        </figure>
+        <section>
+          <div>
+            <small id="place"></small>
+            <h1 id="track"></h1>
+          </div>
+          <svg
+            id="map"
+            viewBox="0 0 500 290"
+            fill="none"
+            stroke="currentColor"
+            stroke-linejoin="round"
+            stroke-width="5"
+            aria-label="Схема трассы в игре"
+          >
+            <path id="path" />
+            <circle id="finish" r="10" stroke="#f9f4ed" fill="#e33a21" />
+          </svg>
+          <div>
+            <p id="features"></p>
+            <h2 id="caption"></h2>
+            <p id="credit"></p>
+          </div>
+        </section>
+      </div>
+      <nav aria-label="Фотографии">
+        <button id="prev" aria-label="Предыдущий кадр">←</button>
+        <div id="selections"></div>
+        <button id="next" aria-label="Следующий кадр">→</button>
+      </nav>
+      <footer>
+        Фотографии реальных трасс для будущего оформления. Схемы построены по игровым маршрутам. Клавиши ← и →
+        меняют кадр. <a href="../../licenses/circuits.txt">Источники схем ↗</a>
+      </footer>
+      <span id="feedback" aria-live="polite"></span>
+    </main>
+    <script type="module" src="prints.js"></script>
+  </body>
+</html>

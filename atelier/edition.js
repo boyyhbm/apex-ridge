@@ -4,6 +4,7 @@ import {
   keys,
   plate,
   signature,
+  pic,
   header,
   controls,
   world,
@@ -37,9 +38,82 @@ let server = { text: 'Проверка…', color: '#b8b8b8' },
   car,
   track,
   pilot
+// Keep the previous composition intact while the next high-resolution plate is downloading.
+// Put the already decoded image node on screen, rather than asking SVG to decode it again.
+const canvases = new Map()
+let request = 0
+function warm(name) {
+  if (!canvases.has(name)) {
+    const image = new Image()
+    image.alt = ''
+    image.id = 'scene'
+    image.src = 'art/' + name + '.webp'
+    canvases.set(
+      name,
+      image
+        .decode()
+        .then(() => image)
+        .catch(() => {
+          canvases.delete(name)
+          return null
+        }),
+    )
+  }
+  return canvases.get(name)
+}
 const step = (dir) => names[(names.indexOf(current) + dir + 3) % 3]
-const commands = () => [...space.querySelectorAll('#header [data-action]')]
-const item = () => space.querySelector('#choices [data-action="' + keys[index] + '"]')
+const narrow = matchMedia('(max-aspect-ratio: 1/1)')
+const commands = () => [
+  ...space.querySelectorAll(narrow.matches ? '#handTop [data-action]' : '#header [data-action]'),
+]
+function handset() {
+  const block = document.createElement('div')
+  block.id = 'hand'
+  const icon = (id) => '<svg viewBox="0 0 32 32" aria-hidden="true">' + pic(id, 16, 16, 29) + '</svg>'
+  const btn = (id, content, label) =>
+    '<button data-action="' + id + '" tabindex="-1" aria-label="' + label + '">' + content + '</button>'
+  block.innerHTML =
+    '<div id="handTop">' +
+    '<div class="sig"><svg viewBox="0 0 386 42">' +
+    signature(1, 1) +
+    '</svg></div>' +
+    btn('status', '', 'Проверить сеть') +
+    btn('pilot', icon('pilot'), 'Профиль ' + pilot) +
+    btn('sound', icon('sound'), 'Звук') +
+    btn('options', icon('options'), 'Настройки') +
+    btn('full', icon('full'), 'Во весь экран') +
+    '</div>' +
+    '<div id="handList"><p></p>' +
+    sections
+      .map(([key, title], n) => btn(key, '<span>0' + (n + 1) + '</span>' + title + icon('next'), title))
+      .join('') +
+    '<div id="handBar">' +
+    btn('back', icon('left') + 'Сравнить', 'К сравнению') +
+    btn('switch', 'Другой вид' + icon('next'), 'Другой вид') +
+    '</div></div>'
+  return block
+}
+function syncHand() {
+  if (!el('hand')) return
+  const status = el('handTop').querySelector('[data-action=status]')
+  status.textContent = 'GRID · ' + server.text
+  status.style.setProperty('--led', server.color)
+  el('handTop').querySelector('[data-action=sound] svg').innerHTML = pic(
+    audio.muted() ? 'mute' : 'sound',
+    16,
+    16,
+    29,
+  )
+  el('handList').querySelector('p').textContent = sections[index][2]
+  el('handList')
+    .querySelectorAll('button')
+    .forEach((b) => b.setAttribute('aria-pressed', b.dataset.action === keys[index]))
+}
+narrow.addEventListener('change', () => {
+  if (look && el('choices') && !locked) select(index, true)
+})
+const item = () =>
+  space.querySelector((narrow.matches ? '#handList ' : '#choices ') + '[data-action="' + keys[index] + '"]')
 const focused = () => document.activeElement?.dataset?.action
 function notify(text) {
   el('notice').hidden = false
@@ -58,9 +132,10 @@ function preferences() {
   document.body.classList.toggle('still', !!p.still)
 }
 function paintHeader() {
-  if (!look) return
+  if (!look || !el('header')) return
   const cmd = commands().indexOf(document.activeElement)
   el('header').innerHTML = header(look === 'model', pilot, server, audio.muted())
+  syncHand()
   if (cmd >= 0) commands()[cmd].focus()
 }
 function testServer(force = false) {
@@ -73,6 +148,7 @@ function testServer(force = false) {
   })
 }
 function showReview() {
+  request++
   look = null
   current = names.includes(current) ? current : 'world'
   review.hidden = false
@@ -95,6 +171,7 @@ function compare() {
       : 'proofs/' + (source === 'proof' ? '' : 'live-') + current + '.webp'
   el('picture').alt = source === 'original' ? 'Главное меню beta.5' : id + ' · ' + title
   el('picture').src = el('fullsize').href = url
+  if (!navigator.connection?.saveData) warm(current)
   el('open').title = 'Открыть ' + id + ' · ' + title
   el('message').textContent = ''
   for (const node of document.querySelectorAll('[data-view]'))
@@ -136,13 +213,25 @@ el('try').onclick = el('open').onclick = (e) => {
   audio.cue('accept')
   show(current)
 }
-function show(name) {
-  current = look = name
+async function show(name) {
+  const turn = ++request
+  current = name
+  const scene = await warm(name)
+  if (turn !== request || locked) return
+  if (!scene) {
+    if (!look || !space.firstChild) showReview()
+    else current = look
+    notify('Не удалось загрузить иллюстрацию. Повторите выбор, когда сеть станет доступна.')
+    return
+  }
+  look = name
   preferences()
   history.replaceState(null, '', '?look=' + look)
-  review.hidden = progress.hidden = true
-  space.hidden = false
-  space.innerHTML = plate(look, {
+  const frame = document.createElement('div')
+  frame.className = 'frame'
+  frame.append(scene)
+  const drawing = document.createElement('template')
+  drawing.innerHTML = plate(look, {
     f: index,
     pilot,
     server,
@@ -150,7 +239,12 @@ function show(name) {
     track,
     mute: audio.muted(),
     hints: legends[device],
+    live: true,
   })
+  space.replaceChildren(frame, drawing.content, handset())
+  space.dataset.look = look
+  review.hidden = progress.hidden = true
+  space.hidden = false
   select(index, true)
   testServer()
   audio.music(true)
@@ -166,10 +260,11 @@ function select(n, focus = false) {
     option.setAttribute('aria-pressed', option.dataset.action === keys[n])
     option.tabIndex = option === item() ? 0 : -1
   }
+  syncHand()
   const scene = el('scene')
   // Only a slight change in framing. Keep the anchors registered to the buildings.
-  const x = look === 'pits' ? (n - 2) * 3 : 0
-  scene.style.transform = 'translate(' + x + 'px,0) scale(' + (look === 'pits' ? 1.008 : 1) + ')'
+  const x = look === 'pits' ? (n - 2) * 0.22 : 0
+  scene.style.transform = 'translate(' + x + '%,0) scale(' + (look === 'pits' ? 1.012 : 1) + ')'
   if (focus) item().focus({ preventScroll: true })
 }
 function fullscreen() {
@@ -202,6 +297,8 @@ function execute(cmd) {
   }
   const route = cmd === 'confirm' ? keys[index] : cmd
   if (![...keys, 'options', 'pilot'].includes(route)) return
+  request++
+  current = look
   locked = true
   audio.cue('accept')
   audio.music(false)
@@ -209,9 +306,16 @@ function execute(cmd) {
   progress.textContent =
     sections.find(([key]) => key === route)?.[1] || (route === 'pilot' ? 'Профиль' : 'Настройки')
   // Don't deliver the held confirmation button to the newly opened game.
+  const pressedAt = performance.now()
   const start = () => {
-    if ([...(navigator.getGamepads?.() || [])].some((p) => p?.buttons[0]?.pressed))
-      return setTimeout(start, 40)
+    if ([...(navigator.getGamepads?.() || [])].some((p) => p?.buttons[0]?.pressed)) {
+      if (performance.now() - pressedAt < 2300) return setTimeout(start, 40)
+      locked = false
+      progress.hidden = true
+      notify('Отпустите кнопку подтверждения и повторите выбор')
+      audio.music(true)
+      return
+    }
     launch(
       route,
       (failed) => {
@@ -226,7 +330,11 @@ function execute(cmd) {
   }
   start()
 }
-space.addEventListener('click', (e) => execute(e.target.closest('[data-action]')?.dataset.action))
+space.addEventListener('click', (e) => {
+  const cmd = e.target.closest('[data-action]')?.dataset.action
+  if (keys.includes(cmd)) select(keys.indexOf(cmd))
+  execute(cmd)
+})
 space.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'touch' || !look || locked) return
   const n = keys.indexOf(e.target.closest('[data-action]')?.dataset.action)
@@ -249,6 +357,10 @@ mix.onclose = () => {
   audio.cue('back')
 }
 function keysDown(key, type) {
+  if (look && !space.firstChild) {
+    if (key === 'Escape') showReview()
+    return true
+  }
   const dir = direction(key),
     confirm = key === 'Enter'
   if (device !== type) {

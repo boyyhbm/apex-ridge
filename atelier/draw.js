@@ -45,7 +45,7 @@ const text = (x, y, s, size = 22, w = 600, anchor = 'start', spacing = 0, attrs 
 const line = (x, y, w, h = 0, o = 0.32, z = 1) =>
   `<path d="M${x} ${y}l${w} ${h}" stroke="currentColor" stroke-width="${z}" opacity="${o}"/>`
 const dot = (x, y, r, f, attrs = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${attrs}/>`
-const pic = (name, x, y, size, color = 'currentColor') =>
+export const pic = (name, x, y, size, color = 'currentColor') =>
   grp(
     x - size / 2,
     y - size / 2,
@@ -314,6 +314,7 @@ export function plate(
     mute = false,
     hints,
     src,
+    live = false,
   },
 ) {
   const light = look === 'model',
@@ -326,7 +327,7 @@ export function plate(
       (look === 'pits' ? 757 : 728) +
       '" fill="url(#base)"/>'
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1920 1080" width="1920" height="1080" color="${fg}" fill="${fg}" font-family="Manrope" aria-label="APEX RIDGE · ${directions[look][1]}">
-    ${defs}<image id="scene" width="1920" height="1080" preserveAspectRatio="xMidYMid slice" xlink:href="${src || 'art/' + look + '.webp'}"/>${framing}${look === 'pits' ? '<rect width="582" height="1080" fill="url(#bay)"/>' : ''}
+    ${defs}${live ? '' : `<image id="scene" width="1920" height="1080" preserveAspectRatio="xMidYMid slice" xlink:href="${src || 'art/' + look + '.webp'}"/>`}${framing}${look === 'pits' ? '<rect width="582" height="1080" fill="url(#bay)"/>' : ''}
     <g id="header">${header(light, pilot, server, mute)}</g>
     <g id="choices">${{ world, model, pits: rail }[look](f)}</g>
     <g id="details">${metadata(f, look, track, car)}</g>
