@@ -75,6 +75,11 @@ export function passport() {
     p.pilot?.name === 'Пилот' ? 'Гость' : p.pilot?.name || 'Гость'
   $('pk-muted').textContent = p.sound === false ? 'Звук в игре выключен' : ''
 }
+// A Windows Xbox ID also contains "Wireless Controller". Only use the
+// unbranded name for a legacy DualShock when it is the entire device ID.
+export function padStyle(id) {
+  return /sony|dualsense|dualshock|playstation|054c|^wireless controller$/i.test(id) ? 'ps' : 'pad'
+}
 const keys = {
   key: ['← ↑ ↓ →', 'Пробел', 'Q / E', 'Enter', 'Esc', 'Мышь'],
   pad: ['D-pad', 'X', 'LB / RB', 'A', 'B', 'RS'],
@@ -85,7 +90,7 @@ export function hints(device, close) {
   const [ar, z, bump, ok, b, cam] = keys[device]
   const k = (id, b, text) => '<button data-pk="' + id + '"><kbd>' + b + '</kbd>' + text + '</button>'
   $('pk-hints').innerHTML =
-    k('move', ar, 'Раздел') +
+    k('move', close ? bump : ar, 'Раздел') +
     k('look', cam, 'Камера') +
     k('zoom', z, close ? 'Панорама' : 'Ближе') +
     k('reset', b, 'Назад') +

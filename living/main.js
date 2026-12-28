@@ -6,7 +6,7 @@ import { parkScene } from './scene.js'
 import { overview, park, times, period } from './registry.js'
 import { checkGrid, prefs, load } from '../atelier/services.js'
 import { acoustics } from './acoustics.js'
-import { plate, passport, hints, $ } from './ui.js'
+import { plate, passport, hints, padStyle, $ } from './ui.js'
 
 const root = $('park'),
   menu = $('menu'),
@@ -790,7 +790,7 @@ setInterval(() => {
   for (const pad of navigator.getGamepads?.() || []) {
     if (!pad) continue
     const p = pad.buttons,
-      dev = /duals|sony|054c|wireless controller/i.test(pad.id) ? 'ps' : 'pad'
+      dev = padStyle(pad.id)
     const k = [0, 1, 2, 3, 4, 5, 8, 9, 10, 12, 13, 14, 15].find((i) => p[i]?.pressed)
     const [x, y, a, b] = pad.mapping === 'standard' ? pad.axes : []
     const key =
