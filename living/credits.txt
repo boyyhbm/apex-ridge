@@ -1,0 +1,27 @@
+APEX RIDGE · Living World / development gallery
+This is an original fictional campus. Real circuits in the game are distinct from the short park demonstration road.
+
+Architecture, park site plan, procedural terrain, wayfinding, sculptures, signs, animation, masks and park camera paths were created for APEX RIDGE. The comparison wipe uses the previously approved AI-assisted illustration only in review.html. No such plate is used in the live park.
+
+fleet.bin · adapted and simplified geometry, coordinates in metres, material groups remapped for instancing.
+Porsche 911 C4S 2020 Aerokit · JK3Dstudios
+https://sketchfab.com/3d-models/porsche-911-c4s-2020-aerokit-ee69c474a1cc4085944cde4cb7ae87db
+Audi R8 LMS · Todor Malakchiev
+https://sketchfab.com/3d-models/audi-r8-lms-18686ee8ea0b493da1ad006185ae5bc7
+BMW M4 Bodykit · GRIP420 / Spaehling
+https://sketchfab.com/3d-models/bmw-m4-bodykit-a3b6fec76e614533b8156d9dc4b6fb4d
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · see ../licenses/cars.txt
+
+CC0 · Poly Haven · https://polyhaven.com/license
+Resized WebP derivatives of asphalt_track, grass_ground, concrete_wall_008, aerial_grass_rock.
+https://polyhaven.com/a/asphalt_track
+https://polyhaven.com/a/grass_ground
+https://polyhaven.com/a/concrete_wall_008
+https://polyhaven.com/a/aerial_grass_rock
+Park tree mesh and HDRI credits in ../licenses/rendering.txt and ../README.md
+Tree cutouts are compressed copies of APEX assets tree.png and canopy.png.
+Circuit drawings derived from game data · ../licenses/circuits.txt
+Music grid.mp3 and navigation samples switch.wav are existing original Sound productions for APEX RIDGE. grove.mp3 is original generated wind and nature ambience (Sound). Motor and garage harmonics are synthesized at runtime.
+Three.js r180 · ../licenses/three.txt
+Meshoptimizer · ../licenses/meshoptimizer.txt
+Manrope · ../licenses/manrope.txt
