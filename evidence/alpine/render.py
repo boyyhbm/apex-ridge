@@ -41,9 +41,9 @@ with sync_playwright() as pw:
     hidden = False
     for i in [int(s) for s in sys.argv[3:]] or range(1, 16):
         name, pose, period, key = shots[i - 1]
-        if not hidden and i > 1:
+        if hidden != (i > 1):
             p.keyboard.press("h")
-            hidden = True
+            hidden = not hidden
             p.wait_for_timeout(500)
         p.wait_for_function("!rig.pending()", polling=40)
         t = time.monotonic()
