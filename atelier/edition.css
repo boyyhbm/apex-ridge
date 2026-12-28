@@ -225,7 +225,7 @@ iframe,
   user-select: none;
   touch-action: manipulation;
 }
-#space svg {
+#space > svg {
   width: 100%;
   height: 100%;
   position: absolute;
@@ -252,8 +252,19 @@ iframe,
 #space #scene {
   transition: transform 0.65s cubic-bezier(0.15, 0.55, 0.3, 1);
 }
-#space svg {
-  animation: take 0.34s ease-out;
+#space .frame {
+  width: min(100vw, 177.7777778vh);
+  height: min(56.25vw, 100vh);
+  overflow: hidden;
+}
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#details {
+  animation: take 0.21s ease-out;
 }
 .block {
   display: grid;
@@ -265,7 +276,7 @@ iframe,
 }
 @keyframes take {
   from {
-    opacity: 0.34;
+    opacity: 0.7;
   }
 }
 @keyframes light {
@@ -405,4 +416,138 @@ body.still * {
 }
 #picture {
   height: auto;
+}
+#hand {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  #space {
+    --bar: clamp(60px, 8dvh, 100px);
+    --paper: #171b1e;
+    --tint: #ff754e;
+    display: block;
+    background: var(--paper);
+    height: 100dvh;
+    overflow: auto;
+  }
+  #space[data-look='model'] {
+    --paper: #f8f2e7;
+    --tint: #ad301c;
+    color: #191d21;
+  }
+  #space > svg,
+  #space .frame {
+    width: 100%;
+    height: 56.25vw;
+    left: 0;
+    top: var(--bar);
+    position: absolute;
+  }
+  #space :is(#header, #details, #controls) {
+    display: none;
+  }
+  #hand {
+    display: block;
+  }
+  #handTop,
+  #handBar,
+  #hand button {
+    display: flex;
+    align-items: center;
+  }
+  #handTop {
+    height: var(--bar);
+    padding: 0 3vw;
+    justify-content: space-between;
+  }
+  #hand button {
+    justify-content: center;
+    min-height: 44px;
+    min-width: 40px;
+  }
+  #handTop .sig {
+    width: clamp(70px, 28vw, 250px);
+    margin-right: auto;
+  }
+  #handTop .sig svg {
+    width: 100%;
+    fill: currentColor;
+  }
+  #handTop [data-action='status'] {
+    font-size: clamp(10px, 2.4vw, 16px);
+    font-weight: 800;
+    max-width: 22vw;
+    margin: 0 2vw;
+  }
+  #handTop [data-action='status']::before {
+    content: '';
+    display: block;
+    width: 6px;
+    min-width: 6px;
+    height: 6px;
+    border-radius: 100%;
+    background: var(--led);
+    margin-right: 5px;
+  }
+  #hand button svg {
+    width: clamp(20px, 4vw, 32px);
+    pointer-events: none;
+  }
+  #handList {
+    margin-top: 56.25vw;
+    padding: 0 6vw;
+  }
+  #handList p {
+    font-size: clamp(14px, 3.8vw, 22px);
+    margin: 0;
+    padding: 2.6dvh 0 1.8dvh;
+    color: inherit;
+    opacity: 0.81;
+  }
+  #handList > button {
+    border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+    width: 100%;
+    justify-content: start;
+    min-height: max(46px, calc((100dvh - var(--bar) - 56.25vw - 20dvh) / 5));
+    font-size: clamp(20px, 4.4vw, 30px);
+    font-weight: 700;
+  }
+  #handList > button span {
+    font-size: 0.63em;
+    width: 10vw;
+    text-align: left;
+  }
+  #handList > button svg {
+    margin-left: auto;
+    opacity: 0;
+  }
+  #handList > button[aria-pressed='true'] {
+    color: var(--tint);
+  }
+  #handList > button[aria-pressed='true'] svg {
+    opacity: 1;
+  }
+  #handBar {
+    justify-content: space-between;
+    padding: 1.6dvh 0 max(env(safe-area-inset-bottom), 1.6dvh);
+    border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  }
+  #handBar button {
+    gap: 2vw;
+    font-size: clamp(14px, 3.2vw, 20px);
+  }
+}
+@media (max-width: 365px) {
+  #handTop .sig {
+    width: 63px;
+  }
+  #handTop button {
+    min-width: 36px;
+  }
+}
+
+#handTop [data-action]:focus-visible,
+#handBar [data-action]:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: -2px;
 }
