@@ -1,12 +1,13 @@
 // The development entry shares a single Three runtime, the same native shell,
 // profile, routing, races and socket as the game. Only the home view is replaced.
 import '../src/main.js'
+import shots from './shots.json'
 import * as T from 'three'
 import { parkScene } from './scene.js'
 import { overview, park, times, period } from './registry.js'
 import { checkGrid, prefs, load } from '../atelier/services.js'
 import { acoustics } from './acoustics.js'
-import { plate, passport, hints, $ } from './ui.js'
+import { plate, passport, hints, padStyle, $ } from './ui.js'
 
 const root = $('park'),
   menu = $('menu'),
@@ -18,6 +19,10 @@ function defaultQuality() {
   if (innerWidth < 960) return 1
   return 2
 }
+// Review links are one-shot camera cues, never a saved quality override.
+const viewIndex = Number(new URLSearchParams(location.search).get('view')) - 1
+let inspection = shots[viewIndex]
+if (inspection) opt.time = inspection[2]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const opt = {
   time: times[stored.time] ? stored.time : 1,
@@ -85,7 +90,7 @@ function describe() {
 }
 function refresh() {
   gridStop?.()
-  if (!active() || document.hidden) return
+  if (!ready || !active() || document.hidden) return
   gridStop = checkGrid(({ text, color }) => {
     $('pk-grid').querySelector('i').style.background = color
     $('pk-grid').querySelector('small').textContent = text
@@ -160,9 +165,10 @@ function reset() {
 }
 function manual(dx, dy, zoom = 0) {
   if (flight || !panel.hidden || !ready || failed) return
-  target[4] = clamp(target[4] + dx, -1.07, 1.07)
-  target[5] = clamp(target[5] + dy, close ? 8 : 9, 39)
-  target[3] = clamp(target[3] * Math.exp(zoom), close ? 32 : 68, close ? 137 : 229)
+  const bound = (value, lo, hi, delta) => clamp(value + delta, Math.min(value, lo), Math.max(value, hi))
+  target[4] = bound(target[4], -1.07, 1.07, dx)
+  target[5] = bound(target[5], close ? 8 : 9, 39, dy)
+  target[3] = bound(target[3], close ? 32 : 68, close ? 137 : 229, target[3] * Math.expm1(zoom))
   idle = clock
   state('Selected')
 }
@@ -319,8 +325,11 @@ async function enter(returning) {
   canvas.setAttribute('aria-label', 'APEX Motorsport Park · 3D')
   world.replaceChildren(canvas)
   passport()
+  gridStop?.()
+  $('pk-grid').querySelector('small').textContent = 'Проверка…'
+  $('pk-grid').querySelector('i').style.background = '#b8b8b8'
+  delete pin('online').dataset.available
   describe()
-  refresh()
   audio.resume()
   if (returning) {
     pose = [...byId(id).camera]
@@ -344,12 +353,26 @@ async function enter(returning) {
     )
     if (token.signal.aborted) return
     rig = result
+    if (inspection && !returning) {
+      const [, camera, , space] = inspection
+      id = space
+      pose = camera.slice()
+      target = camera.slice()
+      detailed(viewIndex >= 2 && viewIndex < 9)
+      focusPower = close ? 1 : 0
+      if (viewIndex > 0) clean()
+      describe()
+      inspection = null
+    }
     canvas.addEventListener('webglcontextlost', () => {
       if (!token.signal.aborted) fallback()
     })
     ready = true
     state(returning ? 'Returning' : 'Idle')
     tick(performance.now())
+    // Measure a real ping after initial scene construction and shader submission.
+    // Including synchronous mesh generation can add seconds to the apparent RTT.
+    refresh()
     if (returning) {
       audio.cue('back')
       closeUntil = clock + 1.35
@@ -369,6 +392,7 @@ function fallback() {
   rig = null
   detailed(false)
   state('Unavailable')
+  refresh()
   world.innerHTML = '<div class="pk-fail"><b>3D-парк недоступен</b><button>Повторить загрузку</button></div>'
   world.querySelector('button').onclick = () => enter(false)
   park.forEach((s, i) =>
@@ -783,7 +807,7 @@ setInterval(() => {
   for (const pad of navigator.getGamepads?.() || []) {
     if (!pad) continue
     const p = pad.buttons,
-      dev = /duals|sony|054c|wireless controller/i.test(pad.id) ? 'ps' : 'pad'
+      dev = padStyle(pad.id)
     const k = [0, 1, 2, 3, 4, 5, 8, 9, 10, 12, 13, 14, 15].find((i) => p[i]?.pressed)
     const [x, y, a, b] = pad.mapping === 'standard' ? pad.axes : []
     const key =

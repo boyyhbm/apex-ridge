@@ -17,7 +17,7 @@ writeFileSync(
   'living/index.html',
   readFileSync('index.html', 'utf8')
     .replace('<head>', '<head>\n    <base href="../" />')
-    .replace(/<title>.*?<\/title>/, '<title>APEX RIDGE · Living World / beta.6</title>')
+    .replace(/<title>.*?<\/title>/, '<title>APEX RIDGE · Living World / beta.7</title>')
     .replace(
       /<script defer src="game.js.*?<\/script>/,
       '<link rel="stylesheet" href="living/park.css?v=' +

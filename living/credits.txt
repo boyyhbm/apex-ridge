@@ -25,3 +25,13 @@ Music grid.mp3 and navigation samples switch.wav are existing original Sound pro
 Three.js r180 · ../licenses/three.txt
 Meshoptimizer · ../licenses/meshoptimizer.txt
 Manrope · ../licenses/manrope.txt
+
+Living World beta.7 · gallery only
+Blender 4.3.2 fittings.glb, sky-transfer atlas bounce.png, design of topography, layout, lighting and capture scripts are original work for APEX RIDGE. The Cycles diagnostic uses the same scene buffers with untextured materials and simplified plant coverage.
+Near vehicle meshes use ar-28-lod, ar-46-lod, ar-91-lod with regrouped PBR finishes. Same CC BY 4.0 sources as fleet.bin above. Brand names identify vehicles, no endorsement is implied.
+Additional CC0 1.0 maps and geometry from Poly Haven, licensed at https://creativecommons.org/publicdomain/zero/1.0/
+aggregate.webp (OpenGL normal) and wear.webp (roughness) from https://polyhaven.com/a/asphalt_track
+formwork.webp (OpenGL normal) from https://polyhaven.com/a/concrete_wall_008
+mesh.webp · https://polyhaven.com/a/modular_chainlink_fence
+Instanced Meshopt glTF variants · https://polyhaven.com/a/tree_small_02 · https://polyhaven.com/a/pine_sapling_small · https://polyhaven.com/a/shrub_02 · https://polyhaven.com/a/grass_medium_02
+The image links in the comparison point to external Porsche Leipzig, Circuit de Spa-Francorchamps and Red Bull Ring editorial references. They are not distributed as in-game assets. Browser images and screen recordings were made from APEX RIDGE.

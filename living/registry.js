@@ -36,7 +36,7 @@ export const park = [
     id: 'studio',
     title: 'Гараж',
     hint: 'Осмотр и выбор автомобиля',
-    position: [-44, 0, 24],
+    position: [-46.35, 0, 25.3],
     rotation: -0.49,
     geometry: 'pit',
     materials: ['red', 'steel'],

@@ -1,3 +1,5 @@
+import { monitor } from './meter.js'
+import { daylight } from './daylight.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -10,12 +12,13 @@ import { prefs } from '../atelier/services.js'
 import { palette, PI, v, cos, sin, mesh } from './fabric.js'
 import { logistics } from './life.js'
 import { campus } from './campus.js'
+import { fittingShop } from './exhibits.js'
 import { grounds } from './grounds.js'
 
 const skies = [
   // Sun, horizontal displacement, skylight, ambient floor, sky extinction and exposure.
   [0xffd5a2, 3.8, [-118, 41, -16], 0xc6deff, 1.12, 0.53, 0xe9d2be, 1.01, 0.12],
-  [0xffe1b5, 4.88, [-119, 65, -34], 0xc1daff, 0.95, 0.405, 0xb1cfed, 0.995, 0],
+  [0xffdeae, 6.38, [-124, 64, -26], 0xc5ddff, 1.07, 0.5, 0xa2c2e2, 1.03, 0],
   [0xff9a5c, 4.24, [-116, 24, -73], 0xb0cbff, 0.85, 0.39, 0xf5b99d, 1.06, 0.53],
   [0xa3bcff, 0.58, [63, 78, 40], 0x86b5ff, 0.46, 0.115, 0x263957, 0.77, 1],
 ]
@@ -41,7 +44,7 @@ export async function parkScene(canvas, level, progress, signal) {
       alpha: false,
     })
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(32, 1, 0.45, 2350)
+    camera = new T.PerspectiveCamera(32, 1, 0.5, 3350)
   const c = { fins: [], level, scene, camera, renderer, q, gates: [], spaces: {}, tex: {} }
   const textures = new Set()
   let disposed = false
@@ -60,11 +63,19 @@ export async function parkScene(canvas, level, progress, signal) {
         }
     })
     for (const t of textures) t.dispose()
+    c.meter?.release()
+    c.releaseLight?.()
     renderer.dispose()
     renderer.forceContextLoss()
   }
   signal.addEventListener('abort', cleanup, { once: true })
   const tex = new T.TextureLoader()
+  c.library = {}
+  c.reflect = []
+  const models = ['fittings']
+  if (level > 0) models.push('ar-28', 'ar-46', 'ar-91', 'shrub_02', 'pine_sapling_small')
+  if (level > 1) models.push('tree_small_02', 'grass_medium_02')
+  const maps = level > 0 ? ['aggregate', 'wear', 'formwork', 'mesh', 'bounce'] : []
   let n = 0
   const load = async (job, done, optional = false) => {
     try {
@@ -79,10 +90,37 @@ export async function parkScene(canvas, level, progress, signal) {
       if (!optional) throw e
       console.warn('Park asset', e)
     }
-    if (!disposed) progress(++n / 10)
+    if (!disposed) progress(++n / (9 + models.length + maps.length))
   }
   try {
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
     await Promise.all([
+      ...models.map((name) =>
+        load(
+          loader.loadAsync(
+            name === 'fittings'
+              ? 'living/media/fittings.glb'
+              : assetURL(name.startsWith('ar-') ? name + '-lod.glb' : 'r2-' + name + '.glb'),
+          ),
+          (g) => {
+            c.library[name] = g.scene
+          },
+          true,
+        ),
+      ),
+      ...maps.map((name) =>
+        load(
+          tex.loadAsync(
+            name === 'mesh'
+              ? assetURL('mesh.webp')
+              : 'living/media/' + name + (name === 'bounce' ? '.png' : '.webp'),
+          ),
+          (t) => {
+            c.tex[name] = t
+          },
+          true,
+        ),
+      ),
       ...['asphalt', 'alpine', 'turf', 'oak', 'fir', 'stone'].map((k) =>
         load(tex.loadAsync('living/media/' + k + '.webp'), (t) => {
           t.colorSpace = T.SRGBColorSpace
@@ -111,6 +149,7 @@ export async function parkScene(canvas, level, progress, signal) {
       ),
     ])
     if (disposed) return
+    renderer.info.autoReset = false
     renderer.toneMapping = T.ACESFilmicToneMapping
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = level === 0 ? T.BasicShadowMap : T.PCFSoftShadowMap
@@ -128,8 +167,8 @@ export async function parkScene(canvas, level, progress, signal) {
     const fill = new T.PointLight(0xffcb83, 0, 26, 2)
     scene.add(fill)
     c.m = palette(c.tex)
-    c.m.road.color.multiplyScalar(3.21)
-    c.m.apron.color.multiplyScalar(3.64)
+    c.m.road.color.multiplyScalar(2.42)
+    c.m.apron.color.multiplyScalar(2.89)
     c.m.glazing.color.multiplyScalar(0.84)
     c.m.concrete.color.multiplyScalar(0.82)
     if (level === 0) {
@@ -142,9 +181,11 @@ export async function parkScene(canvas, level, progress, signal) {
       }
     }
     c.pitLight = c.m.lamp.clone()
+    fittingShop(c)
     logistics(c)
     grounds(c)
     campus(c)
+    c.install()
     c.populate()
     // The corner board shows the current registry route, not a fictional Spa layout.
     const path = routes[prefs().track] || routes[tracks[0].id]
@@ -176,6 +217,7 @@ export async function parkScene(canvas, level, progress, signal) {
       support.rotation.y = -0.51
       support.translateX(x)
     }
+    const applyLight = daylight(c)
     const selected = {}
     for (const [id, d] of Object.entries(c.spaces)) {
       selected[id] = 0
@@ -190,24 +232,27 @@ export async function parkScene(canvas, level, progress, signal) {
       scene.environmentIntensity = env
       renderer.toneMappingExposure = exp
       scene.fog.color.setHex(fog)
+      scene.fog.density = period === 1 ? 0.000795 : 0.00089
       sky.horizon.value.copy(scene.fog.color)
       sky.zenith.value.setHex([0x4a85b4, 0x3780c9, 0x595c91, 0x06102a][period])
       sky.sunDir.value.copy(sun.position).normalize()
       sky.skySun.value.copy(sun.color).multiplyScalar(intensity)
-      c.m.lamp.emissiveIntensity = 0.1 + night * 3
+      c.m.lamp.emissiveIntensity = 0.48 + night * 3
       c.m.gold.emissiveIntensity = 0.045 + night * 1.52
       c.m.tail.emissiveIntensity = 0.2 + night * 2.7
       c.m.pool.opacity = night * 0.71
-      c.m.glazing.emissive.setHex(0xfda760).multiplyScalar(night * 0.52)
-      c.m.smoked.emissive.setHex(0xffae6c).multiplyScalar(night * 0.18)
+      c.m.glazing.emissive.setHex(0xfda760).multiplyScalar(night * 0.148)
+      c.m.smoked.emissive.setHex(0xffae6c).multiplyScalar(night * 0.084)
       c.m.roof.emissive.setHex(0x9ca5c3).multiplyScalar(night * 0.056)
       c.night = night
     }
+    c.meter = monitor(c)
     const gl = renderer.getContext()
     let fence
     function pending() {
       if (!fence) return false
       if (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return true
+      c.meter?.retire()
       gl.deleteSync(fence)
       fence = null
       return false
@@ -222,6 +267,7 @@ export async function parkScene(canvas, level, progress, signal) {
         h = canvas.clientHeight
       const dt = prevTime ? Math.min(0.12, Math.max(0, t - prevTime)) : 0.016
       if (!w || !h || disposed) return
+      c.meter?.begin()
       prevTime = t
       if (++frames === 38) {
         if (adaptive && measure > 38 * 24) scale = Math.max(0.71, scale - 0.095)
@@ -240,6 +286,12 @@ export async function parkScene(canvas, level, progress, signal) {
       lights(period)
       sky.time.value = t
       c.life(t, camera, c.night)
+      if (c.rows) {
+        const near = c.spaces.circuits.group.position.distanceTo(camera.position) < (level ? 140 : 70)
+        c.rows.visible = near
+        for (const row of c.spaces.circuits.group.children)
+          if (row.material === c.m.bench) row.visible = !near
+      }
       for (const z of park) {
         const b = c.spaces[z.id]
         const s = (selected[z.id] = T.MathUtils.damp(selected[z.id], id === z.id ? emphasis : 0, 6, dt))
@@ -270,8 +322,11 @@ export async function parkScene(canvas, level, progress, signal) {
         if (z.animation === 'showcase') c.m.gold.emissiveIntensity += s * 0.58
       }
       if (level === 0 && (frames % 4 === 1 || period !== c.prevPeriod)) renderer.shadowMap.needsUpdate = true
+      applyLight(period)
       c.prevPeriod = period
+      renderer.info.reset()
       renderer.render(scene, camera)
+      c.meter?.end(period, pose)
       fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
       gl.flush()
     }
@@ -307,7 +362,7 @@ function skyDome(scene) {
  #include <colorspace_fragment>
  }`,
   })
-  const o = mesh(scene, new T.SphereGeometry(1600, 38, 19), m, false, false)
+  const o = mesh(scene, new T.SphereGeometry(3020, 38, 19), m, false, false)
   o.renderOrder = -2
   o.frustumCulled = false
   return uniforms
