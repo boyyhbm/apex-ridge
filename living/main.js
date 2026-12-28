@@ -85,7 +85,7 @@ function describe() {
 }
 function refresh() {
   gridStop?.()
-  if (!active() || document.hidden) return
+  if (!ready || !active() || document.hidden) return
   gridStop = checkGrid(({ text, color }) => {
     $('pk-grid').querySelector('i').style.background = color
     $('pk-grid').querySelector('small').textContent = text
@@ -319,8 +319,11 @@ async function enter(returning) {
   canvas.setAttribute('aria-label', 'APEX Motorsport Park · 3D')
   world.replaceChildren(canvas)
   passport()
+  gridStop?.()
+  $('pk-grid').querySelector('small').textContent = 'Проверка…'
+  $('pk-grid').querySelector('i').style.background = '#b8b8b8'
+  delete pin('online').dataset.available
   describe()
-  refresh()
   audio.resume()
   if (returning) {
     pose = [...byId(id).camera]
@@ -350,6 +353,9 @@ async function enter(returning) {
     ready = true
     state(returning ? 'Returning' : 'Idle')
     tick(performance.now())
+    // Measure a real ping after initial scene construction and shader submission.
+    // Including synchronous mesh generation can add seconds to the apparent RTT.
+    refresh()
     if (returning) {
       audio.cue('back')
       closeUntil = clock + 1.35
@@ -369,6 +375,7 @@ function fallback() {
   rig = null
   detailed(false)
   state('Unavailable')
+  refresh()
   world.innerHTML = '<div class="pk-fail"><b>3D-парк недоступен</b><button>Повторить загрузку</button></div>'
   world.querySelector('button').onclick = () => enter(false)
   park.forEach((s, i) =>

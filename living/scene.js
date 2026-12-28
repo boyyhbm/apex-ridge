@@ -15,7 +15,7 @@ import { grounds } from './grounds.js'
 const skies = [
   // Sun, horizontal displacement, skylight, ambient floor, sky extinction and exposure.
   [0xffd5a2, 3.8, [-118, 41, -16], 0xc6deff, 1.12, 0.53, 0xe9d2be, 1.01, 0.12],
-  [0xffe1b5, 4.88, [-119, 65, -34], 0xc1daff, 0.95, 0.405, 0xb1cfed, 0.995, 0],
+  [0xffdeac, 5.62, [-115, 59, 9], 0xc5ddff, 1.03, 0.47, 0xb6d5f6, 1.03, 0],
   [0xff9a5c, 4.24, [-116, 24, -73], 0xb0cbff, 0.85, 0.39, 0xf5b99d, 1.06, 0.53],
   [0xa3bcff, 0.58, [63, 78, 40], 0x86b5ff, 0.46, 0.115, 0x263957, 0.77, 1],
 ]
@@ -190,6 +190,7 @@ export async function parkScene(canvas, level, progress, signal) {
       scene.environmentIntensity = env
       renderer.toneMappingExposure = exp
       scene.fog.color.setHex(fog)
+      scene.fog.density = period === 1 ? 0.00115 : 0.00154
       sky.horizon.value.copy(scene.fog.color)
       sky.zenith.value.setHex([0x4a85b4, 0x3780c9, 0x595c91, 0x06102a][period])
       sky.sunDir.value.copy(sun.position).normalize()

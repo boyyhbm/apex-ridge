@@ -146,7 +146,7 @@ export function logistics(c) {
       for (const g of sprites) {
         g.visible =
           g.boundingSphere.center.distanceTo(camera.position) - g.boundingSphere.radius <
-          340 * c.q.density + 192
+          445 * c.q.density + 305
       }
       cars(t, night)
     }
