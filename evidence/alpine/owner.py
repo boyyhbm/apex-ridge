@@ -20,11 +20,23 @@ with sync_playwright() as pw:
     p = b.new_page(viewport=dict(width=800, height=450))
     p.set_default_timeout(160000)
     errors = []
-    p.on("pageerror", lambda e: errors.append(e.stack))
-    p.on("console", lambda m: errors.append(m.text[:500]) if m.type == "error" else None)
+    p.on("pageerror", lambda e: print(e.stack, flush=True) or errors.append(e.stack))
+    p.on(
+        "console",
+        lambda m: (
+            print(m.text[:500], flush=True) or errors.append(m.text[:500])
+            if m.type == "error"
+            else None
+        ),
+    )
     p.add_init_script('localStorage["apex.world"]=JSON.stringify({quality:0,fast:true,time:1})')
     p.goto(site + "?view=07&meter=1", wait_until="domcontentloaded")
-    p.wait_for_function('document.querySelector("#park").dataset.state==="Idle"', polling=75)
+    p.wait_for_function(
+        'document.querySelector("#park").dataset.state==="Idle"||document.querySelector("#park").dataset.state==="Unavailable"',
+        polling=75,
+    )
+    print("boot", p.locator("#park").get_attribute("data-state"), flush=True)
+    assert not errors, errors
     p.wait_for_function('document.querySelector("#park").hasAttribute("data-clean")', polling=80)
     meter = p.locator('button[title*="JSON"]')
     p.wait_for_function(

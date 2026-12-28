@@ -22,10 +22,9 @@ function defaultQuality() {
 // Review links are one-shot camera cues, never a saved quality override.
 const viewIndex = Number(new URLSearchParams(location.search).get('view')) - 1
 let inspection = shots[viewIndex]
-if (inspection) opt.time = inspection[2]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const opt = {
-  time: times[stored.time] ? stored.time : 1,
+  time: inspection?.[2] ?? (times[stored.time] ? stored.time : 1),
   quality: [0, 1, 2, 3].includes(stored.quality) ? stored.quality : defaultQuality(),
   fast: stored.fast ?? (reduced || !!prefs().still),
 }

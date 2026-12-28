@@ -101,16 +101,36 @@ function mountains(c) {
   c.tex.alpine.wrapS = c.tex.alpine.wrapT = T.RepeatWrapping
   alpine.color.setScalar(1.16)
   alpine.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <map_fragment>',
-      `
+    // Match the exact base texture, metre frequency and tint at the apron
+    // perimeter. Break up the change to forest soil over the next 40 m.
+    s.uniforms.sod = { value: c.tex.turf }
+    s.uniforms.lawn = { value: c.m.grass.color }
+    s.fragmentShader =
+      'uniform sampler2D sod; uniform vec3 lawn;\n' +
+      s.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          `
   vec3 hill = texture2D(map,vMapUv).rgb;
   vec3 grain = texture2D(map,vMapUv.yx*4.86).rgb;
   float luma = dot(hill,vec3(.3,.57,.13));
   float grit = dot(grain,vec3(.3,.57,.13));
   diffuseColor.rgb*=vec3(.92,.98,1.)*pow(max(luma,.01),.68)*(.65+grit*2.15);
   `,
-    )
+        )
+        .replace(
+          '#include <color_fragment>',
+          `
+    #include <color_fragment>
+    vec2 metres=vMapUv/.033;
+    float d=length(metres);
+    if(d<192.){
+      float land=smoothstep(129.,175.,d+clamp(39.*(grit-.26),-13.,4.));
+      vec3 grass=texture2D(sod,metres*.09).rgb*lawn*.95;
+      diffuseColor.rgb=mix(grass,diffuseColor.rgb,land);
+    }
+    `,
+        )
   }
   mesh(c.scene, geometry(p, uv, indices, colors), alpine, false, false)
   // Disk edge shares the first contour of the outer terrain. Separate UV in metres.

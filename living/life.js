@@ -91,7 +91,17 @@ export function logistics(c) {
             `
      #include <begin_vertex>
      transformed.x+=.009*uv.y*uv.y*sin(breeze*1.91+instanceMatrix[3].x*.24+uv.y);
-     ${local ? '' : 'transformed.xz=vec2(viewMatrix[0].x,viewMatrix[2].x)*transformed.x;'}
+     ${
+       local
+         ? ''
+         : `
+      vec2 right=vec2(viewMatrix[0].x,viewMatrix[2].x);
+      transformed.xz=right*transformed.x;
+      // Preserve the footprint as a steep drone view looks down the trunk.
+      float tilt=smoothstep(.57,.98,viewMatrix[1].z);
+      transformed.xz+=vec2(right.y,-right.x)*(uv.y-.27)*tilt*.83;
+      `
+     }
     `,
           )
         s.fragmentShader = s.fragmentShader.replace(
