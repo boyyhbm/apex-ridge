@@ -1,0 +1,233 @@
+import * as T from 'three'
+import { Workshop, mesh, standard, v, geometry, sequence, PI, sin, cos } from './fabric.js'
+
+export function logistics(c) {
+  const trees = [],
+    vehicles = [],
+    rand = sequence(1144)
+  c.car = (w, x, z, a, y) => {
+    vehicles.push({ p: w.world(x, z, y), a: w.angle + a })
+    w.spot(x, z, 5.3, 6.45, y + 0.027)
+  }
+  c.plant = (w, x, z, h, type, y = 0) => {
+    const p = w.world(x, z, y)
+    trees.push({ p, h, type, rotation: rand() * 6.28, shade: rand() })
+    if (Math.hypot(x, z) < 130) w.spot(x, z, h * 1.12, h * 0.96, 0.116)
+  }
+  c.populate = () => {
+    const needle = trees.filter((t) => t.type === 'fir')
+    const near = needle.filter((r) => Math.hypot(r.p[0], r.p[2]) < 180).slice(0, c.q.trees)
+    if (c.forest) {
+      const source = c.forest
+      source.updateMatrixWorld(true)
+      source.children.slice(0, 3).forEach((tree, j) => {
+        const rows = near.filter((e, i) => i % 3 === j)
+        if (!rows.length) return
+        const box = new T.Box3().setFromObject(tree, true),
+          size = box.max.y - box.min.y
+        const center = box.getCenter(v())
+        center.y = box.min.y
+        tree.traverse((o) => {
+          if (!o.isMesh) return
+          const m = o.material
+          const mat = new T.MeshLambertMaterial({
+            map: m.map,
+            alphaTest: m.alphaTest ? 0.16 : 0,
+            side: T.DoubleSide,
+            color: m.alphaTest ? 0xd4e497 : 0x95816f,
+          })
+          const b = new T.InstancedMesh(o.geometry, mat, rows.length)
+          const offset = new T.Matrix4()
+            .makeTranslation(-center.x, -center.y, -center.z)
+            .multiply(o.matrixWorld)
+          rows.forEach(({ p, h, rotation }, i) => {
+            const d = new T.Object3D()
+            d.rotation.y = rotation
+            d.scale.setScalar(h / size)
+            d.position.set(...p)
+            d.updateMatrix()
+            b.setMatrixAt(i, d.matrix.multiply(offset))
+          })
+          b.castShadow = b.receiveShadow = true
+          c.scene.add(b)
+        })
+      })
+    }
+    // Beyond the local conifers, oriented leaf clusters and view-facing distant crowns.
+    const wind = { value: 0 },
+      sprites = []
+    const actual = new Set(c.forest ? near : [])
+    const batches = new Map(),
+      trunks = new Workshop(c.scene, c.m)
+    for (const t of trees) {
+      if (actual.has(t)) continue
+      const [x, y, z] = t.p,
+        dist = Math.hypot(x, z),
+        local = dist < 125
+      const key = [t.type, local, Math.floor(x / 125), Math.floor(z / 125)].join()
+      if (!batches.has(key)) batches.set(key, { type: t.type, local, items: [] })
+      const list = batches.get(key).items
+      if (local) {
+        trunks.beam('truss', [x, y, z], [x, y + t.h * 0.55, z], t.h * 0.015, 5, 0.046)
+        for (let i = 0; i < 3; i++) list.push({ ...t, i })
+      } else list.push(t)
+    }
+    trunks.finish()
+    const leaves = (type, local) => {
+      const m = new T.MeshLambertMaterial({
+        map: c.tex[type],
+        alphaTest: local ? 0.275 : 0.21,
+        side: T.DoubleSide,
+        alphaToCoverage: c.level >= 2,
+      })
+      m.onBeforeCompile = (s) => {
+        s.uniforms.breeze = wind
+        s.vertexShader =
+          'uniform float breeze;\n' +
+          s.vertexShader.replace(
+            '#include <begin_vertex>',
+            `
+     #include <begin_vertex>
+     transformed.x+=.009*uv.y*uv.y*sin(breeze*1.91+instanceMatrix[3].x*.24+uv.y);
+     ${local ? '' : 'transformed.xz=vec2(viewMatrix[0].x,viewMatrix[2].x)*transformed.x;'}
+    `,
+          )
+        s.fragmentShader = s.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          `
+     float light = max(dot(outgoingLight,vec3(.26,.64,.1)),0.);
+     vec3 tone=vec3(1.,1.,1.);
+     ${type === 'oak' ? `tone=vec3(1.09,1.08,.54)*pow(max(vec3(.002),diffuseColor.rgb),vec3(.58));` : `tone=vec3(.83,.94,.71)*pow(max(vec3(.001),diffuseColor.rgb),vec3(.84));`}
+     float rel=clamp(light/(.001+dot(diffuseColor.rgb,vec3(.26,.64,.1))),.02,2.);
+     outgoingLight=tone*(.41+1.23*vMapUv.y)*(.085+.89*rel);
+
+     #include <opaque_fragment>
+    `,
+        )
+      }
+      m.customProgramCacheKey = () => type + local
+      return m
+    }
+    const mats = {},
+      plane = new T.PlaneGeometry(1, 1, 1, 2).translate(0, 0.5, 0)
+    for (const { items, local, type } of batches.values()) {
+      const mat = (mats[type + local] ??= leaves(type, local))
+      const obj = new T.InstancedMesh(plane, mat, items.length)
+      const d = new T.Object3D()
+      items.forEach(({ p, h, rotation, shade, i }, j) => {
+        d.position.set(...p)
+        d.rotation.y = local ? (i === 0 ? rotation * 0.14 - 0.44 : rotation + (i * PI) / 3) : 0
+        d.rotation.x = local ? (i - 1) * 0.071 : 0
+        d.scale.set(h * (type === 'fir' ? 0.66 : 1.16), h, h * (type === 'fir' ? 0.66 : 1.16))
+        d.updateMatrix()
+        obj.setMatrixAt(j, d.matrix)
+        obj.setColorAt(j, new T.Color().setRGB(0.63 + shade * 0.77, 0.82 + shade * 0.38, 0.59 + shade * 0.23))
+      })
+      obj.castShadow = local
+      obj.receiveShadow = local
+      c.scene.add(obj)
+      if (!local) {
+        obj.computeBoundingSphere()
+        sprites.push(obj)
+      }
+    }
+    const cars = fleet(c, vehicles)
+    c.life = (t, camera, night) => {
+      wind.value = t
+      const p = c.flags.attributes.position
+      for (let i = 0; i < p.count; i++)
+        p.setZ(
+          i,
+          p.getX(i) *
+            0.146 *
+            (sin(4.5 * t - p.getX(i) * 2.65 + p.getY(i) * 0.41) + 0.3 * cos(6 * t - p.getX(i))),
+        )
+      p.needsUpdate = true
+      for (const g of sprites) {
+        g.visible =
+          g.boundingSphere.center.distanceTo(camera.position) - g.boundingSphere.radius <
+          340 * c.q.density + 192
+      }
+      cars(t, night)
+    }
+  }
+}
+function fleet(c, parked) {
+  let off = 0
+  const moving = [
+    { route: c.track, s: 93, speed: 30, d: 1.55 },
+    { route: c.track, s: 127, speed: 31.2, d: -1.45 },
+    { route: c.track, s: 350, speed: 24, d: 0.04 },
+    { route: c.road, s: 35, speed: 5.7, d: 1.75 },
+  ]
+  const all = parked.concat(moving)
+  const paint = [0xf1f0eb, 0xd2291b, 0x353942, 0xb4bdc3, 0xe29d26, 0x1e436d, 0x657376]
+  const slots = [],
+    o = new T.Object3D()
+  for (let j = 0; j < 3; j++) {
+    const [count, num] = new Uint32Array(c.binary.slice(off, off + 8))
+    const src = new Int16Array(c.binary, off + 8, count * 4)
+    const idx = new Uint16Array(c.binary, off + 8 + count * 8, num)
+    off += 8 + count * 8 + num * 2
+    const p = [],
+      col = []
+    const pal = [0xffffff, 0xdf1010, 0xcccbcb, 0x283a45, 0x191c20].map((v) => new T.Color(v))
+    for (let i = 0; i < count * 4; i += 4) {
+      p.push(src[i] / 1e4, src[i + 1] / 1e4, src[i + 2] / 1e4)
+      col.push(...pal[src[i + 3]].toArray(), src[i + 3] === 0 ? 1 : 0)
+    }
+    const g = geometry(p, null, Array.from(idx))
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 4))
+    const m = standard(0xffffff, 0.34, 0.29, { vertexColors: true, side: T.DoubleSide })
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace(
+        '#include <color_vertex>',
+        'vColor = vec4(color.rgb*mix(vec3(1.),instanceColor,color.a),1.);',
+      )
+    }
+    const group = all.filter((x, i) => i % 3 === j)
+    const inst = new T.InstancedMesh(g, m, group.length)
+    group.forEach((car, i) => {
+      if (car.p) {
+        o.rotation.y = car.a
+        o.position.set(...car.p)
+        o.updateMatrix()
+        inst.setMatrixAt(i, o.matrix)
+      } else slots.push({ car, inst, index: i })
+      inst.setColorAt(i, new T.Color(paint[(j * 5 + i * 4) % paint.length]))
+    })
+    inst.frustumCulled = false
+    inst.castShadow = inst.receiveShadow = true
+    c.scene.add(inst)
+  }
+  const footprints = slots.map(() => {
+    const w = new Workshop(c.scene, c.m)
+    w.spot(0, 0, 4.35, 6.4, 0.083)
+    for (const s of [-1, 1]) {
+      w.spot(0.74 * s, -5, 2.9, 8, 0.128, 'pool')
+      w.box('lamp', 0.72 * s, 0.61, -2.14, 0.36, 0.15, 0.13)
+      w.box('tail', 0.71 * s, 0.73, 2.17, 0.43, 0.115, 0.095)
+    }
+    return w.finish()
+  })
+  return (t, night) => {
+    for (let i = 0; i < slots.length; i++) {
+      const { inst, car, index } = slots[i],
+        s = car.s + car.speed * t
+      const p = car.route.at(s, car.d, 0.035),
+        q = car.route.at(s + 0.32, car.d)
+      o.position.set(...p)
+      o.rotation.y = Math.atan2(p[0] - q[0], p[2] - q[2])
+      o.updateMatrix()
+      inst.setMatrixAt(index, o.matrix)
+      inst.instanceMatrix.needsUpdate = true
+      const lights = footprints[i]
+      lights.position.copy(o.position)
+      lights.rotation.y = o.rotation.y
+      lights.children.forEach((m) => {
+        m.visible = m.material === c.m.shadow || night > 0.04
+      })
+      if (i === 0) c.leader = o.position.clone()
+    }
+  }
+}

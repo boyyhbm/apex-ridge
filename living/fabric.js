@@ -1,0 +1,250 @@
+import * as T from 'three'
+export const { PI, sin, cos } = Math,
+  tau = 2 * PI
+export const v = (...p) => new T.Vector3(...p)
+export const polar = (r, a, y = 0) => [sin(a) * r, y, cos(a) * r]
+export function sequence(seed) {
+  return () => (seed = (seed * 16807) % 2147483647) / 2147483647
+}
+export function canvasMap(w, h, draw) {
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  draw(canvas.getContext('2d'), w, h)
+  const t = new T.CanvasTexture(canvas)
+  t.colorSpace = T.SRGBColorSpace
+  t.anisotropy = 4
+  return t
+}
+export function geometry(p, uv, idx, colors) {
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
+  if (uv) g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  if (colors) g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+export function mesh(group, g, m, cast = true, receive = true) {
+  const o = new T.Mesh(g, m)
+  o.castShadow = cast
+  o.receiveShadow = receive
+  group.add(o)
+  return o
+}
+export const standard = (color, metalness = 0.06, roughness = 0.55, options = {}) =>
+  new T.MeshStandardMaterial({ color, metalness, roughness, ...options })
+export function palette(tex) {
+  const repeat = (map, n) => {
+    map.wrapS = map.wrapT = T.RepeatWrapping
+    map.repeat.setScalar(n)
+    map.anisotropy = 6
+    return map
+  }
+  const shadow = canvasMap(128, 128, (c) => {
+    const r = c.createRadialGradient(64, 64, 3, 64, 64, 64)
+    for (const [a, b] of [
+      [0, 0.85],
+      [0.46, 0.63],
+      [0.8, 0.22],
+      [1, 0],
+    ])
+      r.addColorStop(a, 'rgba(18,19,21,' + b + ')')
+    c.fillStyle = r
+    c.fillRect(0, 0, 128, 128)
+  })
+  const seam = canvasMap(512, 512, (c) => {
+    c.fillStyle = '#eeeeeb'
+    c.fillRect(0, 0, 512, 512)
+    const rand = sequence(9)
+    for (let i = 0; i < 8; i++)
+      for (let j = 0; j < 8; j++) {
+        c.fillStyle = 'rgba(75,73,71,' + (0.03 + rand() * 0.16) + ')'
+        c.fillRect(i * 64, j * 64, 64, 64)
+        c.strokeStyle = '#aaa9a1'
+        c.strokeRect(i * 64, j * 64, 64, 64)
+      }
+  })
+  const m = {
+    roof: standard(0xb6bcc0, 0.49, 0.42),
+    titanium: standard(0xb9c0c5, 0.64, 0.34),
+    steel: standard(0x788087, 0.7, 0.39),
+    truss: standard(0x41494c, 0.6, 0.37),
+    thin: standard(0x212931, 0.55, 0.44),
+    concrete: standard(0xcdc6bd, 0.025, 0.78, { map: repeat(tex.stone, 0.24) }),
+    tiles: standard(0xbbb4a8, 0.1, 0.56, { map: repeat(seam, 0.11) }),
+    curb: standard(0xd9d3c8, 0.06, 0.65),
+    road: standard(0xfbfafa, 0.025, 0.71, { map: repeat(tex.asphalt, 0.104) }),
+    apron: standard(0xe0dcd2, 0.04, 0.68, { map: repeat(tex.asphalt.clone(), 0.15) }),
+    grass: standard(0xabbd74, 0.01, 0.95, { map: repeat(tex.turf, 0.09) }),
+    hedge: standard(0x53692f, 0.01, 0.88),
+    red: standard(0xc42219, 0.32, 0.4),
+    white: standard(0xe2ded3, 0.04, 0.64),
+    glazing: standard(0x284344, 0.43, 0.134, {
+      side: T.DoubleSide,
+      transparent: true,
+      opacity: 0.56,
+      depthWrite: false,
+      envMapIntensity: 1.04,
+    }),
+    smoked: standard(0x1b2c34, 0.43, 0.22, { envMapIntensity: 1.45 }),
+    warm: standard(0x704d33, 0.22, 0.52),
+    gold: standard(0xffedcd, 0.25, 0.3, { emissive: 0xffc674 }),
+    lamp: standard(0xfff8d7, 0, 0.43, { emissive: 0xffe6ac }),
+    tail: standard(0xcb2612, 0.16, 0.4, { emissive: 0xff2504 }),
+    shadow: new T.MeshBasicMaterial({
+      map: shadow,
+      opacity: 0.7,
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    }),
+    pool: new T.MeshBasicMaterial({
+      map: shadow,
+      transparent: true,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+      side: T.DoubleSide,
+      color: 0xffe1ae,
+    }),
+  }
+  // An independently drawn warm light footprint. No screen-space filters.
+  m.pool.map = canvasMap(128, 128, (c) => {
+    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
+    for (const [s, t] of [
+      [0, 1],
+      [0.25, 0.78],
+      [0.72, 0.18],
+      [1, 0],
+    ])
+      g.addColorStop(s, 'rgba(255,255,255,' + t + ')')
+    c.fillStyle = g
+    c.fillRect(0, 0, 128, 128)
+  })
+  return m
+}
+// Per-building, per-material indexed batches. Metre-based UVs keep paving, seams
+// and brushed finishes at a consistent scale along a curve and around corners.
+export class Workshop {
+  constructor(root, m, x = 0, z = 0, a = 0) {
+    this.m = m
+    this.group = new T.Group()
+    this.group.position.set(x, 0, z)
+    this.group.rotation.y = a
+    root.add(this.group)
+    this.packets = new Map()
+    this.angle = a
+  }
+  world(x, z, y = 0) {
+    const { angle: a, group: g } = this
+    return [g.position.x + x * cos(a) + z * sin(a), y, g.position.z + z * cos(a) - x * sin(a)]
+  }
+  face(key, a, b, c, d, uv) {
+    if (!this.packets.has(key)) this.packets.set(key, { p: [], uv: [], i: [] })
+    const bch = this.packets.get(key),
+      i = bch.p.length / 3
+    bch.p.push(...a, ...b, ...c, ...d)
+    bch.uv.push(...(uv || [0, 0, 1, 0, 1, 1, 0, 1]))
+    bch.i.push(i, i + 1, i + 2, i, i + 2, i + 3)
+  }
+  box(k, x, y, z, w, h, d, r = 0) {
+    const u = w * 0.5 * cos(r),
+      t = w * 0.5 * sin(r),
+      l = d * 0.5 * sin(r),
+      q = d * 0.5 * cos(r)
+    const p = (a, b, c) => [x + a * u + c * l, y + b * h * 0.5, z - a * t + c * q]
+    const [a, b, c, e, f, g, i, j] = [
+      p(-1, -1, 1),
+      p(1, -1, 1),
+      p(1, 1, 1),
+      p(-1, 1, 1),
+      p(-1, -1, -1),
+      p(1, -1, -1),
+      p(1, 1, -1),
+      p(-1, 1, -1),
+    ]
+    const front = [0, 0, w, 0, w, h, 0, h],
+      side = [0, 0, d, 0, d, h, 0, h]
+    this.face(k, a, b, c, e, front)
+    this.face(k, g, f, j, i, front)
+    this.face(k, b, g, i, c, side)
+    this.face(k, f, a, e, j, side)
+    this.face(k, e, c, i, j, [0, 0, w, 0, w, d, 0, d])
+    this.face(k, f, g, b, a)
+  }
+  beam(k, a, b, r = 0.09, n = 5, top = r) {
+    const p = v(...a),
+      q = v(...b),
+      axis = q.clone().sub(p).normalize(),
+      u = v()
+        .crossVectors(axis, Math.abs(axis.y) > 0.94 ? v(1, 0, 0) : v(0, 1, 0))
+        .normalize(),
+      w = v().crossVectors(axis, u)
+    const point = (p, i, r) =>
+      p
+        .clone()
+        .addScaledVector(u, r * cos((i * tau) / n))
+        .addScaledVector(w, r * sin((i * tau) / n))
+        .toArray()
+    for (let j = 0; j < n; j++) {
+      const c = point(q, j, top),
+        d = point(q, j + 1, top)
+      this.face(k, point(p, j, r), point(p, j + 1, r), d, c)
+      if (r > 0.3) this.face(k, b, c, d, b)
+    }
+  }
+  disc(k, x, y, z, r, n = 48) {
+    for (let j = 0; j < n; j++) {
+      const p = (i) => [x + sin((i * tau) / n) * r, y, z + cos((i * tau) / n) * r]
+      this.face(
+        k,
+        [x, y, z],
+        p(j),
+        p(j + 1),
+        [x, y, z],
+        [0, 0, p(j)[0], p(j)[2], p(j + 1)[0], p(j + 1)[2], 0, 0],
+      )
+    }
+  }
+  spot(x, z, w, d, y = 0.1, k = 'shadow') {
+    this.face(
+      k,
+      [x - w / 2, y, z + d / 2],
+      [x + w / 2, y, z + d / 2],
+      [x + w / 2, y, z - d / 2],
+      [x - w / 2, y, z - d / 2],
+    )
+  }
+  sign(text, x, y, z, w, h, bg = '#151b20', fg = '#ffffff', rot = 0) {
+    const map = canvasMap(1024, Math.max(64, Math.round((1024 * h) / w)), (c, W, H) => {
+      c.fillStyle = bg
+      c.fillRect(0, 0, W, H)
+      c.font = 'italic 900 ' + Math.round(H * 0.67) + 'px sans-serif'
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.fillStyle = fg
+      c.fillText(text, W / 2, H * 0.54, W * 0.92)
+    })
+    const mat = standard(0xffffff, 0.2, 0.4, { map, emissiveMap: map, emissive: 0x62615b })
+    const o = mesh(this.group, new T.PlaneGeometry(w, h), mat, false)
+    o.position.set(x, y, z)
+    o.rotation.y = rot
+  }
+  finish() {
+    for (const [k, b] of this.packets) {
+      const mat = this.m[k] || k
+      const o = mesh(
+        this.group,
+        geometry(b.p, b.uv, b.i),
+        mat,
+        !mat.transparent && !['lamp', 'gold', 'tail', 'tiles', 'grass', 'road', 'apron', 'white'].includes(k),
+      )
+      if (mat.transparent) o.renderOrder = k === 'glazing' ? 2 : 1
+    }
+    this.packets.clear()
+    return this.group
+  }
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Гоночный парк · Просмотр Living World</title>
+  <style>
+   @font-face{font-family:Manrope;src:url(../assets/manrope-cyrillic-wght-normal.woff2);unicode-range:U+0400-052F}
+   @font-face{font-family:Manrope;src:url(../assets/manrope-latin-wght-normal.woff2);unicode-range:U+0000-03FF}
+   *{box-sizing:border-box}
+   body{margin:0 auto;width:min(94vw,1600px);background:#12161a;color:#f8f6f1;font:550 clamp(15px,1.05vw,21px)/1.55 Manrope,Arial,sans-serif}
+   header,nav,footer,.captions{display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+   header,footer{padding:1.55em 0;justify-content:space-between}
+   h1{font-size:clamp(23px,2.2vw,40px);font-weight:770;letter-spacing:-.03em;line-height:1.23;margin:0}
+   header small{font-size:.67em;font-weight:800;letter-spacing:.23em;color:#d4d8da}
+   button,a{font:inherit;text-decoration:none;color:inherit;cursor:pointer;background:none;border:none;padding:.38em .2em;display:inline-block}
+   button:hover,a:hover{color:#ffba97}
+   button{border-bottom:2px solid transparent}
+   button[aria-pressed=true]{border-bottom-color:#f34826;font-weight:800}
+   header a{background:#fcf9f1;color:#171c20;font-weight:760;padding:.66em 1.25em}
+   header a:hover{color:#ba2816}
+   nav{border-top:1px solid #444d54;padding:.64em 0 1.1em;row-gap:.3em}
+   #frame{position:relative;max-height:76vh;aspect-ratio:16/9;margin:auto;background:#202529}
+   #frame img,#frame video{width:100%;height:100%;position:absolute;inset:0}
+   #mask{clip-path:inset(0 50% 0 0)}
+   #slider{position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;appearance:none;cursor:ew-resize}
+   #slider::-webkit-slider-thumb{appearance:none;height:76vh;width:3px;background:white;box-shadow:0 0 8px #1119}
+   #slider::-moz-range-thumb{height:76vh;width:3px;background:white;border:none}
+   #frame{overflow:hidden}
+   .captions{justify-content:space-between;color:#c3c8cc;margin:1em 0}
+   section{border-top:1px solid #414a52;display:grid;grid-template-columns:1fr 1fr;gap:6vw;padding:1.2em 0}
+   h2{font-size:1.22em;letter-spacing:-.02em}
+   p{color:#d4d8da}
+   kbd{font-family:inherit;font-weight:770}
+   footer{border-top:1px solid #414a52}
+   @media(max-width:700px){section{display:block}nav{gap:.46em}#frame{max-height:none}}
+  </style>
+ </head>
+ <body>
+  <header><div><small>APEX RIDGE　/　BETA.6　·　ПРОБНАЯ СБОРКА</small><h1>Гоночный парк</h1></div><a href="./">Открыть в 3D　↗</a></header>
+  <nav aria-label="Ракурсы"></nav>
+  <main>
+   <div id="frame">
+    <img id="shot" src="proofs/day.webp" alt="Дневная панорама 3D-парка">
+    <img id="mask" src="../atelier/proofs/live-world.webp" alt="Исходная иллюстрация варианта А">
+    <input id="slider" type="range" min="0" max="100" value="50" aria-label="Доля исходной иллюстрации">
+    <video controls playsinline preload="none" hidden src="proofs/orbit.mp4"></video>
+   </div>
+   <div class="captions"><span aria-live="polite" id="label">Слева концепт A. Потяните линию, чтобы сравнить с игровым 3D.</span><a id="link" href="proofs/day.webp">Открыть кадр ↗</a></div>
+   <section>
+    <div><h2>Проверить глубину</h2>
+    <p>Откройте парк и потяните мышью за свободный участок, чтобы увидеть боковые фасады и пространство за трибуной. Колесо меняет расстояние. На геймпаде используйте правый стик и триггеры.</p>
+    <p><kbd>Q / E</kbd> или бамперы переключают здания. <kbd>Пробел</kbd> приближает камеру. <kbd>Enter</kbd> открывает выбранный раздел. Во время подлёта повторное подтверждение пропускает переход. <kbd>Esc</kbd> возвращает панораму.</p>
+    <p>Клавиша <kbd>T</kbd> меняет свет, <kbd>H</kbd> скрывает интерфейс. Звук, качество и быстрые переходы доступны по <kbd>M</kbd> или через значок динамика.</p></div>
+    <div><h2>На что обратить внимание</h2>
+    <p>Сохранены силуэт павильона и расположение ключевых зон. В реальном времени меняются перспектива, положение машин и направление света. Заезд ведёт через павильон к стартовой прямой. Гараж открывает ворота. На табло у поворота показана выбранная в игре конфигурация.</p>
+    <p>По сравнению с иллюстрацией в 3D проще видны повторения в лесу, стыки облицовки и границы газонов. Изображение в стёклах основано на карте окружения. Здания и машины в отражениях пока не воспроизводятся точно. На низком качестве тонкие детали мерцают.</p>
+    <p>Автомобили в парке служат декорацией. Проверка APEX GRID обращается к настоящему серверу. Стандартные игровые разделы открываются в этой же вкладке.</p></div>
+   </section>
+  </main>
+  <footer><a href="../atelier/?look=world">Исходная композиция A</a><a href="../">Основная игра · beta.5</a><a href="credits.txt">Авторы и лицензии</a></footer>
+  <script>
+   const $=s=>document.querySelector(s), slider=$('#slider'), mask=$('#mask'), shot=$('#shot'), video=$('video')
+   const views=[
+    ['compare','Сравнение','Слева концепт A. Потяните линию, чтобы сравнить с игровым 3D.'],
+    ['day','День'],['garage','Гараж'],['circuit','Автодром'],
+    ['film','Видео','Покадровая съёмка WebGL в Chromium · 960 × 540 · Low · 10 кадров/с при воспроизведении · без звука. Скорость записи не измеряет FPS.']
+   ]
+   for(const [key,name,text] of views){
+    const button=document.createElement('button')
+    button.textContent=name;button.setAttribute('aria-pressed',String(key==='compare'))
+    $('nav').append(button)
+    button.onclick=()=>{
+     for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button))
+     const film=key==='film'
+     mask.hidden=slider.hidden=key!=='compare'
+     video.hidden=!film;shot.hidden=film
+     if(!film){video.pause();shot.src='proofs/'+(key==='compare'?'day':key)+'.webp';shot.alt=name}
+     else video.play().catch(()=>{})
+     $('#label').textContent=text||name+' · игровой кадр из Chromium · 1920 × 1080 · High'
+     $('#link').href=film?video.src:shot.src;$('#link').textContent=film?'Открыть видео ↗':'Открыть кадр ↗'
+    }
+   }
+   slider.oninput=()=>mask.style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)'
+  </script>
+ </body>
+</html>
