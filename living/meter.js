@@ -1,3 +1,5 @@
+import * as T from 'three'
+
 // Explicit, local-only diagnostic. No beacons, polling, or change to camera speed.
 // Read EXT_disjoint_timer_query_webgl2 asynchronously once a frame fence retires.
 export function monitor(c) {
