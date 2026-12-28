@@ -131,7 +131,35 @@ function pit(w, a) {
     const c = x + 2.7
     w.box('gold', c, 4.32, 0.5, 4, 0.12, 1)
     w.box('red', c, 0.57, -4.42, 4, 1.13, 0.91)
-    w.sign('0' + (i + 4), x + 0.5, 4.98, 5.59, 0.78, 0.62, '#191a1c')
+    // The bay numbers live below the fascia, clear of the service lettering.
+    w.box('truss', x, 3.54, 5.63, 0.69, 0.78, 0.12)
+    w.sign('0' + (i + 4), x, 3.55, 5.71, 0.66, 0.55, '#191a1c')
+    w.box('truss', x, 0.53, 5.62, 0.36, 1.02, 0.16)
+    w.box('white', x, 1.02, 5.71, 0.32, 0.11, 0.08)
+    w.box('steel', c, 0.092, 4.78, 4.9, 0.015, 0.29)
+    for (const d of [-1, 1]) {
+      const rail = c + 2.42 * d
+      w.box('truss', rail, 2.1, 4.21, 0.102, 4.14, 0.093)
+      w.box('lamp', rail, 3.42, 1.28, 0.092, 0.084, 5)
+      w.box('thin', rail, 0.7, 0.45, 0.11, 0.092, 7.7)
+      w.box('red', rail, 2.01, 0.45, 0.11, 0.124, 7.7)
+      w.box('steel', rail, 3.91, 0.45, 0.065, 0.09, 7.7)
+    }
+    const mobile = c - 1.79
+    w.box('red', mobile, 0.55, 2.8, 0.78, 0.82, 1.06)
+    w.box('truss', mobile, 1.02, 2.8, 0.82, 0.112, 1.13)
+    for (let n = 0; n < 5; n++) w.box('titanium', mobile, 0.32 + n * 0.14, 3.343, 0.63, 0.03, 0.046)
+    for (const d of [-1, 1]) w.box('thin', mobile + 0.23 * d, 0.149, 3.14, 0.102, 0.164, 0.16)
+    if (i === -2 || i === 1) {
+      for (let j = 0; j < 3; j++) {
+        const y = 0.1 + 0.33 * j
+        w.beam('thin', [c + 1.86, y, 3.03], [c + 1.86, y + 0.31, 3.03], 0.395, 18)
+        w.beam('steel', [c + 1.86, y + 0.3, 3.03], [c + 1.86, y + 0.319, 3.03], 0.23, 12)
+      }
+    }
+    w.box('white', c, 0.095, 12.58, 4.9, 0.011, 0.086)
+    for (const d of [-1, 1]) w.box('white', c + d * 1.07, 0.095, 11.02, 0.58, 0.01, 0.05)
+
     w.spot(c, 4.8, 8, 16, 0.102)
     w.spot(c, 6, 6, 8, 0.104, 'pool')
     const gate = new Workshop(w.group, w.m, c, 4.27)

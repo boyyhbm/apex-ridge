@@ -6,7 +6,13 @@ const hash = (f) =>
     .update(readFileSync('living/' + f))
     .digest('hex')
     .slice(0, 12)
-await build({ entryPoints: ['living/main.js'], bundle: true, supported: { 'template-literal': false }, minify: true, outfile: 'living/park.js' })
+await build({
+  entryPoints: ['living/main.js'],
+  bundle: true,
+  supported: { 'template-literal': false },
+  minify: true,
+  outfile: 'living/park.js',
+})
 writeFileSync(
   'living/index.html',
   readFileSync('index.html', 'utf8')
