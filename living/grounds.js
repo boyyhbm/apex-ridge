@@ -15,6 +15,12 @@ function height(x, z) {
   const d = Math.hypot(x, z * 0.93),
     h = Math.max(0, d - 163) * (0.52 + 0.54 * Math.min(1, (Math.abs(x) / Math.max(1, d)) * 2.65))
   const peak = 0.41 + 0.35 * cos(Math.atan2(x, -z) * 6) + 0.26 * sin(x * 0.016 - z * 0.013)
+  // The park drains into a low central valley. Incise the distant crests into
+  // tilted strata above the conifer belt instead of rounding off each peak.
+  const rock = Math.max(0, d - 480)
+  const strata = x * 0.0071 + z * 0.0026 + 0.34 * noise(x * 0.012, z * 0.009)
+  const spine = Math.pow(1 - Math.abs(sin(strata)), 2.3)
+  const scree = 1 - Math.abs(noise(x * 0.041 + z * 0.009, z * 0.024))
   return (
     -0.13 +
     h *
@@ -24,7 +30,7 @@ function height(x, z) {
         noise(x * 0.012, z * 0.012) * 0.032 +
         noise(x * 0.03, z * 0.03) * 0.04 +
         noise(x * 0.084, z * 0.084) * 0.015) +
-    Math.max(0, d - 535) * (0.034 + 0.024 * noise(x * 0.018, z * 0.018) + 0.02 * noise(x * 0.06, z * 0.06))
+    rock * (0.002 + 0.034 * spine + 0.021 * scree + 0.019 * noise(x * 0.059, z * 0.042))
   )
 }
 function mountains(c) {
@@ -32,7 +38,7 @@ function mountains(c) {
     uv = [],
     indices = [],
     colors = [],
-    cols = 380,
+    cols = c.level < 2 ? 380 : 720,
     rows = 98
   const a = new T.Color(),
     b = new T.Color()
@@ -44,11 +50,16 @@ function mountains(c) {
         y = height(x, z)
       p.push(x, y, z)
       uv.push(x * 0.019, z * 0.019)
-      a.set(0x465b34).lerp(b.set(0x998e64), 0.25 + 0.23 * noise(x * 0.03, z * 0.03))
-      if (r > 510) a.lerp(b.set(0x8493a3), clamp((r - 510) / 230, 0, 1))
+      a.set(0x44643f).lerp(b.set(0x948959), 0.25 + 0.23 * noise(x * 0.03, z * 0.03))
+      if (r < 620) {
+        const windrow = noise(x * 0.082, z * 0.069)
+        const canopy = noise(x * 0.21, z * 0.21)
+        a.multiplyScalar(0.63 + 0.18 * windrow + 0.29 * canopy)
+      }
+      if (r > 510) a.lerp(b.set(0x565e72), clamp((r - 510) / 230, 0, 1))
       a.lerp(
-        b.set(0xfafaff),
-        clamp((y - 80 + 40 * noise(x * 0.021, z * 0.024) + 24 * noise(x * 0.067, z * 0.043)) / 68, 0, 1),
+        b.setRGB(2.95, 3.2, 3.43),
+        clamp((y - 96 + 23 * noise(x * 0.026, z * 0.032) + 19 * noise(x * 0.087, z * 0.063)) / 18, 0, 1),
       )
       colors.push(a.r, a.g, a.b)
       const k = j * cols + i,
@@ -325,6 +336,25 @@ export function grounds(c) {
       z = cos(angle) * d
     if (z > 108 || (Math.abs(x) < 54 && z < -71 && z > -120) || (x > 93 && z < 0 && d < 148)) continue
     c.plant(w, x, z, 8 + rand() * 12, rand() < 0.82 ? 'fir' : 'oak', height(x, z) - 1)
+  }
+  // Concentrate the far tree line on the exposed upper slopes.
+  // Leave lower folds and saddles open instead of a uniform ring.
+  const belt = sequence(2770)
+  for (let i = 0; i < Math.round(2250 * c.q.density); i++) {
+    const angle = (belt() - 0.5) * 2.65
+    const radius = 287 + 295 * belt()
+    const x = sin(angle) * radius,
+      z = -cos(angle) * radius
+    const y = height(x, z)
+    if (y < 5 || noise(x * 0.027, z * 0.023) < -0.47) continue
+    const type = belt() < 0.85 ? 'fir' : 'oak'
+    const size = 8 + 9 * belt()
+    const count = c.level === 0 ? 1 : 2 + Math.floor(belt() * 4)
+    for (let n = 0; n < count; n++) {
+      const u = x + (belt() - 0.5) * 17
+      const v = z + (belt() - 0.5) * 17
+      c.plant(w, u, v, size * (0.87 + 0.26 * belt()), type, height(u, v) - 3)
+    }
   }
   w.finish()
 }

@@ -184,7 +184,7 @@
     <nav aria-label="Ракурсы"></nav>
     <main>
       <div id="frame">
-        <img id="shot" src="proofs/day.webp" alt="Дневная панорама 3D-парка" />
+        <img id="shot" src="proofs/day.webp?v=crest1" alt="Дневная панорама 3D-парка" />
         <img id="mask" src="../atelier/proofs/live-world.webp" alt="Исходная иллюстрация варианта А" />
         <input id="slider" type="range" min="0" max="100" value="50" aria-label="Доля исходной иллюстрации" />
         <video controls playsinline preload="none" hidden src="proofs/orbit.mp4"></video>
@@ -192,7 +192,7 @@
       <div class="captions">
         <span aria-live="polite" id="label"
           >Слева концепт A. Потяните линию, чтобы сравнить с игровым 3D.</span
-        ><a id="link" href="proofs/day.webp">Открыть кадр ↗</a>
+        ><a id="link" href="proofs/day.webp?v=crest1">Открыть кадр ↗</a>
       </div>
       <section>
         <div>
@@ -255,7 +255,7 @@
         [
           'film',
           'Видео',
-          'Покадровая съёмка WebGL в Chromium · 960 × 540 · Low · 10 кадров/с при воспроизведении · без звука. Ранняя итерация до правки вывесок гаража. Скорость записи не измеряет FPS.',
+          'Покадровая съёмка WebGL в Chromium · 960 × 540 · Low · 10 кадров/с при воспроизведении · без звука. Снято до доработки рельефа и вывесок гаража. Скорость записи не измеряет FPS.',
         ],
       ]
       for (const [key, name, text] of views) {
@@ -272,7 +272,7 @@
           shot.hidden = film
           if (!film) {
             video.pause()
-            shot.src = 'proofs/' + (key === 'compare' ? 'day' : key) + '.webp'
+            shot.src = 'proofs/' + (key === 'compare' ? 'day' : key) + '.webp?v=crest1'
             shot.alt = name
           } else video.play().catch(() => {})
           $('#label').textContent = text || name + ' · игровой кадр из Chromium · 1920 × 1080 · High'
