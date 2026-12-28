@@ -3,6 +3,17 @@
   "branch": "dev/spa-visual-lab",
   "productionRevision": "c02a74a9fd615a91d94df713afdaeded4c63d61f",
   "gameRevision": "f630154e822b6a9b9cd7d103c3f6370d93300df4",
+  "artDirection": {
+    "targetVersion": "2.0.0-beta.6",
+    "status": "INCOMPLETE",
+    "ownerChoice": null,
+    "url": "https://boyyhbm.github.io/apex-ridge/atelier/",
+    "publishedComparisonRevision": "2451de4a296c4c8c12bcca28d54dbb3f30a240db",
+    "defaultGameUnchanged": true,
+    "evidence": "evidence/atelier/README.md",
+    "results": "evidence/atelier/status.json",
+    "next": "Await direction selection before styling secondary screens or changing the default menu."
+  },
   "racingExperience": {
     "version": "2.0.0-beta.5",
     "productionRevision": "c02a74a9fd615a91d94df713afdaeded4c63d61f",

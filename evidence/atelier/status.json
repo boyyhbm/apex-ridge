@@ -1,0 +1,234 @@
+{
+  "target": "2.0.0-beta.6",
+  "release": "2.0.0-beta.5",
+  "status": "INCOMPLETE",
+  "ownerChoice": null,
+  "visualAcceptance": "PENDING_OWNER_SELECTION",
+  "scope": "Separate menu direction prototypes. Nothing is selected by default for the production game.",
+  "gameFilesFrom": "c02a74a",
+  "gameRevision": "f630154e822b6a9b9cd7d103c3f6370d93300df4",
+  "reviewSite": "https://boyyhbm.github.io/apex-ridge/atelier/",
+  "siteRevision": "2451de4a296c4c8c12bcca28d54dbb3f30a240db",
+  "coreFilesChanged": false,
+  "hardware": "HARDWARE_VALIDATION_REQUIRED",
+  "displayChecks": {
+    "screenCaptures": "1920x1080 Chromium",
+    "boundsOnly": [
+      "2560x1440",
+      "844x390"
+    ],
+    "portrait": "390x844",
+    "controllers": "Synthetic DualSense and Xbox Gamepad API input. No physical controllers in this environment.",
+    "emulatedSurfaces": [
+      {
+        "viewport": [
+          390,
+          844
+        ],
+        "name": "model",
+        "chromiumTouch": true
+      },
+      {
+        "viewport": [
+          1194,
+          834
+        ],
+        "name": "pits",
+        "chromiumTouch": true
+      },
+      {
+        "viewport": [
+          3440,
+          1440
+        ],
+        "name": "world",
+        "chromiumTouch": false
+      },
+      {
+        "viewport": [
+          3840,
+          2160
+        ],
+        "name": "model",
+        "chromiumTouch": false
+      }
+    ]
+  },
+  "assetCheck": {
+    "atelier/README.md": "digest-match",
+    "atelier/art/circuits.js": "digest-match",
+    "atelier/art/model.webp": "digest-match",
+    "atelier/art/pits.webp": "digest-match",
+    "atelier/art/switch.wav": "digest-match",
+    "atelier/art/world.webp": "digest-match",
+    "atelier/draw.js": "digest-match",
+    "atelier/edition.css": "digest-match",
+    "atelier/edition.js": "digest-match",
+    "atelier/index.html": "digest-match",
+    "atelier/input.js": "digest-match",
+    "atelier/proof.mjs": "digest-match",
+    "atelier/proofs/beta5.webp": "digest-match",
+    "atelier/proofs/live-model.webp": "digest-match",
+    "atelier/proofs/live-pits.webp": "digest-match",
+    "atelier/proofs/live-world.webp": "digest-match",
+    "atelier/proofs/model.webp": "digest-match",
+    "atelier/proofs/pits.webp": "digest-match",
+    "atelier/proofs/world.webp": "digest-match",
+    "atelier/report.html": "digest-match",
+    "atelier/services.js": "digest-match",
+    "atelier/venues/credits.js": "digest-match",
+    "atelier/venues/index.html": "digest-match",
+    "atelier/venues/monza.webp": "digest-match",
+    "atelier/venues/paddock.webp": "digest-match",
+    "atelier/venues/print.css": "digest-match",
+    "atelier/venues/prints.js": "digest-match",
+    "atelier/venues/spa.webp": "digest-match",
+    "atelier/venues/spielberg.webp": "digest-match",
+    "atelier/verify.py": "digest-match",
+    "index.html": "digest-match",
+    "game.js": "digest-match",
+    "style.css": "digest-match",
+    "release.json": "digest-match",
+    "photolab.js": "digest-match",
+    "rendering.js": "digest-match",
+    "src/hub/grid-endpoint.js": "digest-match"
+  },
+  "proofs": [
+    "https://boyyhbm.github.io/apex-ridge/atelier/proofs/beta5.webp",
+    "https://boyyhbm.github.io/apex-ridge/atelier/proofs/world.webp",
+    "https://boyyhbm.github.io/apex-ridge/atelier/proofs/live-world.webp",
+    "https://boyyhbm.github.io/apex-ridge/atelier/proofs/model.webp",
+    "https://boyyhbm.github.io/apex-ridge/atelier/proofs/live-model.webp",
+    "https://boyyhbm.github.io/apex-ridge/atelier/proofs/pits.webp",
+    "https://boyyhbm.github.io/apex-ridge/atelier/proofs/live-pits.webp"
+  ],
+  "userJourney": {
+    "revision": "e39399e5e3e280ee23193f7d810e5d5af58a583e",
+    "detail": "Two isolated Chromium contexts. The first opens world and the second model. The second joins by code and later by invitation at the normal game URL. Solo opens through pits. Both runs use the unmodified beta.5 build. The later gallery update changes the review UI only.",
+    "grid": {
+      "public": true,
+      "site": "https://boyyhbm.github.io/apex-ridge/",
+      "origin": "wss://apex-ridge.mazapoytt.workers.dev/grid",
+      "reconnect": true,
+      "independentNetworks": false,
+      "rounds": [
+        {
+          "start": 1798421043930,
+          "results": [
+            [
+              "Porsche",
+              5.223649126695555
+            ],
+            [
+              "Audi",
+              5.484373269537838
+            ]
+          ],
+          "received": [
+            116,
+            116
+          ]
+        },
+        {
+          "start": 1798421067589,
+          "results": [
+            [
+              "Porsche",
+              5.223649126695555
+            ],
+            [
+              "Audi",
+              5.484373269537838
+            ]
+          ],
+          "received": [
+            116,
+            116
+          ]
+        }
+      ],
+      "countdown": [
+        [
+          3,
+          4
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "retainedFinish": true,
+      "returnedWithOneDriver": true,
+      "errors": []
+    },
+    "solo": {
+      "peaks": {
+        "speed_kmh": 13.7006,
+        "rawSteer": 1.0,
+        "rawGas": 1.0,
+        "rawBrake": 1.0,
+        "road_angle_deg": 16.4238,
+        "brake_force_n": 20255.5242,
+        "frameMs": 6383.1,
+        "inputCpuMs": 33.7,
+        "eventAgeMs": 94687.7
+      },
+      "url": "https://boyyhbm.github.io/apex-ridge/",
+      "version": "v2.0.0-beta.5 · f630154",
+      "browser": "156.0.8078.79",
+      "software": true,
+      "elapsed_s": 148.3954105849989,
+      "actions": [
+        "menu",
+        "start",
+        "W > 9 km/h",
+        "D",
+        "S < 4 km/h",
+        "pause",
+        "CSV",
+        "exit"
+      ],
+      "errors": []
+    }
+  },
+  "tests": {
+    "script": "atelier/verify.py",
+    "publishedDecodeCheck": [
+      "{'switchFrames': 64, 'fails': 0} []",
+      "Offline/online verified"
+    ],
+    "localDecodeCheck": [
+      "{'switchFrames': 60, 'fails': 0} []",
+      "Offline/online verified"
+    ],
+    "browser": [
+      "beta5 []",
+      "gallery []",
+      "live-world ['\\n  APEX GRID125 мс\\n  Гость\\n  \\n  \\n  ']",
+      "live-model ['\\n  APEX GRID125 мс\\n  Гость\\n  \\n  \\n  ']",
+      "live-pits ['\\n  APEX GRID125 мс\\n  Гость\\n  \\n  \\n  ']",
+      "Opened drive",
+      "Opened cars",
+      "Opened circuits",
+      "Opened studio",
+      "Opened pilot",
+      "Opened options",
+      "Opened online",
+      "DualSense/Xbox synthetic input, layout bounds, options and return verified []",
+      "portrait ['\\n  APEX GRID125 мс\\n  Гость\\n  \\n  \\n  ']",
+      "Portrait navigation and four photo plates verified"
+    ],
+    "unit": [
+      "ℹ tests 148",
+      "ℹ suites 0",
+      "ℹ pass 148",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 33295.83187"
+    ],
+    "actions": "https://github.com/boyyhbm/apex-ridge/actions/runs/52202718967"
+  },
+  "next": "Wait for the owner to choose the layout. Integrate with native hub, then design the garage and circuits; rerun public races before promoting a new game build."
+}

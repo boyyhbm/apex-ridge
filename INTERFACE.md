@@ -1,4 +1,10 @@
-# APEX RIDGE · Приёмка Racing Headquarters
+# APEX RIDGE · выбор направления beta.6
+
+**INCOMPLETE** · [Открыть три интерактивные композиции](https://boyyhbm.github.io/apex-ridge/atelier/) · [Результаты и видео](evidence/atelier/README.md) · [Фотографии и схемы](https://boyyhbm.github.io/apex-ridge/atelier/venues/)
+
+Нужен выбор владельца между A «Гоночный парк», B «Рельеф» и C «Из боксов». В самой игре оставлено меню beta.5. Ссылки ниже относятся к предыдущей итерации.
+
+## Архив · Racing Headquarters
 
 **INCOMPLETE** · [Играть](https://boyyhbm.github.io/apex-ridge/) · [Заезд с другом](ONLINE.md) · [Машиночитаемые результаты](ACCEPTANCE_STATUS.json)
 
