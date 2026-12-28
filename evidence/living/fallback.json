@@ -1,0 +1,8 @@
+{
+  "bundle": "living/park.js?v=6f13f79d725e",
+  "WebGL": false,
+  "retry": true,
+  "circuitCatalog": true,
+  "returnToFallback": true,
+  "unhandled": []
+}

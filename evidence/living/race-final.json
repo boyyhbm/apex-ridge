@@ -1,0 +1,101 @@
+{
+  "public": true,
+  "parkBundle": "6f13f79d725e",
+  "site": "https://boyyhbm.github.io/apex-ridge/living/",
+  "origin": "wss://apex-ridge.mazapoytt.workers.dev/grid",
+  "reconnect": true,
+  "independentNetworks": false,
+  "rounds": [
+    {
+      "start": 1798462157599,
+      "results": [
+        [
+          "Porsche",
+          5.223649126695555
+        ],
+        [
+          "Audi",
+          5.484373269537838
+        ]
+      ],
+      "received": [
+        116,
+        116
+      ]
+    },
+    {
+      "start": 1798462171788,
+      "results": [
+        [
+          "Porsche",
+          5.223649126695555
+        ],
+        [
+          "Audi",
+          5.484373269537838
+        ]
+      ],
+      "received": [
+        116,
+        116
+      ]
+    }
+  ],
+  "coldStartRetries": 0,
+  "phases": [
+    [
+      "lobby",
+      "loading",
+      "countdown",
+      "live",
+      "results",
+      "lobby",
+      "loading",
+      "countdown",
+      "live",
+      "results"
+    ],
+    [
+      "lobby",
+      "loading",
+      "countdown",
+      "live",
+      "results",
+      "lobby",
+      "loading",
+      "countdown",
+      "live",
+      "results",
+      "lobby"
+    ]
+  ],
+  "throttle": [
+    [
+      false,
+      true,
+      false,
+      true
+    ],
+    [
+      false,
+      true,
+      false,
+      true
+    ]
+  ],
+  "countdown": [
+    [
+      4,
+      1,
+      1
+    ],
+    [
+      3,
+      1,
+      3
+    ]
+  ],
+  "retainedFinish": true,
+  "returnedWithOneDriver": true,
+  "errors": []
+}

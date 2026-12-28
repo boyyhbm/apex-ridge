@@ -1,0 +1,21 @@
+{
+  "hardware": false,
+  "browser": "156.0.8078.79",
+  "checks": [
+    "drive",
+    "circuits",
+    "Xbox Wireless Controller shows X, B and A",
+    "studio",
+    "circuits",
+    "DualSense shows square, circle and cross",
+    "circuits",
+    "synthetic Xbox and DualSense, preference, disposal and native return",
+    "keyboard fullscreen",
+    "settings opened and closed",
+    "portrait display and visible park controls",
+    "cars and native return",
+    "studio and native return",
+    "profile and native return"
+  ],
+  "errors": []
+}

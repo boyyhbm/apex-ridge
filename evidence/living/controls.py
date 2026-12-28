@@ -30,7 +30,8 @@ with sync_playwright() as pw:
     p.on("console", lambda e: errors.append(e.text[:400]) if e.type == "error" else None)
     p.add_init_script("""localStorage["apex.world"]=JSON.stringify({quality:0,fast:true})
  const pad=window.pad={index:0,id:"Xbox Wireless Controller",mapping:"standard",buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
- Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]});
+ window.samples=0;
+ Object.defineProperty(navigator,'getGamepads',{value:()=>{window.samples++;return [pad]}});
  """)
 
     def ready():
@@ -40,10 +41,28 @@ with sync_playwright() as pw:
         )
 
     def button(i):
-        p.evaluate("i=>{pad.buttons[i].pressed=true}", i)
-        p.wait_for_timeout(160)
-        p.evaluate("i=>{pad.buttons[i].pressed=false}", i)
-        p.wait_for_timeout(170)
+        # Wait for actual browser Gamepad API polls. A blocked SwiftShader tab
+        # can receive a press and a release between two polls.
+        for pressed in (True, False):
+            p.evaluate(
+                """([i,pressed])=>{
+                pad.buttons[i].pressed=pressed
+                pad.buttons[i].value=+pressed
+                window.samples=0
+            }""",
+                [i, pressed],
+            )
+            p.wait_for_function("window.samples >= 4", polling=80, timeout=30000)
+        print(
+            "Released button",
+            i,
+            p.evaluate("""() => [
+            document.getElementById("park").dataset.state,
+            document.getElementById("menu").dataset.screen,
+            document.getElementById("pk-panel").hidden
+        ]"""),
+            flush=True,
+        )
 
     def expect(key):
         p.wait_for_function(

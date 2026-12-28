@@ -1,0 +1,57 @@
+{
+  "bundle": "living/park.js?v=6f13f79d725e",
+  "software": true,
+  "emulated": true,
+  "samples": [
+    {
+      "durationMs": 199,
+      "reads": 6,
+      "closed": true
+    },
+    {
+      "durationMs": 189,
+      "reads": 5,
+      "closed": true
+    },
+    {
+      "durationMs": 162,
+      "reads": 5,
+      "closed": true
+    },
+    {
+      "durationMs": 170,
+      "reads": 4,
+      "closed": true
+    },
+    {
+      "durationMs": 163,
+      "reads": 4,
+      "closed": true
+    },
+    {
+      "durationMs": 186,
+      "reads": 4,
+      "closed": true
+    },
+    {
+      "durationMs": 163,
+      "reads": 5,
+      "closed": true
+    },
+    {
+      "durationMs": 160,
+      "reads": 4,
+      "closed": true
+    },
+    {
+      "durationMs": 161,
+      "reads": 4,
+      "closed": true
+    },
+    {
+      "durationMs": 195,
+      "reads": 4,
+      "closed": true
+    }
+  ]
+}

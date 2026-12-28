@@ -1,0 +1,29 @@
+{
+  "peaks": {
+    "speed_kmh": 13.7006,
+    "rawSteer": 1.0,
+    "rawGas": 1.0,
+    "rawBrake": 1.0,
+    "road_angle_deg": 16.4238,
+    "brake_force_n": 16470.2199,
+    "frameMs": 2999.9,
+    "inputCpuMs": 7.0,
+    "eventAgeMs": 38375.5
+  },
+  "url": "https://boyyhbm.github.io/apex-ridge/living/",
+  "version": "v2.0.0-beta.5 · f630154",
+  "browser": "158.0.8127.88",
+  "software": true,
+  "elapsed_s": 67.59098926800016,
+  "actions": [
+    "menu",
+    "start",
+    "W > 9 km/h",
+    "D",
+    "S < 4 km/h",
+    "pause",
+    "CSV",
+    "exit"
+  ],
+  "errors": []
+}
