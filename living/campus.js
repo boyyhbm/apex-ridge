@@ -44,12 +44,45 @@ function pavilion(w, a) {
       span('truss', r, y, r, y + 0.29)
     }
     for (const r of [23, 34.4]) {
-      span('glazing', r, 0.24, r, 9.1)
+      for (const [lo, hi] of [
+        [0.14, 2.58],
+        [2.58, 4.76],
+        [4.92, 7.7],
+        [7.7, 9.1],
+      ])
+        span('glazing', r, lo, r, hi)
+      const [x, , z] = P(i, r, 0)
+      w.box('steel', x, 4.54, z, 0.069, 8.98, 0.235, theta(i))
       for (const y of [0, 2.52, 4.86, 7.66, 8.95])
         span('thin', r + (r === 23 ? -0.05 : 0.05), y, r + (r === 23 ? -0.05 : 0.05), y + 0.115)
       w.beam('truss', P(i, r, 0.2), P(i, r, 9.12), 0.086)
     }
-    span('smoked', 29, 0, 29, 9.15)
+    if (i > 2 && i < N - 3 && i % 13 !== 0) span(i % 9 < 3 ? 'warm' : 'concrete', 29, 0.12, 29, 9.1)
+    if (i % 2 === 0) {
+      for (const r of [26, 31])
+        for (const y of [4.45, 8.59]) w.beam('lamp', P(i, r, y), P(i + 1.57, r, y), 0.052, 5)
+    }
+    if (i % 9 === 4) {
+      const ang = theta(i)
+      for (const r of [25.2, 32.3]) {
+        const [x, , z] = P(i, r, 0)
+        w.box('truss', x, 5.23, z, 2.83, 0.64, 0.59, ang)
+        w.box('warm', x, 5.6, z, 3.38, 0.11, 0.82, ang)
+        const [u, , v] = P(i, r + (r < 29 ? 1.24 : -1.24), 0)
+        w.box('truss', u, 5.14, v, 2.9, 0.45, 0.67, ang)
+      }
+    }
+    if (i % 12 === 5) {
+      const [x, , z] = P(i, 34.4, 0)
+      w.beam('steel', [x, 0, z], [x, 9.45, z], 0.148, 8)
+      for (const r of [30.51, 31.72]) {
+        const [p, , q] = P(i, r, 0)
+        a.fit(w, 'FanRing', 'steel', p, 10.75, q, 0, 0, 0.91)
+        a.fit(w, 'Impeller', 'titanium', p, 10.8, q, 0, 0, 0.91)
+      }
+      const [p, , q] = P(i, 31, 0)
+      w.box('truss', p, 10.6, q, 1.44, 0.37, 2.57, theta(i))
+    }
     if (i % 4 === 0) {
       w.beam('titanium', P(i, 34.92, 0), P(i, 34.92, 9.15), 0.19, 8)
       w.beam('curb', P(i, 22.64, 0), P(i, 22.64, 9.15), 0.16, 8)
@@ -57,9 +90,10 @@ function pavilion(w, a) {
       w.beam('steel', P(i, 23, 7.6), P(i, 35, h - 0.45), 0.09)
       w.beam('gold', P(i, 32, 4.35), P(i + 3, 32, 4.35), 0.084)
     }
-    if (i % 5 === 0) {
+    if (i % 5 === 2) {
       const [x, , z] = P(i, 31, 0)
-      a.car(w, x, z, theta(i) + 1.2, 0.25)
+      w.box('floor', x, 0.119, z, 5.12, 0.166, 2.71, theta(i))
+      a.car(w, x, z, theta(i) + PI / 2, 0.206)
       const [X, , Z] = P(i, 36.1, 0)
       w.spot(X, Z, 12, 10, 0.078)
       w.spot(X, Z, 6, 6, 0.086, 'pool')
@@ -83,6 +117,20 @@ function pavilion(w, a) {
   for (const i of [0, N]) {
     w.face('glazing', P(i, 22, 0), P(i, 35, 0), P(i, 35, 9.6), P(i, 22, 9.1))
     for (let r = 22; r <= 35; r++) w.beam('steel', P(i, r, 0), P(i, r, 9.6), 0.07)
+    const [ex, , ez] = P(i, 26.5, 0),
+      yaw = theta(i) + ((i === 0 ? -1 : 1) * PI) / 2
+    const entry = new Workshop(w.group, w.m, ex, ez, yaw)
+    for (let n = 0; n < 3; n++) entry.box('concrete', 0, 0.08 + n * 0.112, 1.74 - 0.42 * n, 5.3, 0.16, 1.77)
+    for (const x of [-1.52, 0, 1.52]) entry.box('truss', x, 1.62, 0.26, 0.095, 2.68, 0.22)
+    for (const x of [-0.21, 0.21]) entry.beam('steel', [x, 1.09, 0.45], [x, 1.89, 0.45], 0.043)
+    entry.box('steel', 0, 2.99, 1.08, 4.2, 0.19, 2.46)
+    entry.box('lamp', 0, 2.88, 2, 3.8, 0.044, 0.15)
+    for (const sign of [-1, 1]) {
+      entry.beam('truss', [sign * 2.39, 0.38, 1.1], [sign * 2.39, 1.45, 1.1], 0.047)
+      entry.beam('truss', [sign * 2.39, 1.47, 1.1], [sign * 2.39, 1.09, 2.66], 0.047)
+      entry.beam('truss', [sign * 2.39, 0.1, 2.66], [sign * 2.39, 1.1, 2.66], 0.047)
+    }
+    entry.finish()
     for (const [r, s, y, Y] of [
       [21, 28, 9.55, 10.4],
       [28, 32, 10.4, 10.7],
@@ -106,14 +154,30 @@ function pavilion(w, a) {
       a.plant(w, x, z, 6.6, 'oak')
     }
   w.box('tiles', 0, 0.015, 35, 18, 0.065, 17)
+  for (const d of [-1, 1]) {
+    for (let i = 0; i < 8; i++) a.fit(w, 'Bollard', 'steel', d * 6.37, 0.063, 17 + i * 3)
+    for (let i = 0; i < 5; i++) {
+      const x = d * (13 + i * 0.72),
+        z = 5 - 3.1 * i
+      a.fit(w, 'Planter', 'concrete', x, 0.065, z)
+      w.disc('dark', x, 0.58, z, 0.48)
+      w.disc('hedge', x, 0.67, z, 0.42)
+    }
+  }
 }
 function pit(w, a) {
   w.box('apron', 0, 0.02, 3, 34, 0.12, 21)
   w.box('concrete', 0, 2.65, -4.88, 33, 5.3, 0.25)
   w.box('roof', 0, 5.64, 0, 33.6, 0.32, 11.4)
   w.box('red', 0, 5.02, 5, 33.7, 1.02, 1.15)
+  for (let i = -9; i <= 9; i++) if (Math.abs(i) > 2) w.box('thin', i * 1.72, 5.02, 5.579, 0.015, 1.0, 0.016)
+  for (let j = 0; j < 20; j++) {
+    const x = (j - 9.5) * 1.6
+    w.box('thin', x, 0.092, 6.12, 1.57, 0.013, 0.21)
+    for (let k = 0; k < 15; k++) w.box('steel', x - 0.73 + 0.1 * k, 0.1, 6.12, 0.037, 0.006, 0.207)
+  }
   w.box(a.strip, 0, 4.56, 5.6, 33, 0.108, 0.13)
-  w.sign('APEX   /   SERVICE', 0, 5.1, 5.59, 8, 0.78, '#b4140d')
+  w.sign('APEX   /   SERVICE', 0, 5.1, 5.59, 8, 0.78, '#571f1f')
   for (const s of [-1, 1]) {
     w.box('steel', s * 16.42, 2.75, 0, 0.32, 5.45, 10.7)
     for (let j = 0; j < 21; j++) w.box('truss', s * 16.62, 2.8, -5 + j * 0.5, 0.1, 5, 0.095)
@@ -125,12 +189,48 @@ function pit(w, a) {
   for (let i = -3; i <= 3; i++) {
     const x = i * 5.4
     w.box('red', x, 2.36, 5, 0.33, 4.7, 1.15)
-    w.box('steel', x, 2.36, 0, 0.15, 4.7, 9)
+    w.box('concrete', x, 1.18, -0.35, 0.15, 2.36, 8.67)
+    w.box('truss', x, 3.54, 0, 0.138, 2.4, 8.85)
+    w.box('steel', x, 4.87, 0, 0.22, 0.35, 9.82)
     w.box('white', x, 0.088, 9.25, 0.098, 0.014, 7.5)
     if (i === 3) continue
     const c = x + 2.7
-    w.box('gold', c, 4.32, 0.5, 4, 0.12, 1)
-    w.box('red', c, 0.57, -4.42, 4, 1.13, 0.91)
+    w.box('floor', c, 0.081, 0, 5.23, 0.019, 9.49)
+    for (const dir of [-1, 1]) {
+      w.box('lamp', c + dir * 1.46, 4.24, -0.26, 0.24, 0.085, 7.77)
+      w.box('thin', c + dir * 1.46, 4.34, -0.26, 0.34, 0.15, 7.84)
+      w.box('steel', c + dir * 2.35, 4.02, -0.31, 0.085, 0.12, 8.98)
+      w.box('white', c + dir * 1.46, 0.096, 0.2, 0.068, 0.008, 7.6)
+      w.beam('steel', [c + dir * 2, 4.67, 4.1], [c + dir * 2, 4.67, -4.55], 0.15, 12)
+    }
+    for (let n = 0; n < 4; n++) {
+      w.box('truss', c, 4.83, 2.98 - n * 1.96, 5.17, 0.23, 0.14)
+      w.box('steel', c, 4.66, 2.98 - n * 1.96, 5.17, 0.06, 0.22)
+    }
+    w.box('titanium', c, 1.21, -4.24, 4.1, 0.1, 1)
+    w.box('truss', c, 2.05, -4.65, 4.38, 1.52, 0.1)
+    w.box('lamp', c, 2.85, -4.49, 4.1, 0.09, 0.16)
+    for (let j = 0; j < 6; j++)
+      w.box('steel', c - 1.6 + j * 0.61, 1.98, -4.55, 0.064, 0.48 + (j % 3) * 0.17, 0.06)
+    if (i === -3 || i === 0) {
+      for (const d of [-1, 1]) {
+        const post = c + d * 1.71
+        w.box('tool', post, 1.85, 0.94, 0.33, 3.54, 0.48)
+        w.box('thin', post, 0.19, 0.94, 0.59, 0.22, 0.64)
+        w.box('steel', post - d * 0.17, 1.78, 0.94, 0.04, 3.04, 0.23)
+        w.box('gold', post, 0.62, 1.21, 0.16, 0.28, 0.05)
+        for (const z of [0.32, 2.41]) w.beam('tool', [post, 0.18, 0.94], [c + d * 0.74, 0.16, z], 0.081, 4)
+      }
+      w.box('tool', c, 3.68, 0.94, 3.83, 0.24, 0.42)
+    } else if (i === -2 || i === 2) {
+      for (let j = 0; j < 2; j++)
+        for (let d = 0; d < 4; d++) a.fit(w, 'Slick', 'rubber', c + 1.86, 0.24 + 0.302 * d, 2.95 - j * 1.33)
+    } else {
+      a.fit(w, 'Receiver', 'tool', c + 1.88, 0.55, 2.1, 0, PI / 2)
+      w.box('steel', c + 1.88, 0.28, 2.1, 0.52, 0.32, 1.2)
+      w.beam('thin', [c + 1.88, 0.89, 1.9], [c + 1.88, 0.89, 2.28], 0.133, 12)
+    }
+    w.box(i % 2 ? 'tool' : 'truss', c, 0.57, -4.42, 4, 1.13, 0.91)
     // The bay numbers live below the fascia, clear of the service lettering.
     w.box('truss', x, 3.54, 5.63, 0.69, 0.78, 0.12)
     w.sign('0' + (i + 4), x, 3.55, 5.71, 0.66, 0.55, '#191a1c')
@@ -145,18 +245,11 @@ function pit(w, a) {
       w.box('red', rail, 2.01, 0.45, 0.11, 0.124, 7.7)
       w.box('steel', rail, 3.91, 0.45, 0.065, 0.09, 7.7)
     }
-    const mobile = c - 1.79
-    w.box('red', mobile, 0.55, 2.8, 0.78, 0.82, 1.06)
+    const mobile = c - 1.94
+    w.box(i % 2 ? 'truss' : 'red', mobile, 0.55, 2.8, 0.78, 0.82, 1.06)
     w.box('truss', mobile, 1.02, 2.8, 0.82, 0.112, 1.13)
     for (let n = 0; n < 5; n++) w.box('titanium', mobile, 0.32 + n * 0.14, 3.343, 0.63, 0.03, 0.046)
     for (const d of [-1, 1]) w.box('thin', mobile + 0.23 * d, 0.149, 3.14, 0.102, 0.164, 0.16)
-    if (i === -2 || i === 1) {
-      for (let j = 0; j < 3; j++) {
-        const y = 0.1 + 0.33 * j
-        w.beam('thin', [c + 1.86, y, 3.03], [c + 1.86, y + 0.31, 3.03], 0.395, 18)
-        w.beam('steel', [c + 1.86, y + 0.3, 3.03], [c + 1.86, y + 0.319, 3.03], 0.23, 12)
-      }
-    }
     w.box('white', c, 0.095, 12.58, 4.9, 0.011, 0.086)
     for (const d of [-1, 1]) w.box('white', c + d * 1.07, 0.095, 11.02, 0.58, 0.01, 0.05)
 
@@ -168,14 +261,20 @@ function pit(w, a) {
     const door = gate.finish()
     door.position.y = 4.5
     a.gates.push(door)
-    a.car(w, c, i === 1 || i === -2 ? 7.9 : 1.55, PI + 0.05 * i, 0.09)
+    const parked = i === 1 || i === -2 ? 8.23 : 1.55
+    a.car(w, c, parked, PI + 0.05 * i, 0.1)
+    w.spot(c, parked, 3.8, 5.82, 0.152)
   }
   for (let j = 0; j < 49; j++) w.box('titanium', j * 0.68 - 16.32, 5.83, 0, 0.035, 0.065, 11)
   for (let j = 0; j < 4; j++) {
     const c = j * 6 - 9
     w.box('steel', c, 6.13, -2.8, 3, 0.6, 1.7)
     w.box('thin', c, 6.45, -2.8, 2.6, 0.07, 1.4)
-    for (let k = 0; k < 8; k++) w.box('steel', c, 6.51, -3.42 + k * 0.18, 2.68, 0.04, 0.063)
+    for (const d of [-1, 1]) {
+      a.fit(w, 'Impeller', 'steel', c + d * 0.68, 6.49, -2.8)
+      a.fit(w, 'FanRing', 'titanium', c + d * 0.68, 6.49, -2.8)
+      for (let k = -3; k <= 3; k++) w.box('truss', c + d * 0.68 + k * 0.135, 6.59, -2.8, 0.021, 0.028, 1)
+    }
   }
 }
 function tower(w, a) {
@@ -232,6 +331,15 @@ function tower(w, a) {
 }
 function museum(w, a) {
   w.box('tiles', 0, 0.02, 0, 45, 0.28, 14)
+  for (let k = -13; k <= 13; k++) {
+    const x = k * 1.52
+    w.box('truss', x, 5.29, 0, 0.065, 0.24, 10.73)
+    w.box('lamp', x, 5.15, 0.85, 0.063, 0.055, 7.4)
+  }
+  for (const z of [-3.6, 4.13]) {
+    w.box('gold', 0, 5.07, z, 41, 0.066, 0.09)
+    w.box('steel', 0, 5.24, z, 41, 0.26, 0.155)
+  }
   w.box('concrete', 0, 2.7, -5.51, 42, 5.4, 0.33)
   for (const s of [-1, 1]) w.box('glazing', s * 20.8, 2.78, 0, 0.08, 5.5, 11)
   w.face('glazing', [-21, 0.2, 5.5], [21, 0.2, 5.5], [21, 5.6, 5.5], [-21, 5.6, 5.5])
@@ -244,6 +352,10 @@ function museum(w, a) {
     const x = i * 5.9 - 17.7
     a.car(w, x, 1, -2.29, 0.29)
     w.disc('steel', x, 0.275, 1, 2.52)
+    w.spot(x, 1, 3.83, 6.14, 0.323)
+    w.beam('truss', [x, 0.16, 1], [x, 0.27, 1], 2.47, 42)
+    w.box('truss', x + 2.35, 0.6, 3, 0.18, 0.84, 0.21)
+    w.box('titanium', x + 2.35, 1.06, 3, 0.55, 0.06, 0.36)
     w.box('warm', x, 2.9, -5.19, 5.6, 5, 0.3)
     w.box('gold', x, 4.96, -1, 4, 0.12, 0.43)
     w.spot(x, 2, 7, 9, 0.31, 'pool')
@@ -264,8 +376,29 @@ function grandstand(w, a) {
   for (let j = 0; j < 18; j++) {
     w.box('concrete', 0, j * 0.48 + 0.4, 7 - 0.83 * j, 93, 0.52, 0.86)
     for (let i = 0; i < 9; i++) {
+      const center = i * 10.2 - 40.8,
+        tread = j * 0.48 + 0.66,
+        z = 6.9 - 0.83 * j
+      for (let k = -8; k <= 8; k++)
+        a.fit(
+          w,
+          'Shell',
+          'seating',
+          center + k * 0.53,
+          tread,
+          z,
+          0,
+          0,
+          1,
+          j === 4 || j === 13 ? 0x9e342b : i % 2 ? 0x47535e : 0x263542,
+        )
+      w.box('steel', center, tread + 0.23, z, 9.01, 0.12, 0.19)
+      if (i < 8) {
+        w.box('concrete', center + 5.1, tread + 0.12, z - 0.19, 1.05, 0.24, 0.415)
+        w.box('white', center + 5.1, tread + 0.246, z - 0.017, 0.94, 0.015, 0.05)
+      }
       w.box(
-        j % 5 === 0 ? 'red' : i % 2 ? 'steel' : 'truss',
+        a.library.fittings ? 'bench' : 'steel',
         i * 10.2 - 40.8,
         j * 0.48 + 0.78,
         6.9 - 0.83 * j,
@@ -273,6 +406,16 @@ function grandstand(w, a) {
         0.38,
         0.49,
       )
+    }
+  }
+  for (let i = 0; i < 9; i++) {
+    const x = i * 10.2 - 40.8
+    w.sign(String.fromCharCode(i + 65), x, 13.13, 9.5, 1.5, 1.39)
+    for (const d of [-1, 1]) {
+      const edge = x + d * 4.44
+      w.beam('steel', [edge, 1.59, 7.2], [edge, 9.77, -7], 0.047)
+      for (let j = 0; j < 18; j += 3)
+        w.beam('truss', [edge, 0.56 + j * 0.48, 7 - j * 0.83], [edge, 1.53 + j * 0.48, 7 - j * 0.83], 0.04)
     }
   }
   w.box('concrete', 0, 4, -7.33, 93, 8, 0.45)

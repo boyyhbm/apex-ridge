@@ -1,6 +1,7 @@
 // The development entry shares a single Three runtime, the same native shell,
 // profile, routing, races and socket as the game. Only the home view is replaced.
 import '../src/main.js'
+import shots from './shots.json'
 import * as T from 'three'
 import { parkScene } from './scene.js'
 import { overview, park, times, period } from './registry.js'
@@ -18,9 +19,12 @@ function defaultQuality() {
   if (innerWidth < 960) return 1
   return 2
 }
+// Review links are one-shot camera cues, never a saved quality override.
+const viewIndex = Number(new URLSearchParams(location.search).get('view')) - 1
+let inspection = shots[viewIndex]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const opt = {
-  time: times[stored.time] ? stored.time : 1,
+  time: inspection?.[2] ?? (times[stored.time] ? stored.time : 1),
   quality: [0, 1, 2, 3].includes(stored.quality) ? stored.quality : defaultQuality(),
   fast: stored.fast ?? (reduced || !!prefs().still),
 }
@@ -160,9 +164,10 @@ function reset() {
 }
 function manual(dx, dy, zoom = 0) {
   if (flight || !panel.hidden || !ready || failed) return
-  target[4] = clamp(target[4] + dx, -1.07, 1.07)
-  target[5] = clamp(target[5] + dy, close ? 8 : 9, 39)
-  target[3] = clamp(target[3] * Math.exp(zoom), close ? 32 : 68, close ? 137 : 229)
+  const bound = (value, lo, hi, delta) => clamp(value + delta, Math.min(value, lo), Math.max(value, hi))
+  target[4] = bound(target[4], -1.07, 1.07, dx)
+  target[5] = bound(target[5], close ? 8 : 9, 39, dy)
+  target[3] = bound(target[3], close ? 32 : 68, close ? 137 : 229, target[3] * Math.expm1(zoom))
   idle = clock
   state('Selected')
 }
@@ -347,6 +352,17 @@ async function enter(returning) {
     )
     if (token.signal.aborted) return
     rig = result
+    if (inspection && !returning) {
+      const [, camera, , space] = inspection
+      id = space
+      pose = camera.slice()
+      target = camera.slice()
+      detailed(viewIndex >= 2 && viewIndex < 9)
+      focusPower = close ? 1 : 0
+      if (viewIndex > 0) clean()
+      describe()
+      inspection = null
+    }
     canvas.addEventListener('webglcontextlost', () => {
       if (!token.signal.aborted) fallback()
     })

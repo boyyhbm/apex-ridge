@@ -1,3 +1,4 @@
+import { displays, understory } from './exhibits.js'
 import * as T from 'three'
 import { Workshop, mesh, standard, v, geometry, sequence, PI, sin, cos } from './fabric.js'
 
@@ -57,6 +58,7 @@ export function logistics(c) {
     const wind = { value: 0 },
       sprites = []
     const actual = new Set(c.forest ? near : [])
+    const beds = understory(c, trees, actual)
     const batches = new Map(),
       trunks = new Workshop(c.scene, c.m)
     for (const t of trees) {
@@ -64,7 +66,7 @@ export function logistics(c) {
       const [x, y, z] = t.p,
         dist = Math.hypot(x, z),
         local = dist < 125
-      const key = [t.type, local, Math.floor(x / 125), Math.floor(z / 125)].join()
+      const key = [t.type, local, Math.floor(x / 210), Math.floor(z / 210)].join()
       if (!batches.has(key)) batches.set(key, { type: t.type, local, items: [] })
       const list = batches.get(key).items
       if (local) {
@@ -89,7 +91,17 @@ export function logistics(c) {
             `
      #include <begin_vertex>
      transformed.x+=.009*uv.y*uv.y*sin(breeze*1.91+instanceMatrix[3].x*.24+uv.y);
-     ${local ? '' : 'transformed.xz=vec2(viewMatrix[0].x,viewMatrix[2].x)*transformed.x;'}
+     ${
+       local
+         ? ''
+         : `
+      vec2 right=vec2(viewMatrix[0].x,viewMatrix[2].x);
+      transformed.xz=right*transformed.x;
+      // Preserve the footprint as a steep drone view looks down the trunk.
+      float tilt=smoothstep(.57,.98,viewMatrix[1].z);
+      transformed.xz+=vec2(right.y,-right.x)*(uv.y-.27)*tilt*.83;
+      `
+     }
     `,
           )
         s.fragmentShader = s.fragmentShader.replace(
@@ -99,7 +111,7 @@ export function logistics(c) {
      vec3 tone=vec3(1.,1.,1.);
      ${type === 'oak' ? `tone=vec3(1.09,1.08,.54)*pow(max(vec3(.002),diffuseColor.rgb),vec3(.58));` : `tone=vec3(.83,.94,.71)*pow(max(vec3(.001),diffuseColor.rgb),vec3(.84));`}
      float rel=clamp(light/(.001+dot(diffuseColor.rgb,vec3(.26,.64,.1))),.02,2.);
-     outgoingLight=tone*(.41+1.23*vMapUv.y)*(.085+.89*rel);
+     outgoingLight=tone*(.4+1.28*vMapUv.y)*(.21+.83*rel);
 
      #include <opaque_fragment>
     `,
@@ -118,7 +130,7 @@ export function logistics(c) {
         d.position.set(...p)
         d.rotation.y = local ? (i === 0 ? rotation * 0.14 - 0.44 : rotation + (i * PI) / 3) : 0
         d.rotation.x = local ? (i - 1) * 0.071 : 0
-        d.scale.set(h * (type === 'fir' ? 0.66 : 1.16), h, h * (type === 'fir' ? 0.66 : 1.16))
+        d.scale.set(h * (type === 'fir' ? 0.46 : 0.88) * (0.8 + rotation * 0.097), h, h * 0.65)
         d.updateMatrix()
         obj.setMatrixAt(j, d.matrix)
         obj.setColorAt(j, new T.Color().setRGB(0.63 + shade * 0.77, 0.82 + shade * 0.38, 0.59 + shade * 0.23))
@@ -134,6 +146,7 @@ export function logistics(c) {
     const cars = fleet(c, vehicles)
     c.life = (t, camera, night) => {
       wind.value = t
+      beds(camera, t)
       const p = c.flags.attributes.position
       for (let i = 0; i < p.count; i++)
         p.setZ(
@@ -146,7 +159,7 @@ export function logistics(c) {
       for (const g of sprites) {
         g.visible =
           g.boundingSphere.center.distanceTo(camera.position) - g.boundingSphere.radius <
-          445 * c.q.density + 305
+          400 * c.q.density + 670
       }
       cars(t, night)
     }
@@ -158,10 +171,11 @@ function fleet(c, parked) {
     { route: c.track, s: 93, speed: 30, d: 1.55 },
     { route: c.track, s: 127, speed: 31.2, d: -1.45 },
     { route: c.track, s: 350, speed: 24, d: 0.04 },
-    { route: c.road, s: 35, speed: 5.7, d: 1.75 },
+    { route: c.road, s: 35, speed: 5.7, d: -1.34 },
   ]
   const all = parked.concat(moving)
   const paint = [0xf1f0eb, 0xd2291b, 0x353942, 0xb4bdc3, 0xe29d26, 0x1e436d, 0x657376]
+  const detail = []
   const slots = [],
     o = new T.Object3D()
   for (let j = 0; j < 3; j++) {
@@ -199,6 +213,7 @@ function fleet(c, parked) {
     inst.frustumCulled = false
     inst.castShadow = inst.receiveShadow = true
     c.scene.add(inst)
+    detail.push(displays(c, inst, group, ['ar-28', 'ar-46', 'ar-91'][j]))
   }
   const footprints = slots.map(() => {
     const w = new Workshop(c.scene, c.m)
@@ -211,6 +226,7 @@ function fleet(c, parked) {
     return w.finish()
   })
   return (t, night) => {
+    for (const apply of detail) apply()
     for (let i = 0; i < slots.length; i++) {
       const { inst, car, index } = slots[i],
         s = car.s + car.speed * t
