@@ -1,0 +1,559 @@
+{
+  "before": [
+    {
+      "calls": 238,
+      "triangles": 612709,
+      "geometries": 165,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 1,
+      "wallSecondsToPng": 15.84,
+      "cpuSubmissionMs": 656.2
+    },
+    {
+      "calls": 238,
+      "triangles": 612709,
+      "geometries": 165,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 2,
+      "wallSecondsToPng": 14.96,
+      "cpuSubmissionMs": 19
+    },
+    {
+      "calls": 205,
+      "triangles": 609765,
+      "geometries": 165,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 3,
+      "wallSecondsToPng": 12.93,
+      "cpuSubmissionMs": 7.7
+    },
+    {
+      "calls": 153,
+      "triangles": 598065,
+      "geometries": 165,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 4,
+      "wallSecondsToPng": 14.59,
+      "cpuSubmissionMs": 6.1
+    },
+    {
+      "calls": 170,
+      "triangles": 600709,
+      "geometries": 165,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 5,
+      "wallSecondsToPng": 32.92,
+      "cpuSubmissionMs": 1171.1
+    },
+    {
+      "calls": 94,
+      "triangles": 573989,
+      "geometries": 165,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 6,
+      "wallSecondsToPng": 23.63,
+      "cpuSubmissionMs": 22.5
+    },
+    {
+      "calls": 72,
+      "triangles": 568905,
+      "geometries": 165,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 7,
+      "wallSecondsToPng": 9.88,
+      "cpuSubmissionMs": 7.7
+    },
+    {
+      "calls": 164,
+      "triangles": 602115,
+      "geometries": 165,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 8,
+      "wallSecondsToPng": 12.35,
+      "cpuSubmissionMs": 9.1
+    },
+    {
+      "calls": 170,
+      "triangles": 600975,
+      "geometries": 165,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 9,
+      "wallSecondsToPng": 13.83,
+      "cpuSubmissionMs": 4.2
+    },
+    {
+      "calls": 115,
+      "triangles": 590995,
+      "geometries": 165,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 10,
+      "wallSecondsToPng": 6.81,
+      "cpuSubmissionMs": 5.4
+    },
+    {
+      "calls": 95,
+      "triangles": 587701,
+      "geometries": 165,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 11,
+      "wallSecondsToPng": 6.89,
+      "cpuSubmissionMs": 7.7
+    },
+    {
+      "calls": 188,
+      "triangles": 597551,
+      "geometries": 165,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 12,
+      "wallSecondsToPng": 8.86,
+      "cpuSubmissionMs": 3.9
+    },
+    {
+      "calls": 229,
+      "triangles": 607653,
+      "geometries": 165,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 13,
+      "wallSecondsToPng": 13.43,
+      "cpuSubmissionMs": 8.3
+    },
+    {
+      "calls": 254,
+      "triangles": 612933,
+      "geometries": 177,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 14,
+      "wallSecondsToPng": 15.33,
+      "cpuSubmissionMs": 10.6
+    },
+    {
+      "calls": 254,
+      "triangles": 612933,
+      "geometries": 177,
+      "textures": 28,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 15,
+      "wallSecondsToPng": 23.73,
+      "cpuSubmissionMs": 9.4
+    }
+  ],
+  "after": [
+    {
+      "calls": 411,
+      "triangles": 1760518,
+      "geometries": 233,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 1,
+      "wallSecondsToPng": 34.98,
+      "cpuSubmissionMs": 55
+    },
+    {
+      "calls": 411,
+      "triangles": 1760518,
+      "geometries": 233,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 2,
+      "wallSecondsToPng": 33.36,
+      "cpuSubmissionMs": 62.2
+    },
+    {
+      "calls": 427,
+      "triangles": 2112781,
+      "geometries": 233,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 3,
+      "wallSecondsToPng": 32.17,
+      "cpuSubmissionMs": 120.2
+    },
+    {
+      "calls": 373,
+      "triangles": 2343285,
+      "geometries": 233,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 4,
+      "wallSecondsToPng": 33.69,
+      "cpuSubmissionMs": 12.1
+    },
+    {
+      "calls": 389,
+      "triangles": 2532537,
+      "geometries": 233,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 5,
+      "wallSecondsToPng": 43.91,
+      "cpuSubmissionMs": 17.8
+    },
+    {
+      "calls": 288,
+      "triangles": 2044046,
+      "geometries": 233,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 6,
+      "wallSecondsToPng": 23.62,
+      "cpuSubmissionMs": 17.2
+    },
+    {
+      "calls": 222,
+      "triangles": 1876296,
+      "geometries": 234,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 7,
+      "wallSecondsToPng": 28.81,
+      "cpuSubmissionMs": 76.6
+    },
+    {
+      "calls": 360,
+      "triangles": 2673180,
+      "geometries": 234,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 8,
+      "wallSecondsToPng": 34.2,
+      "cpuSubmissionMs": 13.6
+    },
+    {
+      "calls": 383,
+      "triangles": 2833796,
+      "geometries": 234,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 9,
+      "wallSecondsToPng": 46.86,
+      "cpuSubmissionMs": 11
+    },
+    {
+      "calls": 331,
+      "triangles": 2408679,
+      "geometries": 234,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 10,
+      "wallSecondsToPng": 25.32,
+      "cpuSubmissionMs": 9.2
+    },
+    {
+      "calls": 293,
+      "triangles": 2275718,
+      "geometries": 234,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 11,
+      "wallSecondsToPng": 28.13,
+      "cpuSubmissionMs": 24.9
+    },
+    {
+      "calls": 332,
+      "triangles": 1585736,
+      "geometries": 234,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 12,
+      "wallSecondsToPng": 24.2,
+      "cpuSubmissionMs": 76.3
+    },
+    {
+      "calls": 395,
+      "triangles": 1633628,
+      "geometries": 234,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 13,
+      "wallSecondsToPng": 37.94,
+      "cpuSubmissionMs": 22.9
+    },
+    {
+      "calls": 478,
+      "triangles": 1761354,
+      "geometries": 246,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 14,
+      "wallSecondsToPng": 44.33,
+      "cpuSubmissionMs": 98.6
+    },
+    {
+      "calls": 478,
+      "triangles": 1761354,
+      "geometries": 246,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 15,
+      "wallSecondsToPng": 59.86,
+      "cpuSubmissionMs": 75.8
+    }
+  ],
+  "A": [
+    {
+      "cpu": 876.7,
+      "calls": 260,
+      "triangles": 1323696,
+      "geometries": 234,
+      "textures": 48,
+      "size": [
+        960,
+        540
+      ],
+      "shot": 3,
+      "wall": 21.37
+    },
+    {
+      "cpu": 13.4,
+      "calls": 205,
+      "triangles": 1485266,
+      "geometries": 234,
+      "textures": 48,
+      "size": [
+        960,
+        540
+      ],
+      "shot": 5,
+      "wall": 10.77
+    }
+  ],
+  "B": [
+    {
+      "cpu": 205.8,
+      "calls": 260,
+      "triangles": 1323696,
+      "geometries": 234,
+      "textures": 49,
+      "size": [
+        960,
+        540
+      ],
+      "shot": 3,
+      "wall": 9.0
+    },
+    {
+      "cpu": 12.3,
+      "calls": 205,
+      "triangles": 1485266,
+      "geometries": 234,
+      "textures": 49,
+      "size": [
+        960,
+        540
+      ],
+      "shot": 5,
+      "wall": 10.51
+    }
+  ],
+  "hybrid": [
+    {
+      "cpu": 20,
+      "calls": 267,
+      "triangles": 1070218,
+      "geometries": 231,
+      "textures": 55,
+      "size": [
+        960,
+        540
+      ],
+      "shot": 2,
+      "wall": 15.18
+    },
+    {
+      "cpu": 163.5,
+      "calls": 260,
+      "triangles": 1323696,
+      "geometries": 231,
+      "textures": 55,
+      "size": [
+        960,
+        540
+      ],
+      "shot": 3,
+      "wall": 19.17
+    },
+    {
+      "cpu": 14.8,
+      "calls": 205,
+      "triangles": 1485266,
+      "geometries": 231,
+      "textures": 55,
+      "size": [
+        960,
+        540
+      ],
+      "shot": 5,
+      "wall": 19.56
+    },
+    {
+      "cpu": 99.5,
+      "calls": 3,
+      "triangles": 64,
+      "geometries": 243,
+      "textures": 55,
+      "size": [
+        960,
+        540
+      ],
+      "shot": 15,
+      "wall": 19.83
+    }
+  ],
+  "perimeter": [
+    {
+      "calls": 332,
+      "triangles": 1585736,
+      "geometries": 233,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 12,
+      "cpuSubmissionMs": 56.1,
+      "wallSecondsToPng": 23.08
+    },
+    {
+      "calls": 411,
+      "triangles": 1760518,
+      "geometries": 233,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 2,
+      "cpuSubmissionMs": 24.5,
+      "wallSecondsToPng": 41.32
+    },
+    {
+      "calls": 411,
+      "triangles": 1760518,
+      "geometries": 233,
+      "textures": 55,
+      "size": [
+        1920,
+        1080
+      ],
+      "shot": 1,
+      "cpuSubmissionMs": 22.2,
+      "wallSecondsToPng": 20.63
+    }
+  ],
+  "lighting": {
+    "A": "fully dynamic baseline",
+    "B": "sky transfer and interior lights",
+    "hybrid": "B plus 3 local captures"
+  },
+  "notes": [
+    "Chromium SwiftShader WebGL 2. Concurrent capture load. Not an FPS benchmark.",
+    "Png wall times include queue and screenshot. CPU time is the JS submission interval, not GPU time.",
+    "beta.6 color pass only vs beta.7 incl shadows. PMREM on light changes.",
+    "Main stills 1920x1080 High. Lighting trials 960x540 High before alignment.",
+    "Perimeter rerenders (12, 02, 01) replace these three after images in the review. Final 01 High idle 24.760 s and 15085649 encoded resource bytes from cold localhost, with competing tests."
+  ]
+}
