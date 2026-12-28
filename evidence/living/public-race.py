@@ -1,5 +1,6 @@
 """Two pristine clients. No server override, fake rooms, simulated network or server clock."""
 
+import os
 import json
 import time
 from pathlib import Path
@@ -8,6 +9,16 @@ import sys
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
+
+def check_build(page):
+    version = page.locator('script[src*="living/park.js"]').get_attribute("src").split("?v=")[1]
+    expected = os.environ.get("APEX_PARK_REV")
+    print("Living World bundle", version, flush=True)
+    assert version and (not expected or version == expected)
+    return version
+
+
+bundles = []
 site, folder = sys.argv[1:3]
 out = Path(folder)
 out.mkdir(exist_ok=True, parents=True)
@@ -120,6 +131,7 @@ with sync_playwright() as pw:
         p.add_init_script('localStorage["apex.world"]=JSON.stringify({quality:0,fast:true})')
         p.set_viewport_size(dict(width=864, height=486))
         p.goto(site)
+        bundles.append(check_build(p))
         p.wait_for_selector('#park[data-state="Idle"]')
         p.keyboard.press("q")
         p.keyboard.press("q")
@@ -164,6 +176,8 @@ with sync_playwright() as pw:
         "document.getElementById('netStatus')?.innerText.includes('потеряна')", polling=10
     )
     g.wait_for_function("document.getElementById('netStatus')?.innerText.includes('Подключено')")
+    bundles.append(check_build(g))
+    assert len(set(bundles)) == 1
     assert len(players[1]) >= 3 and players[1][-1] == players[1][-2]
     a.wait_for_selector("#begin:enabled")
     a.screenshot(path=out / "lobby.png")
@@ -254,6 +268,7 @@ with sync_playwright() as pw:
     assert all(value <= 4 for readings in counts for value in readings), counts
     report = dict(
         public=public,
+        parkBundle=bundles[0],
         site=site,
         origin=origins[0][0],
         reconnect=True,

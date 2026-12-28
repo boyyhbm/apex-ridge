@@ -1,9 +1,20 @@
 """A real menu-to-pause drive. No harness, time overrides or injected input state."""
 
+import os
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import csv, json, shutil, sys, time
 
+
+def check_build(page):
+    version = page.locator('script[src*="living/park.js"]').get_attribute("src").split("?v=")[1]
+    expected = os.environ.get("APEX_PARK_REV")
+    print("Living World bundle", version, flush=True)
+    assert version and (not expected or version == expected)
+    return version
+
+
+bundles = []
 site = sys.argv[1]
 out = Path(sys.argv[2])
 out.mkdir(exist_ok=True, parents=True)
@@ -24,6 +35,7 @@ with sync_playwright() as pw:
     )
     page.add_init_script('localStorage["apex.world"]=JSON.stringify({quality:0,fast:true})')
     page.goto(site)
+    bundles.append(check_build(page))
     page.wait_for_selector('#park[data-state="Idle"]')
     page.keyboard.press("Enter")
     page.locator("#start").wait_for()
@@ -89,6 +101,7 @@ with sync_playwright() as pw:
     assert not errors, errors
     report = dict(
         peaks=peaks,
+        parkBundle=bundles[0],
         url=site,
         version=version,
         browser=b.version,

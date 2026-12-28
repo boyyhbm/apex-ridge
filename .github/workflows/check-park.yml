@@ -7,6 +7,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
+    env:
+      APEX_PARK_REV: "6f13f79d725e"
     timeout-minutes: 14
     strategy:
       fail-fast: false
