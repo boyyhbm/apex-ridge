@@ -1,6 +1,7 @@
 """Two pristine clients. No server override, fake rooms, simulated network or server clock."""
 
 import json
+import time
 from pathlib import Path
 import shutil
 import sys
@@ -169,6 +170,7 @@ with sync_playwright() as pw:
     print(
         "Both clients in lobby, joined by code, rejoined by link, resumed same driver", flush=True
     )
+    retries = 0
     for n in range(2):
         movement = [[], []]
         if n:
@@ -177,12 +179,39 @@ with sync_playwright() as pw:
         a.wait_for_selector("#begin:enabled")
         for p in (a, g):
             p.set_viewport_size(dict(width=480, height=270))
-        a.click("#begin")
+        # No client-side clocks or fabricated inputs. If a slow renderer misses the
+        # server's 150s deadline, both players must explicitly ready up again.
+        for attempt in range(2):
+            started = time.monotonic()
+            a.click("#begin")
+            while time.monotonic() - started < 260:
+                a.wait_for_timeout(250)
+                if all(t and t[-1] in ("countdown", "live") for t in phases):
+                    break
+                if all(t[-2:] == ["loading", "lobby"] for t in phases):
+                    if attempt or n:
+                        raise AssertionError("Second load timeout")
+                    retries += 1
+                    print(
+                        "Server cancelled the first cold start. Readying both drivers again.",
+                        flush=True,
+                    )
+                    for p in (a, g):
+                        p.wait_for_selector("#ready:visible")
+                        p.click("#ready")
+                    a.wait_for_selector("#begin:enabled")
+                    break
+            else:
+                raise TimeoutError("No common race start")
+            if all(t[-1] in ("countdown", "live") for t in phases):
+                break
         for p in (a, g):
             p.wait_for_selector("#race:visible")
-            print("Client ready", p == g, flush=True)
-        # Issue real key events only after both clients are ready to drive.
-        a.wait_for_function("() => document.querySelector('#race').offsetWidth > 0")
+        print(
+            "Start confirmed by both clients after",
+            round(time.monotonic() - started, 2),
+            flush=True,
+        )
         for p in (a, g):
             p.keyboard.down("w")
         print("Both held W", flush=True)
@@ -230,6 +259,7 @@ with sync_playwright() as pw:
         reconnect=True,
         independentNetworks=False,
         rounds=laps,
+        coldStartRetries=retries,
         phases=phases,
         throttle=engine,
         countdown=counts,
