@@ -1,0 +1,320 @@
+{
+  "units": "metres",
+  "vehicles": [
+    {
+      "aboveFarByOver5mm": [
+        {
+          "name": "carbon",
+          "points": 17,
+          "min": [
+            -0.0108,
+            1.263,
+            0.3112
+          ],
+          "max": [
+            0.0017,
+            1.4809,
+            0.433
+          ]
+        }
+      ],
+      "roofChangeExcludingAerial": 0,
+      "id": "ar-28-lod",
+      "nearXYZ": [
+        2.1819,
+        1.4763,
+        4.8561
+      ],
+      "nearBase": 0.0045,
+      "farXYZ": [
+        2.1697,
+        1.2374,
+        4.8439
+      ],
+      "farBase": 0.0045,
+      "maxDimensionChange": 0.2389
+    },
+    {
+      "aboveFarByOver5mm": [
+        {
+          "name": "carbon",
+          "points": 38,
+          "min": [
+            -0.783,
+            1.3558,
+            2.2081
+          ],
+          "max": [
+            0.7837,
+            1.3575,
+            2.6511
+          ]
+        }
+      ],
+      "roofChangeExcludingAerial": 0.0068,
+      "id": "ar-46-lod",
+      "nearXYZ": [
+        2.096,
+        1.3568,
+        4.9813
+      ],
+      "nearBase": 0.0007,
+      "farXYZ": [
+        2.0006,
+        1.35,
+        4.9811
+      ],
+      "farBase": 0.0007,
+      "maxDimensionChange": 0.0954
+    },
+    {
+      "aboveFarByOver5mm": [],
+      "roofChangeExcludingAerial": 0,
+      "id": "ar-91-lod",
+      "nearXYZ": [
+        1.9843,
+        1.3117,
+        4.6353
+      ],
+      "nearBase": 0.0002,
+      "farXYZ": [
+        1.969,
+        1.3101,
+        4.584
+      ],
+      "farBase": 0.0018,
+      "maxDimensionChange": 0.0513
+    }
+  ],
+  "trees": {
+    "oak": {
+      "source": "grounds High target heights",
+      "min": 2.9011,
+      "p10": 6.6692,
+      "median": 10.3256,
+      "p90": 14.2819,
+      "max": 18.4296
+    },
+    "fir": {
+      "source": "grounds High target heights",
+      "min": 3.3282,
+      "p10": 7.7143,
+      "median": 11.2119,
+      "p90": 14.7984,
+      "max": 18.6982
+    }
+  },
+  "centres": {
+    "drive": {
+      "circuits": 103.0437,
+      "studio": 53.6853,
+      "online": 58.3095,
+      "cars": 57.2014,
+      "settings": 64.3506
+    },
+    "circuits": {
+      "drive": 103.0437,
+      "studio": 137.826,
+      "online": 111.5078,
+      "cars": 152.1907,
+      "settings": 72.2011
+    },
+    "studio": {
+      "drive": 53.6853,
+      "circuits": 137.826,
+      "online": 109.9014,
+      "cars": 83.9423,
+      "settings": 116.8602
+    },
+    "online": {
+      "drive": 58.3095,
+      "circuits": 111.5078,
+      "studio": 109.9014,
+      "cars": 57.2713,
+      "settings": 40.8044
+    },
+    "cars": {
+      "drive": 57.2014,
+      "circuits": 152.1907,
+      "studio": 83.9423,
+      "online": 57.2713,
+      "settings": 91.7878
+    },
+    "settings": {
+      "drive": 64.3506,
+      "circuits": 72.2011,
+      "studio": 116.8602,
+      "online": 40.8044,
+      "cars": 91.7878
+    }
+  },
+  "cameras": [
+    {
+      "label": "Hub",
+      "eye": [
+        6.7907,
+        45.2342,
+        174.6157
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "Panorama",
+      "eye": [
+        6.7907,
+        45.2342,
+        174.6157
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "Pavilion",
+      "eye": [
+        -19.1942,
+        35.6115,
+        84.5208
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "Garage",
+      "eye": [
+        -40.6968,
+        14.2524,
+        67.2021
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "Workshop",
+      "eye": [
+        -49.4631,
+        2.7971,
+        37.2284
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "Circuit",
+      "eye": [
+        -71.1222,
+        29.6776,
+        15.1118
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "Grandstand",
+      "eye": [
+        15.1879,
+        13.6525,
+        -76.5619
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "APEX GRID",
+      "eye": [
+        22.2319,
+        34.2567,
+        67.3831
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "Collection",
+      "eye": [
+        26.1894,
+        14.0768,
+        85.3999
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "Parking",
+      "eye": [
+        18.5834,
+        20.3924,
+        108.641
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "Valley",
+      "eye": [
+        -29.0269,
+        43.8302,
+        -4.671
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "Plan",
+      "eye": [
+        11.8372,
+        399.0842,
+        82.998
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "West",
+      "eye": [
+        -156.863,
+        58.078,
+        55.6288
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "Sunset",
+      "eye": [
+        6.7907,
+        45.2342,
+        174.6157
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    },
+    {
+      "label": "Night",
+      "eye": [
+        6.7907,
+        45.2342,
+        174.6157
+      ],
+      "verticalFov": 31.603,
+      "horizontalFov": 53.415,
+      "fullFrameMm": 35.7774
+    }
+  ],
+  "trackLength": 637.1788,
+  "serviceRoadLength": 262.793
+}
