@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#161819" />
+    <title>Бокс 04 · APEX Visual Fidelity Lab</title>
+    <link rel="icon" href="../assets/mark.svg" />
+    <link rel="stylesheet" href="lab.css" />
+  </head>
+  <body>
+    <main id="lab">
+      <canvas
+        tabindex="0"
+        aria-label="Трёхмерная мастерская. Вращение стрелками, перемещение W A S D, масштаб плюс и минус"
+      ></canvas>
+      <header>
+        <a href="../living/" aria-label="В парк"
+          ><img src="../assets/mark.svg" width="47" alt="" />APEX RIDGE</a
+        >
+        <span>Visual Fidelity Lab</span><strong>04</strong>
+      </header>
+      <nav aria-label="Осмотр">
+        <button id="reset" title="R">Исходный ракурс</button
+        ><button id="hide" title="H">Без интерфейса</button
+        ><button id="full" title="F" aria-label="Полный экран">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13" />
+          </svg></button
+        ><a class="action" href="review.html">Сравнить ↗</a>
+      </nav>
+      <footer>
+        <span>Вращение · перетаскивание</span><span>Смещение · правая кнопка / WASD</span
+        ><span>Масштаб · колесо</span><a href="credits.txt">Авторы</a>
+      </footer>
+      <button id="restore" aria-label="Показать интерфейс">H</button>
+      <section id="loader">
+        <img src="../assets/mark.svg" width="80" alt="" />
+        <h1>Бокс 04</h1>
+        <p id="message" aria-live="polite">Подготовка мастерской</p>
+        <progress></progress><button id="retry" hidden>Повторить</button
+        ><a href="review.html">Открыть сравнение без WebGL ↗</a>
+      </section>
+    </main>
+    <script type="module" src="lab.js"></script>
+  </body>
+</html>

@@ -16,7 +16,7 @@
     "hardware": "HARDWARE_VALIDATION_REQUIRED",
     "priorArtReview": "evidence/atelier/status.json",
     "targetVersion": "2.0.0-beta.7",
-    "visualAcceptance": "PENDING_OWNER_REVIEW_OF_BETA7",
+    "visualAcceptance": "DIRECTION_APPROVED_REALISM_REJECTED",
     "scope": "Living World gallery only. The root route remains beta.5.",
     "sourceRevision": "281b454f34d4b4e464847763159c1169fd404e1f",
     "galleryRevision": "6e152310027ea991db13b7928c584d03dec273c3",
@@ -1884,5 +1884,23 @@
         ]
       }
     }
+  },
+  "visualFidelityLab": {
+    "status": "INCOMPLETE",
+    "scope": "Standalone bay 04. No game release.",
+    "previousPages": "6e152310027ea991db13b7928c584d03dec273c3",
+    "ownerAcceptance": "PENDING",
+    "source": "scripts/art/fidelity/README.md",
+    "credits": "fidelity/credits.txt",
+    "camera": "Inspection",
+    "reference": "https://www.manthey-racing.com/sites/default/files/2026-02/MR24_041909230300468JS_JS.jpg",
+    "model": "Porsche 911 GT3 RS 4.0 (997), Antonis_zks, CC BY 4.0",
+    "validation": "HARDWARE_VALIDATION_REQUIRED",
+    "pages": "PENDING",
+    "limitations": [
+      "Single static vehicle lighting solution",
+      "Approximate inner trim, optics and glass",
+      "One local reflection probe, plus a planar pass on compatible hardware"
+    ]
   }
 }

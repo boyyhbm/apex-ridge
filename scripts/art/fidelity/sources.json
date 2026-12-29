@@ -1,0 +1,277 @@
+{
+  "997.glb": {
+    "sha256": "b88b29428e6fcb6cda17b636288dffca0a55dbea7431465156550cdb08fe6d26",
+    "size": 32171452,
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-135/95226a73526b46e680b091f1caf6191f.glb"
+  },
+  "combination_wrench/combination_wrench.bin": {
+    "size": 65676,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/combination_wrench/combination_wrench.bin",
+    "sha256": "799674a7f462991b17badd71e32d51fe92b3f8d88156ad38663c1da8d441e8c3"
+  },
+  "combination_wrench/combination_wrench.gltf": {
+    "size": 2828,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/combination_wrench/combination_wrench_1k.gltf",
+    "sha256": "9a04c36b03f25550495c32e36522b603b23b30ad4eb5f55c1bb20cfc41d64444"
+  },
+  "combination_wrench/textures/combination_wrench_arm_1k.jpg": {
+    "size": 462181,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/combination_wrench/combination_wrench_arm_1k.jpg",
+    "sha256": "ab406ce49461fa36e197ded4fa7950ab5947237f7f6c17ed289271b51e493403"
+  },
+  "combination_wrench/textures/combination_wrench_diff_1k.jpg": {
+    "size": 463822,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/combination_wrench/combination_wrench_diff_1k.jpg",
+    "sha256": "5cbfc5a8603d95cd310e299042d7e7a458e287dd6ca74a53228ff70c22d96071"
+  },
+  "combination_wrench/textures/combination_wrench_nor_gl_1k.jpg": {
+    "size": 462374,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/combination_wrench/combination_wrench_nor_gl_1k.jpg",
+    "sha256": "08bcbb3b7ff3690c55b5368341843b43b2e8f7a1276315f38e1d7ec37107d8dd"
+  },
+  "door.hdr": {
+    "size": 6741275,
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/skylit_garage_2k.hdr",
+    "sha256": "0543274eba2e69ac261ac101a7ea4c397bf642d0d00ee86322a989649920e063"
+  },
+  "garage_floor_Diffuse.jpg": {
+    "size": 2836790,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/garage_floor/garage_floor_diff_2k.jpg",
+    "sha256": "ff1a46c15eacf99bf12d18d418ddb959ebb44e03b71ae8440b5504fd5d77c5fb"
+  },
+  "garage_floor_Rough.jpg": {
+    "size": 2250903,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/garage_floor/garage_floor_rough_2k.jpg",
+    "sha256": "fd770408a26848b99ed1ad5a406092fdc96bb09c7380b1c2d72788b18a4d80c9"
+  },
+  "garage_floor_nor_gl.jpg": {
+    "size": 2329386,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/garage_floor/garage_floor_nor_gl_2k.jpg",
+    "sha256": "7e3f9002d9dbb82d65f145590ab60d986078be6c92ea114a2fa989be748b47d2"
+  },
+  "industrial_wall_lamp/industrial_wall_lamp.bin": {
+    "size": 141492,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/industrial_wall_lamp/industrial_wall_lamp.bin",
+    "sha256": "d0a6a08b5e2e83ff8d6eb61bb5daa74654b4ff8d9c634348c87f83dbda4837a2"
+  },
+  "industrial_wall_lamp/industrial_wall_lamp.gltf": {
+    "size": 5800,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_wall_lamp/industrial_wall_lamp_1k.gltf",
+    "sha256": "5a2c0d8bdb52fe168727f4200818ac0c2adbded32f0b9dc09cfe224249f9e266"
+  },
+  "industrial_wall_lamp/textures/industrial_wall_lamp_arm_1k.jpg": {
+    "size": 753080,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_arm_1k.jpg",
+    "sha256": "70adef2921bfcf985f951f9f85fca8dbfb63dc84535613c3872684fea65ab025"
+  },
+  "industrial_wall_lamp/textures/industrial_wall_lamp_diff_1k.jpg": {
+    "size": 669629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_diff_1k.jpg",
+    "sha256": "e0f824b7e639fceb7ca5b7b7f67a8168bc53db184b818770126167d16d424b2e"
+  },
+  "industrial_wall_lamp/textures/industrial_wall_lamp_emissive_1k.jpg": {
+    "size": 62349,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_emissive_1k.jpg",
+    "sha256": "cf80eeeb6fec87499fb8444f554eae62e471ad79f8906d6fd693d7fde53b012f"
+  },
+  "industrial_wall_lamp/textures/industrial_wall_lamp_glass_arm_1k.jpg": {
+    "size": 570850,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_glass_arm_1k.jpg",
+    "sha256": "a3ba7f76ff395ada04a804b94f4f2f506bc994336189916d2a414173e2360069"
+  },
+  "industrial_wall_lamp/textures/industrial_wall_lamp_glass_diff_1k.jpg": {
+    "size": 316099,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_glass_diff_1k.jpg",
+    "sha256": "215457a5d41ae5d999e94f4ea0f424ff769940e71e1449ce712f35687e33af67"
+  },
+  "industrial_wall_lamp/textures/industrial_wall_lamp_glass_nor_gl_1k.jpg": {
+    "size": 585913,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_glass_nor_gl_1k.jpg",
+    "sha256": "73ce4f34d90aee29db9a5e301934c0642bf89136353d7e400f63db1c2f99f345"
+  },
+  "industrial_wall_lamp/textures/industrial_wall_lamp_nor_gl_1k.jpg": {
+    "size": 673018,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_nor_gl_1k.jpg",
+    "sha256": "427bafa2f14d9f81a5949507d5d6915bfb4b70a8e5e5076a3a18c7de49b3d78b"
+  },
+  "metal_tool_chest/metal_tool_chest.bin": {
+    "size": 434496,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_tool_chest/metal_tool_chest.bin",
+    "sha256": "c2bde4e96af4aad171e57e00ff78f0aa9e3b603286a2c74cd6d7c2a20c487342"
+  },
+  "metal_tool_chest/metal_tool_chest.gltf": {
+    "size": 12256,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_tool_chest/metal_tool_chest_1k.gltf",
+    "sha256": "2f66fbb723cd52382f73daec184b68d9b36842a488ecaf120e5c3a6354e9dea4"
+  },
+  "metal_tool_chest/textures/metal_tool_chest_arm_1k.jpg": {
+    "size": 755794,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_tool_chest/metal_tool_chest_arm_1k.jpg",
+    "sha256": "d5552ee63ac9bc53527ee1bf19bcbd31d8424bcc15fe9861f79bba917e857828"
+  },
+  "metal_tool_chest/textures/metal_tool_chest_diff_1k.jpg": {
+    "size": 552016,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_tool_chest/metal_tool_chest_diff_1k.jpg",
+    "sha256": "da37ba2a8d064637c7206cb091597275986e788ce379bee58a96c949cce06511"
+  },
+  "metal_tool_chest/textures/metal_tool_chest_nor_gl_1k.jpg": {
+    "size": 604781,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_tool_chest/metal_tool_chest_nor_gl_1k.jpg",
+    "sha256": "bc5a4009a544a9504849b951afd984d6ac7c5adb0d43c5a08c0a834f8e811a01"
+  },
+  "metal_toolbox/metal_toolbox.bin": {
+    "size": 468892,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/metal_toolbox/metal_toolbox.bin",
+    "sha256": "fe5551028e5b398c78c86911abf549010f83831c30b01593ca3eb3d8ba7ceae7"
+  },
+  "metal_toolbox/metal_toolbox.gltf": {
+    "size": 10717,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_toolbox/metal_toolbox_1k.gltf",
+    "sha256": "9b8d240f1e41e83119771a063e4f4b4bb9ddfefd47f9f5baeda998107aa135c5"
+  },
+  "metal_toolbox/textures/metal_toolbox_arm_1k.jpg": {
+    "size": 1033149,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_toolbox/metal_toolbox_arm_1k.jpg",
+    "sha256": "97676b2324b105b710904b20bfdeb32bfce3c6b4ccaaf215827b37961fc22763"
+  },
+  "metal_toolbox/textures/metal_toolbox_diff_1k.jpg": {
+    "size": 661804,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_toolbox/metal_toolbox_diff_1k.jpg",
+    "sha256": "21e1d21880e49db3fde0457d53b78a70db61234a201da9f0181dd0880b110473"
+  },
+  "metal_toolbox/textures/metal_toolbox_nor_gl_1k.jpg": {
+    "size": 572273,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_toolbox/metal_toolbox_nor_gl_1k.jpg",
+    "sha256": "7ba19a233bcfff9c3d95b62c3a992c8e19cb2d6355c98d6e12bdc756a8af44cf"
+  },
+  "painted_concrete_02_Diffuse.jpg": {
+    "size": 2103406,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_concrete_02/painted_concrete_02_diff_2k.jpg",
+    "sha256": "cc75f54f23ae7a02230885278cfdc103efefe453941874cda319c7cec54b30aa"
+  },
+  "painted_concrete_02_Rough.jpg": {
+    "size": 2838948,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_concrete_02/painted_concrete_02_rough_2k.jpg",
+    "sha256": "3e9b68323b90dbce985b9afe40fcb098df08a0d82a8f555b9d71894837a879a0"
+  },
+  "painted_concrete_02_nor_gl.jpg": {
+    "size": 3108663,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_concrete_02/painted_concrete_02_nor_gl_2k.jpg",
+    "sha256": "3c6f5701a48c6c164e3b446e26bb355b8f75a1933c8a3ca9dfea580b1b31f995"
+  },
+  "pliers/pliers.bin": {
+    "size": 146348,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/pliers/pliers.bin",
+    "sha256": "df719ce479fb60a35d2424ef678b2c3a47f15d7c5968928da737614df7395ce8"
+  },
+  "pliers/pliers.gltf": {
+    "size": 5560,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/pliers/pliers_1k.gltf",
+    "sha256": "7d347749569fc43cb256db9b077ba4eae16586c927b3ac8c3af119561a00bc34"
+  },
+  "pliers/textures/pliers_arm_1k.jpg": {
+    "size": 774330,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pliers/pliers_arm_1k.jpg",
+    "sha256": "9b2727ee86ad98c170b6637618d45a347edc34001dbff493403c39b74b6212b6"
+  },
+  "pliers/textures/pliers_diff_1k.jpg": {
+    "size": 669794,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pliers/pliers_diff_1k.jpg",
+    "sha256": "57d3be6ebd943ef734b9073180f8bce5f30cb34e49e3bdcdd5a2eec231acc3a4"
+  },
+  "pliers/textures/pliers_nor_gl_1k.jpg": {
+    "size": 420328,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pliers/pliers_nor_gl_1k.jpg",
+    "sha256": "603a2b5b3b8731ea650378b966d858752d2ecf4b07f0a3446e81fe40b77fa644"
+  },
+  "ratchet_wrench/ratchet_wrench.bin": {
+    "size": 219816,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/ratchet_wrench/ratchet_wrench.bin",
+    "sha256": "97b2ddbb13baeefd1abe76a18f89352410614af470eb60f4cada170a6c00ab5e"
+  },
+  "ratchet_wrench/ratchet_wrench.gltf": {
+    "size": 2788,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ratchet_wrench/ratchet_wrench_1k.gltf",
+    "sha256": "6212af117eaba863be506d0dbca06d3aefbef84e1a4172b7f8fc3c8170576eff"
+  },
+  "ratchet_wrench/textures/ratchet_wrench_arm_1k.jpg": {
+    "size": 622307,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ratchet_wrench/ratchet_wrench_arm_1k.jpg",
+    "sha256": "54a5ea2885a73be0b7a01a997c8dd3a2e6e03513e90f1b019fd6b6b45f240fe0"
+  },
+  "ratchet_wrench/textures/ratchet_wrench_diff_1k.jpg": {
+    "size": 286148,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ratchet_wrench/ratchet_wrench_diff_1k.jpg",
+    "sha256": "257bef443968e50d8806bac546cdc4f1655b39ee77a4ffce2b873853279cee6e"
+  },
+  "ratchet_wrench/textures/ratchet_wrench_nor_gl_1k.jpg": {
+    "size": 388724,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ratchet_wrench/ratchet_wrench_nor_gl_1k.jpg",
+    "sha256": "abdfce5991b4ecf0eaef6f3553040cec76f0c2a2028212c81d1b199df0a50605"
+  },
+  "screwdriver/screwdriver.bin": {
+    "size": 80568,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/screwdriver/screwdriver.bin",
+    "sha256": "30a2d52eaac3d07050f0ff71fd2a47b1db208dbc4383913ecc7a006050435ccd"
+  },
+  "screwdriver/screwdriver.gltf": {
+    "size": 2757,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/screwdriver/screwdriver_1k.gltf",
+    "sha256": "4b58921f68f3f158d5f46c185a3fcabe6a5e0f1c92375dfdaaf4b4296f716ba1"
+  },
+  "screwdriver/textures/screwdriver_arm_1k.jpg": {
+    "size": 750450,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/screwdriver/screwdriver_arm_1k.jpg",
+    "sha256": "ca96a9dfd79841b960fddc9a3d865d44693daa5919fb87e672c8887283219581"
+  },
+  "screwdriver/textures/screwdriver_diff_1k.jpg": {
+    "size": 514204,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/screwdriver/screwdriver_diff_1k.jpg",
+    "sha256": "5d1fe3c88eedc61a1fdbd2abc8c77a857a5e804c79e2012bdce63988580fec08"
+  },
+  "screwdriver/textures/screwdriver_nor_gl_1k.jpg": {
+    "size": 188568,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/screwdriver/screwdriver_nor_gl_1k.jpg",
+    "sha256": "0f880fdcb0b8f94d5b2ed1e86914af0034632fc252a5f1f6c48ecacf86ab068b"
+  },
+  "tool_cart/textures/tool_cart_arm_1k.jpg": {
+    "size": 744873,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tool_cart/tool_cart_arm_1k.jpg",
+    "sha256": "2b928779ab242468c90e6074ab72567bc58ecf3e0240fd709e4507b59764aef7"
+  },
+  "tool_cart/textures/tool_cart_diff_1k.jpg": {
+    "size": 711555,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tool_cart/tool_cart_diff_1k.jpg",
+    "sha256": "3a3e18efa54d18f2d01ad51cb40f8edd9af76e054a6a9c21324bc14fe49be965"
+  },
+  "tool_cart/textures/tool_cart_nor_gl_1k.jpg": {
+    "size": 817628,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tool_cart/tool_cart_nor_gl_1k.jpg",
+    "sha256": "fa995e77eacad81c78f650e28a6d4c1c7b9d6c74a3f314d5f5ebdddf6de510fc"
+  },
+  "tool_cart/tool_cart.bin": {
+    "size": 895660,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tool_cart/tool_cart.bin",
+    "sha256": "3962637a4faec733b10d9970bfeea6696a48b6fd361fda085cc3d122138f6aaa"
+  },
+  "tool_cart/tool_cart.gltf": {
+    "size": 2744,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tool_cart/tool_cart_1k.gltf",
+    "sha256": "ba4290f62b37dc08d4f99da2b3c78d8cb584bd229e8805ce586ed3f3b5303759"
+  },
+  "worn_concrete_floor_Diffuse.jpg": {
+    "size": 3883507,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_concrete_floor/worn_concrete_floor_diff_2k.jpg",
+    "sha256": "2229081e063bb440026e647d461a8e4de059f88ef75e9dd4ee9f33aca2fcd5df"
+  },
+  "worn_concrete_floor_Rough.jpg": {
+    "size": 3447153,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_concrete_floor/worn_concrete_floor_rough_2k.jpg",
+    "sha256": "e40857938238185e84b4ea3c65952d5c010e7866ef9fd0bc3068076fdd5dee1d"
+  },
+  "worn_concrete_floor_nor_gl.jpg": {
+    "size": 2629075,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_concrete_floor/worn_concrete_floor_nor_gl_2k.jpg",
+    "sha256": "0a3fe43a306511e86bdcfeefa82f3fbcb5c5b14c895f56061d22b5d87cc36780"
+  }
+}

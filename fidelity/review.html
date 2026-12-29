@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Бокс 04 · Сравнение рендеров</title>
+    <link rel="icon" href="../assets/mark.svg" />
+    <link rel="stylesheet" href="lab.css" />
+  </head>
+  <body class="review">
+    <header>
+      <a href="./"><img src="../assets/mark.svg" width="47" alt="" />APEX RIDGE</a
+      ><span>Visual Fidelity Lab</span><strong>04</strong><a href="./">Осмотреть в 3D ↗</a>
+    </header>
+    <nav aria-label="Сравнить">
+      <button>Cycles / WebGL</button><button>beta.7 / WebGL</button><button>Только WebGL</button
+      ><button>Фото / Cycles</button>
+      <a
+        class="action"
+        id="reference"
+        href="https://www.manthey-racing.com/sites/default/files/2026-02/MR24_041909230300468JS_JS.jpg"
+        target="_blank"
+        rel="noopener"
+        >Фото Manthey ↗</a
+      >
+    </nav>
+    <figure>
+      <img id="right" src="webgl.png" alt="WebGL 2" /><img
+        referrerpolicy="no-referrer"
+        id="left"
+        src="cycles.png"
+        alt="Cycles"
+      /><i></i><input aria-label="Разделитель" type="range" min="0" max="100" value="50" />
+    </figure>
+    <figcaption><span id="prev">Blender Cycles</span><span id="next">WebGL 2 · 1920 × 1080</span></figcaption>
+    <article>
+      <a href="cycles.png">Cycles · PNG</a><a href="webgl.png">WebGL · PNG</a>
+      <a href="../living/proofs/v7/after05.webp">Прежний бокс 04</a
+      ><a href="Bay04.blend" download>Проект Blender</a><a href="credits.txt">Ассеты и лицензии</a>
+      <a href="https://github.com/boyyhbm/apex-ridge/tree/dev/spa-visual-lab/scripts/art/fidelity"
+        >Исходники ↗</a
+      >
+    </article>
+    <p id="notes"></p>
+    <p>
+      Фото
+      <a href="https://www.manthey-racing.com/porsche-service-center-meuspath" target="_blank" rel="noopener"
+        >Manthey, Meuspath ↗</a
+      >
+      снято на Canon EOS R5 с объективом 15 мм. В лаборатории сохранено направление дневного света. Камера
+      лаборатории установлена на высоте 99 см для бокового ракурса с эквивалентом 28,9 мм. Модель и положение
+      машины отличаются.
+    </p>
+    <script>
+      const $ = (s) => document.querySelector(s),
+        buttons = [...document.querySelectorAll('nav button')],
+        range = $('input')
+      function wipe() {
+        $('#left').style.clipPath = 'inset(0 ' + (100 - range.value) + '% 0 0)'
+        $('i').style.left = range.value + '%'
+      }
+      function choose(n) {
+        buttons.forEach((v, i) => v.setAttribute('aria-pressed', String(n === i)))
+        const photo = n === 3
+        $('#left').src = photo
+          ? $('#reference').href
+          : n === 1
+            ? '../living/proofs/v7/after05.webp'
+            : 'cycles.png'
+        $('#right').src = photo ? 'cycles.png' : 'webgl.png'
+        $('#right').alt = photo ? 'Blender Cycles' : 'WebGL 2'
+        $('#next').textContent = $('#right').alt + ' · 1920 × 1080'
+        $('figure').classList.toggle('split', photo)
+        $('#left').alt = $('#prev').textContent = [
+          'Blender Cycles',
+          'Living World · beta.7',
+          'Новый бокс 04',
+          'Manthey · Meuspath',
+        ][n]
+        $('#left').hidden = n === 2
+        for (const el of [range, $('i')]) el.hidden = n === 2 || photo
+        $('#notes').textContent = [
+          'Камера и геометрия совпадают. Перемещайте границу мышью или стрелками. Сравните тень под порогом, блик на двери и отражение в стекле. В браузере они рассчитаны приближённо.',
+          'Прежний кадр снят со входа в гараж. Изменены и автомобиль, и конструкция бокса. Сравнение показывает смену масштаба и детализации, ракурсы не совпадают.',
+          'Снимок получен из интерактивной сцены в Chromium без интерфейса. В 3D перетащите камеру мышью, нажмите R для возврата, H для скрытия управления.',
+          'Слева загружается оригинал фотографии с сайта Manthey. Справа рендер Cycles. На фото GT2 RS приподнят, колёса сняты. В боксе 04 стоит GT3 RS поколения 997. Сопоставьте направление света, отражение потолочных полос и тень под машиной.',
+        ][n]
+        range.value = 50
+        wipe()
+      }
+      $('#left').onerror = () => {
+        if ($('figure').classList.contains('split'))
+          $('#notes').textContent =
+            'Фото с сайта Manthey не загрузилось. Откройте оригинал по ссылке над кадром.'
+      }
+      buttons.forEach((el, i) => (el.onclick = () => choose(i)))
+      range.oninput = wipe
+      choose(0)
+    </script>
+  </body>
+</html>
