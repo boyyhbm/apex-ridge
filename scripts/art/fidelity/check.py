@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         ],
     )
     p = b.new_page(viewport=dict(width=W, height=H))
-    p.set_default_timeout(200000)
+    p.set_default_timeout(390000)
     errors = []
 
     def err(s):
@@ -52,7 +52,7 @@ with sync_playwright() as pw:
             "coupe.glb",
             "shell.glb",
             "service.glb",
-            "room.hdr",
+            "day.hdr",
             "ground.png",
             "plates.png",
             "display.rgba",
@@ -97,12 +97,13 @@ with sync_playwright() as pw:
             for i in range(4 if "photo" in sys.argv else 3):
                 p.locator("nav button").nth(i).click()
                 p.wait_for_function(
-                    "document.querySelector('#right').complete&&document.querySelector('#right').naturalWidth===1920"
+                    "document.querySelector('#right').complete&&document.querySelector('#right').naturalWidth==="
+                    + str(1440 if i == 3 else 1920)
                 )
                 if i in (0, 1):
                     p.wait_for_function(
                         "src=>document.querySelector('#left').complete && document.querySelector('#left').currentSrc.endsWith(src) && document.querySelector('#left').naturalWidth===1920",
-                        arg="cycles.png" if i == 0 else "after05.webp",
+                        arg="views/b01.png" if i == 0 else "before-webgl.png",
                     )
                 if i == 3:
                     p.wait_for_function("document.querySelector('#left').naturalWidth===4488")
@@ -115,6 +116,16 @@ with sync_playwright() as pw:
                     p.keyboard.press("ArrowRight")
                     assert p.locator("input").input_value() == "51"
                     p.screenshot(path=out / "review.png")
+            for view in [str(j) for j in range(1, 13)] + ["cloud", "evening", "studio"]:
+                p.locator("#view").select_option(view)
+                dimensions = p.evaluate(
+                    """async()=>await Promise.all(['left','right'].map(async name=>{
+                  const image=document.getElementById(name)
+                  await image.decode()
+                  return [image.naturalWidth,image.naturalHeight]
+                }))"""
+                )
+                assert dimensions[0] == dimensions[1] and dimensions[0][0] >= 640
             p.set_viewport_size(dict(width=390, height=844))
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     assert not errors, errors[:2]

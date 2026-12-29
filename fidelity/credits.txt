@@ -1,6 +1,6 @@
 APEX RIDGE   /   Visual Fidelity Lab   /   Service bay 04
 
-Model, in the blend file, game assets and both rendered images
+Model, in the blend file, game assets and rendered images
 “Porsche 911 GT3 RS 4.0 (997)” by Antonis_zks
 https://sketchfab.com/Antonis_zks
 https://sketchfab.com/3d-models/porsche-911-gt3-rs-4-0-997-95226a73526b46e680b091f1caf6191f
@@ -30,7 +30,8 @@ https://polyhaven.com/a/metal_toolbox   /   Mateusz Sadek
 https://polyhaven.com/a/garage_floor   /   Jenelle van Heerden
 https://polyhaven.com/a/painted_concrete_02   /   Rob Tuytel
 https://polyhaven.com/a/worn_concrete_floor   /   Dimitrios Savva
-https://polyhaven.com/a/skylit_garage   /   Greg Zaal, Rico Cilliers
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky   /   Greg Zaal, Jarod Guest (Phase II)
+https://polyhaven.com/a/skylit_garage   /   Greg Zaal, Rico Cilliers (Phase I stills)
 
 Original work for APEX RIDGE
 Room construction and fixtures, rig, adaptation, scene assembly, bake,
@@ -137,3 +138,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Realtime floor transcode   /   Binomial Basis Universal via Three.js
+https://github.com/BinomialLLC/basis_universal
+Apache License 2.0, see basis/LICENSE.txt.

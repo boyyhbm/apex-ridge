@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#161819" />
-    <title>Бокс 04 · APEX Visual Fidelity Lab</title>
+    <title>Бокс 04 · APEX Fidelity Lab · II</title>
     <link rel="icon" href="../assets/mark.svg" />
     <link rel="stylesheet" href="lab.css" />
   </head>
@@ -18,11 +18,10 @@
         <a href="../living/" aria-label="В парк"
           ><img src="../assets/mark.svg" width="47" alt="" />APEX RIDGE</a
         >
-        <span>Visual Fidelity Lab</span><strong>04</strong>
+        <span>Fidelity Lab · II</span><strong>04</strong>
       </header>
       <nav aria-label="Осмотр">
-        <button id="reset" title="R">Исходный ракурс</button
-        ><button id="hide" title="H">Без интерфейса</button
+        <button id="reset" title="R">Сброс</button><button id="hide" title="H">Без интерфейса</button
         ><button id="full" title="F" aria-label="Полный экран">
           <svg
             width="20"
@@ -36,6 +35,32 @@
           </svg></button
         ><a class="action" href="review.html">Сравнить</a>
       </nav>
+      <aside class="rig" aria-label="Оптика и свет">
+        <select id="view" aria-label="Камера">
+          <option value="1">01 · Общий план</option>
+          <option value="2">02 · Meuspath, 15 мм</option>
+          <option value="3">03 · Спереди</option>
+          <option value="4">04 · Сзади</option>
+          <option value="5">05 · Профиль</option>
+          <option value="6">06 · Фара</option>
+          <option value="7">07 · Колесо</option>
+          <option value="8">08 · Стекло и салон</option>
+          <option value="9">09 · Дверь</option>
+          <option value="10">10 · Контакт с полом</option>
+          <option value="11">11 · Мастерская</option>
+          <option value="12">12 · От ворот</option>
+        </select>
+        <select id="light" aria-label="Свет">
+          <option value="day">День</option>
+          <option value="cloud">Пасмурно</option>
+          <option value="evening">Вечер</option>
+          <option value="studio">Студия</option>
+        </select>
+        <select id="mode" aria-label="Качество">
+          <option value="reference">Reference</option>
+          <option value="realtime">Realtime</option>
+        </select>
+      </aside>
       <footer>
         <span>Вращение · перетаскивание</span><span>Смещение · правая кнопка / WASD</span
         ><span>Масштаб · колесо</span><a href="credits.txt">Авторы</a>

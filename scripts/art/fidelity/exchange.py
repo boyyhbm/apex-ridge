@@ -22,7 +22,19 @@ for coll, tag in [(vehicle, "coupe"), (architecture, "shell"), (equipment, "serv
                     obj.data.uv_layers.remove(layer)
     # Break procedural graph links only in the exchange copy. WebGL uses the same
     # base parameters, with named layers assigned by the material loader.
-    for matItem in [glazing, lens, paint, floor, wall, ceil, tire, ceramic, leather, frost]:
+    for matItem in [
+        glazing,
+        lens,
+        paint,
+        floor,
+        wall,
+        ceil,
+        tire,
+        ceramic,
+        leather,
+        frost,
+        b.data.materials["Daylight diffuser"],
+    ]:
         nt = matItem.node_tree
         for node in list(nt.nodes):
             if node.type not in ["BSDF_PRINCIPLED", "OUTPUT_MATERIAL"]:

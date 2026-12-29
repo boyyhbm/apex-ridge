@@ -1,9 +1,19 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 
+import { lamps, glazing, lacquer, sheet, incident } from './optical.js'
+const params = new URLSearchParams(location.search)
+const light = Object.hasOwn(lamps, params.get('light')) ? params.get('light') : 'day'
+const rig = lamps[light]
+const realtime = params.get('mode') === 'realtime'
+const capture = params.has('capture')
+let view = Number(params.get('view'))
+if (!Number.isInteger(view) || view < 1 || view > 12) view = 1
+const noCar = { value: view === 11 }
 const $ = (id) => document.getElementById(id)
 const canvas = document.querySelector('canvas'),
   progress = document.querySelector('progress')
@@ -56,25 +66,27 @@ function vehicleMaterial(m) {
   if (name === 'Riviera | 2K coat') {
     // The glTF clearcoat extension already creates a Physical material.
     if (!m.isMeshPhysicalMaterial) throw Error('Missing clearcoat layer')
-    m.color.setRGB(0.003, 0.131, 0.501)
-    m.roughness = 0.285
-    m.metalness = 0.28
+    m.color.setRGB(0.0015, 0.129, 0.596)
+    m.roughness = 0.232
+    m.metalness = 0.4
     m.clearcoat = 1
-    m.clearcoatRoughness = 0.07
+    m.clearcoatRoughness = 0.043
   }
   // The glTF sheen colour doesn't include Blender's mixing factor.
   if (name === 'Seat microsuede') {
     m.sheen = 0.32
     m.envMapIntensity = 0.32
   }
-  const pane = name === 'Laminated' || name === 'Optic'
+  const pane = glazing[name]
   if (pane) {
     m.transparent = true
     m.depthWrite = false
-    m.metalness = 0.72
+    m.metalness = 1
+    m.emissive.set(0)
+    m.color.setRGB(0.96, 0.98, 1)
     m.side = T.DoubleSide
     m.forceSinglePass = true
-    m.roughness = name === 'Optic' ? 0.04 : 0.057
+    m.roughness = pane[2]
   }
   m.customProgramCacheKey = () => 'bay.' + (pane || name === 'Riviera | 2K coat' ? name : 'base')
   m.onBeforeCompile = (s) => {
@@ -100,6 +112,8 @@ function vehicleMaterial(m) {
    roughnessFactor+=flake*.055*coverage;
   `,
       )
+    if (name === 'Riviera | 2K coat')
+      s.fragmentShader = s.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>', lacquer)
     if (!pane)
       s.fragmentShader = s.fragmentShader.replace(
         '#include <opaque_fragment>',
@@ -118,19 +132,7 @@ function vehicleMaterial(m) {
    #include <opaque_fragment>
   `,
       )
-    if (pane)
-      s.fragmentShader = s.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        `
-    float fres=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),5.);
-    float source=dot(outgoingLight,vec3(.2126,.7152,.0722));
-    float spec=smoothstep(.70,4.2,source);
-    float sheet=mix(${name === 'Optic' ? '.135' : '.31'},.90,fres);
-    diffuseColor.a=mix(sheet,.97,spec);
-    outgoingLight*=mix(vec3(.38,.47,.55),vec3(.95),max(fres,spec));
-    #include <opaque_fragment>
-  `,
-      )
+    if (pane) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', sheet(pane))
   }
   return m
 }
@@ -144,7 +146,7 @@ function world(s) {
   s.fragmentShader = 'varying vec3 bayP;\n' + s.fragmentShader
 }
 const surfaces = {
-  Polyaspartic: ['garage_floor', 0.38, 0.28, 0.186],
+  Polyaspartic: ['garage_floor', 0.51, 0.28, 0.292],
   Cast: ['painted_concrete_02', 0.26, 0.54, 0.67],
   Soffit: ['worn_concrete_floor', 0.35, 0.6, 0.72],
 }
@@ -153,8 +155,9 @@ function fittings(m, maps) {
   m.onBeforeCompile = (s) => {
     world(s)
     s.uniforms.plates = { value: maps.plates }
+    s.uniforms.noCar = noCar
     s.fragmentShader =
-      'uniform sampler2D plates;\n' +
+      'uniform sampler2D plates;uniform bool noCar;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
@@ -167,9 +170,9 @@ function fittings(m, maps) {
      float rr=max(dot(L,L),.025);
      incident+=max(dot(n,L),0.)*L.y/(rr*rr);
     }
-    outgoingLight+=incident*(.3725*.161/PI)*21.*(diffuseColor.rgb*(1.-metalnessFactor)+.068);
+    outgoingLight+=incident*(.3725*.161/PI)*${(rig.task * 0.34).toFixed(4)}*(diffuseColor.rgb*(1.-metalnessFactor)+.068);
    }
-   if(bayP.y<.017 && abs(bayP.x)<1.04 && abs(bayP.z)<1.16){
+   if(!noCar && bayP.y<.017 && abs(bayP.x)<1.04 && abs(bayP.z)<1.16){
     vec3 e=texture2D(plates,vec2(.5+bayP.x/2.08,.5-bayP.z/2.32)).rgb;
     // A downward-facing chassis shields the reflective inserts. Intersect
     // the reflected eye ray with the sill plane in metres, not a screen mask.
@@ -177,7 +180,7 @@ function fittings(m, maps) {
     vec3 ray=reflect(normalize(bayP-cameraPosition),n);
     vec2 hit=abs(bayP.xz+ray.xz*(.162-bayP.y)/max(ray.y,.001));
     float chassis=(1.-smoothstep(.72,1.08,hit.y))*(1.-smoothstep(1.35,1.98,hit.x));
-    outgoingLight=(totalDiffuse+totalSpecular*(1.-.94*chassis))*clamp(e*e*1.52,vec3(.018),vec3(1.06));
+    outgoingLight=(totalDiffuse+totalSpecular*(1.-.94*chassis))*clamp((exp2(e*9.)-1.)*.0475,vec3(.018),vec3(1.06));
    }
    #include <opaque_fragment>
   `,
@@ -204,11 +207,16 @@ function mapped(m, maps, mirror) {
       .replace(
         '#include <roughnessmap_fragment>',
         `
-    float roughnessFactor=mix(${rough},texture2D(roughnessMap,vRoughnessMapUv).g,.18);`,
+    float roughnessFactor=mix(${rough},texture2D(roughnessMap,vRoughnessMapUv).g,${ground ? '.35' : '.18'});`,
       )
     const atlas = ground ? 'ground' : rear ? 'rear' : 'vault'
     s.uniforms.incident = { value: maps[atlas] }
     s.fragmentShader = 'uniform sampler2D incident;\n' + s.fragmentShader
+    if (ground) {
+      s.uniforms.noCar = noCar
+      s.uniforms.emptyFloor = { value: maps.empty }
+      s.fragmentShader = 'uniform bool noCar;uniform sampler2D emptyFloor;\n' + s.fragmentShader
+    }
     if (rear) {
       s.uniforms.west = { value: maps.west }
       s.uniforms.south = { value: maps.south }
@@ -221,7 +229,8 @@ function mapped(m, maps, mirror) {
     }
     let addition = `
    vec3 e=texture2D(incident,${projections[atlas]}).rgb;
-   bool baked=true;
+   ${ground ? 'if(noCar)e=texture2D(emptyFloor,' + projections.ground + ').rgb;' : ''}
+   bool baked=${ground || rear ? 'true' : 'bayP.y>4.18'};
    ${
      rear
        ? `
@@ -237,8 +246,7 @@ function mapped(m, maps, mirror) {
        : ''
    }
    if(baked){
-    reflectedLight.indirectDiffuse=4.*e*e*diffuseColor.rgb;
-    reflectedLight.directDiffuse=vec3(0.);
+    ${incident(rig, light)}
    }
   `
     if (ground && mirror) {
@@ -249,9 +257,9 @@ function mapped(m, maps, mirror) {
    vec4 q=planarVP*vec4(bayP,1.);
    vec2 p=q.xy/q.w*.5+.5;
    float reflectance=.04+.63*pow(1.-max(0.,dot(normal,normalize(vViewPosition))),5.);
-   float level=clamp(roughnessFactor*18.,2.,6.);
+   float level=clamp(roughnessFactor*13.4,1.4,6.);
    vec3 ref=textureLod(polished,p,level).rgb;
-   reflectedLight.indirectSpecular=ref*reflectance*.49*clamp(e.r*1.6,0.,1.);
+   reflectedLight.indirectSpecular=ref*reflectance*.68*clamp(e.r*2.7,0.,1.);
    `
     }
     s.fragmentShader = s.fragmentShader.replace(
@@ -261,10 +269,10 @@ function mapped(m, maps, mirror) {
   }
 }
 async function start() {
-  const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+  const r = new T.WebGLRenderer({ canvas, antialias: !realtime, powerPreference: 'high-performance' })
   const scene = new T.Scene(),
     eye = new T.PerspectiveCamera(36, 1, 0.04, 52)
-  const mirror = planar(r, scene)
+  const mirror = realtime ? null : planar(r, scene)
   eye.layers.enable(1)
   const manager = new T.LoadingManager()
   manager.onProgress = (_, loaded, total) => {
@@ -275,16 +283,33 @@ async function start() {
   const model = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder)
   const bitmap = new T.TextureLoader(manager),
     maps = {}
+  const ktx =
+    realtime && new KTX2Loader(manager).setTranscoderPath('basis/').setWorkerLimit(2).detectSupport(r)
   const keys = Object.values(surfaces).flatMap(([k]) =>
     ['Diffuse', 'Rough', 'nor_gl'].map((s) => k + '_' + s),
   )
-  const [pose, hdr, car, building, tools, transfer] = await Promise.all([
-    fetch('camera.json').then((r) => r.json()),
-    new HDRLoader(manager).loadAsync('room.hdr'),
-    ...['coupe', 'shell', 'service'].map((k) => model.loadAsync(k + '.glb').then((g) => g.scene)),
+  const timing = performance.now(),
+    decode = {}
+  const [poses, hdr, car, building, tools, transfer, sky] = await Promise.all([
+    fetch('cameras.json').then((r) => r.json()),
+    new HDRLoader(manager).loadAsync(light + '.hdr'),
+    ...[realtime ? 'compact' : 'coupe', 'shell', realtime ? 'service-lod' : 'service'].map(async (k) => {
+      const response = await fetch(k + '.glb')
+      if (!response.ok) throw Error(k + ' missing')
+      const data = await response.arrayBuffer()
+      const start = performance.now()
+      const gltf = await model.parseAsync(data, '')
+      decode[k] = Math.round(performance.now() - start)
+      return gltf.scene
+    }),
     fetch('display.rgba').then((r) => r.arrayBuffer()),
-    ...[...keys, 'ground', 'rear', 'plates', 'west', 'south', 'vault'].map(async (k) => {
-      const t = await bitmap.loadAsync(k + (keys.includes(k) ? '.webp' : '.png'))
+    new HDRLoader(manager).loadAsync('sky.hdr'),
+    ...[...keys, 'empty', 'ground', 'rear', 'plates', 'west', 'south', 'vault'].map(async (k) => {
+      const fallback = () => bitmap.loadAsync(k + (keys.includes(k) ? '.webp' : '.png'))
+      const t =
+        ktx && k.startsWith('garage_floor_')
+          ? await ktx.loadAsync(k + '.ktx2').catch(fallback)
+          : await fallback()
       if (keys.includes(k)) {
         t.wrapS = t.wrapT = T.RepeatWrapping
         t.flipY = false
@@ -294,6 +319,12 @@ async function start() {
       maps[k] = t
     }),
   ])
+  if (ktx) ktx.dispose()
+  const pose = { mm: poses[view - 1][3], aim: poses[view - 1][2], eye: poses[view - 1][1] }
+  state.decodeMs = JSON.stringify(decode)
+  state.assetsMs = Math.round(performance.now() - timing)
+  state.quality = realtime ? 'realtime' : 'reference'
+  state.light = light
   $('message').textContent = 'Подготовка отражений'
   hdr.mapping = T.EquirectangularReflectionMapping
   scene.environment = hdr
@@ -301,13 +332,16 @@ async function start() {
   // primary rays of the panorama. Calibrate only the probe-lit receivers.
   scene.environmentIntensity = 1.53
   scene.environmentRotation.y = Math.PI / 2
-  scene.background = new T.Color(0.14, 0.14, 0.14)
+  sky.mapping = T.EquirectangularReflectionMapping
+  scene.background = sky
+  scene.backgroundRotation.y = Math.PI / 2
+  scene.backgroundIntensity = rig.sky
   if (transfer.byteLength !== 48 ** 3 * 4) throw Error('Display transfer size')
   const lut = new T.Data3DTexture(new Uint8Array(transfer), 48, 48, 48)
   lut.minFilter = lut.magFilter = T.LinearFilter
   lut.needsUpdate = true
   r.toneMapping = T.AgXToneMapping
-  r.toneMappingExposure = 2 ** pose.exposure
+  r.toneMappingExposure = 2 ** rig.ev
   const cache = new Map()
   for (const obj of [car, building, tools]) {
     obj.traverse((mesh) => {
@@ -324,9 +358,12 @@ async function start() {
           m.depthWrite = false
           m.forceSinglePass = true
         }
-        if (obj === car) m = vehicleMaterial(m)
+        if (['Opal', 'Task opal'].includes(m.name)) {
+          m.emissive.setRGB(...(light === 'evening' ? [1, 0.731, 0.48] : [0.96, 0.982, 1]))
+          m.emissiveIntensity = m.name === 'Opal' ? rig.tubes * 0.71 : rig.task * 0.34
+        }
+        if (obj === car || glazing[m.name]) m = vehicleMaterial(m)
         else if (surfaces[m.name]) mapped(m, maps, mirror)
-        else if (m.name === 'Laminated') m = vehicleMaterial(m)
         else if (obj === tools) fittings(m, maps)
         const setup = m.onBeforeCompile
         m.onBeforeCompile = (shader, renderer) => {
@@ -368,9 +405,31 @@ async function start() {
   controls.target.copy(xyz(pose.aim))
   controller.position.copy(xyz(pose.eye))
   controls.update()
-  const origin = controller.position.clone(),
-    home = controls.target.clone()
-  const box = new T.Box3(new T.Vector3(-4.84, 0.12, -2.945), new T.Vector3(3.88, 3.217, 7.35))
+  let recorded = null
+  car.visible = !noCar.value
+  const gl = r.getContext()
+  const timer = gl.getExtension('EXT_disjoint_timer_query_webgl2')
+  let query
+  const tex = new Set([...Object.values(maps), hdr, sky, lut])
+  for (const mat of cache.values()) for (const val of Object.values(mat)) if (val?.isTexture) tex.add(val)
+  state.approxTexMiB = (
+    Array.from(tex).reduce(
+      (s, t) =>
+        s +
+        (t.isCompressedTexture
+          ? t.mipmaps.reduce((n, m) => n + m.data.byteLength, 0)
+          : (t.image?.width || 0) *
+            (t.image?.height || 0) *
+            (t.image?.depth || 1) *
+            (t.type === T.HalfFloatType ? 8 : 4) *
+            (t.generateMipmaps ? 4 / 3 : 1)),
+      0,
+    ) / 1048576
+  ).toFixed(2)
+  const before = performance.now()
+  await r.compileAsync(scene, eye)
+  state.warmupMs = Math.round(performance.now() - before)
+  const box = new T.Box3(new T.Vector3(-4.84, 0.12, -2.945), new T.Vector3(4.32, 3.217, 7.35))
   const frame = () => {
     const p = controller.position.clone(),
       t = controls.target
@@ -381,15 +440,35 @@ async function start() {
       if (Math.abs(d) > 0.0001) f = Math.min(f, ((d > 0 ? box.max : box.min)[k] - t[k]) / d)
     }
     eye.position.lerpVectors(t, p, f)
-    eye.aspect = innerWidth / innerHeight
+    eye.aspect = canvas.width / canvas.height
     eye.fov = T.MathUtils.radToDeg(2 * Math.atan(18 / (pose.mm * Math.min(1.81, eye.aspect) * f)))
     eye.fov = Math.min(94, eye.fov)
     eye.lookAt(t)
     eye.updateProjectionMatrix()
     eye.updateMatrixWorld()
+    state.view = view
+    const start = performance.now()
+    const sample = timer && !query
+    if (sample) {
+      query = gl.createQuery()
+      gl.beginQuery(timer.TIME_ELAPSED_EXT, query)
+    }
     r.info.reset()
     if (mirror) mirror.draw(eye, t)
     r.render(scene, eye)
+    state.cpuMs = (performance.now() - start).toFixed(2)
+    if (sample) {
+      gl.endQuery(timer.TIME_ELAPSED_EXT)
+      const poll = () => {
+        if (gl.isContextLost()) return
+        if (!gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) return setTimeout(poll, 120)
+        if (!gl.getParameter(timer.GPU_DISJOINT_EXT))
+          state.gpuMs = (gl.getQueryParameter(query, gl.QUERY_RESULT) / 1e6).toFixed(2)
+        gl.deleteQuery(query)
+        query = null
+      }
+      setTimeout(poll, 120)
+    }
     state.stage = 'ready'
     state.frame = String(1 + Number(state.frame || 0))
     state.resolution = canvas.width + '×' + canvas.height
@@ -399,7 +478,7 @@ async function start() {
   r.info.autoReset = false
   let pending = 0
   function invalidate() {
-    if (!pending)
+    if (!recorded && !pending)
       pending = requestAnimationFrame(() => {
         pending = 0
         frame()
@@ -407,17 +486,64 @@ async function start() {
   }
   const resize = () => {
     r.setPixelRatio(Math.min(window.devicePixelRatio, Math.sqrt(10000000 / (innerWidth * innerHeight))))
-    r.setSize(innerWidth, innerHeight, false)
+    const gate = view === 2 && innerWidth / innerHeight > 1.3
+    const w = gate ? Math.min(innerWidth, innerHeight * 1.5) : innerWidth
+    const h = gate ? w / 1.5 : innerHeight
+    canvas.style.width = w + 'px'
+    canvas.style.height = h + 'px'
+    r.setSize(w, h, false)
     invalidate()
   }
   window.addEventListener('resize', resize)
   controls.addEventListener('change', invalidate)
   const reset = () => {
-    controls.target.copy(home)
-    controller.position.copy(origin)
+    const [, eye, aim, mm] = poses[view - 1]
+    pose.mm = mm
+    controls.target.copy(xyz(aim))
+    controller.position.copy(xyz(eye))
+    noCar.value = view === 11
+    car.visible = !noCar.value
     controls.update()
     invalidate()
   }
+  const pick = (key, value) => {
+    const u = new URL(location.href)
+    u.searchParams.set(key, value)
+    return u
+  }
+  $('view').value = view
+  $('light').value = light
+  $('mode').value = state.quality
+  $('view').onchange = () => {
+    view = Number($('view').value)
+    history.replaceState(null, '', pick('view', view))
+    reset()
+    resize()
+    canvas.focus()
+  }
+  for (const id of ['light', 'mode']) $(id).onchange = () => location.assign(pick(id, $(id).value))
+  if (capture)
+    window.captureBay = ({ n, w, h, path }) => {
+      if (pending) cancelAnimationFrame(pending)
+      pending = 0
+      recorded = true
+      view = n
+      reset()
+      if (path) {
+        const [x, y, z, tx, ty, tz, mm] = path
+        controller.position.copy(xyz([x, y, z]))
+        controls.target.copy(xyz([tx, ty, tz]))
+        pose.mm = mm
+        controls.update()
+      }
+      if (w !== canvas.width || h !== canvas.height) {
+        r.setPixelRatio(1)
+        r.setSize(w, h, false)
+      }
+      frame()
+      recorded = null
+      return canvas.toDataURL()
+    }
   $('reset').onclick = reset
   function hide(touch = false) {
     $('lab').classList.toggle('clean')
@@ -437,7 +563,7 @@ async function start() {
   }
   $('full').onclick = fullscreen
   document.addEventListener('keydown', (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return
+    if (e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return
     const k = e.code
     if (k === 'KeyR') return reset()
     if (k === 'KeyH' && !e.repeat) return hide()

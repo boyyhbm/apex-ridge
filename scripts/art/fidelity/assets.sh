@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets up the delivery directory from one saved scene. No reduction of triangles.
+# Sets up the delivery directory from one saved scene. Reference keeps all triangles. Compact is exported separately.
 set -eu
 src=scripts/art/fidelity
 export OMP_NUM_THREADS=2 VIPS_CONCURRENCY=2
@@ -22,3 +22,8 @@ for name in garage_floor painted_concrete_02 worn_concrete_floor;do
     convert "$T/input/${name}_$channel.jpg" -resize "${dim}x${dim}" -strip -quality 91 "$T/lab/${name}_$channel.webp"
   done
 done
+"$GLTF" simplify "$T/coupe-joined.glb" "$T/light.glb" --ratio 0.26 --error 0.0015
+"$GLTF" meshopt "$T/light.glb" "$T/lab/compact.glb" --quantize-position 16 --quantize-normal 14
+# Downsample the decoded tool textures for integrated graphics.
+"$GLTF" resize "$T/tools.glb" "$T/tools-lod.glb" --width 768 --height 768
+"$GLTF" meshopt "$T/tools-lod.glb" "$T/lab/service-lod.glb" --quantize-position 16 --quantize-normal 14

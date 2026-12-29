@@ -5,7 +5,7 @@ from pathlib import Path
 
 D = Path(sys.argv[-1])
 sc = b.context.scene
-sc.cycles.samples = 10
+sc.cycles.samples = 4
 sc.cycles.use_denoising = False
 sc.cycles.max_bounces = 4
 sc.cycles.diffuse_bounces = 2
@@ -14,6 +14,8 @@ sc.render.bake.use_clear = True
 
 
 def capture(n, xyz, width, height):
+    factor = float(os.environ.get("DENSITY", ".75"))
+    width, height = round(width * factor), round(height * factor)
     me = b.data.meshes.new(n)
     me.from_pydata(xyz, [], [(0, 1, 2, 3)])
     me.update()
@@ -61,7 +63,7 @@ capture(
     320,
 )
 # The return path is inspectable from the other side of the car.
-sc.cycles.samples = 6
+sc.cycles.samples = 3
 capture(
     "west",
     [(-5.299, -7.62, 0), (-5.299, 4.21, 0), (-5.299, 4.21, 4.2), (-5.299, -7.62, 4.2)],
@@ -79,4 +81,12 @@ capture(
     [(-5.30, 4.21, 4.199), (4.44, 4.21, 4.199), (4.44, -7.62, 4.199), (-5.30, -7.62, 4.199)],
     480,
     576,
+)
+for ob in b.data.collections["997 / Antonis_zks + APEX"].objects:
+    ob.hide_render = True
+capture(
+    "empty",
+    [(-5.4, -7.65, 0.00025), (5.4, -7.65, 0.00025), (5.4, 4.23, 0.00025), (-5.4, 4.23, 0.00025)],
+    512,
+    564,
 )

@@ -10,13 +10,16 @@ unset EXPORT PROBE CLOSE
 python "$src/acquire.py" "$T"
 SHOT=assemble SAVE=1 RENDER=0 bash "$src/run.sh"
 cp "$T/Bay04.blend" "$T/lab/"
-SHOT=master WIDTH=1920 SPP=32 bash "$src/saved.sh"
-SHOT=master bash "$src/finish.sh"
-cp "$T/master.png" "$T/lab/cycles.png"
+bash "$src/series.sh"
+PYTHONPATH="$T/oid:${PYTHONPATH:-}" python "$src/passes.py" "$T"
+cp "$T/lab/views/b01.png" "$T/lab/cycles.png"
+for key in cycles webgl; do
+  git show "aaca2497e3878fcb3480f0bea190c80f0f2411b3:fidelity/$key.png" > "$T/lab/before-$key.png"
+done
 bash "$src/assets.sh"
-SHOT=local PROBE=1 bash "$src/saved.sh"
-blender -b -t 2 --python-exit-code 1 -P "$src/probe.py" -- "$T" "${OIDN:-$T/oidn-2.3.3.x86_64.linux/bin/oidnDenoise}"
-cp "$T/filtered.hdr" "$T/lab/room.hdr"
+bash "$src/textures.sh"
+blender -b -t 2 --python-exit-code 1 -P "$src/backdrop.py" -- "$T"
+bash "$src/probes.sh"
 bash "$src/transfer.sh"
 bash "$src/display.sh"
 node fidelity/build.mjs "$T/lab"
@@ -29,7 +32,8 @@ trap 'kill "$server" 2>/dev/null || true' EXIT
 url="http://127.0.0.1:$port/fidelity/"
 curl --retry 5 --retry-connrefused --retry-delay 1 -fsS -o /dev/null "$url"
 kill -0 "$server"
-W=1920 python "$src/check.py" "$url" "$T/hd" quick
-cp "$T/hd/webgl.png" "$T/lab/"
+python "$src/shots.py" "$url" "$T/lab/views" day compact cloud evening studio movie
+cp "$T/lab/views/c01.png" "$T/lab/webgl.png"
+bash "$src/movie.sh"
 W=800 python "$src/check.py" "$url" "$T/smoke" report
 python "$src/compare.py" "$T/lab" > "$T/metrics.json"

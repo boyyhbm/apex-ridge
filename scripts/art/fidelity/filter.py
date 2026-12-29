@@ -1,12 +1,12 @@
 # Remove Monte Carlo noise only from the linear irradiance data. Encode
-# RGB as sqrt(radiance/4) for WebGL. No display transform in this path.
+# RGB as log2(1 + 8 L)/9 for WebGL. No display transform in this path.
 from pathlib import Path
 import numpy as np
 from PIL import Image
 import OpenEXR, sys, subprocess
 
 D = Path(sys.argv[1])
-for k in ["ground", "rear", "plates", "west", "south", "vault"]:
+for k in ["ground", "rear", "plates", "west", "south", "vault", "empty"]:
     px = next(iter(OpenEXR.File(str(D / (k + ".exr"))).channels().values())).pixels[:, :, :3]
     h, w = px.shape[:2]
     print(k, w, h, np.percentile(px, [0, 10, 50, 90, 99, 100]))
@@ -23,6 +23,6 @@ for k in ["ground", "rear", "plates", "west", "south", "vault"]:
     v = np.fromfile(filtered, dtype="<f4", offset=filtered.stat().st_size - w * h * 12).reshape(
         (h, w, 3)
     )[::-1]
-    Image.fromarray((np.sqrt(np.clip(v / 4, 0, 1)) * 255 + 0.5).astype("uint8")).save(
-        D / "lab" / (k + ".png")
-    )
+    Image.fromarray(
+        (np.clip(np.log2(1 + 8 * np.maximum(v, 0)) / 9, 0, 1) * 255 + 0.5).astype("uint8")
+    ).save(D / "lab" / (k + ".png"))

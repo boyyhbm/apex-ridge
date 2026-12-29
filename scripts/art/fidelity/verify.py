@@ -6,7 +6,7 @@ from pathlib import Path
 import requests
 
 base = "https://boyyhbm.github.io/apex-ridge/"
-frozen = "6e152310027ea991db13b7928c584d03dec273c3"
+frozen = "aaca2497e3878fcb3480f0bea190c80f0f2411b3"
 metrics = json.loads(Path(sys.argv[1]).read_text())
 revision = sys.argv[2]
 assert len(revision) == 40 and all(c in "0123456789abcdef" for c in revision)

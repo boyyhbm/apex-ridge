@@ -62,8 +62,11 @@ summary = {
     },
     "triangles": {p.stem: triangles(p) for p in sorted(d.glob("*.glb"))},
     "files": {
-        p.name: {"bytes": p.stat().st_size, "sha256": sha256(p.read_bytes()).hexdigest()}
-        for p in sorted(d.iterdir())
+        p.relative_to(d).as_posix(): {
+            "bytes": p.stat().st_size,
+            "sha256": sha256(p.read_bytes()).hexdigest(),
+        }
+        for p in sorted(d.rglob("*"))
         if p.is_file()
     },
 }

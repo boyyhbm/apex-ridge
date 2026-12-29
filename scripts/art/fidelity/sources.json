@@ -29,11 +29,6 @@
     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/combination_wrench/combination_wrench_nor_gl_1k.jpg",
     "sha256": "08bcbb3b7ff3690c55b5368341843b43b2e8f7a1276315f38e1d7ec37107d8dd"
   },
-  "door.hdr": {
-    "size": 6741275,
-    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/skylit_garage_2k.hdr",
-    "sha256": "0543274eba2e69ac261ac101a7ea4c397bf642d0d00ee86322a989649920e063"
-  },
   "garage_floor_Diffuse.jpg": {
     "size": 2836790,
     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/garage_floor/garage_floor_diff_2k.jpg",
@@ -273,5 +268,10 @@
     "size": 2629075,
     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_concrete_floor/worn_concrete_floor_nor_gl_2k.jpg",
     "sha256": "0a3fe43a306511e86bdcfeefa82f3fbcb5c5b14c895f56061d22b5d87cc36780"
+  },
+  "sky.hdr": {
+    "sha256": "5244534e9cf5b606f2ff513aa00ddb161b0a4826ffd88a0d3bd03ac29247d198",
+    "size": 5451493,
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_48d_partly_cloudy_puresky_2k.hdr"
   }
 }

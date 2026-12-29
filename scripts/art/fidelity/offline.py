@@ -5,6 +5,12 @@ from pathlib import Path
 
 D = Path(sys.argv[-1]).resolve()
 sc = b.context.scene
+import runpy
+
+st = runpy.run_path(str(Path(__file__).with_name("rig.py")))
+st["preset"](b, sc, os.getenv("LIGHT", "day"))
+n = int(os.getenv("VIEW", "1"))
+st["place"](b, sc, b.data.objects[st["poses"][n - 1][0]], n)
 if os.getenv("PROBE"):
     for o in b.data.collections["997 / Antonis_zks + APEX"].objects:
         o.hide_render = True
@@ -13,11 +19,11 @@ if os.getenv("PROBE"):
     cam.data.panorama_type = "EQUIRECTANGULAR"
     cam.location = (0, 0, 0.92)
     cam.rotation_euler = (math.pi / 2, 0, 0)
-    sc.render.resolution_x = 1536
-    sc.render.resolution_y = 768
+    sc.render.resolution_x = int(os.getenv("PROBE_WIDTH", "1152"))
+    sc.render.resolution_y = sc.render.resolution_x // 2
     sc.render.image_settings.file_format = "HDR"
     sc.render.filepath = str(D / "lab/room.hdr")
-    sc.cycles.samples = 6
+    sc.cycles.samples = int(os.getenv("SPP", "4"))
     b.ops.render.render(write_still=True)
 elif os.getenv("EXPORT"):
     vehicle = b.data.collections["997 / Antonis_zks + APEX"]

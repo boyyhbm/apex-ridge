@@ -3,18 +3,36 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Бокс 04 · Сравнение рендеров</title>
+    <title>Бокс 04 · Фотография, Cycles и WebGL</title>
     <link rel="icon" href="../assets/mark.svg" />
     <link rel="stylesheet" href="lab.css" />
   </head>
   <body class="review">
     <header>
       <a href="./"><img src="../assets/mark.svg" width="47" alt="" />APEX RIDGE</a
-      ><span>Visual Fidelity Lab</span><strong>04</strong><a href="./">Осмотреть в 3D</a>
+      ><span>Fidelity Lab · II</span><strong>04</strong><a id="scene" href="./">Осмотреть в 3D</a>
     </header>
     <nav aria-label="Сравнить">
-      <button>Cycles / WebGL</button><button>beta.7 / WebGL</button><button>Только WebGL</button
-      ><button>Фото / Cycles</button>
+      <select id="view" aria-label="Камера">
+        <option value="1">01 · Общий план</option>
+        <option value="2">02 · Meuspath, 15 мм</option>
+        <option value="3">03 · Спереди</option>
+        <option value="4">04 · Сзади</option>
+        <option value="5">05 · Профиль</option>
+        <option value="6">06 · Фара</option>
+        <option value="7">07 · Колесо</option>
+        <option value="8">08 · Стекло и салон</option>
+        <option value="9">09 · Дверь</option>
+        <option value="10">10 · Контакт с полом</option>
+        <option value="11">11 · Мастерская</option>
+        <option value="12">12 · От ворот</option>
+        <option value="cloud">Пасмурно</option>
+        <option value="evening">Вечер</option>
+        <option value="studio">Студия</option>
+      </select>
+      <button>Cycles / WebGL</button><button>До / после</button><button>Только WebGL</button
+      ><button>Фото / Cycles</button><button>Фото / WebGL</button><button>До / после · Cycles</button
+      ><button>Reference / Realtime</button>
       <a
         class="action"
         id="reference"
@@ -34,7 +52,10 @@
     </figure>
     <figcaption><span id="prev">Blender Cycles</span><span id="next">WebGL 2 · 1920 × 1080</span></figcaption>
     <article>
-      <a href="cycles.png">Cycles · PNG</a><a href="webgl.png">WebGL · PNG</a>
+      <a id="openB" href="cycles.png">Cycles · PNG</a><a id="openC" href="webgl.png">WebGL · PNG</a>
+      <a id="original" href="before-webgl.png">Первая лаборатория</a>
+      <a href="orbit.mp4">Облёт · WebGL</a>
+      <a href="passes.png">Световые проходы</a>
       <a href="../living/proofs/v7/after05.webp">Прежний бокс 04</a
       ><a href="Bay04.blend" download>Проект Blender</a><a href="credits.txt">Ассеты и лицензии</a>
       <a href="https://github.com/boyyhbm/apex-ridge/tree/dev/spa-visual-lab/scripts/art/fidelity"
@@ -42,49 +63,106 @@
       >
     </article>
     <p id="notes"></p>
-    <p>
-      Фото
-      <a href="https://www.manthey-racing.com/porsche-service-center-meuspath" target="_blank" rel="noopener"
-        >Manthey, Meuspath</a
-      >
-      снято на Canon EOS R5 с объективом 15 мм. В лаборатории сохранено направление дневного света. Камера
-      лаборатории установлена на высоте 99 см для бокового ракурса с эквивалентом 28,9 мм. Модель и положение
-      машины отличаются.
-    </p>
+    <details>
+      <summary>Условия сравнения</summary>
+      <p>
+        Камера 01 сохранена из первой лаборатории. Для камеры 02 использован фокус 15 мм из EXIF снимка
+        <a
+          href="https://www.manthey-racing.com/porsche-service-center-meuspath"
+          target="_blank"
+          rel="noopener"
+          >Manthey</a
+        >. Высота 61,5 см и расстояние оценены по кадру. На фото GT2 RS приподнят, колёса сняты. В модели
+        стоит GT3 RS 4.0 поколения 997. Фотография загружается с сайта автора только при выборе сравнения с
+        ней.
+      </p>
+      <p>
+        Передвигайте границу мышью или стрелками. У обеих камер один объектив на пару, общее положение и
+        одинаковая экспозиция. Изображения Cycles прошли шумоподавление OIDN. В WebGL поверхность пола и стены
+        освещены по картам Cycles. Дополнительные режимы света меняют HDR-панораму и мощность приборов, но
+        используют дневное распределение теней. В Realtime отключены плоское отражение пола и MSAA, снижена
+        детализация машины и текстур пола.
+      </p>
+      <p>
+        Видеоролик записан по кадрам на программном WebGL. Скорость воспроизведения выбрана для осмотра.
+        Аппаратная производительность не измерялась.
+      </p>
+    </details>
     <script>
-      const $ = (s) => document.querySelector(s),
-        buttons = [...document.querySelectorAll('nav button')],
-        range = $('input')
+      const $ = (s) => document.querySelector(s)
+      const buttons = [...document.querySelectorAll('nav button')]
+      const range = $('input'),
+        view = $('#view')
+      const diffs = [
+        'На общем плане проверьте цвет двери, тени на рабочем месте и глубину за воротами. Свет от полос на крыше мягче в браузере.',
+        'Посмотрите на угол пола и просвет под порогом. В фотографии боковина ярче и видна бригада. Здесь машина стоит на колёсах.',
+        'На бампере блеск вокруг сетки зависит от видимости ниш. Панорама не воспроизводит все взаимные отражения.',
+        'Сравните кромку крыла, нижнюю часть кормы и фонарные секции. Внутренние отражения задних фонарей упрощены.',
+        'Оцените линии светильников в окнах и под порогом. Дневной свет в полу зафиксирован в запечённой карте.',
+        'Внутри фары теперь два проектора. Видны местами неровный обод и более простое отражение линзы в WebGL.',
+        'Сравните узкие спицы, тень в арке и блеск диска. Выпуклая надпись на боковине частично теряется.',
+        'Видимость через две поверхности стекла зависит от угла. В WebGL поглощение сведено к средней прозрачности.',
+        'Сравните ширину блика. Микрорельеф лака отфильтрован по размеру пикселя, соседние панели не отражаются друг в друге.',
+        'Контакт с плиткой ограничен разрешением световой карты. Ступени в отражении под порогом заметнее на малой высоте.',
+        'Для пустого бокса запечён отдельный пол. Видны повторяющиеся модули шкафов и слабое затенение мелких креплений в браузере.',
+        'Камера находится внутри проёма соседней секции. С обратной стороны видны границы отделки сервисной зоны.',
+      ]
       function wipe() {
         $('#left').style.clipPath = 'inset(0 ' + (100 - range.value) + '% 0 0)'
         $('i').style.left = range.value + '%'
       }
       function choose(n) {
-        buttons.forEach((v, i) => v.setAttribute('aria-pressed', String(n === i)))
-        const photo = n === 3
+        const photo = n === 3 || n === 4
+        if (photo) view.value = '2'
+        if ([1, 5, 6].includes(n)) view.value = '1'
+        buttons.forEach((v, j) => v.setAttribute('aria-pressed', j === n))
+        const num = Number(view.value),
+          id = num ? view.value.padStart(2, '0') : '-' + view.value
+        const src = (x) => 'views/' + x + id + '.png'
+        const L = [
+          'Blender Cycles',
+          'WebGL · I',
+          '',
+          'Manthey · фото',
+          'Manthey · фото',
+          'Cycles · I',
+          'Reference',
+        ][n]
+        const R = [
+          'WebGL · II',
+          'WebGL · II',
+          'WebGL · II',
+          'Blender Cycles',
+          'WebGL · II',
+          'Cycles · II',
+          'Realtime',
+        ][n]
+        $('#scene').href = './?' + (num ? 'view=' : 'light=') + view.value
+        $('#openB').href = src('b')
+        $('#openC').href = src('c')
+        $('#original').hidden = !(num === 1)
+        $('#original').href = n === 5 ? 'before-cycles.png' : 'before-webgl.png'
+        $('figure').classList.toggle('split', photo)
+        $('figure').classList.toggle('portrait', num === 2 && !photo)
+        $('#prev').textContent = L
+        $('#next').textContent = R
+        $('#left').alt = L
+        $('#right').alt = R
+        $('#left').hidden = n === 2
         $('#left').src = photo
           ? $('#reference').href
-          : n === 1
-            ? '../living/proofs/v7/after05.webp'
-            : 'cycles.png'
-        $('#right').src = photo ? 'cycles.png' : 'webgl.png'
-        $('#right').alt = photo ? 'Blender Cycles' : 'WebGL 2'
-        $('#next').textContent = $('#right').alt + ' · 1920 × 1080'
-        $('figure').classList.toggle('split', photo)
-        $('#left').alt = $('#prev').textContent = [
-          'Blender Cycles',
-          'Living World · beta.7',
-          'Новый бокс 04',
-          'Manthey · Meuspath',
-        ][n]
-        $('#left').hidden = n === 2
-        for (const el of [range, $('i')]) el.hidden = n === 2 || photo
-        $('#notes').textContent = [
-          'Камера и геометрия совпадают. Перемещайте границу мышью или стрелками. Сравните тень под порогом, блик на двери и отражение в стекле. В браузере они рассчитаны приближённо.',
-          'Прежний кадр снят со входа в гараж. Изменены и автомобиль, и конструкция бокса. Сравнение показывает смену масштаба и детализации, ракурсы не совпадают.',
-          'Снимок получен из интерактивной сцены в Chromium без интерфейса. В 3D перетащите камеру мышью, нажмите R для возврата, H для скрытия управления.',
-          'Слева загружается оригинал фотографии с сайта Manthey. Справа рендер Cycles. На фото GT2 RS приподнят, колёса сняты. В боксе 04 стоит GT3 RS поколения 997. Сопоставьте направление света, отражение потолочных полос и тень под машиной.',
-        ][n]
+          : [src('b'), 'before-webgl.png', src('c'), null, null, 'before-cycles.png', src('c')][n]
+        $('#right').src = n === 6 ? 'views/realtime.png' : [3, 5].includes(n) ? src('b') : src('c')
+        range.hidden = $('i').hidden = n === 2 || photo
+        $('#notes').textContent =
+          (n === 6
+            ? 'Сравните блеск пола и силуэт спиц при 100% масштабе. '
+            : n === 1 || n === 5
+              ? 'Та же камера до и после реконструкции. '
+              : '') +
+          (num
+            ? diffs[num - 1]
+            : 'В дополнительной схеме света сравните цвет потолка и тени от рабочего оборудования. В браузере меняется мощность дневной карты, геометрия тени остаётся прежней.')
         range.value = 50
         wipe()
       }
@@ -94,8 +172,11 @@
             'Фото с сайта Manthey не загрузилось. Откройте оригинал по ссылке над кадром.'
       }
       buttons.forEach((el, i) => (el.onclick = () => choose(i)))
+      view.onchange = () => choose(0)
       range.oninput = wipe
-      choose(0)
+      const v = new URLSearchParams(location.search).get('view')
+      if ([...view.options].some((o) => o.value === v)) view.value = v
+      choose(location.hash === '#photo' ? 3 : location.hash === '#before' ? 1 : 0)
     </script>
   </body>
 </html>

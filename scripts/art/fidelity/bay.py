@@ -32,7 +32,7 @@ sc.world = b.data.worlds.new("Skylight")
 sc.world.use_nodes = True
 sc.world.node_tree.nodes["Background"].inputs[1].default_value = 0.45
 hdr = sc.world.node_tree.nodes.new("ShaderNodeTexEnvironment")
-hdr.image = b.data.images.load(str(I / "door.hdr"))
+hdr.image = b.data.images.load(str(I / "sky.hdr"))
 sc.world.node_tree.links.new(hdr.outputs[0], sc.world.node_tree.nodes["Background"].inputs[0])
 
 
@@ -406,12 +406,16 @@ target = architecture
 
 def build(name):
     f = Path(__file__).with_name(name + ".py")
-    if f.exists():
-        exec(compile(f.read_text(), str(f), "exec"), globals())
+    exec(compile(f.read_text(), str(f), "exec"), globals())
 
 
 build("room")
 build("finish")
+build("surface")
+build("daylight")
+build("workshop")
+build("optics")
+build("setup")
 if not sc.camera:
     camera((-3.25, -6.45, 1.35), (0, 0, 0.92), 44)
 b.context.view_layer.update()

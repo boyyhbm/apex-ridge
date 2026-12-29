@@ -323,3 +323,82 @@ figcaption {
     padding-inline: 0.63rem;
   }
 }
+#lab canvas {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.rig {
+  display: flex;
+  align-items: center;
+  position: fixed;
+  left: var(--edge);
+  bottom: var(--edge);
+  background: #141719f5;
+}
+.rig select,
+.review select {
+  font: inherit;
+  font-size: 0.84rem;
+  padding: 0.84rem 0.65rem;
+  border: none;
+  border-right: 1px solid #44494d;
+  color: #fafafa;
+  background: #15191b;
+  min-width: 0;
+  cursor: pointer;
+}
+.rig select:focus-visible,
+.review select:focus-visible {
+  outline: 2px solid #ff5535;
+}
+.clean .rig {
+  display: none;
+}
+#lab footer {
+  right: var(--edge);
+  left: auto;
+  transform: none;
+  height: 2.7rem;
+}
+@media (max-width: 1110px) {
+  #lab footer span:nth-child(2) {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .rig {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(var(--edge) + 3.42rem);
+    max-width: 96vw;
+  }
+  .rig select {
+    padding-inline: 0.25rem;
+    font-size: 0.81rem;
+  }
+}
+.review figure.portrait {
+  aspect-ratio: 3/2;
+  width: min(100%, 114vh);
+}
+.review details {
+  margin: 1rem 0;
+  color: #d9dddf;
+  font-size: 0.95rem;
+}
+.review summary {
+  cursor: pointer;
+}
+.review nav {
+  height: auto;
+  flex-wrap: wrap;
+}
+.review nav > * {
+  height: 2.9rem;
+}
+.review nav select {
+  height: 2.9rem;
+  padding-block: 0;
+  color: #ffe1b4;
+}
