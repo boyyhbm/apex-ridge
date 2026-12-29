@@ -1,0 +1,48 @@
+{
+  "description": "Same camera, scene and offline target. Absolute differences in Rec.709-weighted sRGB codes, not a photorealism score.",
+  "scene": "Inspection at 1920x1080",
+  "rolls": [
+    {
+      "label": "Three AgX with analytical contrast and filtered HDR",
+      "cycles": "8bff45e937f3fd8cba8be22559c0d978f02efba72279c9b06f631628b4ef3c81",
+      "webgl": "1dae963579f743e682b1c003963505f36633ac7aeefcd485aad9128e51527528",
+      "mae": {
+        "full": 22.01,
+        "door": 7.45,
+        "windscreen": 23.4,
+        "frontWheel": 17.89,
+        "bench": 32.18,
+        "underSill": 35.71,
+        "floor": 19.13
+      }
+    },
+    {
+      "label": "Blender AgX transform and bench light",
+      "cycles": "8bff45e937f3fd8cba8be22559c0d978f02efba72279c9b06f631628b4ef3c81",
+      "webgl": "61a716ddf811ae3d5e8a870df523833beb467a04d95a630f33cb91af5fcc88ae",
+      "mae": {
+        "full": 19.18,
+        "door": 25.0,
+        "windscreen": 33.68,
+        "frontWheel": 16.59,
+        "bench": 30.66,
+        "underSill": 16.37,
+        "floor": 6.2
+      }
+    },
+    {
+      "label": "Blender AgX transform, bench light and calibrated probe",
+      "cycles": "8bff45e937f3fd8cba8be22559c0d978f02efba72279c9b06f631628b4ef3c81",
+      "webgl": "2de0e9aae62b87c42d9b80e02fa98803d9326d8959942f3865dec3cda275e869",
+      "mae": {
+        "full": 15.82,
+        "door": 5.39,
+        "windscreen": 21.43,
+        "frontWheel": 15.88,
+        "bench": 21.39,
+        "underSill": 17.49,
+        "floor": 6.42
+      }
+    }
+  ]
+}

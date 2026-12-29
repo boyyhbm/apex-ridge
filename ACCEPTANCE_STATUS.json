@@ -1896,11 +1896,29 @@
     "reference": "https://www.manthey-racing.com/sites/default/files/2026-02/MR24_041909230300468JS_JS.jpg",
     "model": "Porsche 911 GT3 RS 4.0 (997), Antonis_zks, CC BY 4.0",
     "validation": "HARDWARE_VALIDATION_REQUIRED",
-    "pages": "PENDING",
+    "pages": "VERIFIED",
     "limitations": [
       "Single static vehicle lighting solution",
       "Approximate inner trim, optics and glass",
       "One local reflection probe, plus a planar pass on compatible hardware"
-    ]
+    ],
+    "url": "https://boyyhbm.github.io/apex-ridge/fidelity/",
+    "comparison": "https://boyyhbm.github.io/apex-ridge/fidelity/review.html",
+    "developmentSource": "658327ccbb37a76b4a3055762dab2fe6cda54795",
+    "pagesRevision": "aaca2497e3878fcb3480f0bea190c80f0f2411b3",
+    "report": "evidence/fidelity/README.md",
+    "offline": "VERIFIED_CYCLES_1920x1080",
+    "interactive": "VERIFIED_WEBGL2_SWIFTSHADER",
+    "technicalChecks": [
+      "evidence/fidelity/local.json",
+      "evidence/fidelity/pages.json",
+      "evidence/fidelity/public.json",
+      "evidence/fidelity/pointer.json",
+      "evidence/fidelity/metrics.json",
+      "evidence/fidelity/iterations.json"
+    ],
+    "changesOutsideLabOnPages": false,
+    "paidAssets": 0,
+    "reason": "Owner review pending. Side glazing, workshop bounce light, floor marks and close trim still deviate from the reference."
   }
 }

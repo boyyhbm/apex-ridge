@@ -1,0 +1,192 @@
+{
+  "revision": "aaca2497e3878fcb3480f0bea190c80f0f2411b3",
+  "previous": "6e152310027ea991db13b7928c584d03dec273c3",
+  "root": "https://boyyhbm.github.io/apex-ridge/",
+  "checks": [
+    {
+      "path": "fidelity/Bay04.blend",
+      "status": 200,
+      "sha256": "e84651a18793c1f498b8fed192180de37174ec67f825f15d4168ffb824a808e4"
+    },
+    {
+      "path": "fidelity/camera.json",
+      "status": 200,
+      "sha256": "6e766a7c65fab4de1793921715ea05317a4dda4b0621a5004efbc30210ce8a0b"
+    },
+    {
+      "path": "fidelity/coupe.glb",
+      "status": 200,
+      "sha256": "5192cf811e6802ae6efb732275ebbaa12bbdfcbd6cd1e816adc45f57c0ba2c98"
+    },
+    {
+      "path": "fidelity/credits.txt",
+      "status": 200,
+      "sha256": "a24d4b46d596f7d539fefde1924440c38e2382a3366d4e14f351dcb07065c8f7"
+    },
+    {
+      "path": "fidelity/cycles.png",
+      "status": 200,
+      "sha256": "8bff45e937f3fd8cba8be22559c0d978f02efba72279c9b06f631628b4ef3c81"
+    },
+    {
+      "path": "fidelity/display.rgba",
+      "status": 200,
+      "sha256": "906ad6f43929d3ef68768fbcf8a7110827f49c6c141b2293a811492d8c49260f"
+    },
+    {
+      "path": "fidelity/garage_floor_Diffuse.webp",
+      "status": 200,
+      "sha256": "72c43c744ed590350f8387a44274384b32bc63a318e3bd47a2839fb2d74557e7"
+    },
+    {
+      "path": "fidelity/garage_floor_Rough.webp",
+      "status": 200,
+      "sha256": "9a0af8754d99345646139be4c61ed593f83d3d0576d52bc121d1fea34f3a6aa0"
+    },
+    {
+      "path": "fidelity/garage_floor_nor_gl.webp",
+      "status": 200,
+      "sha256": "7dd097953cb909758ced63124ed0a75e06df5bfe57f18a0c852e1948b0d32420"
+    },
+    {
+      "path": "fidelity/ground.png",
+      "status": 200,
+      "sha256": "aa63407b1ba16e050d1852b54c02f642288df5008ec5e5edbb663f57139cd11f"
+    },
+    {
+      "path": "fidelity/index.html",
+      "status": 200,
+      "sha256": "d4e571ce433176fb0f18be96395d8ac00bf25118b3fc03c6b965ac6242655f6d"
+    },
+    {
+      "path": "fidelity/lab.css",
+      "status": 200,
+      "sha256": "cd4570884619fafd36f40b925609d2e3f9ee8d09123943bf1134977419ea884b"
+    },
+    {
+      "path": "fidelity/lab.js",
+      "status": 200,
+      "sha256": "e8c7458ec048ca3cc49bb436f907b79d9e23c91bab452a11bccd69045488123c"
+    },
+    {
+      "path": "fidelity/painted_concrete_02_Diffuse.webp",
+      "status": 200,
+      "sha256": "fbfa7548680686a1188fb0309d96604267f525b01027416b5bc89c0138df26d9"
+    },
+    {
+      "path": "fidelity/painted_concrete_02_Rough.webp",
+      "status": 200,
+      "sha256": "95d4652b082c02ea3dc8cc4d18171fb1a1e955e90e5578d3efdb0478001c98f2"
+    },
+    {
+      "path": "fidelity/painted_concrete_02_nor_gl.webp",
+      "status": 200,
+      "sha256": "06c145e513b6c8d862c38d05c61eb56c09eab4179724267fac0827114bdd67bb"
+    },
+    {
+      "path": "fidelity/plates.png",
+      "status": 200,
+      "sha256": "5045c9ba7db59b8dc87844dd15d380a9176a0e2c17841590b50937098e30d3c9"
+    },
+    {
+      "path": "fidelity/rear.png",
+      "status": 200,
+      "sha256": "38baf64ffcb7df9e9afbfa9f754855e7129a258f4bf035a008ffd61c5391a626"
+    },
+    {
+      "path": "fidelity/review.html",
+      "status": 200,
+      "sha256": "a175b6d547fd5ad6565c2479733b273efa36e9bacf3cb8848f3bce1125e45208"
+    },
+    {
+      "path": "fidelity/room.hdr",
+      "status": 200,
+      "sha256": "3ee882f0a162d86bec198e669f53dce50e05cdd550d12217261f727b1168a35f"
+    },
+    {
+      "path": "fidelity/service.glb",
+      "status": 200,
+      "sha256": "dfd6e67e319ec143a3c439c234592151e0e85c561325edfa06fef481283c1940"
+    },
+    {
+      "path": "fidelity/shell.glb",
+      "status": 200,
+      "sha256": "afe89b445391fa7b72268fe809e2cee852d1270f41c36d77cd0fa024fe3caf5e"
+    },
+    {
+      "path": "fidelity/south.png",
+      "status": 200,
+      "sha256": "0fd553ec38842daca631eb61c256cc61584fe7017da94404a2e60801afa6dce5"
+    },
+    {
+      "path": "fidelity/vault.png",
+      "status": 200,
+      "sha256": "a581ede842c1f1421169ebf9531968a0c2411b5553b8fbe89148f3c280019c32"
+    },
+    {
+      "path": "fidelity/webgl.png",
+      "status": 200,
+      "sha256": "2de0e9aae62b87c42d9b80e02fa98803d9326d8959942f3865dec3cda275e869"
+    },
+    {
+      "path": "fidelity/west.png",
+      "status": 200,
+      "sha256": "4d2b85fef5bd687e6bf71c5c103ca4b06964313a0f5421dc070942213784921f"
+    },
+    {
+      "path": "fidelity/worn_concrete_floor_Diffuse.webp",
+      "status": 200,
+      "sha256": "92c3f49b58a598d19fd32780bd1e198507694de511c3a03c1cda26c154bc9578"
+    },
+    {
+      "path": "fidelity/worn_concrete_floor_Rough.webp",
+      "status": 200,
+      "sha256": "aaf990f2ae0cadc797ff665b12e063819b40d405f8e160cec3cc057961903c03"
+    },
+    {
+      "path": "fidelity/worn_concrete_floor_nor_gl.webp",
+      "status": 200,
+      "sha256": "cf3d6be13050c630dc1c582fa70bdadd84af0d2145bc5d9c4e22ba7441defb61"
+    },
+    {
+      "path": "fidelity/",
+      "status": 200,
+      "sha256": "d4e571ce433176fb0f18be96395d8ac00bf25118b3fc03c6b965ac6242655f6d"
+    },
+    {
+      "path": "index.html",
+      "status": 200,
+      "sha256": "5621cda02773fbc77984e46373f3a2f3b8417d733a0363e47e5f99e058ee14e3"
+    },
+    {
+      "path": "game.js",
+      "status": 200,
+      "sha256": "01b0b33c3db235f545bb67921e75aa55f5157ffd1093d9237b30d9d85ac9d278"
+    },
+    {
+      "path": "release.json",
+      "status": 200,
+      "sha256": "d087d2adbb8337f2e8f9954cbe8c9798bbc59b1d2d8acc63f66641e75bdc2249"
+    },
+    {
+      "path": "assets/mark.svg",
+      "status": 200,
+      "sha256": "71420c8a6b272323852f98657272b8c15659ce3366912d3dc7b4474e5685acb4"
+    },
+    {
+      "path": "living/park.js",
+      "status": 200,
+      "sha256": "b7ea2367ee79c2a0f42644c46bdaa6620b22ef7de2d64cdd3dedfa6600f0315a"
+    },
+    {
+      "path": "living/index.html",
+      "status": 200,
+      "sha256": "a3fa7073e91ac3059486522b1337530ea6db6a78dd44f12c15e97e2f72524afb"
+    },
+    {
+      "path": "living/proofs/v7/after05.webp",
+      "status": 200,
+      "sha256": "16ac2264886f6c6ac641d4c35044110c04940d55d91a929d08542707c19b3d09"
+    }
+  ]
+}
