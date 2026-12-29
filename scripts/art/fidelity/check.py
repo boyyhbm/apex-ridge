@@ -12,12 +12,24 @@ H = W * 9 // 16
 with sync_playwright() as pw:
     b = pw.chromium.launch(
         executable_path=shutil.which("chromium") or shutil.which("google-chrome"),
-        args=[
-            "--no-sandbox",
-            "--enable-unsafe-swiftshader",
-            "--use-angle=swiftshader",
-            "--disable-dev-shm-usage",
-        ],
+        headless=not os.getenv("LAB_MESA"),
+        args=(
+            [
+                "--no-sandbox",
+                "--use-angle=gl",
+                "--use-gl=angle",
+                "--disable-dev-shm-usage",
+                "--ignore-gpu-blocklist",
+                "--disable-gpu-watchdog",
+            ]
+            if os.getenv("LAB_MESA")
+            else [
+                "--no-sandbox",
+                "--enable-unsafe-swiftshader",
+                "--use-angle=swiftshader",
+                "--disable-dev-shm-usage",
+            ]
+        ),
     )
     p = b.new_page(viewport=dict(width=W, height=H))
     p.set_default_timeout(390000)
@@ -47,11 +59,12 @@ with sync_playwright() as pw:
         "performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname.split('/').pop())"
     )
     assert not set(names).intersection({"cycles.png", "webgl.png", "after05.webp", "Bay04.blend"})
+    compact = info["quality"] == "realtime"
     assert set(
         [
-            "coupe.glb",
+            "compact.glb" if compact else "coupe.glb",
             "shell.glb",
-            "service.glb",
+            "service-lod.glb" if compact else "service.glb",
             "day.hdr",
             "ground.png",
             "plates.png",
@@ -91,6 +104,21 @@ with sync_playwright() as pw:
          const nav = document.querySelector('#lab nav').getBoundingClientRect()
          return (header.right <= nav.left || header.bottom <= nav.top) && nav.right <= innerWidth + 1
         }""")
+        if "gates" in sys.argv:
+            for gate in ["2", "11", "1"]:
+                p.locator("#view").select_option(gate)
+                p.wait_for_function("id=>document.body.dataset.view===id", arg=gate, polling=100)
+                if gate == "2":
+                    assert (
+                        abs(
+                            p.evaluate(
+                                "document.querySelector('canvas').width / document.querySelector('canvas').height"
+                            )
+                            - 1.5
+                        )
+                        < 0.004
+                    )
+                p.screenshot(path=out / ("gate-" + gate + ".png"))
         if "report" in sys.argv:
             p.locator(".action").click()
             p.wait_for_url("**/review.html*")

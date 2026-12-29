@@ -17,7 +17,7 @@ clips = int(os.getenv("FRAMES", "54"))
 def orbit(t):
     # A hand-operated orbit can stop anywhere along this cubic rail.
     q = 0.5 - 0.5 * math.cos(math.pi * t)
-    a = 1.16 - 1.68 * q
+    a = 0.912 - 1.47 * q
     r = 4.71 - 0.89 * q
     return [
         -r * math.sin(a),
@@ -67,7 +67,7 @@ def take(browser, mode, light, keys, dest):
         path = None
         if dest == "movie":
             path = orbit(i / (clips - 1))
-            wh = (704, 396)
+            wh = (960, 540)
             destfile = frames / ("%03d.png" % i)
         elif dest == "look":
             wh = (800, 450)
@@ -107,13 +107,25 @@ def take(browser, mode, light, keys, dest):
 with sync_playwright() as pw:
     browser = pw.chromium.launch(
         executable_path=shutil.which("chromium") or shutil.which("google-chrome"),
-        args=[
-            "--no-sandbox",
-            "--enable-unsafe-swiftshader",
-            "--use-angle=swiftshader",
-            "--disable-dev-shm-usage",
-            "--disable-gpu-watchdog",
-        ],
+        headless=not os.getenv("LAB_MESA"),
+        args=(
+            [
+                "--no-sandbox",
+                "--use-angle=gl",
+                "--use-gl=angle",
+                "--disable-dev-shm-usage",
+                "--ignore-gpu-blocklist",
+                "--disable-gpu-watchdog",
+            ]
+            if os.getenv("LAB_MESA")
+            else [
+                "--no-sandbox",
+                "--enable-unsafe-swiftshader",
+                "--use-angle=swiftshader",
+                "--disable-dev-shm-usage",
+                "--disable-gpu-watchdog",
+            ]
+        ),
     )
     for op in sys.argv[3:]:
         if op == "look":

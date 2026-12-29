@@ -70,5 +70,28 @@ summary = {
         if p.is_file()
     },
 }
+
+
+# Pixel correspondence is useful only between matching Blender and WebGL cameras.
+# Keep the requested photo external. No image content or embedding is derived from it.
+def pair(k):
+    def get(mark):
+        with Image.open(d / "views" / (mark + k + ".png")) as im:
+            return np.asarray(im.convert("RGB"), dtype=np.float32)
+
+    left, right = get("b"), get("c")
+    assert left.shape == right.shape
+    return dict(
+        width=left.shape[1],
+        height=left.shape[0],
+        meanAbsoluteLumaDelta=round(float(np.abs(luma(left) - luma(right)).mean()), 2),
+        medianCycles=round(float(np.median(luma(left))), 2),
+        medianWebGL=round(float(np.median(luma(right))), 2),
+    )
+
+
+summary["pairs"] = {
+    k: pair(k) for k in [f"{i:02}" for i in range(1, 13)] + ["-cloud", "-evening", "-studio"]
+}
 assert summary["images"]["full"]["meanAbsLumaDifference"] > 0.5, "Unexpected identical captures"
 print(json.dumps(summary, indent=2))

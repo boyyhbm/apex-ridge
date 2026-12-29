@@ -1,3 +1,4 @@
+import { linearComposite } from './composite.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -66,7 +67,7 @@ function vehicleMaterial(m) {
   if (name === 'Riviera | 2K coat') {
     // The glTF clearcoat extension already creates a Physical material.
     if (!m.isMeshPhysicalMaterial) throw Error('Missing clearcoat layer')
-    m.color.setRGB(0.0015, 0.129, 0.596)
+    m.color.setRGB(0.0012, 0.136, 0.609)
     m.roughness = 0.232
     m.metalness = 0.4
     m.clearcoat = 1
@@ -88,7 +89,9 @@ function vehicleMaterial(m) {
     m.forceSinglePass = true
     m.roughness = pane[2]
   }
-  m.customProgramCacheKey = () => 'bay.' + (pane || name === 'Riviera | 2K coat' ? name : 'base')
+  m.customProgramCacheKey = () =>
+    'bay.' +
+    (pane || name === 'Riviera | 2K coat' || name === 'Caliper' || name === 'Carbon ceramic' ? name : 'base')
   m.onBeforeCompile = (s) => {
     const code = T.ShaderChunk.envmap_physical_pars_fragment.replace(
       'vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );',
@@ -115,20 +118,22 @@ function vehicleMaterial(m) {
     if (name === 'Riviera | 2K coat')
       s.fragmentShader = s.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>', lacquer)
     if (!pane)
-      s.fragmentShader = s.fragmentShader.replace(
+      // Incident is a visibility field, not base colour. Apply it only once
+      // to shaded radiance, after diffuse and specular have been evaluated.
+      s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '').replace(
         '#include <opaque_fragment>',
         `
    #ifdef USE_COLOR
      // Occlusion in wheel wells and the cabin also limits incident glossy light.
-     outgoingLight *= smoothstep(.08,1.,vColor.r)*.88+.12;
+     outgoingLight *= clamp(vColor.r, .12, 1.);
    #endif
    // The centre probe is in open air. Reject light arriving through the
    // vehicle itself inside the sealed wheel barrels, below the sill and in the cabin.
    vec2 hub=vec2(bayP.x<0.?-1.1998:1.21,.353);
-   float barrel=(1.-smoothstep(.26,.281,length(bayP.xy-hub)))*(1.-smoothstep(.77,.883,abs(bayP.z)));
+   float barrel=(1.-smoothstep(.26,.281,length(bayP.xy-hub)))*(1.-smoothstep(.815,.914,abs(bayP.z)));
    float cabin=(1.-smoothstep(.56,.73,abs(bayP.z)))*smoothstep(.68,.95,bayP.y)
                 *smoothstep(-.77,-.38,bayP.x)*(1.-smoothstep(1.05,1.56,bayP.x))*(1.-smoothstep(1.16,1.236,bayP.y));
-   outgoingLight*=mix(.19,1.,smoothstep(.0,.18,bayP.y))*(1.-.72*barrel)*(1.-.70*cabin);
+   outgoingLight*=mix(.19,1.,smoothstep(.0,.18,bayP.y))*(1.-${name === 'Caliper' || name === 'Carbon ceramic' ? '.52' : '.83'}*barrel)*(1.-.70*cabin);
    #include <opaque_fragment>
   `,
       )
@@ -249,6 +254,16 @@ function mapped(m, maps, mirror) {
     ${incident(rig, light)}
    }
   `
+    if (ground && !mirror) {
+      // The centre probe was captured without a car. Attenuate its glossy
+      // return by the light that actually reaches each floor texel.
+      addition += `
+        vec3 localIrradiance = max(vec3(0.),(exp2(9.*e)-1.)/8.);
+        vec3 glossy = reflectedLight.indirectSpecular;
+        float g = pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.);
+        reflectedLight.indirectSpecular=min(glossy*.31, localIrradiance*(.022+.068*g));
+      `
+    }
     if (ground && mirror) {
       s.uniforms.polished = { value: mirror.tex }
       s.uniforms.planarVP = { value: mirror.matrix }
@@ -269,7 +284,7 @@ function mapped(m, maps, mirror) {
   }
 }
 async function start() {
-  const r = new T.WebGLRenderer({ canvas, antialias: !realtime, powerPreference: 'high-performance' })
+  const r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   const scene = new T.Scene(),
     eye = new T.PerspectiveCamera(36, 1, 0.04, 52)
   const mirror = realtime ? null : planar(r, scene)
@@ -314,7 +329,7 @@ async function start() {
         t.wrapS = t.wrapT = T.RepeatWrapping
         t.flipY = false
       }
-      t.anisotropy = Math.min(8, r.capabilities.getMaxAnisotropy())
+      t.anisotropy = Math.min(realtime ? 2 : 4, r.capabilities.getMaxAnisotropy())
       if (k.endsWith('_Diffuse')) t.colorSpace = T.SRGBColorSpace
       maps[k] = t
     }),
@@ -342,6 +357,8 @@ async function start() {
   lut.needsUpdate = true
   r.toneMapping = T.AgXToneMapping
   r.toneMappingExposure = 2 ** rig.ev
+  const blend = linearComposite(r, lut, rig.ev, !realtime)
+  state.pipeline = blend ? 'linear' : 'display'
   const cache = new Map()
   for (const obj of [car, building, tools]) {
     obj.traverse((mesh) => {
@@ -364,7 +381,48 @@ async function start() {
         }
         if (obj === car || glazing[m.name]) m = vehicleMaterial(m)
         else if (surfaces[m.name]) mapped(m, maps, mirror)
-        else if (obj === tools) fittings(m, maps)
+        else if (m.name === 'Bed joint') {
+          m.customProgramCacheKey = () => 'grout'
+          m.onBeforeCompile = (s) => {
+            world(s)
+            Object.assign(s.uniforms, {
+              groundLight: { value: maps.ground },
+              openLight: { value: maps.empty },
+              noCar,
+            })
+            s.fragmentShader =
+              'uniform sampler2D groundLight;uniform sampler2D openLight;uniform bool noCar;\n' +
+              s.fragmentShader.replace(
+                '#include <opaque_fragment>',
+                `
+              vec2 pos=vec2((bayP.x+5.4)/10.8,(7.65-bayP.z)/11.88);
+              vec3 e=noCar?texture2D(openLight,pos).rgb:texture2D(groundLight,pos).rgb;
+              outgoingLight=diffuseColor.rgb*(exp2(9.*e)-1.)/8.;
+              #include <opaque_fragment>`,
+              )
+          }
+        } else if (obj === tools) fittings(m, maps)
+        else if (!m.emissiveIntensity || m.emissive.getHex() === 0) {
+          m.customProgramCacheKey = () => 'structural'
+          m.onBeforeCompile = (s) => {
+            world(s)
+            s.fragmentShader = s.fragmentShader.replace(
+              '#include <opaque_fragment>',
+              `
+              // Daylight from east, occlusion at plane junctions. No change to baked receivers.
+              float windowSide=smoothstep(-4.,4.,bayP.x);
+              float closeToWall=min(bayP.x+5.3,min(bayP.z+4.21,7.62-bayP.z));
+              float distanceToJoint=min(min(bayP.y,4.2-bayP.y),closeToWall);
+              float edge=mix(.43,1.,smoothstep(.0,.32,distanceToJoint));
+              outgoingLight*=mix(mix(.59,1.08,windowSide)*edge,2.4,smoothstep(4.5,8.,bayP.x));
+              #include <opaque_fragment>`,
+            )
+          }
+        }
+        if (blend) {
+          cache.set(source, m)
+          return m
+        }
         const setup = m.onBeforeCompile
         m.onBeforeCompile = (shader, renderer) => {
           setup.call(m, shader, renderer)
@@ -455,7 +513,8 @@ async function start() {
     }
     r.info.reset()
     if (mirror) mirror.draw(eye, t)
-    r.render(scene, eye)
+    if (blend) blend(scene, eye)
+    else r.render(scene, eye)
     state.cpuMs = (performance.now() - start).toFixed(2)
     if (sample) {
       gl.endQuery(timer.TIME_ELAPSED_EXT)
