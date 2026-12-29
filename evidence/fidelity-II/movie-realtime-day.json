@@ -1,0 +1,430 @@
+{
+  "decodeMs": "{\"shell\":89,\"compact\":54,\"service-lod\":835}",
+  "assetsMs": "2216",
+  "quality": "realtime",
+  "light": "day",
+  "pipeline": "linear",
+  "approxTexMiB": "135.68",
+  "warmupMs": "501",
+  "view": "1",
+  "cpuMs": "3352.60",
+  "stage": "ready",
+  "frame": "1",
+  "resolution": "800\u00d7450",
+  "draws": "81",
+  "triangles": "725460",
+  "adapter": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+  "bytes": 17920274,
+  "urls": [
+    "/fidelity/lab.css",
+    "/assets/mark.svg",
+    "/fidelity/lab.js",
+    "/fidelity/cameras.json",
+    "/fidelity/day.hdr",
+    "/fidelity/compact.glb",
+    "/fidelity/shell.glb",
+    "/fidelity/service-lod.glb",
+    "/fidelity/display.rgba",
+    "/fidelity/sky.hdr",
+    "/fidelity/garage_floor_Diffuse.ktx2",
+    "/fidelity/garage_floor_Rough.ktx2",
+    "/fidelity/garage_floor_nor_gl.ktx2",
+    "/fidelity/painted_concrete_02_Diffuse.webp",
+    "/fidelity/painted_concrete_02_Rough.webp",
+    "/fidelity/painted_concrete_02_nor_gl.webp",
+    "/fidelity/worn_concrete_floor_Diffuse.webp",
+    "/fidelity/worn_concrete_floor_Rough.webp",
+    "/fidelity/worn_concrete_floor_nor_gl.webp",
+    "/fidelity/empty.png",
+    "/fidelity/ground.png",
+    "/fidelity/rear.png",
+    "/fidelity/plates.png",
+    "/fidelity/west.png",
+    "/fidelity/south.png",
+    "/fidelity/vault.png",
+    "/fidelity/basis/basis_transcoder.js",
+    "/fidelity/basis/basis_transcoder.wasm",
+    "/assets/mark.svg"
+  ],
+  "readyWallSeconds": 7.91,
+  "captures": [
+    {
+      "file": "000.png",
+      "readback": 1.779,
+      "cpuMs": "6.50",
+      "draws": "71",
+      "triangles": "720562"
+    },
+    {
+      "file": "001.png",
+      "readback": 1.654,
+      "cpuMs": "4.70",
+      "draws": "71",
+      "triangles": "720562"
+    },
+    {
+      "file": "002.png",
+      "readback": 1.827,
+      "cpuMs": "12.00",
+      "draws": "70",
+      "triangles": "720374"
+    },
+    {
+      "file": "003.png",
+      "readback": 1.5,
+      "cpuMs": "5.90",
+      "draws": "70",
+      "triangles": "720374"
+    },
+    {
+      "file": "004.png",
+      "readback": 1.615,
+      "cpuMs": "2.90",
+      "draws": "70",
+      "triangles": "720374"
+    },
+    {
+      "file": "005.png",
+      "readback": 1.822,
+      "cpuMs": "4.70",
+      "draws": "70",
+      "triangles": "720374"
+    },
+    {
+      "file": "006.png",
+      "readback": 1.4,
+      "cpuMs": "1.90",
+      "draws": "69",
+      "triangles": "719610"
+    },
+    {
+      "file": "007.png",
+      "readback": 1.529,
+      "cpuMs": "8.00",
+      "draws": "69",
+      "triangles": "719610"
+    },
+    {
+      "file": "008.png",
+      "readback": 1.573,
+      "cpuMs": "5.10",
+      "draws": "69",
+      "triangles": "719610"
+    },
+    {
+      "file": "009.png",
+      "readback": 2.055,
+      "cpuMs": "7.40",
+      "draws": "69",
+      "triangles": "719610"
+    },
+    {
+      "file": "010.png",
+      "readback": 2.852,
+      "cpuMs": "3.00",
+      "draws": "71",
+      "triangles": "720118"
+    },
+    {
+      "file": "011.png",
+      "readback": 2.255,
+      "cpuMs": "6.20",
+      "draws": "72",
+      "triangles": "720178"
+    },
+    {
+      "file": "012.png",
+      "readback": 2.263,
+      "cpuMs": "1.90",
+      "draws": "73",
+      "triangles": "720942"
+    },
+    {
+      "file": "013.png",
+      "readback": 2.466,
+      "cpuMs": "23.00",
+      "draws": "73",
+      "triangles": "720942"
+    },
+    {
+      "file": "014.png",
+      "readback": 2.418,
+      "cpuMs": "9.90",
+      "draws": "73",
+      "triangles": "720942"
+    },
+    {
+      "file": "015.png",
+      "readback": 2.416,
+      "cpuMs": "12.40",
+      "draws": "73",
+      "triangles": "720942"
+    },
+    {
+      "file": "016.png",
+      "readback": 2.541,
+      "cpuMs": "3.60",
+      "draws": "73",
+      "triangles": "720942"
+    },
+    {
+      "file": "017.png",
+      "readback": 2.352,
+      "cpuMs": "3.00",
+      "draws": "73",
+      "triangles": "720942"
+    },
+    {
+      "file": "018.png",
+      "readback": 2.392,
+      "cpuMs": "8.00",
+      "draws": "73",
+      "triangles": "720942"
+    },
+    {
+      "file": "019.png",
+      "readback": 3.996,
+      "cpuMs": "9.70",
+      "draws": "73",
+      "triangles": "720942"
+    },
+    {
+      "file": "020.png",
+      "readback": 2.542,
+      "cpuMs": "57.60",
+      "draws": "73",
+      "triangles": "720942"
+    },
+    {
+      "file": "021.png",
+      "readback": 2.275,
+      "cpuMs": "6.80",
+      "draws": "73",
+      "triangles": "720942"
+    },
+    {
+      "file": "022.png",
+      "readback": 1.406,
+      "cpuMs": "1.30",
+      "draws": "74",
+      "triangles": "724640"
+    },
+    {
+      "file": "023.png",
+      "readback": 1.379,
+      "cpuMs": "6.60",
+      "draws": "75",
+      "triangles": "725388"
+    },
+    {
+      "file": "024.png",
+      "readback": 1.503,
+      "cpuMs": "1.80",
+      "draws": "75",
+      "triangles": "725388"
+    },
+    {
+      "file": "025.png",
+      "readback": 1.529,
+      "cpuMs": "5.10",
+      "draws": "75",
+      "triangles": "725388"
+    },
+    {
+      "file": "026.png",
+      "readback": 1.378,
+      "cpuMs": "4.90",
+      "draws": "75",
+      "triangles": "725388"
+    },
+    {
+      "file": "027.png",
+      "readback": 1.504,
+      "cpuMs": "3.10",
+      "draws": "75",
+      "triangles": "725388"
+    },
+    {
+      "file": "028.png",
+      "readback": 1.752,
+      "cpuMs": "4.90",
+      "draws": "75",
+      "triangles": "725388"
+    },
+    {
+      "file": "029.png",
+      "readback": 1.342,
+      "cpuMs": "6.60",
+      "draws": "75",
+      "triangles": "725388"
+    },
+    {
+      "file": "030.png",
+      "readback": 2.137,
+      "cpuMs": "7.00",
+      "draws": "75",
+      "triangles": "725388"
+    },
+    {
+      "file": "031.png",
+      "readback": 1.736,
+      "cpuMs": "3.00",
+      "draws": "75",
+      "triangles": "725388"
+    },
+    {
+      "file": "032.png",
+      "readback": 1.837,
+      "cpuMs": "1.30",
+      "draws": "75",
+      "triangles": "725388"
+    },
+    {
+      "file": "033.png",
+      "readback": 1.303,
+      "cpuMs": "4.50",
+      "draws": "75",
+      "triangles": "725388"
+    },
+    {
+      "file": "034.png",
+      "readback": 2.054,
+      "cpuMs": "5.20",
+      "draws": "75",
+      "triangles": "725388"
+    },
+    {
+      "file": "035.png",
+      "readback": 1.443,
+      "cpuMs": "2.50",
+      "draws": "74",
+      "triangles": "716100"
+    },
+    {
+      "file": "036.png",
+      "readback": 2.059,
+      "cpuMs": "2.90",
+      "draws": "74",
+      "triangles": "716100"
+    },
+    {
+      "file": "037.png",
+      "readback": 1.322,
+      "cpuMs": "2.40",
+      "draws": "73",
+      "triangles": "679140"
+    },
+    {
+      "file": "038.png",
+      "readback": 1.633,
+      "cpuMs": "2.10",
+      "draws": "73",
+      "triangles": "679140"
+    },
+    {
+      "file": "039.png",
+      "readback": 1.548,
+      "cpuMs": "2.60",
+      "draws": "73",
+      "triangles": "679140"
+    },
+    {
+      "file": "040.png",
+      "readback": 1.414,
+      "cpuMs": "1.70",
+      "draws": "73",
+      "triangles": "679140"
+    },
+    {
+      "file": "041.png",
+      "readback": 1.349,
+      "cpuMs": "1.30",
+      "draws": "73",
+      "triangles": "679140"
+    },
+    {
+      "file": "042.png",
+      "readback": 1.396,
+      "cpuMs": "1.90",
+      "draws": "73",
+      "triangles": "679140"
+    },
+    {
+      "file": "043.png",
+      "readback": 1.44,
+      "cpuMs": "1.20",
+      "draws": "73",
+      "triangles": "679140"
+    },
+    {
+      "file": "044.png",
+      "readback": 1.443,
+      "cpuMs": "5.80",
+      "draws": "73",
+      "triangles": "679140"
+    },
+    {
+      "file": "045.png",
+      "readback": 1.433,
+      "cpuMs": "4.30",
+      "draws": "74",
+      "triangles": "679328"
+    },
+    {
+      "file": "046.png",
+      "readback": 1.829,
+      "cpuMs": "5.10",
+      "draws": "74",
+      "triangles": "679328"
+    },
+    {
+      "file": "047.png",
+      "readback": 1.509,
+      "cpuMs": "1.70",
+      "draws": "74",
+      "triangles": "679328"
+    },
+    {
+      "file": "048.png",
+      "readback": 2.098,
+      "cpuMs": "1.20",
+      "draws": "74",
+      "triangles": "679328"
+    },
+    {
+      "file": "049.png",
+      "readback": 1.411,
+      "cpuMs": "1.40",
+      "draws": "74",
+      "triangles": "679328"
+    },
+    {
+      "file": "050.png",
+      "readback": 1.478,
+      "cpuMs": "1.60",
+      "draws": "74",
+      "triangles": "679328"
+    },
+    {
+      "file": "051.png",
+      "readback": 2.096,
+      "cpuMs": "5.50",
+      "draws": "75",
+      "triangles": "679516"
+    },
+    {
+      "file": "052.png",
+      "readback": 1.46,
+      "cpuMs": "1.60",
+      "draws": "75",
+      "triangles": "679516"
+    },
+    {
+      "file": "053.png",
+      "readback": 2.444,
+      "cpuMs": "1.00",
+      "draws": "75",
+      "triangles": "679516"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # APEX Visual Pipeline · Visual Fidelity Lab II
 
+[Результаты измерений и технические ограничения](../../../evidence/fidelity-II/README.md)
+
 [Бокс 04 в WebGL](https://boyyhbm.github.io/apex-ridge/fidelity/) · [Сравнение](https://boyyhbm.github.io/apex-ridge/fidelity/review.html) · [Фото и камера 02](https://boyyhbm.github.io/apex-ridge/fidelity/review.html#photo)
 
 Изолированный эксперимент. Объект проверки — припаркованный Porsche 911 GT3 RS 4.0 поколения 997. Состояние до второй итерации сохранено в истории. Исходная сборка материалов и геометрии доступна на [56f27ab](https://github.com/boyyhbm/apex-ridge/tree/56f27ab/scripts/art/fidelity). Для возврата страницы достаточно восстановить только каталог fidelity из aaca249. Игровая сборка и сервер не используют экспериментальные модули. Визуальная приёмка остаётся за владельцем.
