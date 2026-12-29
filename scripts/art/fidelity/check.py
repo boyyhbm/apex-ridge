@@ -48,7 +48,15 @@ with sync_playwright() as pw:
     )
     assert not set(names).intersection({"cycles.png", "webgl.png", "after05.webp", "Bay04.blend"})
     assert set(
-        ["coupe.glb", "shell.glb", "service.glb", "room.hdr", "ground.png", "plates.png"]
+        [
+            "coupe.glb",
+            "shell.glb",
+            "service.glb",
+            "room.hdr",
+            "ground.png",
+            "plates.png",
+            "display.rgba",
+        ]
     ).issubset(names)
     info["sceneResources"] = sorted(names)
     p.keyboard.press("h")
@@ -78,6 +86,11 @@ with sync_playwright() as pw:
         assert info["orbitDifference"] > 4 and info["resetDifference"] < 1
         p.keyboard.press("h")
         p.screenshot(path=out / "controls.png")
+        assert p.evaluate("""() => {
+         const header = document.querySelector('#lab header').getBoundingClientRect()
+         const nav = document.querySelector('#lab nav').getBoundingClientRect()
+         return (header.right <= nav.left || header.bottom <= nav.top) && nav.right <= innerWidth + 1
+        }""")
         if "report" in sys.argv:
             p.locator(".action").click()
             p.wait_for_url("**/review.html*")
@@ -93,7 +106,10 @@ with sync_playwright() as pw:
                     )
                 if i == 3:
                     p.wait_for_function("document.querySelector('#left').naturalWidth===4488")
-                    p.screenshot(path=out / "source.png")
+                    p.evaluate(
+                        "async()=>{await Promise.all([...document.querySelectorAll('figure img')].map(e=>e.decode()))}"
+                    )
+                    p.screenshot(path=out / "source.png", full_page=True)
                 if i == 0:
                     p.locator("input").focus()
                     p.keyboard.press("ArrowRight")

@@ -54,7 +54,7 @@ footer {
   background: rgba(19, 22, 25, 0.94);
   height: 3.26rem;
 }
-#lab :is(header, nav, footer, #restore) {
+#lab :where(header, nav, footer, #restore) {
   position: fixed;
   top: var(--edge);
 }

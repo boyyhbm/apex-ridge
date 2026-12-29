@@ -57,8 +57,8 @@ function vehicleMaterial(m) {
     // The glTF clearcoat extension already creates a Physical material.
     if (!m.isMeshPhysicalMaterial) throw Error('Missing clearcoat layer')
     m.color.setRGB(0.003, 0.131, 0.501)
-    m.roughness = 0.24
-    m.metalness = 0.32
+    m.roughness = 0.285
+    m.metalness = 0.28
     m.clearcoat = 1
     m.clearcoatRoughness = 0.07
   }
@@ -127,7 +127,7 @@ function vehicleMaterial(m) {
     float spec=smoothstep(.70,4.2,source);
     float sheet=mix(${name === 'Optic' ? '.135' : '.31'},.90,fres);
     diffuseColor.a=mix(sheet,.97,spec);
-    outgoingLight*=mix(vec3(.36,.45,.5),vec3(.95),max(fres,spec));
+    outgoingLight*=mix(vec3(.38,.47,.55),vec3(.95),max(fres,spec));
     #include <opaque_fragment>
   `,
       )
@@ -158,6 +158,17 @@ function fittings(m, maps) {
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
+   // Radiant strip under the tool rail. Integrate over its actual 2.98 x .161 m face.
+   if(bayP.z < -3.1 && bayP.y<2.72 && bayP.y>.76){
+    vec3 n=inverseTransformDirection(normal,viewMatrix);
+    float incident=0.;
+    for(int i=0;i<8;i++){
+     vec3 L=vec3(-1.49+(float(i)+.5)*.3725,2.72,-3.757)-bayP;
+     float rr=max(dot(L,L),.025);
+     incident+=max(dot(n,L),0.)*L.y/(rr*rr);
+    }
+    outgoingLight+=incident*(.3725*.161/PI)*21.*(diffuseColor.rgb*(1.-metalnessFactor)+.068);
+   }
    if(bayP.y<.017 && abs(bayP.x)<1.04 && abs(bayP.z)<1.16){
     vec3 e=texture2D(plates,vec2(.5+bayP.x/2.08,.5-bayP.z/2.32)).rgb;
     // A downward-facing chassis shields the reflective inserts. Intersect
@@ -166,7 +177,7 @@ function fittings(m, maps) {
     vec3 ray=reflect(normalize(bayP-cameraPosition),n);
     vec2 hit=abs(bayP.xz+ray.xz*(.162-bayP.y)/max(ray.y,.001));
     float chassis=(1.-smoothstep(.72,1.08,hit.y))*(1.-smoothstep(1.35,1.98,hit.x));
-    outgoingLight=(totalDiffuse+totalSpecular*(1.-.94*chassis))*clamp(e*e*2.85,vec3(.018),vec3(1.06));
+    outgoingLight=(totalDiffuse+totalSpecular*(1.-.94*chassis))*clamp(e*e*1.52,vec3(.018),vec3(1.06));
    }
    #include <opaque_fragment>
   `,
@@ -267,10 +278,11 @@ async function start() {
   const keys = Object.values(surfaces).flatMap(([k]) =>
     ['Diffuse', 'Rough', 'nor_gl'].map((s) => k + '_' + s),
   )
-  const [pose, hdr, car, building, tools] = await Promise.all([
+  const [pose, hdr, car, building, tools, transfer] = await Promise.all([
     fetch('camera.json').then((r) => r.json()),
     new HDRLoader(manager).loadAsync('room.hdr'),
     ...['coupe', 'shell', 'service'].map((k) => model.loadAsync(k + '.glb').then((g) => g.scene)),
+    fetch('display.rgba').then((r) => r.arrayBuffer()),
     ...[...keys, 'ground', 'rear', 'plates', 'west', 'south', 'vault'].map(async (k) => {
       const t = await bitmap.loadAsync(k + (keys.includes(k) ? '.webp' : '.png'))
       if (keys.includes(k)) {
@@ -285,14 +297,15 @@ async function start() {
   $('message').textContent = 'Подготовка отражений'
   hdr.mapping = T.EquirectangularReflectionMapping
   scene.environment = hdr
+  // The area emitters illuminate surfaces in Cycles but do not appear in
+  // primary rays of the panorama. Calibrate only the probe-lit receivers.
+  scene.environmentIntensity = 1.53
   scene.environmentRotation.y = Math.PI / 2
   scene.background = new T.Color(0.14, 0.14, 0.14)
-  // The saved camera uses the Medium High Contrast AgX look (log contrast 1.2).
-  // Stock Three AgX is base contrast. Apply the log slope before its sigmoid.
-  T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace(
-    'color = agxDefaultContrastApprox( color );',
-    'color = agxDefaultContrastApprox( clamp((color-.47)*1.2+.47,0.,1.) );',
-  )
+  if (transfer.byteLength !== 48 ** 3 * 4) throw Error('Display transfer size')
+  const lut = new T.Data3DTexture(new Uint8Array(transfer), 48, 48, 48)
+  lut.minFilter = lut.magFilter = T.LinearFilter
+  lut.needsUpdate = true
   r.toneMapping = T.AgXToneMapping
   r.toneMappingExposure = 2 ** pose.exposure
   const cache = new Map()
@@ -314,8 +327,26 @@ async function start() {
         if (obj === car) m = vehicleMaterial(m)
         else if (surfaces[m.name]) mapped(m, maps, mirror)
         else if (m.name === 'Laminated') m = vehicleMaterial(m)
-        else if (obj === tools && ['Cold rolled', 'Gunmetal', 'Galvanized'].includes(m.name))
-          fittings(m, maps)
+        else if (obj === tools) fittings(m, maps)
+        const setup = m.onBeforeCompile
+        m.onBeforeCompile = (shader, renderer) => {
+          setup.call(m, shader, renderer)
+          shader.uniforms.viewTransform = { value: lut }
+          // Keep the reflection framebuffer linear. Apply the saved Blender
+          // view once, for final display, at the same EV as the path tracer.
+          shader.fragmentShader =
+            'uniform highp sampler3D viewTransform;\n' +
+            shader.fragmentShader.replace(
+              '#include <tonemapping_fragment>',
+              `
+            #ifdef TONE_MAPPING
+              vec3 rgb=max(gl_FragColor.rgb*toneMappingExposure,vec3(0.));
+              vec3 code=clamp(log2(1.+rgb*4096.)/17.,0.,1.);
+              gl_FragColor.rgb=sRGBTransferEOTF(texture(viewTransform,(code*47.+.5)/48.)).rgb;
+            #endif
+           `,
+            )
+        }
         cache.set(source, m)
         return m
       }
