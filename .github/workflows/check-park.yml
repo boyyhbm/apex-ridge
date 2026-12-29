@@ -1,43 +1,30 @@
-name: Living World camera survey
+name: Public Living World browser integration
 on:
   push:
     branches: [qa/living-public-run]
 permissions:
   contents: read
 jobs:
-  verify:
+  test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    env:
+      APEX_PARK_REV: "b7ea2367ee79"
+    timeout-minutes: 14
     strategy:
       fail-fast: false
       matrix:
-        test: [controls, lens, owner]
+        case: [public-race, public-solo]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version: 24
-      - run: |
-          npm ci
-          pip install playwright==1.55.0
-          mkdir /tmp/report
-          ln -s "$(which google-chrome)" /tmp/chromium
-          export PATH="/tmp:$PATH"
-          python -m http.server 3911 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
-          server=$!
-          trap 'kill "$server"' EXIT
-          if [[ "${{ matrix.test }}" == "lens" ]]; then
-            node evidence/alpine/rig.mjs /tmp/rig.js
-            python -u evidence/alpine/lens.py /tmp/rig.js /tmp/report
-          elif [[ "${{ matrix.test }}" == "controls" ]]; then
-            python -u evidence/living/controls.py http://127.0.0.1:3911/living/ /tmp/report
-          else
-            python -u evidence/alpine/owner.py http://127.0.0.1:3911/living/ /tmp/report
-          fi
+      - run: pip install playwright==1.55.0 && google-chrome --version
+      - run: python -u evidence/living/${{ matrix.case }}.py https://boyyhbm.github.io/apex-ridge/living/ /tmp/driving
       - if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: ${{ matrix.test }}
-          path: /tmp/report
+          name: ${{ matrix.case }}
+          path: |
+            /tmp/driving/*.json
+            /tmp/driving/*results*.png
+            /tmp/driving/on-track.png
