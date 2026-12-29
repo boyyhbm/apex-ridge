@@ -12,6 +12,9 @@ print(list(c))
 
 def read(key):
     k = "ViewLayer." + key
+    # Blender writes scalar VALUE AOVs as one .X channel, vectors as .X/.Y/.Z.
+    if k not in c and k + ".X" in c and k + ".Y" not in c:
+        k += ".X"
     if k not in c:
         return np.stack([c[k + "." + i].pixels for i in "XYZ"], axis=-1)
     a = c[k].pixels
