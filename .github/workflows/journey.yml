@@ -13,12 +13,12 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install playwright==1.55.0 pillow && python -m playwright install ffmpeg
-      - name: Record a real two-client private sprint
+      - name: Check the production candidate with two real WebSockets
         run: |
           python -m http.server 3906 --bind 127.0.0.1 >/dev/null 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
-          python -u scripts/delivery/online.py http://127.0.0.1:3906/ /tmp/journey https://apex-ridge.mazapoytt.workers.dev
+          python -u scripts/delivery/public-grid.py http://127.0.0.1:3906/ /tmp/journey --wan-candidate
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
