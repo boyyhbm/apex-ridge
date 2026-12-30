@@ -13,12 +13,11 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install playwright==1.55.0 pillow && python -m playwright install ffmpeg
-      - name: Check the production candidate with two real WebSockets
+      - name: Verify the live Pages root on the default server
         run: |
-          python -m http.server 3906 --bind 127.0.0.1 >/dev/null 2>&1 &
-          server=$!
-          trap 'kill "$server"' EXIT
-          python -u scripts/delivery/public-grid.py http://127.0.0.1:3906/ /tmp/journey --wan-candidate
+          python scripts/delivery/verify.py
+          python -u scripts/delivery/public-grid.py https://boyyhbm.github.io/apex-ridge/ /tmp/journey
+          python -u scripts/delivery/drive.py https://boyyhbm.github.io/apex-ridge/ /tmp/journey/solo
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
