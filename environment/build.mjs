@@ -13,7 +13,7 @@ await build({
   minify: true,
 })
 await build({
-  entryPoints: ['environment/compare.js'],
+  entryPoints: ['environment/compare-source.js'],
   format: 'esm',
   target: 'es2022',
   outfile: out + '/compare.js',

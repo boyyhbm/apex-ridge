@@ -1,0 +1,390 @@
+{
+  "r": {
+    "1": {
+      "calls": 269,
+      "submitted": 3256951,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 733226
+      },
+      "buffersMiB": 59.11,
+      "texturesMiB": 613.92,
+      "cpuSubmitMs": 3183.7,
+      "lod": "coupe"
+    },
+    "2": {
+      "calls": 672,
+      "submitted": 7672243,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 5366154
+      },
+      "buffersMiB": 66.95,
+      "texturesMiB": 742.29,
+      "cpuSubmitMs": 22032.7,
+      "lod": "coupe"
+    },
+    "3": {
+      "calls": 511,
+      "submitted": 5413515,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 5213394
+      },
+      "buffersMiB": 66.95,
+      "texturesMiB": 742.29,
+      "cpuSubmitMs": 14809,
+      "lod": "coupe"
+    },
+    "4": {
+      "calls": 1031,
+      "submitted": 12013384,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 6197952
+      },
+      "buffersMiB": 66.95,
+      "texturesMiB": 742.29,
+      "cpuSubmitMs": 52265.8,
+      "lod": "coupe"
+    },
+    "5": {
+      "calls": 1103,
+      "submitted": 15991948,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 6311951
+      },
+      "buffersMiB": 58.71,
+      "texturesMiB": 592.95,
+      "cpuSubmitMs": 31.8,
+      "lod": "coupe"
+    },
+    "6": {
+      "calls": 991,
+      "submitted": 12859811,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 6197952
+      },
+      "buffersMiB": 66.95,
+      "texturesMiB": 742.29,
+      "cpuSubmitMs": 51,
+      "lod": "coupe"
+    },
+    "7": {
+      "calls": 1000,
+      "submitted": 16159036,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 6280970
+      },
+      "buffersMiB": 58.71,
+      "texturesMiB": 592.95,
+      "cpuSubmitMs": 39,
+      "lod": "coupe"
+    },
+    "8": {
+      "calls": 951,
+      "submitted": 14083279,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 6382743
+      },
+      "buffersMiB": 58.71,
+      "texturesMiB": 592.95,
+      "cpuSubmitMs": 24.5,
+      "lod": "coupe"
+    },
+    "9": {
+      "calls": 823,
+      "submitted": 11545648,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 6215225
+      },
+      "buffersMiB": 58.71,
+      "texturesMiB": 592.95,
+      "cpuSubmitMs": 2427.5,
+      "lod": "coupe"
+    },
+    "10": {
+      "calls": 878,
+      "submitted": 15094554,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 6205297
+      },
+      "buffersMiB": 58.71,
+      "texturesMiB": 592.95,
+      "cpuSubmitMs": 31.1,
+      "lod": "coupe"
+    },
+    "11": {
+      "calls": 1382,
+      "submitted": 18126593,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 6218784
+      },
+      "buffersMiB": 66.95,
+      "texturesMiB": 742.29,
+      "cpuSubmitMs": 36.6,
+      "lod": "coupe"
+    },
+    "12": {
+      "calls": 1000,
+      "submitted": 17380156,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 6195648
+      },
+      "buffersMiB": 58.71,
+      "texturesMiB": 592.95,
+      "cpuSubmitMs": 19.2,
+      "lod": "coupe"
+    },
+    "13": {
+      "calls": 1209,
+      "submitted": 16372051,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 6741791
+      },
+      "buffersMiB": 66.95,
+      "texturesMiB": 742.29,
+      "cpuSubmitMs": 32.9,
+      "lod": "coupe"
+    },
+    "14": {
+      "calls": 1134,
+      "submitted": 15045066,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 6197952
+      },
+      "buffersMiB": 66.95,
+      "texturesMiB": 742.29,
+      "cpuSubmitMs": 104.1,
+      "lod": "coupe"
+    },
+    "15": {
+      "calls": 961,
+      "submitted": 16828285,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 6215225
+      },
+      "buffersMiB": 58.71,
+      "texturesMiB": 592.95,
+      "cpuSubmitMs": 116.6,
+      "lod": "coupe"
+    },
+    "16": {
+      "calls": 517,
+      "submitted": 4874623,
+      "triangles": {
+        "vehicle": 1081261,
+        "environment": 5213394
+      },
+      "buffersMiB": 66.95,
+      "texturesMiB": 742.29,
+      "cpuSubmitMs": 25.3,
+      "lod": "coupe"
+    }
+  },
+  "t": {
+    "1": {
+      "calls": 269,
+      "submitted": 1844644,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 733226
+      },
+      "buffersMiB": 37.51,
+      "texturesMiB": 280.59,
+      "cpuSubmitMs": 88.4,
+      "lod": "game"
+    },
+    "2": {
+      "calls": 672,
+      "submitted": 6988397,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 5366154
+      },
+      "buffersMiB": 45.35,
+      "texturesMiB": 408.95,
+      "cpuSubmitMs": 24990.7,
+      "lod": "game"
+    },
+    "3": {
+      "calls": 511,
+      "submitted": 4001208,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 5213394
+      },
+      "buffersMiB": 45.35,
+      "texturesMiB": 408.95,
+      "cpuSubmitMs": 11932.4,
+      "lod": "game"
+    },
+    "4": {
+      "calls": 512,
+      "submitted": 4708085,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 6197952
+      },
+      "buffersMiB": 45.35,
+      "texturesMiB": 408.95,
+      "cpuSubmitMs": 46.5,
+      "lod": "game"
+    },
+    "5": {
+      "calls": 590,
+      "submitted": 7290402,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 6311951
+      },
+      "buffersMiB": 37.11,
+      "texturesMiB": 319.62,
+      "cpuSubmitMs": 20190.8,
+      "lod": "game"
+    },
+    "6": {
+      "calls": 480,
+      "submitted": 5816801,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 6197952
+      },
+      "buffersMiB": 45.35,
+      "texturesMiB": 408.95,
+      "cpuSubmitMs": 22.6,
+      "lod": "game"
+    },
+    "7": {
+      "calls": 504,
+      "submitted": 6659302,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 6280970
+      },
+      "buffersMiB": 37.11,
+      "texturesMiB": 324.95,
+      "cpuSubmitMs": 27.5,
+      "lod": "game"
+    },
+    "8": {
+      "calls": 443,
+      "submitted": 5488296,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 6382743
+      },
+      "buffersMiB": 37.11,
+      "texturesMiB": 324.95,
+      "cpuSubmitMs": 21,
+      "lod": "game"
+    },
+    "9": {
+      "calls": 332,
+      "submitted": 4482380,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 6215225
+      },
+      "buffersMiB": 37.11,
+      "texturesMiB": 319.62,
+      "cpuSubmitMs": 109.2,
+      "lod": "game"
+    },
+    "10": {
+      "calls": 378,
+      "submitted": 4805597,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 6205297
+      },
+      "buffersMiB": 37.11,
+      "texturesMiB": 324.95,
+      "cpuSubmitMs": 24.2,
+      "lod": "game"
+    },
+    "11": {
+      "calls": 790,
+      "submitted": 8560495,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 6218784
+      },
+      "buffersMiB": 45.35,
+      "texturesMiB": 408.95,
+      "cpuSubmitMs": 73.5,
+      "lod": "game"
+    },
+    "12": {
+      "calls": 483,
+      "submitted": 6541096,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 6195648
+      },
+      "buffersMiB": 37.11,
+      "texturesMiB": 324.95,
+      "cpuSubmitMs": 63,
+      "lod": "game"
+    },
+    "13": {
+      "calls": 635,
+      "submitted": 7564565,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 6741791
+      },
+      "buffersMiB": 45.35,
+      "texturesMiB": 408.95,
+      "cpuSubmitMs": 14.6,
+      "lod": "game"
+    },
+    "14": {
+      "calls": 553,
+      "submitted": 6587872,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 6197952
+      },
+      "buffersMiB": 45.35,
+      "texturesMiB": 408.95,
+      "cpuSubmitMs": 73.2,
+      "lod": "game"
+    },
+    "15": {
+      "calls": 445,
+      "submitted": 5792299,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 6215225
+      },
+      "buffersMiB": 37.11,
+      "texturesMiB": 324.95,
+      "cpuSubmitMs": 33.8,
+      "lod": "game"
+    },
+    "16": {
+      "calls": 517,
+      "submitted": 3462316,
+      "triangles": {
+        "vehicle": 352800,
+        "environment": 5213394
+      },
+      "buffersMiB": 45.35,
+      "texturesMiB": 403.62,
+      "cpuSubmitMs": 49.2,
+      "lod": "game"
+    }
+  }
+}
