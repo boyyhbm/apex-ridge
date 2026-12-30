@@ -42,7 +42,7 @@ export function monitor(c) {
     const loc = URL.createObjectURL(new Blob([JSON.stringify(info)], { type: 'application/json' }))
     const a = document.createElement('a')
     a.href = loc
-    a.download = 'APEX-park-beta7.json'
+    a.download = 'APEX-RIDGE-2-RC.json'
     a.click()
     setTimeout(() => URL.revokeObjectURL(loc), 1000)
   }

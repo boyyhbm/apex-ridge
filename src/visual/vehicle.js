@@ -87,7 +87,7 @@ export function mount(source, lib, local) {
     },
   }
 }
-export function vehicleLOD(streams, lib, compact) {
+export function vehicleLOD(streams, lib, compact, { progressive = false, signal } = {}) {
   const root = new T.Group(),
     local = { value: new T.Matrix4() },
     cache = new Map(),
@@ -105,44 +105,57 @@ export function vehicleLOD(streams, lib, compact) {
     for (const m of current.paints) m.envMap = env
     root.userData.lod = name
   }
-  let desired = variants[0]
+  function evict(name) {
+    const car = cache.get(name)
+    if (!car || car === current) return
+    root.remove(car.root)
+    car.root.traverse(m => {
+      if (m.isMesh) {
+        m.geometry.dispose()
+        m.material.dispose()
+      }
+    })
+    cache.delete(name)
+  }
+  if (progressive) last = variants.length - 1
+  let desired = variants[last]
   async function request(name) {
     if (cache.has(name)) return select(name)
     if (loading.has(name)) return
     loading.add(name)
     try {
       const source = await streams.load(name + '.glb')
+      streams.forget(name + '.glb')
+      if (signal?.aborted || (progressive && desired !== name)) return
       const car = mount(source, lib, local)
       root.add(car.root)
       car.root.visible = false
       cache.set(name, car)
-      streams.forget(name + '.glb')
       if (desired === name) select(name)
-      if (cache.size > 3) {
-        for (const [k, a] of cache)
-          if (a !== current && k !== variants[0] && k !== name) {
-            root.remove(a.root)
-            a.root.traverse((m) => {
-              if (m.isMesh) {
-                m.geometry.dispose()
-                m.material.dispose()
-              }
-            })
-            cache.delete(k)
-            break
-          }
+      for (const k of cache.keys()) {
+        if (cache.size <= (progressive ? 2 : 3)) break
+        if (k !== name && k !== variants[0]) evict(k)
       }
+    } catch (e) {
+      streams.forget(name + '.glb')
+      throw e
     } finally {
       loading.delete(name)
     }
   }
   root.reflect = (t) => {
     env = t
-    for (const x of cache.values()) for (const m of x.paints) m.envMap = t
+    for (const x of cache.values()) for (const m of x.paints) {
+      if (Boolean(m.envMap) !== Boolean(t)) m.needsUpdate = true
+      m.envMap = t
+    }
   }
   return {
     root,
     init: () => request(desired),
+    trim() {
+      for (const name of cache.keys()) if (name !== desired) evict(name)
+    },
     setEnv(t) {
       if (env !== t) root.reflect(t)
     },
@@ -158,7 +171,11 @@ export function vehicleLOD(streams, lib, compact) {
       if (slot !== last && (lock || Math.abs(pixels / thresholds[Math.min(slot, last)] - 1) > 0.09)) {
         last = slot
         desired = variants[slot]
-        request(desired).catch(() => {
+        const wanted = desired
+        request(wanted).catch(() => {
+          if (desired !== wanted) return
+          // Keep the resident tier if a single optional file is unavailable.
+          if (progressive) return
           last = variants.indexOf(root.userData.lod)
         })
       }

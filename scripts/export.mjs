@@ -1,7 +1,9 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 const html = readFileSync('index.html', 'utf8')
 const css = readFileSync('style.css', 'utf8')
-const js = readFileSync('game.js', 'utf8')
+// The legacy self-contained HTML export cannot stream the campus from file://.
+import { build } from 'esbuild'
+const js = (await build({entryPoints:['src/main.js'], bundle:true,minify:true,write:false})).outputFiles[0].text
   .replaceAll(
     'licenses/circuits.txt',
     'https://github.com/boyyhbm/apex-ridge/blob/dev/spa-visual-lab/licenses/circuits.txt',
@@ -27,6 +29,8 @@ for (const file of readdirSync('assets')) {
   assets[file] = 'data:' + mime + ';base64,' + data
 }
 const inline = html
+  .replace(/<link[^>]*href="living\/[^>]+>/g, '')
+  .replace(/<body class="park-boot">\s*<div id="park"><\/div>/, '<body>')
   .replace('href="rendering.html"', 'href="https://boyyhbm.github.io/apex-ridge/rendering.html"')
   .replace('href="photolab.html"', 'href="https://boyyhbm.github.io/apex-ridge/photolab.html"')
   .replace(/<link[^>]*rel="preload"[^>]*>/, '')

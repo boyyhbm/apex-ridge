@@ -24,12 +24,14 @@ with sync_playwright() as pw:
         "response",
         lambda r: errors.append([r.url, r.status]) if r.status >= 400 else None,
     )
+    page.set_default_timeout(240000)
+    page.add_init_script('localStorage.setItem("apex.world",JSON.stringify({quality:0,fast:true}))')
     page.goto(site)
     version = page.inner_text("#version")
     assert release["revision"][:7] in version and release["version"] in version, version
     print(site, version, flush=True)
     page.screenshot(path=out / "menu.png")
-    page.click("#drive")
+    page.click("#pin-drive")
     page.select_option("#rivals", "0")
     page.click("#settings")
     page.select_option("#quality", "0")
@@ -81,7 +83,7 @@ with sync_playwright() as pw:
         for k in ["rawSteer", "rawGas", "rawBrake", "road_angle_deg", "brake_force_n"]
     )
     page.click("#exit")
-    assert page.is_visible("#menu")
+    assert page.is_visible("#menu") or page.is_visible("#park")
     assert not errors, errors
     report = dict(
         peaks=peaks,

@@ -97,7 +97,7 @@ export const park = [
     destination: 'settings',
   },
 ].map((x) => ({ lod: [105, 260], availability: x.id === 'online' ? 'gridStatus' : 'always', ...x }))
-export const overview = [0, 6, -4, 183, 0.038, 12.38]
+export const overview = [0, 10.1, -3, 193, 0.053, 11.84]
 export const quality = [
   { label: 'Low', height: 720, shadow: 1024, trees: 14, density: 0.41 },
   { label: 'Medium', height: 960, shadow: 1536, trees: 53, density: 0.77 },

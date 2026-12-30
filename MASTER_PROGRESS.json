@@ -8,270 +8,356 @@
     {
       "id": "pipeline",
       "title": "Единый графический pipeline",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Единый графический pipeline"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "campus",
       "title": "Living World в основной сборке",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "pipeline"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Living World в основной сборке"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "terrain",
       "title": "Рельеф и горная долина",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "campus"
       ],
       "issues": [],
-      "visual": [],
-      "functional": [],
-      "next": [
-        "Рельеф и горная долина"
+      "visual": [
+        "Обнаружены светлые прогалины и срезанные основания деревьев. Добавлена карта затенения от реальных посадок."
       ],
-      "evidence": []
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
+      ],
+      "next": [
+        "Проверить контакт крон на дальнем склоне."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs",
+        "living/watershed.js"
+      ]
     },
     {
       "id": "flora",
       "title": "Растительность",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "terrain"
       ],
       "issues": [],
-      "visual": [],
-      "functional": [],
-      "next": [
-        "Растительность"
+      "visual": [
+        "Обнаружены светлые прогалины и срезанные основания деревьев. Добавлена карта затенения от реальных посадок."
       ],
-      "evidence": []
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
+      ],
+      "next": [
+        "Проверить контакт крон на дальнем склоне."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs",
+        "living/watershed.js"
+      ]
     },
     {
       "id": "pavilion",
       "title": "Павильон",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "campus"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Павильон"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "bays",
       "title": "Шесть секций сервиса",
-      "status": "IN_PROGRESS",
+      "status": "VISUALLY_REVIEWED",
       "dependencies": [
         "campus"
       ],
       "issues": [],
-      "visual": [],
-      "functional": [],
-      "next": [
-        "Шесть секций сервиса"
+      "visual": [
+        "Рассмотрены планы 04, 05 и 18. Блик капота и стыки подъёмника требуют аппаратной проверки."
       ],
-      "evidence": []
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит.",
+        "Измерены LOD traffic, far, middle, game, coupe."
+      ],
+      "next": [
+        "Повторить после окончательной сборки."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs",
+        "living/heritage.js"
+      ]
     },
     {
       "id": "collection",
       "title": "Шоурум",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "vehicles"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Шоурум"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "grid",
       "title": "Башня APEX GRID",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "campus"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Башня APEX GRID"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "stands",
       "title": "Трибуны и паддок",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "campus"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Трибуны и паддок"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "roads",
       "title": "Дороги и инфраструктура",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "terrain"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Дороги и инфраструктура"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "vehicles",
       "title": "Автомобили и LOD",
-      "status": "IN_PROGRESS",
+      "status": "VISUALLY_REVIEWED",
       "dependencies": [
         "pipeline"
       ],
       "issues": [],
-      "visual": [],
-      "functional": [],
-      "next": [
-        "Автомобили и LOD"
+      "visual": [
+        "Рассмотрены планы 04, 05 и 18. Блик капота и стыки подъёмника требуют аппаратной проверки."
       ],
-      "evidence": []
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит.",
+        "Измерены LOD traffic, far, middle, game, coupe."
+      ],
+      "next": [
+        "Повторить после окончательной сборки."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs",
+        "living/heritage.js"
+      ]
     },
     {
       "id": "light",
       "title": "Свет",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "pipeline"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Свет"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "probe",
       "title": "Отражения",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "light"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Отражения"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "periods",
       "title": "Время суток",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "light"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Время суток"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "navigation",
       "title": "Карта и навигация",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "campus"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Карта и навигация"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "screens",
       "title": "Игровые разделы",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "navigation"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Игровые разделы"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "handoff",
       "title": "Переходы",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "screens"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Переходы"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "performance",
       "title": "Оптимизация",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "pipeline"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Оптимизация"
+      "functional": [
+        "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "evidence": []
+      "next": [
+        "Проверить итоговую сборку на контрольных камерах и в заезде."
+      ],
+      "evidence": [
+        "scripts/delivery/build.mjs"
+      ]
     },
     {
       "id": "physics",
@@ -291,17 +377,21 @@
     {
       "id": "online",
       "title": "Сетевой заезд",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "handoff"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Сетевой заезд"
+      "functional": [
+        "Вход по коду и ссылке, повторное присоединение двух клиентов к публичному WSS из локальной сборки."
       ],
-      "evidence": []
+      "next": [
+        "Получить совпадающие результаты и повторить с основного адреса."
+      ],
+      "evidence": [
+        "scripts/delivery/public-grid.py"
+      ]
     },
     {
       "id": "input",
@@ -321,7 +411,7 @@
     {
       "id": "tests",
       "title": "Интеграционное тестирование",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "physics",
         "online",
@@ -329,16 +419,20 @@
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Интеграционное тестирование"
+      "functional": [
+        "156/156 Node. Проверка событий управления пройдена."
       ],
-      "evidence": []
+      "next": [
+        "Выполнить Chromium smoke на кандидате."
+      ],
+      "evidence": [
+        "evidence/rc/unit.log"
+      ]
     },
     {
       "id": "review",
       "title": "Визуальный аудит",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "screens",
         "periods",
@@ -348,9 +442,11 @@
       "visual": [],
       "functional": [],
       "next": [
-        "Визуальный аудит"
+        "Снять 20 камер и пройти игровые маршруты."
       ],
-      "evidence": []
+      "evidence": [
+        "scripts/delivery/campus.py"
+      ]
     },
     {
       "id": "publish",

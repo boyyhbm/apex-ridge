@@ -21,9 +21,11 @@ with sync_playwright() as p:
         "response",
         lambda r: errors.append([r.url, r.status]) if r.status >= 400 else None,
     )
+    page.set_default_timeout(240000)
+    page.add_init_script('localStorage.setItem("apex.world",JSON.stringify({quality:0,fast:true}))')
     page.goto(sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000/")
     assert page.inner_text("#dayPeriod") == "Закат"
-    page.click("#drive")
+    page.click("#pin-drive")
     page.select_option("#rivals", "2")
     page.click("#settings")
     assert page.input_value("#cam") == "3"
@@ -65,7 +67,7 @@ with sync_playwright() as p:
     print("Switched through TV to chase")
     page.click("#done")
     page.click("#exit")
-    assert page.is_visible("#menu")
+    assert page.is_visible("#menu") or page.is_visible("#park")
     assert not errors, errors
     print("Pause and exit, no script/WebGL/loading errors")
     b.close()

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { ridge, catchment } from './watershed.js'
+import { kerbProfile } from '../src/ride.js'
 import { Workshop, mesh, geometry, v, cos, sin, PI, tau, standard, sequence } from './fabric.js'
 const clamp = T.MathUtils.clamp
 function noise(x, z) {
@@ -14,7 +16,7 @@ function noise(x, z) {
 const smooth = T.MathUtils.smoothstep
 const mound = (x, z, rx, rz) => Math.exp(-((x / rx) ** 2 + (z / rz) ** 2))
 function channel(x, z) {
-  return x + 65 + 112 * sin(z * 0.008 + 1.16) + z * 0.085
+  return x + 27 + 74 * sin(z * 0.006 + 1.16) + z * 0.065
 }
 // The roadbed stays at survey datum. The outer shoulders are cut into a
 // series of overlapping alluvial fans, spurs and a glacial trough.
@@ -32,32 +34,20 @@ function height(x, z) {
     fold = smooth(d, 250, 480)
   const cross = channel(x, z),
     shoulder = smooth(Math.abs(cross), 30, 244)
-  const rock = smooth(d, 620, 1280)
-  const basin = (1 - shoulder) * (-12 - 11 * fold)
+  const rock = smooth(d, 244, 612)
+  const basin = (1 - shoulder) * (-12 - 9 * fold)
   const spur =
-    shoulder * (7 + 18 * fold) * (1 + 0.48 * sin(0.013 * x + 0.022 * z) + 0.46 * noise(0.009 * x, 0.006 * z))
-  const ridge = 1 - Math.abs(noise(x * 0.004 + z * 0.0015, z * 0.0045))
-  const seam = 1 - Math.abs(noise(x * 0.011 + z * 0.003, z * 0.008))
-  const peaks =
-    (d - 540) *
-    (0.027 +
-      0.052 * ridge ** 3 +
-      0.025 * seam ** 2 +
-      0.021 * noise(0.002 * x, 0.004 * z) +
-      0.011 * noise(0.023 * x, 0.011 * z) +
-      0.006 * noise(0.072 * x, 0.036 * z))
-  const scree =
+    shoulder * (9 + 12 * fold) * (1 + 0.48 * sin(0.013 * x + 0.022 * z) + 0.46 * noise(0.009 * x, 0.006 * z))
+  const talus =
     noise(x * 0.025, z * 0.019) + 0.52 * noise(0.068 * x, 0.042 * z) + 0.21 * noise(0.118 * x, 0.109 * z)
-  return (
-    -0.088 +
-    bank * (1.16 + 0.2 * noise(0.17 * x, 0.15 * z)) +
-    slope *
-      (basin +
-        spur +
-        (1 + shoulder * 2.9 + fold * 2.35) * scree +
-        15 * fold * mound(x + 35, z + 721, 342, 132)) +
-    rock * peaks
-  )
+  const peaks = ridge(x, z)
+  // The foot of a cliff retains larger scree. Upper ridgelines read from
+  // survey data, without periodic sine ridges or an artificial snow border.
+  const exposed = smooth(peaks, 22, 86)
+  const fan = basin + spur + (1 + shoulder * 2.8) * talus
+  const high = peaks + (2.1 + 1.4 * exposed) * talus
+  return -0.088 + bank * (1.16 + 0.2 * noise(0.17 * x, 0.15 * z)) +
+      slope * (fan + (high - fan) * rock)
 }
 function woodland(x, z) {
   const wet = noise(x * 0.018, z * 0.013)
@@ -65,18 +55,19 @@ function woodland(x, z) {
   const opening = 1 - smooth(Math.abs(channel(x, z)), 35, 122)
   return smooth(wet * 0.65 + cover * 0.54 - opening * 0.62, -0.51, 0.49)
 }
-function mountains(c) {
+function mountains(c, ridgeShader) {
   const p = [],
     uv = [],
     indices = [],
     colors = [],
-    cols = c.level < 2 ? 448 : 848,
-    rows = 132
+    cols = [304, 512, 768, 976][c.level],
+    rows = [91, 137, 176, 199][c.level]
+  const radii = Array.from({length:rows+1},(_,j)=>122+1.7*j+1730*(j/rows)**2.02)
   const a = new T.Color(),
     b = new T.Color()
   for (let j = 0; j <= rows; j++)
     for (let i = 0; i < cols; i++) {
-      const r = 122 + 2 * j + 0.00081 * j ** 3,
+      const r = radii[j],
         x = sin((i * tau) / cols) * r,
         z = cos((i * tau) / cols) * r,
         y = (r < 159 ? c.shoulder(x, z) : height(x, z)) - 0.052 * (1 - smooth(r, 126, 133))
@@ -85,56 +76,52 @@ function mountains(c) {
       const local = noise(x * 0.047, z * 0.045),
         woods = woodland(x, z),
         shade = noise(x * 0.009, z * 0.016)
-      a.set(0x798347)
-        .lerp(b.set(0x182b24), woods)
+      a.set(0x647643)
+        .lerp(b.set(0x253826), woods)
         .multiplyScalar(1.09 + 0.35 * local + 0.23 * shade)
       const slope = Math.hypot(height(x + 2, z) - y, height(x, z + 2) - y) * 0.5
-      a.lerp(b.set(0x67644d), smooth(slope, 0.36, 0.83))
-      a.lerp(b.set(0x32465b), smooth(r, 555, 1050) * 0.93)
-      a.lerp(b.set(0xe4e9e9), smooth(y + local * 17 + 10 * shade - 12 * slope, 126, 167))
+      a.lerp(b.set(0x83796b), smooth(slope, 0.21, 0.57))
+      const frost = smooth(y + local * 9 + 9 * shade - 12 * slope, 64, 99)
+      a.lerp(b.set(0x848786), frost)
+      // Broad-scale horizon visibility in concavities. Direct lighting is
+      // still computed in the material from the current sun position.
+      const rise = height(x - 39, z - 10) - y
+      a.multiplyScalar(1 - .41 * smooth(rise, 3, 21)*smooth(r,172,286))
       colors.push(a.r, a.g, a.b)
       const k = j * cols + i,
         l = j * cols + ((i + 1) % cols)
       if (j) indices.push(k - cols, k, l - cols, l - cols, k, l)
     }
+  // Sample the *rendered* triangle, not the underlying continuous height
+  // function. This matters when steep ridges cross coarse outer rings.
+  c.forestFloor=(x,z)=>{
+    const az=(Math.atan2(x,z)/tau+1)%1*cols
+    const i=Math.floor(az)
+    const delta=tau/cols
+    const left=Math.sin((i+1-az)*delta)/Math.sin(delta)
+    const right=Math.sin((az-i)*delta)/Math.sin(delta)
+    const d=Math.hypot(x,z)*(left+right)
+    let low=0,high=rows
+    while(high-low>1){
+      const mid=(low+high)>>1
+      if(radii[mid]<=d)low=mid
+      else high=mid
+    }
+    const a=low*cols+i
+    const b=low*cols+(i+1)%cols
+    const u=(d-radii[low])/(radii[high]-radii[low])
+    const across=right/(left+right)*d
+    const y=k=>p[3*k+1]
+    if(across<(1-u)*radii[low])return y(a)*(1-u)+y(a+cols)*u+(y(b)-y(a))*across/radii[low]
+    return y(b)*(1-u)+y(b+cols)*u+(y(a+cols)-y(b+cols))*(d-across)/radii[high]
+  }
   const alpine = standard(0xffffff, 0, 1, { map: c.tex.alpine, vertexColors: true })
   c.tex.alpine.wrapS = c.tex.alpine.wrapT = T.RepeatWrapping
   alpine.color.setScalar(1.16)
-  alpine.onBeforeCompile = (s) => {
-    // Match the exact base texture, metre frequency and tint at the apron
-    // perimeter. Break up the change to forest soil over the next 40 m.
-    s.uniforms.sod = { value: c.tex.turf }
-    s.uniforms.lawn = { value: c.m.grass.color }
-    s.fragmentShader =
-      'uniform sampler2D sod; uniform vec3 lawn;\n' +
-      s.fragmentShader
-        .replace(
-          '#include <map_fragment>',
-          `
-  vec3 hill = texture2D(map,vMapUv).rgb;
-  vec3 grain = texture2D(map,vMapUv.yx*4.86).rgb;
-  float luma = dot(hill,vec3(.3,.57,.13));
-  float grit = dot(grain,vec3(.3,.57,.13));
-  diffuseColor.rgb*=vec3(.92,.98,1.)*pow(max(luma,.01),.68)*(.65+grit*2.15);
-  `,
-        )
-        .replace(
-          '#include <color_fragment>',
-          `
-    #include <color_fragment>
-    vec2 metres=vMapUv/.033;
-    float d=length(metres);
-    if(d<192.){
-      float land=smoothstep(129.,175.,d+clamp(39.*(grit-.26),-13.,4.));
-      vec3 grass=texture2D(sod,metres*.09).rgb*lawn*.95;
-      diffuseColor.rgb=mix(grass,diffuseColor.rgb,land);
-    }
-    `,
-        )
-  }
+  ridgeShader(alpine)
   mesh(c.scene, geometry(p, uv, indices, colors), alpine, false, false)
   // Disk edge shares the first contour of the outer terrain. Separate UV in metres.
-  const n = c.level < 2 ? 66 : 114
+  const n = [74,128,168,218][c.level]
   const g = new T.PlaneGeometry(252, 252, n, n)
   g.rotateX(-PI / 2)
   const pos = g.attributes.position,
@@ -211,14 +198,29 @@ export function grounds(c) {
   )
   // Horizontal safety envelope sampled from the same curved road used by traffic.
   const stations = r.curve.getSpacedPoints(Math.ceil(r.L))
+  const survey=new Map()
+  for (const p of stations) for(let j=-2;j<=2;j++) for(let i=-2;i<=2;i++){
+    const key=Math.floor(p.x/20)+i+64*(Math.floor(p.z/20)+j)
+    if(!survey.has(key)) survey.set(key,[])
+    survey.get(key).push(p)
+  }
   c.shoulder = (x, z) => {
     const h = height(x, z)
-    if (h < -0.08) return h
+    const r = Math.hypot(x, z)
+    if(r>157||r<52)return h
     let gap = 625
-    for (const p of stations) gap = Math.min(gap, (x - p.x) ** 2 + (z - p.z) ** 2)
-    return -0.088 + (h + 0.088) * smooth(gap, 14 ** 2, 23 ** 2)
+    const ix=Math.floor(x/20), iz=Math.floor(z/20)
+    const closest=survey.get(ix+64*iz)
+    if (closest) for(const p of closest) gap=Math.min(gap,(x-p.x)**2+(z-p.z)**2)
+    const clearance=Math.sqrt(gap)
+    // Keep the paddock slab, parking and all access routes on datum. Grade
+    // the outer cut and a shallow rain swale outside the five-metre verge.
+    const disturbed=smooth(r,95,118)*(1-smooth(r,135,157))
+    const drain=-.33*Math.exp(-(((clearance-11.9)/1.4)**2))
+    const lip=smooth(clearance,10.6,15.2)*(.91+.42*noise(x*.093,z*.12))
+    return -.088 + (h+.088)*smooth(clearance,11.8,20.2)+disturbed*(drain+lip)
   }
-  mountains(c)
+  mountains(c,catchment(c))
   c.track = r
   c.road = road
   const exclude = (road, width) => {
@@ -256,7 +258,7 @@ export function grounds(c) {
   // Section follows the Frenet frame. Asphalt, flush edge paint, kerb, barrier
   // and runoff use a common arc-length parametrisation.
   ribbon(w, r, 'apron', -9.2, 9.2, -0.045)
-  ribbon(w, r, 'road', -6.65, 6.65, 0.002)
+  ribbon(w, r, 'road', -6.65, 6.65, 0.002,0,r.L,.82)
   ribbon(w, road, 'apron', -3.85, 3.85, 0.004)
   for (let s = 0; s < road.L; s += 5.5) ribbon(w, road, 'white', -0.066, 0.066, 0.028, s, s + 2.35)
   const rub = standard(0x282727, 0.01, 0.77, {
@@ -290,6 +292,15 @@ export function grounds(c) {
         )
     }
   }
+  const rail=c.m.steel.clone()
+  rail.color.set(0xb2bdc3)
+  rail.side=T.DoubleSide
+  rail.roughness=.41
+  const enamel=[0xe8e7d7,0xae281e].map((tint)=>{
+    const m=standard(tint,.015,.71,{map:c.tex.stone,side:T.DoubleSide})
+    m.color.multiplyScalar(2.36)
+    return m
+  })
   for (const side of [-1, 1]) {
     const off = (x) => x * side
     ribbon(w, r, 'white', off(6.11) - 0.11, off(6.11) + 0.11, 0.03)
@@ -299,28 +310,26 @@ export function grounds(c) {
         n = Math.min(j + 2.9, r.L)
       const curve = Math.abs(r.curve.getTangentAt(j / r.L).dot(r.curve.getTangentAt(n / r.L))) < 0.9992
       if (curve || p[0] < -21) {
-        ribbon(
-          w,
-          r,
-          Math.round(j / 2.9) % 2 === 0 ? 'red' : 'white',
-          off(6.7) - 0.46,
-          off(6.7) + 0.46,
-          0.06,
-          j,
-          n,
-          1.45,
-        )
+        const enamelMat=enamel[Math.round(j/2.9)%2]
+        const shape=[[6.18,0],...kerbProfile]
+        const sample=(pos,k,h=1)=>r.at(pos,off(shape[k][0]),.009+shape[k][1]*h)
+        const span=n-j
+        for(let l=0;l<shape.length-1;l++){
+          const a=shape[l][0],b=shape[l+1][0]
+          for(const [u,t,g0,g1] of [[0,.5,.75,1],[.5,1,1,.75]]){
+            const q=j+u*span, e=j+t*span
+            w.face(enamelMat,sample(q,l,g0),sample(e,l,g1),sample(e,l+1,g1),sample(q,l+1,g0),[a,q,a,e,b,e,b,q])
+          }
+        }
         if (p[0] < -50 && p[2] < 30) ribbon(w, r, accent, off(7.3) - 0.1, off(7.3) + 0.1, 0.08, j, n)
       }
       if (p[2] > -79 && p[2] < -50 && Math.abs(p[0]) < 52) continue
-      for (const y of [0.35, 0.66, 0.97])
-        w.face(
-          'steel',
-          r.at(j, off(8.7), y - 0.125),
-          r.at(n, off(8.7), y - 0.125),
-          r.at(n, off(8.7), y + 0.125),
-          r.at(j, off(8.7), y + 0.125),
-        )
+      const roll=c.level>0?[[.04,-.005],[-.07,.034],[-.012,.154],[-.07,.27],[.04,.308]]:[[0,0],[0,.297]]
+      for (let layer=0;layer<3;layer++){
+        const point=(s,k)=>r.at(s,off(8.7+roll[k][0]),.112+.315*layer+roll[k][1])
+        for(let k=0;k<roll.length-1;k++)
+          w.face(rail,point(j,k),point(n,k),point(n,k+1),point(j,k+1))
+      }
       w.box('truss', p[0], 0.48, p[2], 0.14, 1.12, 0.14)
     }
   }
@@ -362,6 +371,23 @@ export function grounds(c) {
       w.box('curb', i * 3.1 + 1.55, 0.105, 79 + s * 7.42, 1.53, 0.19, 0.28)
       if ((i + s) % 3) c.car(w, i * 3.1 + 1.48, 79 + s * 5.37, s > 0 ? 0 : PI, 0.017)
     }
+  // Edge stones, accessible dropped crossing and recessed parking spurs.
+  for(const [x,z,width,depth] of [[59,16,35,19],[61,-27,34,14],[9,79,31.7,17]]){
+    for(const dir of [-1,1]){
+      const head=z+dir*depth*.5
+      w.box('curb',x,.05,head,width+.21,.16,.19)
+      const half=(depth-6.2)*.5
+      for(const sign of [-1,1]){
+        const end=x+width*.5*sign
+        w.box('curb',end,.055,head-half*.5*dir,.19,.16,half)
+      }
+      for(let i=0;i<4;i++){
+        const dx=x+(i-1.5)*width*.226
+        w.box('truss',dx,.019,head-dir*.28,1.3,.014,.29)
+        for(let j=-4;j<=4;j++)w.box('steel',dx+j*.139,.035,head-dir*.28,.033,.015,.29)
+      }
+    }
+  }
   for (const z of [70.5, 87.6]) w.box('curb', 15.4, 0.083, z, 19.1, 0.19, 0.23)
   for (const x of [6.8, 15.2, 23.2]) {
     lamp(x, 88.36, 5.6, 0)
@@ -508,13 +534,13 @@ export function grounds(c) {
     if (z > 110 && Math.abs(x) < 102 && d < 208) continue
     const canopy = woodland(x, z)
     const gap = smooth(Math.abs(x + 17), 18, 117) * 0.74 + 0.26
-    if (belt() > (0.135 + canopy * 0.86) * (z < 0 ? gap + (1 - gap) * smooth(d, 260, 500) : 1)) continue
+    if (belt() > (0.085 + canopy * 0.91) * (z < 0 ? gap + (1 - gap) * smooth(d, 260, 500) : 1)) continue
     const h = height(x, z),
       slope = Math.hypot(height(x + 3, z) - h, height(x, z + 3) - h)
-    if (slope > 2.42) continue
+    if (slope > 1.74 || h>48+8*belt()) continue
     const species = belt() > 0.57 + canopy * 0.2 + h * 0.004 ? 'oak' : 'fir'
-    const size = 4.7 + canopy * 5.2 + belt() * 5
-    const count = c.level === 0 ? 2 : 3 + Math.floor(belt() * 6)
+    const size = (5.2 + canopy * 5.3 + belt() * 5.7)*(1-.36*smooth(h,34,54))
+    const count = c.level === 0 ? 3 : 4 + Math.floor(belt() * 5)
     for (let n = 0; n < count; n++) {
       const u = x + (belt() - 0.5) * 24,
         v = z + (belt() - 0.5) * 24
@@ -523,9 +549,9 @@ export function grounds(c) {
         w,
         u,
         v,
-        size * (1.14 - 0.067 * n + 0.12 * belt()),
-        species,
-        (d < 160 ? c.shoulder(u, v) : height(u, v)) - 0.75 - d * 0.0016,
+        size * (.93 - 0.056 * n + 0.43 * belt()),
+        n>1&&belt()<.23 ? (species==='fir'?'oak':'fir'):species,
+        c.forestFloor(u,v)-.11,
       )
     }
   }

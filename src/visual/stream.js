@@ -70,7 +70,7 @@ export function streams(renderer, compact, root = '../fidelity/') {
     t.wrapS = t.wrapT = T.RepeatWrapping
     return t
   }
-  return { load, texture, finish, decode, images, forget: (path) => files.delete(path) }
+  return { load, texture, finish, decode, images, disposeDecoder: () => ktx?.dispose(), forget: (path) => files.delete(path) }
 }
 export function geometry(o) {
   const g = o.geometry,

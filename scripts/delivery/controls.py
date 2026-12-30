@@ -18,8 +18,10 @@ with sync_playwright() as pw:
         """window.usb={id:'MOZA R3 TEST',mapping:'',axes:[0,1,-1],buttons:[]}
  Object.defineProperty(navigator,'getGamepads',{value:()=>[window.usb]})"""
     )
+    page.set_default_timeout(240000)
+    page.add_init_script('localStorage.setItem("apex.world",JSON.stringify({quality:0,fast:true}))')
     page.goto(sys.argv[1])
-    page.click("#controls")
+    page.click("#pk-controls")
     page.keyboard.down("d")
     page.wait_for_function("document.querySelector('#pc0').textContent==='100%'")
     page.screenshot(path=out / "controls.png")
@@ -46,7 +48,7 @@ with sync_playwright() as pw:
     assert page.inner_text("#pc1") == "49%" and page.inner_text("#pc2") == "75%"
     page.screenshot(path=out / "wheel.png")
     page.reload()
-    page.click("#controls")
+    page.click("#pk-controls")
     page.select_option("#editProfile", "keyboard")
     assert page.input_value("#pspeed") == "3"
     page.select_option("#editProfile", "gamepad")

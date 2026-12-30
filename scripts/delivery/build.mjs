@@ -15,7 +15,7 @@ if (release)
     '--exit-code',
     'HEAD',
     '--',
-    'src',
+    'src', 'living', 'atelier', 'environment', 'fidelity', 'scripts/delivery',
     'assets',
     'index.html',
     'photolab.html',
@@ -28,14 +28,19 @@ const assets = Object.fromEntries(
     .sort()
     .map((f) => [f, hash('assets/' + f)]),
 )
-await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, outfile: 'game.js' })
+await build({ entryPoints: ['living/main.js'], supported: { 'template-literal': false }, bundle: true, minify: true, outfile: 'game.js' })
 const tag = (s) =>
   s.replace(/assets\/([\w.-]+)(?:\?v=[\w.-]+)?/g, (_, name) => 'assets/' + name + '?v=' + assets[name])
 const css = tag(read('style.css'))
 writeFileSync('style.css', css)
 const game = hash('game.js'),
   style = hash('style.css')
+const worldStyles = Object.fromEntries(['park','world','interior'].map(k => {
+  const name = 'living/' + k + '.css'
+  return [name, hash(name)]
+}))
 let html = tag(read('index.html'))
+  .replace(/(living\/\w+\.css)\?v=[\w.-]+/g, (_, file) => file + '?v=' + worldStyles[file])
   .replace(/(game.js|style.css)\?v=[\w.-]+/g, (_, file) => file + '?v=' + (file === 'game.js' ? game : style))
   .replace(
     /<script>window.apexDigests=.*?<\/script>/,
@@ -50,7 +55,7 @@ let html = tag(read('index.html'))
       '</a>',
   )
 writeFileSync('index.html', html)
-writeFileSync('release.json', JSON.stringify({ version, revision, game, style, assets }, null, 2) + '\n')
+writeFileSync('release.json', JSON.stringify({ version, revision, game, style, worldStyles, assets }, null, 2) + '\n')
 await build({ entryPoints: ['src/lab/main.js'], bundle: true, minify: true, outfile: 'photolab.js' })
 const lab = read('photolab.html')
   .replace(/photolab.js\?v=[\w.-]+/, 'photolab.js?v=' + hash('photolab.js'))

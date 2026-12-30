@@ -11,7 +11,7 @@ for url in [
     "",
     "photolab.html",
     "rendering.html",
-    *re.findall(r'(?:src|href)="((?:rendering.js|photolab.js|game.js|style.css)[^"]*)"', html),
+    *re.findall(r'(?:src|href)="((?:rendering.js|photolab.js|game.js|style.css|living/\w+\.css)[^"]*)"', html),
 ]:
     with urlopen(site + url, timeout=30) as resp:
         body = resp.read()

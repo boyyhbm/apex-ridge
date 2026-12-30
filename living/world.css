@@ -1,0 +1,50 @@
+/* The original beta.7 page keeps park.css. Only the game uses this layer. */
+#park {
+  --accent: #e83d1a;
+  color: #fffdf6;
+}
+#pk-load { visibility: hidden }
+#park[data-state='Loading'] #pk-load { visibility:visible }
+#pk-load nav {
+  display:flex;
+  align-items:center;
+  gap:1.75em;
+  font-size:.91em;
+  pointer-events:auto;
+}
+#pk-load button {
+  padding:.55em .25em;
+  border-bottom:2px solid #fff6;
+}
+#pk-load button:is(:hover,:focus),#pk-load-go { border-color:var(--accent) }
+#park .pk-top { top:max(3.1%,env(safe-area-inset-top)) }
+#park .pk-top nav { gap:1.16em }
+#park .pk-top button { min-width:1.85em }
+#park .pk-line { font-size:.85em; font-weight:580 }
+#park .pk-line [data-pk=enter] kbd { color:#171919; background:#fffdf6; text-shadow:none }
+#park .pk-story { padding-bottom:1.2em }
+#park .pk-story strong { font-weight:720; font-size:1.94em }
+#park .pk-story small { font-weight:530 }
+#park #pk-pins b { font-weight:690; letter-spacing:-.009em; padding-inline:.62em }
+#park #pk-pins button[aria-pressed=false] i { background:#15191ee6 }
+#park #pk-pins button[aria-pressed=false] b { background:#15191ee6 }
+#park #pk-pins button[aria-pressed=true] b { background:#fffdf6 }
+#park .pk-bottom { bottom:max(2.4%, env(safe-area-inset-bottom)) }
+#park #pk-panel { background:#141719; border-top:3px solid var(--accent) }
+#park #pk-panel a { color:#c8c8c4 }
+@media (min-aspect-ratio: 1/1) and (min-width:951px) {
+  #park [data-space] { --diam:calc(65 * var(--u)) }
+  #park [data-space][aria-pressed=true] { --diam:calc(82 * var(--u)) }
+}
+@media (max-width:760px) {
+  #park #pk-grid {padding-right:0; border:0}
+  #park .pk-top nav {gap:.55em}
+  #park #pk-grid small {font-size:.76em}
+  #park .pk-line {font-size:clamp(11px,1.9vw,13px)}
+  #park .pk-top .pk-logo {width:9.6em}
+}
+@media (max-width:420px) {
+  #park .pk-top nav { font-size:12px;gap:.22em }
+  #park .pk-top #pk-grid {margin:0}
+  #park .pk-top button { min-width:1.75em }
+}

@@ -35,3 +35,16 @@ formwork.webp (OpenGL normal) from https://polyhaven.com/a/concrete_wall_008
 mesh.webp · https://polyhaven.com/a/modular_chainlink_fence
 Instanced Meshopt glTF variants · https://polyhaven.com/a/tree_small_02 · https://polyhaven.com/a/pine_sapling_small · https://polyhaven.com/a/shrub_02 · https://polyhaven.com/a/grass_medium_02
 The image links in the comparison point to external Porsche Leipzig, Circuit de Spa-Francorchamps and Red Bull Ring editorial references. They are not distributed as in-game assets. Browser images and screen recordings were made from APEX RIDGE.
+
+APEX RIDGE 2.0 RC · integrated park
+Bay 04 contains a stationary licensed exhibit, separate from the car selected for a race.
+“Porsche 911 GT3 RS 4.0 (997)” by Antonis_zks, CC BY 4.0
+https://sketchfab.com/3d-models/porsche-911-gt3-rs-4-0-997-95226a73526b46e680b091f1caf6191f
+https://creativecommons.org/licenses/by/4.0/
+Reworked paint, optics, glass, five remeshed detail tiers, vertex visibility and display lighting.
+Complete source credits for workshop equipment, materials, vegetation and cars
+https://boyyhbm.github.io/apex-ridge/fidelity/credits.txt
+https://boyyhbm.github.io/apex-ridge/environment/credits.txt
+Basis Universal https://boyyhbm.github.io/apex-ridge/fidelity/basis/LICENSE.txt
+Poly Haven CC0 materials asphalt_pit_lane, rock_face_04 and gravel_ground_01.
+Swiss Alps relief adapted and rescaled for the fictional park. Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Mapzen Terrain Tiles https://github.com/tilezen/joerd/blob/master/docs/attribution.md.

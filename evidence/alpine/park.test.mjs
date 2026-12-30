@@ -9,12 +9,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
 test('All survey positions use park destinations and finite metre-based camera coordinates', () => {
   const shots = JSON.parse(fs.readFileSync('living/shots.json'))
-  assert.equal(shots.length, 15)
+  assert.equal(shots.length, 20)
+  assert.equal(new Set(shots.map(([key])=>key)).size,20)
+  assert.deepEqual(new Set(shots.map(k=>k[2])), new Set([0,1,2,3]))
+  assert.deepEqual(new Set(shots.map(k=>k[3])), new Set(park.map(x=>x.id)))
   assert.deepEqual(shots[0][1], shots[1][1])
   const camera = new T.PerspectiveCamera(32, 1, 0.5, 3350)
   for (const [, pose, time, space] of shots) {
     assert(park.some((item) => item.id === space))
-    assert([1, 2, 3].includes(time))
+    assert([0, 1, 2, 3].includes(time))
     place(camera, pose, 1920, 1080)
     assert(Math.abs(camera.position.distanceTo(new T.Vector3(...pose)) - pose[3]) < 1e-4)
     assert(camera.fov > 31 && camera.fov < 32)

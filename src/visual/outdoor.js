@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { geometry } from './stream.js'
-const bits = `
+export const bits = `
 float bandHash(vec2 q){
  vec3 p=fract(q.xyx*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);
 }

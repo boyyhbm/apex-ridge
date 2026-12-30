@@ -1,0 +1,253 @@
+/* Living World destinations. The white surface is a timing sheet, kept apart
+   from the canvas and the game photography. All sizes use the park safe frame. */
+#menu, #modal, #race {
+  --paper: #f1eee6;
+  --ink: #181a1b;
+  --red: #eb401f;
+  --stroke: #f4f3ec38;
+  --quiet: #c1c3c0;
+  --ui: Maison, Arial, sans-serif;
+  --unit: clamp(.72px,min(.052084vw,.092593vh),2.3px);
+  --margin: max(4.1vw,env(safe-area-inset-left));
+}
+#menu {
+  padding-inline: var(--margin);
+  color: var(--paper);
+  background: var(--ink);
+  grid-template-rows: max(58px,10.2vh) minmax(0,1fr) max(40px,7.6vh);
+}
+#menu header { border-bottom: 1px solid var(--stroke) }
+#menu .brand { transform: none }
+#menu .brand svg { width: min(323 * var(--unit),24vw); height: auto; fill: currentColor }
+#menu #back {
+  gap: .25em;
+  padding-inline: 1.15em;
+  font: 680 clamp(14px, 18 * var(--unit), 40px) var(--ui);
+  min-height: 2em;
+}
+#menu #back svg { width: 1.1em }
+#menu #back:hover, #menu #back:focus-visible { background:var(--paper); color:var(--ink) }
+#menu #deck { border-color: var(--stroke); color: var(--paper) }
+#menu #deck a:not(#version) { display:none }
+#menu #deck a#version { font-family: var(--ui) }
+#menu .page:not(.home) { font-size: clamp(14px,21 * var(--unit),46px); padding: 1.4vh .2em }
+#menu .sheet small, #menu .detail small, #waiting small { letter-spacing:.155em; font-weight:740 }
+#menu :is(.sheet,.detail) small::before, #waiting small::before {
+  width: 1.45em;
+  height:.24em;
+  margin-right:.75em;
+  transform:skewX(-23deg);
+}
+#menu :is(.sheet,.detail) h2, #modal .title, #waiting h2 {
+  font: 720 clamp(24px,51 * var(--unit),110px)/1.07 var(--ui);
+  letter-spacing: -.048em;
+  margin-block:.28em .55em;
+}
+#menu .page :is(.pick,.action), #menu #start {
+  font: 680 clamp(14px,20 * var(--unit),42px)/1.18 var(--ui);
+  border-color: var(--stroke);
+  min-height: max(36px,5.25vh);
+}
+#menu .page .action.launch, #menu #start {
+  background: var(--paper);
+  color: var(--ink);
+  border:0;
+  border-left: .35em solid var(--red);
+  font-weight: 780;
+}
+#menu .page .action.launch:hover, #menu #start:hover { background: var(--red); color:white }
+#menu .page .action:disabled { opacity:.48; cursor:default; background:#282c2f; color:var(--quiet) }
+#menu .page .pick { border-width:0 0 1px; border-left:.25em solid transparent }
+#menu .page .pick.chosen { border-left-color:var(--red) }
+#menu :is(button,input,select):focus-visible, #modal :is(button,input,select):focus-visible,
+#menu:is([data-device=ps],[data-device=pad]) :is(button,input,select):focus,
+#menu .page button.action:focus-visible, #menu .page #start:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset:-4px;
+}
+#menu .page input:not([type=checkbox]) {
+  padding: .68em 0; background: transparent;
+  border:0; border-bottom:1px solid var(--stroke);
+}
+#menu .page input:focus-visible { padding-inline:.65em }
+#menu .field { font-variant-numeric: tabular-nums; min-height: max(35px, 4.65vh); padding:.3em 0 }
+#menu .field select { font-size:1em }
+#menu .field:focus-within { background:#ffffff0a }
+#menu #options .option select { max-width:100% }
+#menu .drive #options .option { border-radius:0 }
+#menu .drive .option:has(select:focus) { outline:2px solid; outline-offset:.2em }
+#menu .drive .trackrow { align-items:center; gap:1.75em }
+#menu .drive .trackrow .outline { width:31%; margin:0 }
+#menu .drive .passport { bottom:4.7vh; left:auto; right:.3em; text-align:right }
+#menu .passport strong { font:720 1.9em var(--ui) }
+#menu .drive .passport span { color:var(--paper) }
+#menu #start { display:flex; align-items:center; justify-content:space-between; gap:.6em }
+#menu #start > svg:last-child { margin-left:auto }
+#menu #start > svg { width:1.3em; height:auto }
+#menu .page .pair { gap:.65em }
+#menu .page:not(.home) .sheet { min-width:0 }
+#menu .page .pick b, #menu .page .pick em { overflow-wrap:anywhere }
+#menu #stage.profile .history { max-height:23vh; overflow:auto }
+#menu .profile .detail small { margin:2em 0 1em }
+#menu .profile .detail small:first-child { margin-top:0 }
+#menu .profile .field .outline { width:4.6em; height:2.55em; margin:0; color:var(--paper) }
+#menu .profile .sheet h2 { font-size:2.85em; }
+#menu .modelPlate, #menu .destination { background-repeat:no-repeat }
+#menu .routeMetrics { display:flex; gap:2.4em; margin:0 0 .45em; line-height:1 }
+#menu .routeMetrics b { font-size:1.82em; font-weight:660; letter-spacing:-.05em; color:white }
+#menu .routeMetrics span { font-size:.57em; font-weight:550; margin-left:.45em; color:var(--quiet); letter-spacing:0 }
+#menu .personalBest { margin-top:.4em; color:white }
+#menu .routeData .outline { max-height:21vh; width:39% }
+#menu .routeData .outline path { stroke-width:6 }
+#menu .cars .detail h2 { font-size:1.75em; margin-bottom:.3em }
+#spec.comparing .field b { display:block }
+#menu .cars .field b+b { color:#ffc4aa }
+#menu .showroom>div { color:var(--ink); font-weight:690 }
+#menu #stage .showroom .action { width:2.55em; min-height:0; height:2.55em; color:var(--ink); border:1px solid currentColor; border-radius:50%; background:transparent; padding:0 }
+#menu #stage .showroom .action:is(:hover,:focus-visible) { color:var(--paper); background:var(--ink) }
+#menu .studio .specs p { line-height:1.43 }
+#menu .studio .specs .field { padding-block:.4em }
+#menu .studio .specs .caption { color:var(--quiet) }
+#menu .online .gridHead { display:flex; justify-content:space-between; align-items:center; gap:1.25em; padding-bottom:1em; margin-bottom:1.3em }
+#menu .gridLogo { font-size:1.27em; white-space:nowrap; padding-left:.12em }
+#menu .gridHead p { margin:0; display:grid; line-height:1.24; text-align:right; font-size:.8em }
+#menu .gridHead #latency { font-variant-numeric:tabular-nums }
+#menu .gridMenu .action { min-height:7vh; border-width:0 0 1px; padding-inline:1em; text-align:left }
+#menu .gridMenu .action:after { content:'›'; font:500 1.65em/.85 var(--ui) }
+#menu #roomCode { font:550 clamp(26px,3.8vw,140px)/1.25 var(--display); letter-spacing:.1em; margin:0 }
+#menu .online :is(#roomCode,#link) { user-select:text }
+#menu .online :is(#roomName,#server,#nickname) { margin-top:.45em; background:#ffffff08; padding-left:.55em }
+#menu .online #code { text-align:center; letter-spacing:.12em; font-family:var(--display); padding:.23em 0; border-bottom-color:var(--red) }
+#menu #keypad button:focus-visible { outline-color:var(--ink) }
+#menu #roomList { padding:.88em 0; max-height:40vh; margin:.6em 0 }
+#menu #roomList button { height:auto }
+#menu #roomList .pick div { overflow-wrap:anywhere }
+#menu #roomList .pick span { text-align:right }
+#menu #roster { margin-bottom:.8em }
+#menu .online .sheet>p { font-size:.88em }
+#menu .online[data-grid=lobby] .sheet,#menu .online[data-grid=results] .sheet { flex-basis:50% }
+#menu .online .detail { flex-basis:40% }
+#menu .online .detail .outline { max-height:26vh; margin:.85em auto }
+#menu #waiting {
+
+  padding-inline:var(--margin);
+}
+#menu #waiting h2 { font-size:clamp(28px,4vw,108px); margin-bottom:.3em }
+#waiting progress { width:100%; height:.35em; accent-color:var(--red) }
+#modal[open] { border-top:0; background:var(--ink); color:var(--paper); box-shadow:none; scrollbar-width:thin }
+#modal #panel .title { margin:0; font-size:clamp(22px,1.66vw,66px); font-weight:710; border-bottom:1px solid var(--stroke); padding-bottom:.66em }
+#modal #panel .title:before { content:''; background:var(--red); width:.18em; height:1em; transform:skew(-14deg); margin-right:.5em }
+#panel .title button { border:0; background:transparent; margin-left:auto }
+#modal #panel :is(.toggle,.row,select,.tune,summary,#activeDevice) { font-family:var(--ui); border-color:var(--stroke) }
+#panel :is(input,progress){ accent-color:var(--red) }
+#panel .settingLabel { letter-spacing:.14em }
+#modal #panel button:not(.icon) { color:var(--paper); font-weight:690; border-color:var(--stroke); background:transparent }
+#modal #panel button.primary { color:var(--ink); background:var(--paper); border-left:.3em solid var(--red) }
+#modal #panel button:not(.icon):hover { color:white; background:var(--red) }
+#modal #panel button:not(.icon):focus-visible { outline-offset:-4px; outline:2px solid currentColor }
+#modal:has(#resume) .title { margin-bottom:.6em }
+#race .board, #race #timer, #race #netHud, #race #corner { font-family:var(--ui); font-variant-numeric:tabular-nums }
+#race #netHud { border-left:.3em solid var(--red); background:#17191be0 }
+#race #hud .tools .icon { border-radius:0; backdrop-filter:none; background:#17191bd4; border:0 }
+#race #hud .tools .icon:is(:hover,:focus-visible) { background:var(--red) }
+
+/* Split driver portrait and lap timing. Keep data off the body highlights. */
+#menu[data-screen=profile]::before { background:#151617 }
+#menu[data-screen=profile]::after { background:linear-gradient(90deg,transparent 0 48%,#101112 48%) }
+#menu .profile .sheet { flex-basis:40% }
+#menu .profileVehicle { width:100%; height:32vh;  margin-bottom:1.55em }
+#menu .profile .detail { flex-basis:48%; padding:0 1.1em }
+#menu .profile .field { font-size:1em; min-height:7.7vh; overflow-wrap:anywhere; gap:.85em }
+#menu .profile .field .outline { flex-shrink:0; width:5.7em }
+#menu .profile .history .field { font-size:.86em; min-height:5.6vh }
+#menu .profile .history { scrollbar-width:thin }
+#menu .profile .sheet p { margin:1em 0; color:var(--quiet); font-size:.85em }
+#menu .profile input { font-size:1.12em; margin-top:.4em }
+#menu .profile h2 { overflow-wrap:anywhere; font-size:clamp(24px,2.38vw,94px) }
+#menu .page .pick .outline path { stroke-width:6 }
+#menu .destination { height:27.5vh }
+#menu .routeMetrics { column-gap:1.3em; flex-wrap:wrap; row-gap:.3em }
+#menu .routeData .facts { min-width:0 }
+#menu .circuits .routeData .outline { max-height:18vh }
+#menu .routeData .facts b { display:block }
+#menu .routeData .personalBest b { display:inline }
+
+/* When there is not room for the wide presentation stage, preserve the
+   action order and let the screen scroll along a single axis. */
+@media(max-height:780px) {
+  #menu .page:not(.home) { padding-block:.7vh; font-size:14px }
+  #menu .page .sheet, #menu .page .detail { padding-block:.4vh }
+  #menu .sheet h2,#menu .detail h2 { font-size:clamp(24px,4.75vh,34px); margin-block:.3em }
+  #menu .page :is(.pick,.action), #menu #start { margin-block:.2em; padding-block:.55em }
+  #menu .routeData .facts { line-height:1.4 }
+  #menu #stage .modelPlate { height:28vh }
+  #menu .circuits .destination { height:23vh }
+  #menu .page .field { min-height:32px; padding-block:.12em }
+  #menu .gridMenu .action { margin:0 }
+  #menu .drive .trackrow .outline { max-height:12vh }
+  #menu #stage .showroom .action { padding:0 }
+  #menu .studio .specs .field { padding-block:.18em }
+}
+@media(min-width:691px) and (max-width:980px) and (orientation:landscape) {
+  #menu .page:not(.home) { gap:3% }
+  #menu .page .sheet { flex-basis:42% }
+  #menu .page .detail { flex-basis:54% }
+  #menu #stage .showroom { width:61%; height:86%; top:7% }
+  #menu #stage .specs { flex-basis:35% }
+  #menu .page .field { gap:.45em }
+  #menu .routeData { gap:1em }
+  #menu .routeData .outline { width:32%; margin-right:0 }
+}
+@media(orientation:portrait),(max-width:690px),(max-height:435px) {
+  #menu { grid-template-rows:clamp(48px,8vh,72px) minmax(0,1fr) clamp(32px,5.25vh,54px); }
+  #menu #deck { align-items:center }
+  #menu #deck #hints { align-self:center; padding:0 }
+  #menu #back { padding-inline:.65em }
+  #menu #stage:not(.home) { padding:1.5vh .22em; scroll-padding-block:1.5em }
+  #menu[data-screen=profile]::after, #menu[data-screen=drive]::before, #menu[data-screen=drive]::after { background:var(--ink) }
+  #menu #stage .profileVehicle { height:clamp(104px,21vh,53vw); margin-bottom:1em }
+  #menu .profile .field { min-height:3em }
+  #menu .profile .detail { margin-top:1.5em }
+  #menu .profile #nickname { width:100% }
+  #menu #stage h2:not(#roomCode) { font-size:clamp(22px,6.65vw,36px); margin-bottom:.45em }
+  #menu #stage .detail { margin-top:1em }
+  #menu #stage .modelPlate { height:clamp(104px,20vh,56vw) }
+  #menu #stage .destination { height:22vh }
+  #menu #stage .showroom { height:clamp(210px,72vw,440px); min-height:0 }
+  #menu #stage .showroom>div { bottom:.65em }
+  #menu #stage .showroom i, #menu #stage .showroom .action { margin:0 }
+  #menu #stage .gridHead { gap:1em }
+  #menu #stage .online #roomCode { font-size:2.1em }
+  #menu .routeData { gap:.85em }
+  #menu .routeData .outline { width:34% }
+  #menu #stage .routeMetrics { font-size:.86em; gap:.6em 1.2em }
+  #menu #stage .facts { line-height:1.5 }
+  #menu #stage .sheet h2 { overflow-wrap:anywhere }
+  #menu #catalog .pick { min-height:3.1em }
+  #menu .page:not(.home) .sheet { padding-block:0 }
+  #menu .online .detail .outline { max-height:17vh }
+  #menu .online .sheet { min-width:0 }
+  #menu .page .field { gap:.5em }
+  #menu .page .field select { min-width:0; max-width:64% }
+  #menu .page #roster .field b { overflow-wrap:anywhere }
+  #menu #stage .gridMenu .action { width:100%; min-height:48px }
+}
+@media(max-width:415px) {
+  #menu #back span { display:none }
+  #menu #back { padding:0 }
+  #menu .brand svg { width:min(35vw,135px) }
+  #menu .page .drive .pair { gap:.5em }
+  #menu #stage .drive .option, #menu #stage .option .value { font-size:13px }
+  #menu #pilot { flex-shrink:0 }
+  #menu .routeData .facts { font-size:.84em }
+}
+#menu .orbitHint { display:none }
+#menu:is([data-device=ps],[data-device=pad]) .orbitHint {
+  display:inline-grid;
+  place-items:center;
+  width:2.1em;
+  height:2.1em;
+  border:1px solid currentColor;
+  border-radius:50%;
+  font-size:.8em;
+}

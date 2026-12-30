@@ -1,6 +1,17 @@
 import * as T from 'three'
 import { Workshop, mesh, standard, v, PI, tau, cos, sin, polar } from './fabric.js'
 import { park } from './registry.js'
+import {
+  atrium,
+  workstation,
+  serviceRoof,
+  controlRoom,
+  gallery,
+  offices,
+  grandstandDeck,
+  paddock,
+} from './architecture.js'
+import { service } from './service.js'
 
 // The crescent follows two different radii. Its tapered leading edge, clerestory,
 // curved parapet and exposed trusses are actual surfaces, including their underside.
@@ -138,6 +149,7 @@ function pavilion(w, a) {
     ])
       w.face('titanium', P(i, r, 9), P(i, s, 9), P(i, s, Y), P(i, r, y))
   }
+  atrium(w, a, theta, P, N)
   // Entry bridge, silver portal and circular arrival court.
   w.box('truss', 0, 4.7, -21.6, 16, 0.47, 5)
   w.sign('APEX  RIDGE', 0, 5.9, -20.4, 14, 2)
@@ -166,10 +178,11 @@ function pavilion(w, a) {
   }
 }
 function pit(w, a) {
+  serviceRoof(w, a)
   w.box('apron', 0, 0.02, 3, 34, 0.12, 21)
   w.box('concrete', 0, 2.65, -4.88, 33, 5.3, 0.25)
   w.box('roof', 0, 5.64, 0, 33.6, 0.32, 11.4)
-  w.box('red', 0, 5.02, 5, 33.7, 1.02, 1.15)
+  w.box('fascia', 0, 5.02, 5, 33.7, 1.02, 1.15)
   for (let i = -9; i <= 9; i++) if (Math.abs(i) > 2) w.box('thin', i * 1.72, 5.02, 5.579, 0.015, 1.0, 0.016)
   for (let j = 0; j < 20; j++) {
     const x = (j - 9.5) * 1.6
@@ -188,14 +201,14 @@ function pit(w, a) {
   }
   for (let i = -3; i <= 3; i++) {
     const x = i * 5.4
-    w.box('red', x, 2.36, 5, 0.33, 4.7, 1.15)
+    w.box('fascia', x, 2.36, 5, 0.33, 4.7, 1.15)
     w.box('concrete', x, 1.18, -0.35, 0.15, 2.36, 8.67)
     w.box('truss', x, 3.54, 0, 0.138, 2.4, 8.85)
     w.box('steel', x, 4.87, 0, 0.22, 0.35, 9.82)
     w.box('white', x, 0.088, 9.25, 0.098, 0.014, 7.5)
     if (i === 3) continue
     const c = x + 2.7
-    w.box('floor', c, 0.081, 0, 5.23, 0.019, 9.49)
+    w.box('service', c, 0.081, 0, 5.23, 0.019, 9.49)
     for (const dir of [-1, 1]) {
       w.box('lamp', c + dir * 1.46, 4.24, -0.26, 0.24, 0.085, 7.77)
       w.box('thin', c + dir * 1.46, 4.34, -0.26, 0.34, 0.15, 7.84)
@@ -207,21 +220,28 @@ function pit(w, a) {
       w.box('truss', c, 4.83, 2.98 - n * 1.96, 5.17, 0.23, 0.14)
       w.box('steel', c, 4.66, 2.98 - n * 1.96, 5.17, 0.06, 0.22)
     }
-    w.box('titanium', c, 1.21, -4.24, 4.1, 0.1, 1)
-    w.box('truss', c, 2.05, -4.65, 4.38, 1.52, 0.1)
-    w.box('lamp', c, 2.85, -4.49, 4.1, 0.09, 0.16)
-    for (let j = 0; j < 6; j++)
-      w.box('steel', c - 1.6 + j * 0.61, 1.98, -4.55, 0.064, 0.48 + (j % 3) * 0.17, 0.06)
+    workstation(w, a, c, i + 3)
     if (i === -3 || i === 0) {
       for (const d of [-1, 1]) {
         const post = c + d * 1.71
-        w.box('tool', post, 1.85, 0.94, 0.33, 3.54, 0.48)
+        w.box('tool', post, 1.97, 0.94, 0.33, 3.78, 0.48)
         w.box('thin', post, 0.19, 0.94, 0.59, 0.22, 0.64)
         w.box('steel', post - d * 0.17, 1.78, 0.94, 0.04, 3.04, 0.23)
-        w.box('gold', post, 0.62, 1.21, 0.16, 0.28, 0.05)
+        w.box('truss', post, 0.62, 1.21, 0.17, 0.32, 0.08)
+        w.box('white', post, 0.715, 1.255, 0.108, 0.058, 0.015)
+        w.beam('red', [post, 0.559, 1.25], [post, 0.559, 1.285], 0.039, 10)
+        w.box('steel', post, 3.78, 0.94, 0.372, 0.096, 0.513)
+        w.box('steel', post + d * 0.139, 1.89, 1.192, 0.043, 3.47, 0.036)
+        w.box('steel', post - d * 0.139, 1.89, 1.192, 0.043, 3.47, 0.036)
+        w.box('thin', post, 2.279, 1.18, 0.124, 2.835, 0.072)
+        w.beam('titanium', [post, 0.88, 1.222], [post, 3.62, 1.222], 0.028, 8)
+        for (const z of [0.74, 1.14])
+          for (const x of [-0.23, 0.23]) w.beam('steel', [post + x, 0.298, z], [post + x, 0.339, z], 0.031, 6)
         for (const z of [0.32, 2.41]) w.beam('tool', [post, 0.18, 0.94], [c + d * 0.74, 0.16, z], 0.081, 4)
       }
-      w.box('tool', c, 3.68, 0.94, 3.83, 0.24, 0.42)
+      w.box('tool', c, 3.854, 0.94, 3.83, 0.113, 0.42)
+      w.box('steel', c, 3.908, 0.94, 3.88, 0.056, 0.444)
+      w.beam('thin', [c - 1.66, 3.737, 1.035], [c + 1.66, 3.737, 1.035], 0.025, 8)
     } else if (i === -2 || i === 2) {
       for (let j = 0; j < 2; j++)
         for (let d = 0; d < 4; d++) a.fit(w, 'Slick', 'rubber', c + 1.86, 0.24 + 0.302 * d, 2.95 - j * 1.33)
@@ -230,8 +250,8 @@ function pit(w, a) {
       w.box('steel', c + 1.88, 0.28, 2.1, 0.52, 0.32, 1.2)
       w.beam('thin', [c + 1.88, 0.89, 1.9], [c + 1.88, 0.89, 2.28], 0.133, 12)
     }
-    w.box(i % 2 ? 'tool' : 'truss', c, 0.57, -4.42, 4, 1.13, 0.91)
     // The bay numbers live below the fascia, clear of the service lettering.
+    w.box('steel', x, 3.54, 5.52, 0.22, 0.43, 0.22)
     w.box('truss', x, 3.54, 5.63, 0.69, 0.78, 0.12)
     w.sign('0' + (i + 4), x, 3.55, 5.71, 0.66, 0.55, '#191a1c')
     w.box('truss', x, 0.53, 5.62, 0.36, 1.02, 0.16)
@@ -245,11 +265,6 @@ function pit(w, a) {
       w.box('red', rail, 2.01, 0.45, 0.11, 0.124, 7.7)
       w.box('steel', rail, 3.91, 0.45, 0.065, 0.09, 7.7)
     }
-    const mobile = c - 1.94
-    w.box(i % 2 ? 'truss' : 'red', mobile, 0.55, 2.8, 0.78, 0.82, 1.06)
-    w.box('truss', mobile, 1.02, 2.8, 0.82, 0.112, 1.13)
-    for (let n = 0; n < 5; n++) w.box('titanium', mobile, 0.32 + n * 0.14, 3.343, 0.63, 0.03, 0.046)
-    for (const d of [-1, 1]) w.box('thin', mobile + 0.23 * d, 0.149, 3.14, 0.102, 0.164, 0.16)
     w.box('white', c, 0.095, 12.58, 4.9, 0.011, 0.086)
     for (const d of [-1, 1]) w.box('white', c + d * 1.07, 0.095, 11.02, 0.58, 0.01, 0.05)
 
@@ -262,7 +277,7 @@ function pit(w, a) {
     door.position.y = 4.5
     a.gates.push(door)
     const parked = i === 1 || i === -2 ? 8.23 : 1.55
-    a.car(w, c, parked, PI + 0.05 * i, 0.1)
+    a.car(w, c, parked, PI + 0.05 * i, 0.1, i === 0 ? 'heritage' : undefined)
     w.spot(c, parked, 3.8, 5.82, 0.152)
   }
   for (let j = 0; j < 49; j++) w.box('titanium', j * 0.68 - 16.32, 5.83, 0, 0.035, 0.065, 11)
@@ -278,6 +293,7 @@ function pit(w, a) {
   }
 }
 function tower(w, a) {
+  controlRoom(w, a)
   w.disc('tiles', 0, 0.08, 0, 13)
   w.beam('concrete', [0, 0, 0], [0, 30, 0], 4.6, 36, 3.8)
   w.box('red', 4, 17, -1, 2.7, 34, 5)
@@ -289,7 +305,7 @@ function tower(w, a) {
     for (const y of [18.5, 23, 27.5]) {
       const r = (y - 18.5) * 0.24 + 5.52
       w.face(
-        'smoked',
+        'glazing',
         polar(r, ang, y),
         polar(r, t, y),
         polar(r + 0.5, t, y + 4.4),
@@ -330,6 +346,7 @@ function tower(w, a) {
   w.spot(0, 0, 23, 20, 0.102)
 }
 function museum(w, a) {
+  gallery(w, a)
   w.box('tiles', 0, 0.02, 0, 45, 0.28, 14)
   for (let k = -13; k <= 13; k++) {
     const x = k * 1.52
@@ -373,6 +390,7 @@ function museum(w, a) {
   w.sign('G A L L E R Y', 12, 5.96, 6.65, 7, 1)
 }
 function grandstand(w, a) {
+  grandstandDeck(w, a)
   for (let j = 0; j < 18; j++) {
     w.box('concrete', 0, j * 0.48 + 0.4, 7 - 0.83 * j, 93, 0.52, 0.86)
     for (let i = 0; i < 9; i++) {
@@ -443,10 +461,11 @@ function grandstand(w, a) {
   }
 }
 function engineering(w, a) {
+  offices(w, a)
   for (let j = 0; j < 2; j++) {
     const x = j * 4,
       y = j * 4.41
-    w.box(j ? 'smoked' : 'glazing', x, y + 2.31, 0, 26, 4.2, 10)
+    w.box('glazing', x, y + 2.31, 0, 26, 4.2, 10)
     w.box('roof', x, y + 4.51, 0, 29, 0.46, 12.7)
     for (let side of [-1, 1])
       for (let k = -4; k <= 4; k++) {
@@ -468,6 +487,20 @@ function engineering(w, a) {
   w.sign('TECH   /   06', -9, 3.65, 6.43, 8, 1.42)
 }
 export function campus(c) {
+  c.m.service = c.m.floor.clone()
+  c.m.service.color.setHex(0xb7b9b8)
+  c.m.service.roughness = 0.72
+  c.m.lining = c.m.concrete.clone()
+  c.m.lining.color.setHex(0xa6acb1)
+  c.m.lining.roughness = 0.56
+  c.m.lining.normalScale?.setScalar(0.07)
+  // Brushed enamel on folds instead of the glossier lacquer on signal panels.
+  c.m.fascia = c.m.red.clone()
+  c.m.fascia.color.setHex(0x78211d)
+  c.m.fascia.roughness = 0.46
+  c.m.fascia.metalness = 0.3
+  c.closeups = []
+  paddock(c)
   const builders = { pavilion, pit, tower, museum, engineering, grandstand }
   for (const s of park) {
     const [x, , z] = s.position,
@@ -483,4 +516,5 @@ export function campus(c) {
     }
     c.spaces[s.id] = { strip, group }
   }
+  service(c, c.closeups, c.m.service)
 }

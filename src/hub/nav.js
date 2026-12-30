@@ -22,7 +22,7 @@ export function navigation({ menu, modal, back, change, prefs }) {
   }
   hint('key')
   function sound(yes) {
-    if (!prefs.sound || menu.hidden || menu.classList.contains('loading')) return
+    if (!prefs.sound || menu.hidden || menu.classList.contains('loading') || (menu.dataset.screen === 'home' && document.getElementById('park'))) return
     if (!music.src) music.src = assetURL('grid.mp3')
     music.volume = (prefs.music ?? 0.27) * prefs.volume
     if (music.paused && music.volume) music.play().catch(() => {})
@@ -40,6 +40,10 @@ export function navigation({ menu, modal, back, change, prefs }) {
     o.start()
     o.stop(now + 0.08)
   }
+  // Returning with Escape or a controller never emits a document click.
+  new MutationObserver(() => {
+    if (menu.hidden || menu.dataset.screen === 'home' && document.getElementById('park')) music.pause()
+  }).observe(menu, {attributes:true, attributeFilter:['hidden','data-screen']})
   const focused = () => document.activeElement
   function navigate(key, pad) {
     if (menu.hidden && !modal.open) return
@@ -49,25 +53,34 @@ export function navigation({ menu, modal, back, change, prefs }) {
     }
     const el = focused(),
       dialog = modal.open
-    if (!pad && el.matches('input:not([type=checkbox],[type=range])') && key !== 'Escape') return
+    if (!pad && el.matches('input:not([type=checkbox],[type=range])') && !['Escape','ArrowDown','ArrowUp'].includes(key)) return
     if (key === 'Escape') {
       if (dialog) document.getElementById('close')?.click()
       else back()
       return true
     }
     if (key === 'Enter' && pad) {
-      el.click()
+      if (el.matches('select')) {
+        if (el.options.length < 2) return true
+        el.selectedIndex = (el.selectedIndex+1) % el.options.length
+        for (const e of ['input','change']) el.dispatchEvent(new Event(e,{bubbles:true}))
+      } else el.click()
       return true
     }
     const dx = +(key === 'ArrowRight') - +(key === 'ArrowLeft'),
       dy = +(key === 'ArrowDown') - +(key === 'ArrowUp')
     if (!dx && !dy) return
     if (dx && el.matches('select,input[type=range]')) {
+      const before = el.value
       if (el.matches('select'))
         el.selectedIndex = Math.min(el.options.length - 1, Math.max(0, el.selectedIndex + dx))
       else dx > 0 ? el.stepUp() : el.stepDown()
-      for (const e of ['input', 'change']) el.dispatchEvent(new Event(e, { bubbles: true }))
-      return true
+      if (el.value !== before) {
+        for (const e of ['input', 'change']) el.dispatchEvent(new Event(e, { bubbles: true }))
+        return true
+      }
+      // When this value is already at its limit, allow focus into the next
+      // column. A lone track configuration must not trap the direction pad.
     }
     if (el.closest('.dock')) {
       const col = [...el.closest('.dock').children]
@@ -135,10 +148,23 @@ export function navigation({ menu, modal, back, change, prefs }) {
     if (!menu.hidden) document.querySelector('#stage button:not(:disabled)')?.focus()
   })
   const previous = new Map()
+  window.addEventListener('gamepaddisconnected', e => previous.delete(e.gamepad.index))
   setInterval(() => {
-    if (document.hidden || (menu.hidden && !modal.open)) return
+    if (document.hidden) return
     for (const p of navigator.getGamepads?.() || []) {
       if (!p) continue
+      if (menu.hidden && !modal.open) {
+        previous.delete(p.index)
+        continue
+      }
+      if (p.mapping === 'standard' && menu.dataset.screen === 'studio' && !modal.open) {
+        const axis = p.axes[2] || 0
+        if (Math.abs(axis) > .16) {
+          hint(/sony|duals|054c/i.test(p.id) ? 'ps' : 'pad')
+          const turn = Math.sign(axis) * (Math.abs(axis)-.16) / .84
+          document.getElementById('turntable')?.rotateBy?.(turn * .098)
+        }
+      }
       const key = [0, 1, 12, 13, 14, 15, 4, 5].find((i) => p.buttons[i]?.pressed)
       if ((key === 4 || key === 5) && !modal.open && ['home', 'studio'].includes(menu.dataset.screen)) {
         if (previous.get(p.index) !== key) {

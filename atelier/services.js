@@ -1,4 +1,4 @@
-import { publicGrid } from '../src/hub/grid-endpoint.js'
+import { gridRoute } from '../src/hub/grid-route.js'
 import { version, protocol } from '../src/content/index.js'
 
 export const load = (key) => {
@@ -25,7 +25,7 @@ export function checkGrid(report) {
   }
   report({ text: 'Проверка…', color: '#b8b8b8' })
   try {
-    socket = new WebSocket(publicGrid)
+    socket = new WebSocket(gridRoute(location.hostname, prefs().server, new URLSearchParams()).initial)
     timeout = setTimeout(() => stop(unknown), 6500)
     socket.onopen = () => socket.send(JSON.stringify({ type: 'hello', protocol, version, name: 'Atelier' }))
     socket.onmessage = ({ data }) => {

@@ -30,6 +30,7 @@ export function plate(root, opt, audio) {
  ${tool('pilot', 'Профиль', glyph('pilot'), '<span></span>')}
  ${tool('time', 'Время суток', icon('sun'), '<span></span>')}
  ${tool('mix', 'Парк и звук', glyph('sound'))}
+ ${tool('controls', 'Настройка управления', icon('wheel'))}
  ${tool('setup', 'Настройки игры', glyph('options'))}
  ${tool('full', 'Во весь экран · F', glyph('full'))}</nav></div>
  <svg id="pk-leads" aria-hidden="true">${park.map((s) => `<g id="lead-${s.id}"><path/><ellipse rx="9" ry="3.6"/><circle r="2.1"/></g>`).join('')}</svg>
@@ -38,7 +39,8 @@ export function plate(root, opt, audio) {
  <div class="pk-story"><div aria-live="polite"><strong id="pk-title"></strong><small id="pk-sub"></small></div>
  <div id="pk-pass"><svg viewBox="0 0 385 280"><path stroke="currentColor" fill="none" stroke-width="8" stroke-linejoin="round"/></svg><div><b></b><small></small></div></div></div>
  <div class="pk-line" id="pk-hints"></div></div></div>
- <div id="pk-load">${logo}<progress value="0" max="100"></progress><span>APEX MOTORSPORT PARK</span></div>
+ <div id="pk-load">${logo}<progress value="0" max="100"></progress><span>APEX MOTORSPORT PARK</span>
+ <nav aria-label="Быстрый переход"><button id="pk-load-go">Заезд</button><button id="pk-load-grid">APEX GRID</button></nav></div>
  <div id="pk-veil"></div>
  <section id="pk-panel" aria-label="Оформление парка" hidden>
  <div><b>Гоночный парк</b><button aria-label="Закрыть" id="pk-close">${icon('close')}</button></div>
@@ -49,7 +51,7 @@ export function plate(root, opt, audio) {
  ${Object.entries(sliders)
    .map(([k, l]) => bar(k, l, audio.mix[k]))
    .join('')}
- <a href="living/review.html">Living World · beta.7 &nbsp; ↗</a></section>
+ <a href="living/credits.txt" target="_blank" rel="noopener">APEX RIDGE · 2.0 RC 1 &nbsp; / &nbsp; Авторы ↗</a></section>
  <div id="pk-notice" hidden></div>
  <button id="pk-reveal" hidden>Вернуть меню</button>`
   $('pk-level').selectedIndex = opt.quality
@@ -86,13 +88,13 @@ const keys = {
   ps: ['D-pad', '□', 'L1 / R1', '×', '○', 'RS'],
   touch: ['‹  ›', '＋', '‹ / ›', '→', '↩', 'Свайп'],
 }
-export function hints(device, close) {
+export function hints(device, close, detailView=false) {
   const [ar, z, bump, ok, b, cam] = keys[device]
   const k = (id, b, text) => '<button data-pk="' + id + '"><kbd>' + b + '</kbd>' + text + '</button>'
   $('pk-hints').innerHTML =
     k('move', close ? bump : ar, 'Раздел') +
     k('look', cam, 'Камера') +
-    k('zoom', z, close ? 'Панорама' : 'Ближе') +
+    k('zoom', z, detailView ? 'Панорама' : close ? 'Осмотр' : 'Ближе') +
     k('reset', b, 'Назад') +
     k('enter', ok, 'Открыть')
 }

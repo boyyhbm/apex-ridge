@@ -77,7 +77,7 @@ export function displays(c, inst, group, model) {
   const rows = [],
     empty = new T.Matrix4().makeScale(0, 0, 0)
   group.forEach((car, i) => {
-    if (!car.p) return
+    if (!car.p || car.role === 'heritage') return
     const pose = new T.Matrix4(),
       color = new T.Color()
     inst.getMatrixAt(i, pose)

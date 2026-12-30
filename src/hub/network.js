@@ -55,7 +55,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
   // A hash-only navigation doesn't start a new document. Run the normal
   // invitation flow, including confirmation of an unfamiliar Worker origin.
   window.addEventListener('hashchange', () => {
-    if (!room && !$('menu').hidden && location.hash.startsWith('#join=')) location.reload()
+    if (!room && (!$('menu').hidden || $('park')?.hidden === false) && location.hash.startsWith('#join=')) location.reload()
   })
   const send = (m) => {
     if (ws?.readyState === 1) ws.send(JSON.stringify(m))

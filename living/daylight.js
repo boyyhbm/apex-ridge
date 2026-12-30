@@ -8,6 +8,8 @@ export function daylight(c) {
   const night = { value: 0 }
   const lit = new Set([
     m.floor,
+    m.service,
+    m.lining,
     m.glazing,
     m.smoked,
     m.road,
@@ -26,8 +28,10 @@ export function daylight(c) {
     ...c.reflect,
   ])
   for (const mat of lit) {
-    if (!tex.bounce || mode === 'A' || !mat.isMeshStandardMaterial) continue
-    mat.onBeforeCompile = (s) => {
+    if (!tex.bounce || mode === 'A' || !mat?.isMeshStandardMaterial) continue
+    const base = mat.onBeforeCompile.bind(mat), key = mat.customProgramCacheKey()
+    mat.onBeforeCompile = (s, renderer) => {
+      base(s, renderer)
       s.uniforms.transfer = { value: tex.bounce }
       s.uniforms.evening = night
       s.vertexShader =
@@ -70,7 +74,7 @@ export function daylight(c) {
     `,
         )
     }
-    mat.customProgramCacheKey = () => 'campus-transfer'
+    mat.customProgramCacheKey = () => 'campus-transfer/' + key
   }
   const probes = []
   if (mode === 'C' && level >= 2 && renderer.extensions.has('EXT_color_buffer_float')) {
@@ -84,7 +88,7 @@ export function daylight(c) {
     })
     for (const [x, y, z, receivers] of [
       [-2, 4.2, 14, [m.glazing, m.smoked]],
-      [-46, 2.1, 32, [...c.reflect]],
+      [-44.85, 1.31, 28.1, [...c.reflect]],
     ]) {
       const rt = new T.WebGLCubeRenderTarget(level === 3 ? 128 : 64, { type: T.HalfFloatType })
       const camera = new T.CubeCamera(0.58, 3320, rt)
@@ -99,16 +103,21 @@ export function daylight(c) {
   c.releaseLight = () => {
     for (const p of probes) p.rt.dispose()
   }
-  let last
   return (period) => {
     night.value = c.night
-    if (!probes.length || period === last) return
+    // A cold panorama uses distant sky radiance. Only refresh the closest
+    // reflectors, and never capture eighteen views in a single frame.
+    if (!probes.length) return
+    const next = probes.filter(p=>p.period!==period &&
+      p.camera.position.distanceTo(c.camera.position)<(p===probes[0]?215:87))
+      .sort((a,b)=>a.camera.position.distanceTo(c.camera.position)-b.camera.position.distanceTo(c.camera.position))[0]
+    if (!next) return
     const hidden = []
     const exclude = new Set(probes.flatMap((p) => p.receivers))
     scene.traverseVisible((o) => {
       if (!o.isMesh) return
       if (
-        exclude.has(o.material) ||
+        exclude.has(o.material) || o.userData.car ||
         (o.isInstancedMesh && (!o.material.alphaTest || !o.castShadow)) ||
         o.material.transparent ||
         o.geometry.attributes.position.count > 28000
@@ -120,15 +129,17 @@ export function daylight(c) {
     const enabled = renderer.shadowMap.enabled
     renderer.shadowMap.enabled = false
     try {
-      for (const { rt, camera, receivers } of probes) {
+      {
+        const {rt,camera,receivers} = next
         camera.update(renderer, scene)
         for (const mat of receivers) {
           mat.envMap = rt.texture
           mat.envMapIntensity = (mat.transparent ? 1.36 : 0.8) * (1 - c.night * 0.58)
-          if (last === undefined) mat.needsUpdate = true
+          if (next.period === undefined) mat.needsUpdate = true
         }
       }
-      last = period
+      next.period=period
+      if (next===probes[1]) c.bayProbe=next.rt.texture
     } finally {
       renderer.shadowMap.enabled = enabled
       for (const o of hidden) o.visible = true

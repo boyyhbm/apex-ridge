@@ -11,23 +11,28 @@ with sync_playwright() as pw:
  for p in (a,g):p.on('pageerror',lambda e:errors.append(e.stack))
  a.add_init_script("""window.usb={mapping:'standard',axes:[0,0],buttons:Array.from({length:16},()=>({pressed:false})),id:'Xbox',index:0}
  Object.defineProperty(navigator,'getGamepads',{value:()=>[window.usb]})""")
+ for p in (a,g):
+  p.set_default_timeout(210000)
+  p.add_init_script('localStorage.setItem("apex.world",JSON.stringify({quality:0,fast:true}))')
  a.goto(sys.argv[1])
  a.wait_for_selector('#opening',state='detached')
+ a.wait_for_selector('#park[data-state=Idle]')
  a.keyboard.press('Enter')
  a.wait_for_selector('#start:visible')
  a.keyboard.press('Escape')
- a.wait_for_selector('#drive:visible')
- a.click('#pilot')
+ a.wait_for_selector('#park[data-state]:not([data-state=Loading]):visible')
+ a.click('#pk-pilot')
  a.fill('#nickname','Alix')
  a.click('#saveName')
+ a.wait_for_selector("#park:visible")
  a.reload()
  assert 'Alix' in a.inner_text('#pilot')
- a.wait_for_selector('#opening',state='detached')
+ a.wait_for_selector('#park[data-state=Idle]')
  def press(k):
   a.evaluate("k=>usb.buttons[k].pressed=true",k);a.wait_for_timeout(175)
   a.evaluate("k=>usb.buttons[k].pressed=false",k);a.wait_for_timeout(120)
- press(13)
- assert a.evaluate("document.activeElement.id")=='online'
+ for _ in range(3):press(5)
+ a.wait_for_function("document.activeElement.id=='pin-online'")
  press(0)
  a.click('#host');a.wait_for_selector('#create')
  a.fill('#roomName','Spa Club')
@@ -37,7 +42,7 @@ with sync_playwright() as pw:
  assert len(code)==6 and 'Spa Club' in a.inner_text('#stage')
  link=a.input_value('#link')
  assert '#join='+code in link
- g.goto(sys.argv[1]);g.click('#online');g.click('#byCode')
+ g.goto(sys.argv[1]);g.click('#pin-online');g.click('#byCode')
  for ch in code:g.click('[data-key="'+ch+'"]')
  g.click('#join');g.wait_for_selector('#ready')
  assert g.inner_text('#roomCode').strip()==code

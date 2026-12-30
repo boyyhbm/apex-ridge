@@ -1,3 +1,4 @@
+import { separateSky } from '../src/visual/sky.js'
 import { monitor } from './meter.js'
 import { daylight } from './daylight.js'
 import * as T from 'three'
@@ -17,10 +18,10 @@ import { grounds } from './grounds.js'
 
 const skies = [
   // Sun, horizontal displacement, skylight, ambient floor, sky extinction and exposure.
-  [0xffd5a2, 3.8, [-118, 41, -16], 0xc6deff, 1.12, 0.53, 0xe9d2be, 1.01, 0.12],
-  [0xffdeae, 6.38, [-124, 64, -26], 0xc5ddff, 1.07, 0.5, 0xa2c2e2, 1.03, 0],
-  [0xff9a5c, 4.24, [-116, 24, -73], 0xb0cbff, 0.85, 0.39, 0xf5b99d, 1.06, 0.53],
-  [0xa3bcff, 0.58, [63, 78, 40], 0x86b5ff, 0.46, 0.115, 0x263957, 0.77, 1],
+  [0xffd6a5, 4.2, [113, 44, -15], 0xc6deff, 0.78, 0.61, 0xe9d2be, 1.01, 0.12],
+  [0xffedcf, 5.82, [-112, 80, -39], 0xc1dbff, 0.76, 1.04, 0xa0bdd7, 1.015, 0],
+  [0xffae75, 4.75, [-116, 28, -73], 0xb0cbff, 0.64, 0.44, 0xf5b99d, 1.06, 0.53],
+  [0x98baff, 0.47, [63, 78, 40], 0x86b5ff, 0.37, 0.105, 0x263957, 0.77, 1],
 ]
 const pv = (pose) => {
   const [x, y, z, dist, theta, angle] = pose,
@@ -39,18 +40,21 @@ export async function parkScene(canvas, level, progress, signal) {
   const q = quality[level],
     renderer = new T.WebGLRenderer({
       canvas,
-      antialias: level >= 2,
+      antialias: level >= 1,
       powerPreference: 'high-performance',
       alpha: false,
     })
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(32, 1, 0.5, 3350)
-  const c = { fins: [], level, scene, camera, renderer, q, gates: [], spaces: {}, tex: {} }
+  const c = { signal, fins: [], level, scene, camera, renderer, q, gates: [], spaces: {}, tex: {} }
   const textures = new Set()
   let disposed = false
   const cleanup = () => {
     if (disposed) return
     disposed = true
+    c.releaseArch?.()
+    c.releaseGround?.()
+    c.releaseHeritage?.()
     scene.traverse((o) => {
       if (o.isInstancedMesh) o.dispose()
       o.geometry?.dispose()
@@ -143,6 +147,10 @@ export async function parkScene(canvas, level, progress, signal) {
         new HDRLoader().loadAsync(assetURL(level >= 2 ? 'r2-day.hdr' : 'overcast.hdr')),
         (t) => {
           t.mapping = T.EquirectangularReflectionMapping
+          if (level >= 2) {
+            // Solar disc and lower hemisphere split as in the racing HDR rig.
+            separateSky(t)
+          }
           scene.environment = t
         },
         true,
@@ -163,7 +171,7 @@ export async function parkScene(canvas, level, progress, signal) {
     sun.shadow.bias = -0.00015
     sun.shadow.mapSize.set(q.shadow, q.shadow)
     scene.fog = new T.FogExp2(0xd0dfef, 0.00154)
-    const sky = skyDome(scene)
+    const sky = skyDome(scene,level>=2 && scene.environment)
     const fill = new T.PointLight(0xffcb83, 0, 26, 2)
     scene.add(fill)
     c.m = palette(c.tex)
@@ -229,10 +237,16 @@ export async function parkScene(canvas, level, progress, signal) {
       sun.position.set(...dir)
       hemi.color.setHex(blue)
       hemi.intensity = ambient
-      scene.environmentIntensity = env
+      scene.environmentIntensity = env * (level < 2 ? .59 : 1)
+      if (level>=2) {
+        const yaw=2*Math.PI*(1228.5/2048-.5) - Math.atan2(dir[2],dir[0])
+        scene.environmentRotation.y=yaw
+        sky.yaw.value=yaw
+        sky.strength.value=[.58,1,.26,0][period]
+      }
       renderer.toneMappingExposure = exp
       scene.fog.color.setHex(fog)
-      scene.fog.density = period === 1 ? 0.000795 : 0.00089
+      scene.fog.density = period === 1 ? 0.00116 : 0.00131
       sky.horizon.value.copy(scene.fog.color)
       sky.zenith.value.setHex([0x4a85b4, 0x3780c9, 0x595c91, 0x06102a][period])
       sky.sunDir.value.copy(sun.position).normalize()
@@ -285,6 +299,8 @@ export async function parkScene(canvas, level, progress, signal) {
       place(camera, pose, w, h)
       lights(period)
       sky.time.value = t
+      c.groundTick?.(t, camera)
+      c.archTick?.(t, camera)
       c.life(t, camera, c.night)
       if (c.rows) {
         const near = c.spaces.circuits.group.position.distanceTo(camera.position) < (level ? 140 : 70)
@@ -294,14 +310,22 @@ export async function parkScene(canvas, level, progress, signal) {
       }
       for (const z of park) {
         const b = c.spaces[z.id]
-        const s = (selected[z.id] = T.MathUtils.damp(selected[z.id], id === z.id ? emphasis : 0, 6, dt))
+        const amount=id===z.id?emphasis:0
+        const s=(selected[z.id]=adaptive ? T.MathUtils.damp(selected[z.id],amount,6,dt) : amount)
         b.strip.emissive.setHex(0xffcf88).lerp(new T.Color(0xff4216), s)
         b.strip.emissiveIntensity = 0.13 + c.night * 1.27 + s * 2.2
         if (z.id === id) {
           fill.position.set(...z.anchor)
           fill.position.y += 3
           fill.position.z += 4
-          fill.intensity = s * 93
+          if (z.id==='studio') {
+            fill.position.set(-45.4,3.38,28.8)
+            fill.intensity = 22*s + 9*c.night
+            fill.color.setHex(0xfff6eb)
+          } else {
+            fill.color.setHex(0xffe6c6)
+            fill.intensity = s * (z.id==='cars'?49:62)
+          }
         }
         if (z.animation === 'shutters')
           c.gates.forEach(
@@ -337,9 +361,10 @@ export async function parkScene(canvas, level, progress, signal) {
     throw e
   }
 }
-function skyDome(scene) {
+function skyDome(scene, hdr) {
   const uniforms = {
     horizon: { value: new T.Color() },
+    radiance:{value:hdr||null}, yaw:{value:0}, strength:{value:0},
     zenith: { value: new T.Color() },
     skySun: { value: new T.Color() },
     sunDir: { value: v() },
@@ -351,13 +376,23 @@ function skyDome(scene) {
     depthWrite: false,
     vertexShader:
       'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+position,1.);}',
-    fragmentShader: `varying vec3 dir;uniform vec3 horizon,zenith,skySun,sunDir;uniform float time;
+    defines:hdr?{PARK_HDR:1}:{},
+    fragmentShader: `
+ uniform sampler2D radiance;
+ uniform float yaw,strength;
+ varying vec3 dir;uniform vec3 horizon,zenith,skySun,sunDir;uniform float time;
  float random(vec2 p){return fract(sin(dot(p,vec2(17.31,97.91)))*4231.5);}
  float noise(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(random(i),random(i+vec2(1,0)),u.x),mix(random(i+vec2(0,1)),random(i+vec2(1)),u.x),u.y);}
  void main(){vec3 d=normalize(dir);float h=max(.0,d.y),s=max(0.,dot(d,sunDir));vec2 p=d.xz/(h+.08)*1.5+time*.008;
  float clouds=smoothstep(.86,1.35,noise(p)+.52*noise(p*2.5)+.22*noise(p*5.)+.16*noise(p*10.));
  vec3 c=mix(horizon,zenith,sqrt(h));c+=skySun*(.075*pow(s,14.)+pow(s,260.)*.55+smoothstep(.99996,.999995,s)*4.);
- c=mix(c,horizon*1.67,clouds*smoothstep(.01,.21,h)*.81);gl_FragColor=vec4(c,1.);
+ c=mix(c,horizon*1.67,clouds*smoothstep(.01,.21,h)*.81);
+ #ifdef PARK_HDR
+   vec2 uv=vec2(fract(.5+(atan(d.z,d.x)+yaw)/6.2831853),.5+asin(h)/3.14159265);
+   vec3 scan=texture2D(radiance,uv).rgb;
+   c=mix(c,scan*1.85+skySun*smoothstep(.99995,.999992,s)*3.,strength*smoothstep(.0,.13,h));
+ #endif
+ gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`,

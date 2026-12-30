@@ -1,18 +1,11 @@
+import { separateSky } from '../visual/sky.js'
 import * as T from 'three'
 
 // Integrated over the 2048 x 1024 Radiance map. Split at scene-linear 5 to
 // avoid counting the solar disc both in the PMREM and in the shadow key.
 export function daylight(scene, sky, shadowSize = 3072) {
   const scale = 2.13
-  const data = sky.image.data
-  // Pure Sky mirrors the upper hemisphere. Substitute a ground radiance
-  // estimate below the horizon to avoid lighting the underbody from the sky.
-  for (let i = data.length / 2; i < data.length; i += 4) {
-    for (let k = 0; k < 3; k++) data[i + k] = T.DataUtils.toHalfFloat([0.057, 0.059, 0.046][k])
-  }
-  for (let i = 0; i < data.length; i++) data[i] = Math.min(data[i], T.DataUtils.toHalfFloat(5))
-  sky.mapping = T.EquirectangularReflectionMapping
-  sky.needsUpdate = true
+  separateSky(sky)
   scene.background = scene.environment = sky
   scene.backgroundIntensity = scene.environmentIntensity = scale
   const azimuth = -2.51

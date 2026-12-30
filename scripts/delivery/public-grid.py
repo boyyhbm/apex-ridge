@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 site, folder = sys.argv[1:3]
+candidate = '--wan-candidate' in sys.argv and urlparse(site).hostname in ('localhost','127.0.0.1')
 out = Path(folder)
 out.mkdir(exist_ok=True, parents=True)
 public = urlparse(site).hostname not in ("localhost", "127.0.0.1")
@@ -50,6 +51,7 @@ with sync_playwright() as pw:
         p.on("console", lambda m: counts[i].append(int(m.text[6:])) if m.text.startswith("count=") else None)
         opts = dict(quality=0, sound=False, cam=1, model=i, light=0,
                     pilot=dict(id="guest" + str(i), name=["Porsche", "Audi"][i], history=[], favorites=[]))
+        if candidate: opts['server'] = expected
         p.add_init_script("localStorage.apex=JSON.stringify(" + json.dumps(opts) + ");" + r"""
         // Observe the rendered countdown and expose only a disconnect switch.
         window.WebSocket=class extends WebSocket {
@@ -61,8 +63,9 @@ with sync_playwright() as pw:
             if(/^\d+$/.test(node.innerText)) console.log('count='+node.innerText)
           }).observe(node,{childList:true})
         })""")
+        p.add_init_script('localStorage.setItem("apex.world",JSON.stringify({quality:0,fast:true}))')
         p.goto(site)
-        p.click("#online")
+        p.click("#pin-online")
         p.wait_for_selector("#host", timeout=35000)
         return p
 
@@ -140,10 +143,10 @@ with sync_playwright() as pw:
     assert "Porsche" not in g.inner_text("#roster")
     g.click("#leave")
     assert all(origins) and len(set(origins[0]+origins[1])) == 1
-    assert not public or origins[0][0] == expected
+    assert not (public or candidate) or origins[0][0] == expected
     assert not errors, errors
     assert all(value <= 4 for readings in counts for value in readings), counts
-    report = dict(public=public, site=site, origin=origins[0][0], reconnect=True, independentNetworks=False,
+    report = dict(public=public, wan_candidate=candidate, site=site, origin=origins[0][0], reconnect=True, independentNetworks=False,
                   rounds=laps, countdown=counts, retainedFinish=True, returnedWithOneDriver=True, errors=errors)
     (out / "acceptance.json").write_text(json.dumps(report, indent=2))
     print(report)

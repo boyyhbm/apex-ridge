@@ -6,8 +6,8 @@ export function logistics(c) {
   const trees = [],
     vehicles = [],
     rand = sequence(1144)
-  c.car = (w, x, z, a, y) => {
-    vehicles.push({ p: w.world(x, z, y), a: w.angle + a })
+  c.car = (w, x, z, a, y, role) => {
+    vehicles.push({ role, p: w.world(x, z, y), a: w.angle + a })
     w.spot(x, z, 5.3, 6.45, y + 0.027)
   }
   c.plant = (w, x, z, h, type, y = 0) => {
@@ -16,13 +16,17 @@ export function logistics(c) {
     if (Math.hypot(x, z) < 130) w.spot(x, z, h * 1.12, h * 0.96, 0.116)
   }
   c.populate = () => {
+    c.shadeStand(trees)
+    const wind = { value: 0 }
     const needle = trees.filter((t) => t.type === 'fir')
-    const near = needle.filter((r) => Math.hypot(r.p[0], r.p[2]) < 180).slice(0, c.q.trees)
+    const near = needle.filter((r) => Math.hypot(r.p[0], r.p[2]) < 163)
+       .sort((a,b)=>Math.hypot(a.p[0],a.p[2]-16)-Math.hypot(b.p[0],b.p[2]-16))
+       .slice(0, c.q.trees)
     if (c.forest) {
       const source = c.forest
       source.updateMatrixWorld(true)
-      source.children.slice(0, 3).forEach((tree, j) => {
-        const rows = near.filter((e, i) => i % 3 === j)
+      source.children.forEach((tree, j) => {
+        const rows = near.filter((e, i) => i % source.children.length === j)
         if (!rows.length) return
         const box = new T.Box3().setFromObject(tree, true),
           size = box.max.y - box.min.y
@@ -35,16 +39,38 @@ export function logistics(c) {
             map: m.map,
             alphaTest: m.alphaTest ? 0.16 : 0,
             side: T.DoubleSide,
-            color: m.alphaTest ? 0xd4e497 : 0x95816f,
+            color: m.alphaTest ? 0xe9f7d8 : 0xb4a89a,
           })
+          if (m.alphaTest) {
+            mat.onBeforeCompile = shader=>{
+              shader.uniforms.windTime=wind
+              shader.vertexShader='uniform float windTime;varying float crownHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+                #include <begin_vertex>
+                crownHeight=clamp(.5+.5*position.y,0.,1.);
+                transformed.x+=.006*crownHeight*crownHeight*sin(windTime*1.72+instanceMatrix[3].x*.24);
+              `)
+              shader.fragmentShader='varying float crownHeight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+                float backlight=0.;
+                #if NUM_DIR_LIGHTS > 0
+                  backlight=max(0.,-dot(normal,directionalLights[0].direction));
+                  backlight*=dot(directionalLights[0].color,vec3(.2126,.7152,.0722));
+                #endif
+                outgoingLight+=diffuseColor.rgb*(.28+backlight*.079);
+                outgoingLight*=.7+.55*crownHeight;
+                #include <opaque_fragment>
+              `)
+            }
+          }
           const b = new T.InstancedMesh(o.geometry, mat, rows.length)
           const offset = new T.Matrix4()
             .makeTranslation(-center.x, -center.y, -center.z)
             .multiply(o.matrixWorld)
-          rows.forEach(({ p, h, rotation }, i) => {
+          rows.forEach(({ p, h, rotation,shade }, i) => {
             const d = new T.Object3D()
             d.rotation.y = rotation
-            d.scale.setScalar(h / size)
+            const scale=h/size
+            d.scale.set(scale*(.78+.54*shade),scale,scale*(.86+.44*shade))
+            b.setColorAt(i,new T.Color(.84+.19*shade,.87+.23*shade,.91+.11*shade))
             d.position.set(...p)
             d.updateMatrix()
             b.setMatrixAt(i, d.matrix.multiply(offset))
@@ -55,8 +81,7 @@ export function logistics(c) {
       })
     }
     // Beyond the local conifers, oriented leaf clusters and view-facing distant crowns.
-    const wind = { value: 0 },
-      sprites = []
+    const sprites = []
     const actual = new Set(c.forest ? near : [])
     const beds = understory(c, trees, actual)
     const batches = new Map(),
@@ -80,17 +105,20 @@ export function logistics(c) {
         map: c.tex[type],
         alphaTest: local ? 0.275 : 0.21,
         side: T.DoubleSide,
-        alphaToCoverage: c.level >= 2,
+        alphaToCoverage: false,
       })
       m.onBeforeCompile = (s) => {
         s.uniforms.breeze = wind
         s.vertexShader =
-          'uniform float breeze;\n' +
+          'uniform float breeze;varying float seedVar;\n' +
           s.vertexShader.replace(
             '#include <begin_vertex>',
             `
      #include <begin_vertex>
+     seedVar=fract(sin(dot(instanceMatrix[3].xz,vec2(2.33,9.24)))*713.);
      transformed.x+=.009*uv.y*uv.y*sin(breeze*1.91+instanceMatrix[3].x*.24+uv.y);
+     transformed.x+=(seedVar-.5)*.24*uv.y;
+     transformed.x*=1.+.27*(seedVar-.5)*sin(uv.y*5.7);
      ${
        local
          ? ''
@@ -104,14 +132,34 @@ export function logistics(c) {
      }
     `,
           )
-        s.fragmentShader = s.fragmentShader.replace(
+        s.fragmentShader = 'varying float seedVar;\n'+s.fragmentShader.replace(
+          '#include <alphatest_fragment>',`
+          // A crooked lower bough is more natural than a horizontal cut at grade.
+          float lowEdge=smoothstep(.018,.19,vMapUv.y);
+          diffuseColor.a*=mix(clamp(1.13-abs(vMapUv.x-.5)*4.7,0.,1.),1.,lowEdge);
+          #include <alphatest_fragment>
+          `
+        ).replace(
           '#include <opaque_fragment>',
           `
      float light = max(dot(outgoingLight,vec3(.26,.64,.1)),0.);
      vec3 tone=vec3(1.,1.,1.);
      ${type === 'oak' ? `tone=vec3(1.09,1.08,.54)*pow(max(vec3(.002),diffuseColor.rgb),vec3(.58));` : `tone=vec3(.83,.94,.71)*pow(max(vec3(.001),diffuseColor.rgb),vec3(.84));`}
      float rel=clamp(light/(.001+dot(diffuseColor.rgb,vec3(.26,.64,.1))),.02,2.);
-     outgoingLight=tone*(.4+1.28*vMapUv.y)*(.21+.83*rel);
+     float radial=1.-abs(vMapUv.x-.5)*1.85;
+     float crown=mix(.51,1.22,vMapUv.y)*(.76+.32*radial);
+     vec3 skylight=vec3(.89,.99,1.12);
+     #if NUM_DIR_LIGHTS > 0
+       float diffuseSun=dot(directionalLights[0].color,vec3(.2126,.7152,.0722));
+       float flank=(.5-vMapUv.x)*directionalLights[0].direction.x;
+       float rake=.52+vMapUv.y*.48-.56*flank;
+       tone*=mix(vec3(.86,.95,1.14),vec3(1.09,1.,.79),seedVar);
+       outgoingLight=tone*crown*(
+         skylight*(.035+.31*min(rel,1.))+
+         directionalLights[0].color*.146*rake*(.48+.52*min(rel,1.)) );
+     #else
+       outgoingLight=tone*crown*rel;
+     #endif
 
      #include <opaque_fragment>
     `,
@@ -121,16 +169,24 @@ export function logistics(c) {
       return m
     }
     const mats = {},
-      plane = new T.PlaneGeometry(1, 1, 1, 2).translate(0, 0.5, 0)
+      plane = new T.PlaneGeometry(1, 1, 1, 2).translate(0, 0.5, 0),
+      crownSurface = new T.PlaneGeometry(1,1,5,4).translate(0,.5,0)
+    const shape=crownSurface.attributes.position
+    for(let i=0;i<shape.count;i++){
+      const u=shape.getX(i),v=shape.getY(i)
+      shape.setZ(i,(.34-.72*Math.abs(u))*Math.sin(v*2.67))
+    }
+    crownSurface.computeVertexNormals()
     for (const { items, local, type } of batches.values()) {
       const mat = (mats[type + local] ??= leaves(type, local))
-      const obj = new T.InstancedMesh(plane, mat, items.length)
+      const obj = new T.InstancedMesh(local?crownSurface:plane, mat, items.length)
       const d = new T.Object3D()
       items.forEach(({ p, h, rotation, shade, i }, j) => {
         d.position.set(...p)
         d.rotation.y = local ? (i === 0 ? rotation * 0.14 - 0.44 : rotation + (i * PI) / 3) : 0
         d.rotation.x = local ? (i - 1) * 0.071 : 0
-        d.scale.set(h * (type === 'fir' ? 0.46 : 0.88) * (0.8 + rotation * 0.097), h, h * 0.65)
+        const shape=(type==='fir'?.51:.925)*(.66+rotation*.097)
+        d.scale.set(h * shape, h, h * (local ? .56 : shape))
         d.updateMatrix()
         obj.setMatrixAt(j, d.matrix)
         obj.setColorAt(j, new T.Color().setRGB(0.63 + shade * 0.77, 0.82 + shade * 0.38, 0.59 + shade * 0.23))
@@ -165,6 +221,7 @@ export function logistics(c) {
     }
   }
 }
+import { heritage } from './heritage.js'
 function fleet(c, parked) {
   let off = 0
   const moving = [
@@ -213,6 +270,9 @@ function fleet(c, parked) {
     inst.frustumCulled = false
     inst.castShadow = inst.receiveShadow = true
     c.scene.add(inst)
+    group.forEach((car,i) => {
+      if (car.role==='heritage') detail.push(heritage(c, car, inst, i))
+    })
     detail.push(displays(c, inst, group, ['ar-28', 'ar-46', 'ar-91'][j]))
   }
   const footprints = slots.map(() => {

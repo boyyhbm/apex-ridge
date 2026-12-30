@@ -1,4 +1,4 @@
-// The development entry shares a single Three runtime, the same native shell,
+// Production entry shares a single Three runtime, the same native shell,
 // profile, routing, races and socket as the game. Only the home view is replaced.
 import '../src/main.js'
 import shots from './shots.json'
@@ -56,6 +56,7 @@ let id = 'drive',
 let input = 'key',
   idle = 0,
   close = false,
+  detailView = false,
   flight,
   visited = false,
   lastScreen,
@@ -80,9 +81,11 @@ function notice(s) {
 }
 function describe() {
   const s = byId(id)
-  $('pk-title').textContent = s.title
+  const exhibit = detailView && id==='studio'
+  $('pk-title').textContent = exhibit ? 'Сервис · 04' : s.title
+  $('pk-load-go').textContent = s.title
   $('pk-sub').textContent =
-    s.hint + (id === 'online' ? '  ·  ' + $('pk-grid').querySelector('small').textContent : '')
+    (exhibit ? 'Экспонат · Porsche 911 GT3 RS 4.0 (997)' : s.hint) + (id === 'online' ? '  ·  ' + $('pk-grid').querySelector('small').textContent : '')
   for (const d of park) pin(d.id).setAttribute('aria-pressed', String(d.id === id))
   $('pk-time').querySelector('span').textContent =
     opt.time === 4 ? 'Авто · ' + times[period(opt.time)] : times[opt.time]
@@ -104,10 +107,11 @@ function mode(d) {
   if (input === d) return
   input = d
   root.toggleAttribute('data-pad', d === 'pad' || d === 'ps')
-  hints(d, close)
+  hints(d, close, detailView)
 }
 function detailed(flag) {
   close = flag
+  detailView = false
   root.toggleAttribute('data-close', flag)
   hints(input, close)
 }
@@ -122,16 +126,29 @@ function focus(key, reason = 'Focus', follow = true) {
   describe()
   if (!follow || failed) return
   const s = byId(id)
+  if (changed) {
+    detailView = false
+    hints(input,close)
+    describe()
+  }
   if (close) target = [...s.camera]
   else {
     target = overview.map((v, i) => T.MathUtils.lerp(v, s.camera[i], i === 3 ? 0.048 : 0.036))
   }
   focusPower = 0.78
 }
+const inspections = {studio:18,drive:20,cars:19,circuits:7,online:8,settings:17}
 function zoom() {
   if (flight || failed || !ready) return
-  detailed(!close)
-  target = close ? [...byId(id).camera] : [...overview]
+  if (close && !detailView) {
+    detailView = true
+    target = [...(id === 'online' || id === 'settings' ? byId(id).entry : shots[inspections[id]-1][1])]
+    hints(input,close,detailView)
+  } else {
+    detailed(!close)
+    target = close ? [...byId(id).camera] : [...overview]
+  }
+  describe()
   state(close ? 'Selected' : 'Returning')
   idle = clock
   focusPower = close ? 1 : 0.4
@@ -155,6 +172,7 @@ function reset() {
     return
   }
   detailed(false)
+  describe()
   target = [...overview]
   state('Returning')
   idle = clock
@@ -165,9 +183,10 @@ function reset() {
 function manual(dx, dy, zoom = 0) {
   if (flight || !panel.hidden || !ready || failed) return
   const bound = (value, lo, hi, delta) => clamp(value + delta, Math.min(value, lo), Math.max(value, hi))
-  target[4] = bound(target[4], -1.07, 1.07, dx)
-  target[5] = bound(target[5], close ? 8 : 9, 39, dy)
-  target[3] = bound(target[3], close ? 32 : 68, close ? 137 : 229, target[3] * Math.expm1(zoom))
+  const bay = detailView && id==='studio'
+  target[4] = bound(target[4], bay ? -.96 : -1.07, bay ? .03 : 1.07, dx)
+  target[5] = bound(target[5], detailView ? 1 : close ? 8 : 9, bay ? 14 : 39, dy)
+  target[3] = bound(target[3], bay ? 4.8 : detailView ? 13 : close ? 32 : 68, bay ? 13 : close ? 137 : 229, target[3] * Math.expm1(zoom))
   idle = clock
   state('Selected')
 }
@@ -207,11 +226,14 @@ $('pk-fast').onchange = (e) => {
   opt.fast = e.target.checked
   save()
 }
+$('pk-load-go').onclick=()=>confirm(id)
+$('pk-load-grid').onclick=()=>confirm('online')
 $('pk-close').onclick = togglePanel
 $('pk-mix').onclick = togglePanel
 $('pk-time').onclick = () => periodChange((opt.time + 1) % times.length)
 $('pk-grid').onclick = () => confirm('online')
 $('pk-pilot').onclick = () => handoff('pilot')
+$('pk-controls').onclick = () => handoff('controls')
 $('pk-setup').onclick = () => confirm('settings')
 $('pk-reveal').onclick = clean
 $('pk-full').onclick = async () => {
@@ -229,7 +251,7 @@ $('pk-hints').onclick = (e) => {
 for (const s of park) {
   const button = pin(s.id)
   button.onpointerenter = (e) => {
-    if (e.pointerType === 'mouse' && !drag && !close && ready && !flight) focus(s.id, 'Hover')
+    if (!window.parkSurvey && e.pointerType === 'mouse' && !drag && !close && ready && !flight) focus(s.id, 'Hover')
   }
   button.onclick = () => confirm(s.id)
   button.onfocus = () => {
@@ -270,7 +292,7 @@ function handoff(dest) {
   const button = $(dest)
   if (!button) return notice('Раздел недоступен')
   flight = null
-  if (dest === 'settings') {
+  if (dest === 'settings' || dest === 'controls') {
     state('Selected')
     veil.style.opacity = 0
     target = [...overview]
@@ -280,7 +302,7 @@ function handoff(dest) {
   }
   away = true
   visited = true
-  leave()
+  leave(dest!=='studio')
   menu.hidden = false
   button.click()
   if (menu.dataset.screen === 'home') {
@@ -288,7 +310,15 @@ function handoff(dest) {
     enter(true)
   }
 }
-function leave() {
+let reclaim
+function discard() {
+  clearTimeout(reclaim)
+  controller?.abort()
+  rig = null
+  delete window.parkSurvey
+  world.replaceChildren()
+}
+function leave(keep=false) {
   cancelAnimationFrame(raf)
   raf = 0
   ready = false
@@ -297,15 +327,19 @@ function leave() {
   hover = null
   gridStop?.()
   audio.pause()
-  controller?.abort()
-  rig = null
-  world.replaceChildren()
+  if (keep && rig && !failed) {
+    // No park frames while a screen owns focus. Explicit hand-off before
+    // opening the showroom or race, bounded retention on short round trips.
+    reclaim=setTimeout(discard,30000)
+  } else discard()
   document.body.classList.remove('park-boot')
 }
 async function enter(returning) {
   cancelAnimationFrame(raf)
-  controller?.abort()
-  const token = (controller = new AbortController())
+  clearTimeout(reclaim)
+  const cached=returning && rig && !controller.signal.aborted && !rig.renderer.getContext().isContextLost()
+  if (!cached) discard()
+  const token = cached ? controller : (controller = new AbortController())
   menu.hidden = true
   root.hidden = false
   ready = false
@@ -315,14 +349,14 @@ async function enter(returning) {
   root.querySelector('.pk-overlay').inert = false
   $('pk-reveal').hidden = true
   document.body.classList.remove('park-boot')
-  state('Loading')
+  state(cached ? 'Returning' : 'Loading')
   veil.style.opacity = 0
   const progress = $('pk-load').querySelector('progress')
   progress.value = 0
-  const canvas = document.createElement('canvas')
+  const canvas = cached ? rig.renderer.domElement : document.createElement('canvas')
   canvas.id = 'parkView'
   canvas.setAttribute('aria-label', 'APEX Motorsport Park · 3D')
-  world.replaceChildren(canvas)
+  if (!cached) world.replaceChildren(canvas)
   passport()
   gridStop?.()
   $('pk-grid').querySelector('small').textContent = 'Проверка…'
@@ -344,7 +378,7 @@ async function enter(returning) {
   previous = 0
   pin(id).focus({ preventScroll: true })
   try {
-    const result = await parkScene(
+    const result = cached ? rig : await parkScene(
       canvas,
       opt.quality,
       (p) => (progress.value = Math.round(p * 100)),
@@ -357,16 +391,38 @@ async function enter(returning) {
       id = space
       pose = camera.slice()
       target = camera.slice()
-      detailed(viewIndex >= 2 && viewIndex < 9)
+      detailed((viewIndex >= 2 && viewIndex < 9) || viewIndex>=16)
       focusPower = close ? 1 : 0
       if (viewIndex > 0) clean()
       describe()
       inspection = null
     }
-    canvas.addEventListener('webglcontextlost', () => {
+    if(!cached) canvas.addEventListener('webglcontextlost', () => {
       if (!token.signal.aborted) fallback()
     })
     ready = true
+    if (new URLSearchParams(location.search).has('inspect')) {
+      // Re-render the real application at the exact same surveyed poses used in beta.7.
+      rig.c.frames = 0
+      window.parkSurvey = {
+        rig, shots,
+        async shot(i, time) {
+          const [, camera, light, space] = shots[i-1]
+          while (rig.pending()) await new Promise(resolve => setTimeout(resolve,16))
+          rig.c.frames = 0
+          pose = [...camera]
+          target = [...pose]
+          id = space
+          detailed((i>=3 && i<=9)||i>=17)
+          focusPower = close ? 1 : 0
+          if ((i!==1) !== root.hasAttribute('data-clean')) clean()
+          idle = clock
+          opt.time = time ?? light
+          describe()
+          resume()
+        }
+      }
+    }
     state(returning ? 'Returning' : 'Idle')
     tick(performance.now())
     // Measure a real ping after initial scene construction and shader submission.
@@ -507,7 +563,7 @@ function tick(now) {
       state('Idle')
       focusPower = 0.32
     }
-    const motion = opt.fast ? 0 : clamp((clock - idle - 3) * 0.28, 0, 1)
+    const motion = opt.fast || window.parkSurvey ? 0 : clamp((clock - idle - 3) * 0.28, 0, 1)
     const k = 1 - Math.exp(-dt * (opt.fast ? 24 : 4.7))
     pose = pose.map((x, i) =>
       T.MathUtils.lerp(
@@ -522,13 +578,14 @@ function tick(now) {
     raf = requestAnimationFrame(tick)
     return
   }
-  rig.paint(pose, clock, period(opt.time), id, focusPower)
+  rig.paint(pose, clock, period(opt.time), id, focusPower, !window.parkSurvey)
   audio.locate(rig, clock, byId(id).sound)
   for (const s of park) {
     const p = new T.Vector3(...s.anchor).project(rig.camera)
     positions.set(s.id, [(0.5 + p.x * 0.5) * innerWidth, (0.5 - p.y * 0.5) * innerHeight])
   }
   markers()
+  if (window.parkSurvey && ++rig.c.frames >= 3) return
   raf = requestAnimationFrame(tick)
 }
 function resume() {
@@ -558,6 +615,7 @@ dialog.addEventListener('close', () => {
 })
 new MutationObserver(() => {
   const screen = menu.dataset.screen
+  if (root.hidden && rig && (screen==='studio'||menu.classList.contains('loading'))) discard()
   if (screen === lastScreen) return
   lastScreen = screen
   if (screen === 'home' && away) {
@@ -568,7 +626,7 @@ new MutationObserver(() => {
     leave()
     menu.hidden = false
   }
-}).observe(menu, { attributes: true, attributeFilter: ['data-screen'] })
+}).observe(menu, { attributes: true, attributeFilter: ['data-screen','class'] })
 lastScreen = menu.dataset.screen
 if (lastScreen === 'home') enter(false)
 else {
@@ -624,7 +682,7 @@ root.addEventListener('pointerdown', (e) => {
 })
 world.addEventListener('pointermove', (e) => {
   if (!drag) {
-    if (e.pointerType !== 'mouse') return
+    if (window.parkSurvey || e.pointerType !== 'mouse') return
     const key = pick(e)
     if (key !== hover) {
       hover = key

@@ -2705,3 +2705,19 @@ dialog:has(#inputGrid) {
   #panel :is(.row,.toggle,.tune):focus-within{background:#ffffff0b}
   #panel button:not(.icon){min-height:4.7vh}
 }
+
+/* Asset URLs in these variable values resolve relative to the consuming CSS file.
+   Keep the image consumers in the root stylesheet for project Pages subpaths. */
+#menu .profileVehicle { background:var(--cover) 52% 56%/cover; }
+#menu #waiting {
+  background:linear-gradient(0deg,#101416 0%,#101416bb 22%,#10141600 65%), var(--circuit) center/cover no-repeat;
+}
+@media (orientation:portrait) {
+  #menu[data-screen=drive] .sheet::before {
+    content:'';
+    display:block;
+    height:clamp(104px,22vh,53vw);
+    background:var(--cover) 50% 56%/cover;
+    margin-bottom:1.2em;
+  }
+}

@@ -1,0 +1,53 @@
+import * as T from 'three'
+import { streams } from '../src/visual/stream.js'
+import { materialLibrary } from '../src/visual/materials.js'
+import { vehicleLOD } from '../src/visual/vehicle.js'
+
+// A stationary exhibit. It is not a registry entry and cannot inherit the C4S spec.
+export function heritage(c, car, batch, index) {
+  const store = streams(c.renderer, false, 'fidelity/')
+  const remote = {
+    load: file => store.load('environment/' + file),
+    forget: file => store.forget('environment/' + file)
+  }
+  const model = vehicleLOD(remote, materialLibrary('day'), c.level < 2,
+    { progressive: true, signal: c.signal })
+  const { root } = model
+  root.name = 'Porsche 911 GT3 RS 4.0 (997) · Antonis_zks'
+  root.position.fromArray(car.p)
+  root.rotation.y = car.a - Math.PI / 2
+  // The unscaled source faces -X. The bay centreline points out along local +Z.
+  root.visible = false
+  c.scene.add(root)
+  c.exhibit = root
+  const rest = { heave:0, roll:0, pitch:0, brake:0,
+    wheels: Array.from({length:4},()=>({hub:0, angle:0, rotation:0})) }
+  const point = new T.Mesh(new T.PlaneGeometry(5.15,2.38),new T.ShaderMaterial({
+    transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1,polygonOffsetUnits:-1,
+    vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec2 v;
+      void main(){vec2 q=abs(v-.5)*vec2(5.15,2.38);vec2 d=max(vec2(0.),q-vec2(1.48,.5));
+      float a=1.-smoothstep(.0,.63,length(d));float tread=1.-smoothstep(.07,.24,length(q-vec2(1.2,.77)));
+      gl_FragColor=vec4(.001,.002,.003,.43*a+.73*tread);}`
+  }))
+  point.rotation.x=-Math.PI/2
+  point.position.y=.016
+  root.add(point)
+  let started=false
+  return () => {
+    const dist = c.camera.position.distanceTo(root.position)
+    if (!started && dist < 225) {
+      started=true
+      model.init().then(()=>{
+        if (c.signal.aborted) return
+        batch.setMatrixAt(index, new T.Matrix4().makeScale(0,0,0))
+        batch.instanceMatrix.needsUpdate=true
+        root.visible = true
+      }).catch(e=>console.warn('Bay 04',e))
+    }
+    if (!root.visible) return
+    model.setEnv(c.bayProbe || null)
+    model.update(rest, c.camera, c.renderer.domElement.height * [0.22,0.68,1,1.25][c.level])
+    if (dist>82) model.trim()
+  }
+}
