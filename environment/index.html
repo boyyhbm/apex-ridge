@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>APEX RIDGE · Открытая трасса · 04</title>
+    <link rel="icon" href="../assets/mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas tabindex="0" aria-label="Осмотр автомобиля и трассы"></canvas>
+    <header>
+      <a href="../fidelity/"><img src="../assets/mark.svg" height="28" alt="" />APEX RIDGE</a
+      ><span>ENVIRONMENT LAB &nbsp; / &nbsp; 03</span>
+    </header>
+    <nav>
+      <a href="review.html">Сравнение</a><button type="button" id="screen" title="Полный экран (F)">⛶</button
+      ><button id="clean" title="Скрыть интерфейс (H)">H</button>
+    </nav>
+    <section id="loader">
+      <img src="../assets/mark.svg" width="72" alt="APEX RIDGE" />
+      <div>ENVIRONMENT <b> / 03</b></div>
+      <p id="status">Бокс 04 · Подготовка модели</p>
+      <progress max="100" value="0"></progress>
+    </section>
+    <aside id="panel">
+      <div id="dash">
+        <strong id="speed">0</strong><small> КМ/Ч </small><b id="gear">P</b><span id="meter">0 / 268 м</span>
+      </div>
+      <div class="vehicle">911 GT3 RS 4.0 · 997 <span>Физика 911 C4S · ar-91</span></div>
+      <div id="line">
+        <select id="view" aria-label="Камера"></select
+        ><select id="mode" aria-label="Качество">
+          <option value="realtime">Realtime</option>
+          <option value="reference">Reference</option></select
+        ><button id="free">Осмотр</button><button id="reset" title="Вернуться в бокс">R</button
+        ><button id="start">Открыть ворота ↵</button>
+      </div>
+      <p id="info" role="status">
+        Мышь · осмотр и масштаб &nbsp; / &nbsp; WASD · перемещение &nbsp; / &nbsp; H · скрыть
+      </p>
+    </aside>
+    <div id="touch">
+      <button data-key="KeyA">←</button><button data-key="KeyD">→</button
+      ><button data-key="KeyS">Тормоз</button><button data-key="KeyW">Газ</button>
+    </div>
+    <pre id="stats" hidden></pre>
+    <script type="module" src="world.js"></script>
+  </body>
+</html>
