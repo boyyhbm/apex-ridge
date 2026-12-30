@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APEX RIDGE · Камеры и сравнение · 03</title>
+    <link rel="icon" href="../assets/mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        overflow: auto;
+        background: #111416;
+        margin: 0 auto;
+        width: min(95vw, 1920px);
+        padding: 2vh 0 5vh;
+      }
+      header,
+      nav {
+        position: static;
+        background: none;
+      }
+      header {
+        padding: 0 0 1.15em;
+      }
+      header a:last-child {
+        margin-left: auto;
+        font-style: normal;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        border-block: 1px solid #494c50;
+        margin-bottom: 1em;
+      }
+      button.active {
+        background: #bd3217;
+      }
+      select {
+        max-width: 100%;
+        margin-right: auto;
+      }
+      figure {
+        margin: 0;
+        position: relative;
+        display: grid;
+        aspect-ratio: 16/9;
+        overflow: hidden;
+        background: #1a1e21;
+      }
+      figure img {
+        grid-area: 1/1;
+        width: 100%;
+        height: auto;
+        align-self: start;
+      }
+      #left {
+        clip-path: inset(0 calc(100% - var(--cut, 50%)) 0 0);
+      }
+      input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        appearance: none;
+        opacity: 0;
+        cursor: ew-resize;
+      }
+      figure:focus-within {
+        outline: 2px solid #eb6846;
+      }
+      figure i {
+        position: absolute;
+        left: var(--cut, 50%);
+        height: 100%;
+        width: 2px;
+        background: #fff;
+        pointer-events: none;
+      }
+      figure i:after {
+        content: '‹ ›';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        padding: 5px 9px;
+        background: #faf8f3;
+        color: #171c20;
+        white-space: nowrap;
+        font-size: 1.6em;
+      }
+      section,
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1em;
+        justify-content: space-between;
+        padding: 1.2em 0;
+        line-height: 1.6;
+      }
+      section {
+        border-bottom: 1px solid #494c50;
+      }
+      p {
+        max-width: 80em;
+        line-height: 1.6;
+        color: #c5c6c6;
+      }
+      details {
+        line-height: 1.65;
+      }
+      summary {
+        cursor: pointer;
+        padding: 1em 0;
+      }
+      #note {
+        color: white;
+      }
+      #photolist a {
+        border-bottom: 1px solid #c8573d;
+        margin-right: 1em;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 1em 0;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        font-weight: normal;
+        text-align: right;
+        padding: 0.46em 0.8em;
+        border-bottom: 1px solid #474c4e;
+      }
+      th {
+        color: #b6bcc0;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="./"><img src="../assets/mark.svg" height="28" alt="" />APEX RIDGE</a
+      ><span>ENVIRONMENT LAB &nbsp; / &nbsp; 03</span><a id="go" href="./">Открыть в 3D ↗</a>
+    </header>
+    <nav>
+      <select id="views" aria-label="Контрольный ракурс"></select
+      ><button data-pair="br" class="active">Cycles / Reference</button
+      ><button data-pair="rt">Reference / Realtime</button><button data-pair="bt">Cycles / Realtime</button>
+    </nav>
+    <figure>
+      <img id="right" alt="Правая часть сравнения" /><img id="left" alt="Левая часть сравнения" /><i></i
+      ><input id="cut" type="range" min="0" max="100" value="50" aria-label="Граница сравнения" />
+    </figure>
+    <section><a id="a"></a><a href="drive.mp4">Заезд · WebGL ×2,2 ↗</a><a id="b"></a></section>
+    <p id="note"></p>
+    <p>
+      Видео показывает покадровую запись при 768 × 432 с виртуальным геймпадом. Один кадр движения на 44 шага
+      физики при 120 Гц. Воспроизведение при 6 кадрах в секунду ускорено в 2,2 раза. По ролику нельзя судить о
+      быстродействии.
+    </p>
+    <details open>
+      <summary>Фотографические ориентиры</summary>
+      <div id="photolist">
+        <a href="https://www.manthey-racing.com/sites/default/files/2026-02/MR24_041909230300468JS_JS.jpg"
+          >Мастерская Manthey ↗</a
+        >
+        <a
+          href="https://www.spa-francorchamps.be/assets/cache/d65a659c-2b36-4866-92c7-d260727dd835/512x450/demi-hero2.jpg"
+          >Spa · обочина и ограждения ↗</a
+        >
+        <a href="https://commons.wikimedia.org/wiki/File:Nuerburgring_adenauer_forst.jpg"
+          >Adenauer Forst · асфальт ↗</a
+        >
+        <a href="https://commons.wikimedia.org/wiki/File:Blick_vom_Hohfelsen.jpg"
+          >Шварцвальд · дальние планы ↗</a
+        >
+        <a href="https://commons.wikimedia.org/wiki/File:Grossglockner_road.jpg">Гросглокнер · рельеф ↗</a>
+      </div>
+      <p>
+        Маршрут длиной 268 м создан для эксперимента. Фотографии служат ориентирами для отдельных элементов.
+        Это разные места, поэтому фотографии приводятся отдельно. В кадрах бокса, на трассе и за рулём
+        работает одна сцена.
+      </p>
+    </details>
+    <details>
+      <summary>Условия сравнения</summary>
+      <p>
+        Слева и справа используются одни координаты, одинаковое фокусное расстояние и кадр 16:9. Перемещайте
+        границу мышью, пальцем или стрелками. Ссылки под кадром откроют полноразмерные PNG.
+      </p>
+      <p>
+        Cycles использует трассировку путей, небольшое число отсчётов и OIDN. Шумоподавление сглаживает мелкую
+        листву и зерно асфальта. WebGL использует световые карты в боксе и динамические тени снаружи. В
+        Reference есть отражение локального окружения и MSAA на совместимых устройствах. В Realtime на кузов
+        влияют солнце и HDR неба. При осмотре включена смена детализации по экранному размеру, для контрольных
+        кадров выбран верхний уровень каждого режима.
+      </p>
+      <p>
+        Видимая модель — Porsche 911 GT3 RS 4.0 поколения 997. Управление и динамика взяты из игрового профиля
+        ar-91 для 911 C4S. На участке действуют упрощённые границы. Внутренние механизмы салона не
+        анимированы.
+      </p>
+    </details>
+    <details id="cost" hidden>
+      <summary>Стоимость выбранного кадра в WebGL</summary>
+      <div style="overflow: auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Режим</th>
+              <th>Кузов и узлы</th>
+              <th>Мир</th>
+              <th>Все проходы</th>
+              <th>Вызовы</th>
+              <th>Текстуры, МиБ</th>
+              <th>Буферы, МиБ</th>
+            </tr>
+          </thead>
+          <tbody id="counts"></tbody>
+        </table>
+      </div>
+      <p>
+        Первые два счётчика геометрии показывают треугольники видимых групп до отсечения камерой. «Все
+        проходы» учитывает повторные отправки для теней и отражений. Память оценена по данным текстур и
+        вершин. Буферы кадра, внутренние копии драйвера и служебные текстуры учтены не полностью. Замеры
+        сделаны при съёмке на программном рендерере Mesa llvmpipe. Для оценки FPS на устройстве используйте
+        сценарий из исходников.
+      </p>
+    </details>
+    <footer>
+      <a href="tiers.png">Пять уровней детализации ↗</a>
+      <a href="./">В бокс</a><a href="../fidelity/review.html">Лаборатория II</a
+      ><a href="credits.txt">Источники и лицензии</a
+      ><a href="https://github.com/boyyhbm/apex-ridge/tree/dev/spa-visual-lab/scripts/art/environment"
+        >Код и проверка ↗</a
+      >
+    </footer>
+    <script type="module" src="compare.js"></script>
+  </body>
+</html>
