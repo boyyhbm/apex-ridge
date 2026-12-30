@@ -8,7 +8,7 @@ export function logistics(c) {
     rand = sequence(1144)
   c.car = (w, x, z, a, y, role) => {
     vehicles.push({ role, p: w.world(x, z, y), a: w.angle + a })
-    w.spot(x, z, 5.3, 6.45, y + 0.027)
+    if (role !== 'heritage') w.spot(x, z, 4.9, 5.8, y + 0.018)
   }
   c.plant = (w, x, z, h, type, y = 0) => {
     const p = w.world(x, z, y)
@@ -230,6 +230,33 @@ function fleet(c, parked) {
     { route: c.track, s: 350, speed: 24, d: 0.04 },
     { route: c.road, s: 35, speed: 5.7, d: -1.34 },
   ]
+  // One shared metre-space footprint for parked cars. The wider diffuse
+  // occlusion in the site mesh stays independent of the four contact patches.
+  const floorCars = parked.filter(car => car.role !== 'heritage')
+  const footprintsMat = new T.ShaderMaterial({
+    transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
+    vertexShader:`varying vec2 q;
+      void main(){
+        q=position.xy;
+        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`varying vec2 q;
+      void main(){
+        vec2 p=abs(q);
+        vec2 outside=max(vec2(0.), p-vec2(.63,1.56));
+        float body=1.-smoothstep(.0,.6,length(outside));
+        vec2 delta=(p-vec2(.804,1.316))*vec2(1.32,.93);
+        float tire=1.-smoothstep(.06,.32,length(delta));
+        gl_FragColor=vec4(.008,.009,.012,.51*body+.48*tire);
+      }`
+  })
+  const contact = new T.InstancedMesh(new T.PlaneGeometry(2.5,4.4), footprintsMat, floorCars.length)
+  floorCars.forEach(({p,a},i)=>{
+    const pose=new T.Matrix4().makeRotationY(a).multiply(new T.Matrix4().makeRotationX(-Math.PI/2))
+    pose.setPosition(p[0],p[1]+.009,p[2])
+    contact.setMatrixAt(i,pose)
+  })
+  c.scene.add(contact)
   const all = parked.concat(moving)
   const paint = [0xf1f0eb, 0xd2291b, 0x353942, 0xb4bdc3, 0xe29d26, 0x1e436d, 0x657376]
   const detail = []
