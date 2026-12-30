@@ -1,0 +1,65 @@
+{
+  "url": "https://boyyhbm.github.io/apex-ridge/environment/",
+  "cold": {
+    "requests": 55,
+    "transfer": 37698629,
+    "decoded": 45622219,
+    "timing": 29035,
+    "controls": "Мышь · осмотр / WASD и Q E · полёт / C · камера / H · скрыть / I · данные"
+  },
+  "open": {
+    "frame": "17",
+    "station": "0.00",
+    "lateral": "0.00",
+    "mode": "orbit",
+    "gate": "1",
+    "speed": "0.00",
+    "view": "1",
+    "stage": "ready"
+  },
+  "exit": {
+    "frame": "32",
+    "station": "7.79",
+    "lateral": "0.00",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "12.46",
+    "view": "1",
+    "stage": "ready"
+  },
+  "stop": {
+    "frame": "34",
+    "station": "9.30",
+    "lateral": "0.00",
+    "mode": "orbit",
+    "gate": "1",
+    "speed": "0.00",
+    "view": "1",
+    "stage": "ready"
+  },
+  "orbit": {
+    "frame": "36",
+    "station": "0.00",
+    "lateral": "0.00",
+    "mode": "orbit",
+    "gate": "0",
+    "speed": "0.00",
+    "view": "1",
+    "stage": "ready"
+  },
+  "warm": {
+    "requests": 55,
+    "transfer": 0,
+    "decoded": 45622219,
+    "timing": 20054.40000000596,
+    "controls": "Мышь · осмотр / WASD и Q E · полёт / C · камера / H · скрыть / I · данные"
+  },
+  "cost": [
+    "",
+    ""
+  ],
+  "compare": [
+    "https://boyyhbm.github.io/apex-ridge/environment/views/t01.png",
+    "https://boyyhbm.github.io/apex-ridge/environment/views/r01.png"
+  ]
+}

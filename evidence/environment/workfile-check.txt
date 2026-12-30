@@ -1,0 +1,23 @@
+Source APEX-Environment-Lab.blend models 376 door panels 197
+External images []
+1 Field 01 28.0 Бокс 04
+2 Field 02 21.0 Из ворот
+3 Field 03 32.0 Выезд
+4 Field 04 42.0 Солнце
+5 Field 05 41.0 Тень у леса
+6 Field 06 38.0 Полотно
+7 Field 07 32.0 Поребрик
+8 Field 08 33.0 Стальной барьер
+9 Field 09 26.0 Подлесок
+10 Field 10 27.0 Склон
+11 Field 11 23.0 Долина
+12 Field 12 26.0 50 м
+13 Field 13 19.0 Место водителя
+14 Field 14 30.0 Преследование
+15 Field 15 64.0 Поворот
+16 Field 16 32.0 Обратно к боксу
+Verified packed 16-camera review copy
+Blender 4.3.2
+Read blend: "APEX-Environment-Lab.blend"
+
+Blender quit
