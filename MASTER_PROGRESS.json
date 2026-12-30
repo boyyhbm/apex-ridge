@@ -8,100 +8,109 @@
     {
       "id": "pipeline",
       "title": "Единый графический pipeline",
-      "status": "IMPLEMENTED",
+      "status": "VERIFIED",
       "dependencies": [],
       "issues": [],
-      "visual": [],
+      "visual": [
+        "Панорама, двор, гаражи и галерея открыты через единую точку входа игры."
+      ],
       "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
+        "Основной запуск через living/main.js. Сборка esbuild проходит.",
+        "Одна сборка игры с 3D-парком и переходами к рабочим экранам. Проверка загрузки и возврата в Chromium."
       ],
-      "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
-      ],
+      "next": [],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "evidence/rc/01.webp"
       ]
     },
     {
       "id": "campus",
       "title": "Living World в основной сборке",
-      "status": "IMPLEMENTED",
+      "status": "VERIFIED",
       "dependencies": [
         "pipeline"
       ],
       "issues": [],
-      "visual": [],
+      "visual": [
+        "Панорама, двор, гаражи и галерея открыты через единую точку входа игры."
+      ],
       "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
+        "Основной запуск через living/main.js. Сборка esbuild проходит.",
+        "Одна сборка игры с 3D-парком и переходами к рабочим экранам. Проверка загрузки и возврата в Chromium."
       ],
-      "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
-      ],
+      "next": [],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "evidence/rc/01.webp"
       ]
     },
     {
       "id": "terrain",
       "title": "Рельеф и горная долина",
-      "status": "IMPLEMENTED",
+      "status": "VISUALLY_REVIEWED",
       "dependencies": [
         "campus"
       ],
-      "issues": [],
+      "issues": [
+        "На плане сверху видна граница обслуживания газона. Издалека повторяются силуэты крон."
+      ],
       "visual": [
-        "Обнаружены светлые прогалины и срезанные основания деревьев. Добавлена карта затенения от реальных посадок."
+        "Обнаружены светлые прогалины и срезанные основания деревьев. Добавлена карта затенения от реальных посадок.",
+        "Проверены дальние планы, склон и лес на кадрах 02, 11–13. Деревья следуют рельефу и оставляют просвет в долине."
       ],
       "functional": [
         "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "next": [
-        "Проверить контакт крон на дальнем склоне."
-      ],
+      "next": [],
       "evidence": [
         "scripts/delivery/build.mjs",
-        "living/watershed.js"
+        "living/watershed.js",
+        "evidence/rc/11.webp"
       ]
     },
     {
       "id": "flora",
       "title": "Растительность",
-      "status": "IMPLEMENTED",
+      "status": "VISUALLY_REVIEWED",
       "dependencies": [
         "terrain"
       ],
-      "issues": [],
+      "issues": [
+        "На плане сверху видна граница обслуживания газона. Издалека повторяются силуэты крон."
+      ],
       "visual": [
-        "Обнаружены светлые прогалины и срезанные основания деревьев. Добавлена карта затенения от реальных посадок."
+        "Обнаружены светлые прогалины и срезанные основания деревьев. Добавлена карта затенения от реальных посадок.",
+        "Проверены дальние планы, склон и лес на кадрах 02, 11–13. Деревья следуют рельефу и оставляют просвет в долине."
       ],
       "functional": [
         "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "next": [
-        "Проверить контакт крон на дальнем склоне."
-      ],
+      "next": [],
       "evidence": [
         "scripts/delivery/build.mjs",
-        "living/watershed.js"
+        "living/watershed.js",
+        "evidence/rc/11.webp"
       ]
     },
     {
       "id": "pavilion",
       "title": "Павильон",
-      "status": "IMPLEMENTED",
+      "status": "VISUALLY_REVIEWED",
       "dependencies": [
         "campus"
       ],
       "issues": [],
-      "visual": [],
+      "visual": [
+        "Сопоставлены панорама, крыша, двор и вход."
+      ],
       "functional": [
         "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
-      ],
+      "next": [],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "evidence/rc/20.webp"
       ]
     },
     {
@@ -111,96 +120,104 @@
       "dependencies": [
         "campus"
       ],
-      "issues": [],
+      "issues": [
+        "Бокс 04 служит основной точкой детального осмотра. Остальные посты различаются по оснащению и используют общие модульные конструкции."
+      ],
       "visual": [
-        "Рассмотрены планы 04, 05 и 18. Блик капота и стыки подъёмника требуют аппаратной проверки."
+        "Рассмотрены планы 04, 05 и 18. Блик капота и стыки подъёмника требуют аппаратной проверки.",
+        "Проверены обзор шести постов, оборудование и вид на 997. Пол и инструменты подгружаются вблизи."
       ],
       "functional": [
         "Основной запуск через living/main.js. Сборка esbuild проходит.",
         "Измерены LOD traffic, far, middle, game, coupe."
       ],
-      "next": [
-        "Повторить после окончательной сборки."
-      ],
+      "next": [],
       "evidence": [
         "scripts/delivery/build.mjs",
-        "living/heritage.js"
+        "living/heritage.js",
+        "evidence/rc/05.webp"
       ]
     },
     {
       "id": "collection",
       "title": "Шоурум",
-      "status": "IMPLEMENTED",
+      "status": "VISUALLY_REVIEWED",
       "dependencies": [
         "vehicles"
       ],
-      "issues": [],
-      "visual": [],
+      "issues": [
+        "У машин в галерее упрощены стёкла и оптика."
+      ],
+      "visual": [
+        "Исправлен ракурс из-за стоек остекления. Повторный осмотр переносит камеру в проход."
+      ],
       "functional": [
         "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
-      ],
+      "next": [],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "evidence/rc/19.webp"
       ]
     },
     {
       "id": "grid",
       "title": "Башня APEX GRID",
-      "status": "IMPLEMENTED",
+      "status": "VISUALLY_REVIEWED",
       "dependencies": [
         "campus"
       ],
       "issues": [],
-      "visual": [],
+      "visual": [
+        "Проверена башня с диспетчерской и её положение у трассы."
+      ],
       "functional": [
         "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
-      ],
+      "next": [],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "evidence/rc/08.webp"
       ]
     },
     {
       "id": "stands",
       "title": "Трибуны и паддок",
-      "status": "IMPLEMENTED",
+      "status": "VISUALLY_REVIEWED",
       "dependencies": [
         "campus"
       ],
       "issues": [],
-      "visual": [],
+      "visual": [
+        "Проверены лестницы, сиденья, опоры и кровля."
+      ],
       "functional": [
         "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
-      ],
+      "next": [],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "evidence/rc/07.webp"
       ]
     },
     {
       "id": "roads",
       "title": "Дороги и инфраструктура",
-      "status": "IMPLEMENTED",
+      "status": "VISUALLY_REVIEWED",
       "dependencies": [
         "terrain"
       ],
       "issues": [],
-      "visual": [],
+      "visual": [
+        "Проверены въезд, парковка, отбойники, асфальт и поребрики поворота."
+      ],
       "functional": [
         "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
-      ],
+      "next": [],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "evidence/rc/06.webp"
       ]
     },
     {
@@ -210,169 +227,186 @@
       "dependencies": [
         "pipeline"
       ],
-      "issues": [],
+      "issues": [
+        "Дальние машины и движущийся транспорт используют упрощённые варианты. Экстерьер C4S 991 и салон 992 явно различены."
+      ],
       "visual": [
-        "Рассмотрены планы 04, 05 и 18. Блик капота и стыки подъёмника требуют аппаратной проверки."
+        "Рассмотрены планы 04, 05 и 18. Блик капота и стыки подъёмника требуют аппаратной проверки.",
+        "В боксе показан экспонат 997, у него пять уровней. Выбор машины для гонки идёт через реестр."
       ],
       "functional": [
         "Основной запуск через living/main.js. Сборка esbuild проходит.",
         "Измерены LOD traffic, far, middle, game, coupe."
       ],
-      "next": [
-        "Повторить после окончательной сборки."
-      ],
+      "next": [],
       "evidence": [
         "scripts/delivery/build.mjs",
-        "living/heritage.js"
+        "living/heritage.js",
+        "evidence/rc/18.webp"
       ]
     },
     {
       "id": "light",
       "title": "Свет",
-      "status": "IMPLEMENTED",
+      "status": "VISUALLY_REVIEWED",
       "dependencies": [
         "pipeline"
       ],
-      "issues": [],
-      "visual": [],
+      "issues": [
+        "Кубические карты включены на старших уровнях. Светоперенос по атласу и местные источники приближают непрямой свет. Нет полного запекания HDR для каждого интерьера."
+      ],
+      "visual": [
+        "Четыре положения солнца проверены с одинаковой камеры. Видны местные отражения витрин и перекрытий."
+      ],
       "functional": [
         "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
-      ],
+      "next": [],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "evidence/rc/15.webp"
       ]
     },
     {
       "id": "probe",
       "title": "Отражения",
-      "status": "IMPLEMENTED",
+      "status": "VISUALLY_REVIEWED",
       "dependencies": [
         "light"
       ],
-      "issues": [],
-      "visual": [],
+      "issues": [
+        "Кубические карты включены на старших уровнях. Светоперенос по атласу и местные источники приближают непрямой свет. Нет полного запекания HDR для каждого интерьера."
+      ],
+      "visual": [
+        "Четыре положения солнца проверены с одинаковой камеры. Видны местные отражения витрин и перекрытий."
+      ],
       "functional": [
         "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
-      ],
+      "next": [],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "evidence/rc/15.webp"
       ]
     },
     {
       "id": "periods",
       "title": "Время суток",
-      "status": "IMPLEMENTED",
+      "status": "VISUALLY_REVIEWED",
       "dependencies": [
         "light"
       ],
-      "issues": [],
-      "visual": [],
+      "issues": [
+        "Кубические карты включены на старших уровнях. Светоперенос по атласу и местные источники приближают непрямой свет. Нет полного запекания HDR для каждого интерьера."
+      ],
+      "visual": [
+        "Четыре положения солнца проверены с одинаковой камеры. Видны местные отражения витрин и перекрытий."
+      ],
       "functional": [
         "Основной запуск через living/main.js. Сборка esbuild проходит."
       ],
-      "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
-      ],
+      "next": [],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "evidence/rc/15.webp"
       ]
     },
     {
       "id": "navigation",
       "title": "Карта и навигация",
-      "status": "IMPLEMENTED",
+      "status": "VERIFIED",
       "dependencies": [
         "campus"
       ],
       "issues": [],
       "visual": [],
       "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
+        "Основной запуск через living/main.js. Сборка esbuild проходит.",
+        "Стенд Chromium. Открытие заезда, возврат, сохранение имени, выбор APEX GRID эмуляцией Xbox и переход между режимами рендера."
       ],
-      "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
-      ],
+      "next": [],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/52764916758"
       ]
     },
     {
       "id": "screens",
       "title": "Игровые разделы",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "navigation"
       ],
       "issues": [],
       "visual": [],
       "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
+        "Основной запуск через living/main.js. Сборка esbuild проходит.",
+        "Профиль, настройки, устройства, каталог, гараж, подготовка, трасса, APEX GRID, лобби и результаты пройдены."
       ],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить новые кадры с beta.5."
       ],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/52764382866"
       ]
     },
     {
       "id": "handoff",
       "title": "Переходы",
-      "status": "IMPLEMENTED",
+      "status": "VERIFIED",
       "dependencies": [
         "screens"
       ],
       "issues": [],
       "visual": [],
       "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
+        "Основной запуск через living/main.js. Сборка esbuild проходит.",
+        "Стенд Chromium. Открытие заезда, возврат, сохранение имени, выбор APEX GRID эмуляцией Xbox и переход между режимами рендера."
       ],
-      "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
-      ],
+      "next": [],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/52764916758"
       ]
     },
     {
       "id": "performance",
       "title": "Оптимизация",
-      "status": "IMPLEMENTED",
+      "status": "HARDWARE_VALIDATION_REQUIRED",
       "dependencies": [
         "pipeline"
       ],
       "issues": [],
       "visual": [],
       "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
+        "Основной запуск через living/main.js. Сборка esbuild проходит.",
+        "Высокий профиль, программный Mesa llvmpipe. Измерены счётчики видимых сцен и загрузки."
       ],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Записать телеметрию ?meter на физической видеокарте при 1080p."
       ],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "evidence/rc/cost.json"
       ]
     },
     {
       "id": "physics",
       "title": "Одиночный заезд",
-      "status": "NOT_STARTED",
+      "status": "VERIFIED",
       "dependencies": [
         "handoff"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Одиночный заезд"
+      "functional": [
+        "Сравнение с 1d942e8. Физическое ядро и код сервера не менялись. В CSV проверены педали, скорость, угол колёс, сила торможения."
       ],
-      "evidence": []
+      "next": [],
+      "evidence": [
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/52764916758"
+      ]
     },
     {
       "id": "online",
@@ -384,29 +418,35 @@
       "issues": [],
       "visual": [],
       "functional": [
-        "Вход по коду и ссылке, повторное присоединение двух клиентов к публичному WSS из локальной сборки."
+        "Вход по коду и ссылке, повторное присоединение двух клиентов к публичному WSS из локальной сборки.",
+        "Два спринта на публичном Worker, одинаковый финиш, передача прав и сохранение классификации. Два контекста одного браузера."
       ],
       "next": [
-        "Получить совпадающие результаты и повторить с основного адреса."
+        "Повторить на Pages без выбора адреса вручную."
       ],
       "evidence": [
-        "scripts/delivery/public-grid.py"
+        "scripts/delivery/public-grid.py",
+        "evidence/rc/acceptance.json"
       ]
     },
     {
       "id": "input",
       "title": "Управление и профили",
-      "status": "NOT_STARTED",
+      "status": "HARDWARE_VALIDATION_REQUIRED",
       "dependencies": [
         "navigation"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Управление и профили"
+      "functional": [
+        "Клавиатура и программный USB-контроллер. Смена профиля, назначение кнопок, калибровка и сохранение пройдены."
       ],
-      "evidence": []
+      "next": [
+        "Проверить физические Xbox, DualSense и MOZA R3 вместе с педалями."
+      ],
+      "evidence": [
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/52764916758"
+      ]
     },
     {
       "id": "tests",
@@ -420,13 +460,15 @@
       "issues": [],
       "visual": [],
       "functional": [
-        "156/156 Node. Проверка событий управления пройдена."
+        "156/156 Node. Проверка событий управления пройдена.",
+        "Локальный сервер теперь запускается перед проверкой подключения из меню. Повторный полный прогон успешен."
       ],
       "next": [
-        "Выполнить Chromium smoke на кандидате."
+        "Проверить повторный прогон 52766113646 после уточнения контактных теней и вида в галерее."
       ],
       "evidence": [
-        "evidence/rc/unit.log"
+        "evidence/rc/unit.log",
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/52764916758"
       ]
     },
     {
@@ -439,19 +481,22 @@
         "vehicles"
       ],
       "issues": [],
-      "visual": [],
+      "visual": [
+        "Все 20 точек парка сняты в 1920 × 1080. Проверены тени, стекло, архитектура и четыре положения солнца."
+      ],
       "functional": [],
       "next": [
-        "Снять 20 камер и пройти игровые маршруты."
+        "Сохранить видео и проверить ссылки в сравнении."
       ],
       "evidence": [
-        "scripts/delivery/campus.py"
+        "scripts/delivery/campus.py",
+        "evidence/rc/index.html"
       ]
     },
     {
       "id": "publish",
       "title": "Основной сайт",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "rollback",
         "tests",
@@ -461,7 +506,7 @@
       "visual": [],
       "functional": [],
       "next": [
-        "Основной сайт"
+        "После повторного прогона продвинуть протестированную ревизию на main."
       ],
       "evidence": []
     },
