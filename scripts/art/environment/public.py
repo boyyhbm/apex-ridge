@@ -63,6 +63,10 @@ with sync_playwright() as pw:
     print("warm", result["warm"], flush=True)
     p.screenshot(path=str(D / "ui.png"))
     (D / "public.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
+    if os.getenv("AFTER_GALLERY"):
+        boundary = time.monotonic() + 800
+        while not (D / "gallery-ready").is_file() and time.monotonic() < boundary:
+            time.sleep(3)
     p.goto(base + "review.html#15", wait_until="domcontentloaded")
     p.wait_for_selector('#views option[value="16"]', state="attached")
     assert p.locator("#views").input_value() == "15"

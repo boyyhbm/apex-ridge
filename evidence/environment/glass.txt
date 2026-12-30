@@ -1,0 +1,3 @@
+0 side glass: samples, RMS angular residual (deg) 11332 0.5361778394396293
+1 side glass: samples, RMS angular residual (deg) 11332 0.244354247706377
+2 side glass: samples, RMS angular residual (deg) 11332 0.19269197675144997

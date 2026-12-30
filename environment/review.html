@@ -120,6 +120,27 @@
         border-bottom: 1px solid #c8573d;
         margin-right: 1em;
       }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 1em 0;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        font-weight: normal;
+        text-align: right;
+        padding: 0.46em 0.8em;
+        border-bottom: 1px solid #474c4e;
+      }
+      th {
+        color: #b6bcc0;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
     </style>
   </head>
   <body>
@@ -186,7 +207,34 @@
         анимированы.
       </p>
     </details>
+    <details id="cost" hidden>
+      <summary>Стоимость выбранного кадра в WebGL</summary>
+      <div style="overflow: auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Режим</th>
+              <th>Кузов и узлы</th>
+              <th>Мир</th>
+              <th>Все проходы</th>
+              <th>Вызовы</th>
+              <th>Текстуры, МиБ</th>
+              <th>Буферы, МиБ</th>
+            </tr>
+          </thead>
+          <tbody id="counts"></tbody>
+        </table>
+      </div>
+      <p>
+        Первые два счётчика геометрии показывают треугольники видимых групп до отсечения камерой. «Все
+        проходы» учитывает повторные отправки для теней и отражений. Память оценена по данным текстур и
+        вершин. Буферы кадра, внутренние копии драйвера и служебные текстуры учтены не полностью. Замеры
+        сделаны при съёмке на программном рендерере Mesa llvmpipe. Для оценки FPS на устройстве используйте
+        сценарий из исходников.
+      </p>
+    </details>
     <footer>
+      <a href="tiers.png">Пять уровней детализации ↗</a>
       <a href="./">В бокс</a><a href="../fidelity/review.html">Лаборатория II</a
       ><a href="credits.txt">Источники и лицензии</a
       ><a href="https://github.com/boyyhbm/apex-ridge/tree/dev/spa-visual-lab/scripts/art/environment"

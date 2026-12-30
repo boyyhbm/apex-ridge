@@ -1,0 +1,612 @@
+[
+  {
+    "frame": "1",
+    "station": "0.00",
+    "lateral": "0.00",
+    "mode": "orbit",
+    "gate": "0",
+    "speed": "0.00",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "3",
+    "station": "0.00",
+    "lateral": "0.00",
+    "mode": "orbit",
+    "gate": "0",
+    "speed": "0.00",
+    "view": "2",
+    "stage": "ready"
+  },
+  {
+    "frame": "4",
+    "station": "0.00",
+    "lateral": "0.00",
+    "mode": "orbit",
+    "gate": "0.24",
+    "speed": "0.00",
+    "view": "2",
+    "stage": "ready"
+  },
+  {
+    "frame": "5",
+    "station": "0.00",
+    "lateral": "0.00",
+    "mode": "orbit",
+    "gate": "0.48",
+    "speed": "0.00",
+    "view": "2",
+    "stage": "ready"
+  },
+  {
+    "frame": "6",
+    "station": "0.00",
+    "lateral": "0.00",
+    "mode": "orbit",
+    "gate": "0.72",
+    "speed": "0.00",
+    "view": "2",
+    "stage": "ready"
+  },
+  {
+    "frame": "7",
+    "station": "0.00",
+    "lateral": "0.00",
+    "mode": "orbit",
+    "gate": "1",
+    "speed": "0.00",
+    "view": "2",
+    "stage": "ready"
+  },
+  {
+    "frame": "8",
+    "station": "0.57",
+    "lateral": "0.00",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "3.13",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "9",
+    "station": "2.20",
+    "lateral": "0.00",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "5.47",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "10",
+    "station": "4.44",
+    "lateral": "0.00",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "6.52",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "11",
+    "station": "6.92",
+    "lateral": "0.00",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "6.95",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "12",
+    "station": "9.50",
+    "lateral": "0.00",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "7.12",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "13",
+    "station": "12.13",
+    "lateral": "0.00",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "7.18",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "14",
+    "station": "14.76",
+    "lateral": "0.00",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "7.20",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "15",
+    "station": "17.58",
+    "lateral": "0.00",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "9.04",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "16",
+    "station": "21.42",
+    "lateral": "-0.00",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "11.52",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "17",
+    "station": "25.85",
+    "lateral": "-0.00",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "12.44",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "18",
+    "station": "30.48",
+    "lateral": "-0.00",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "12.76",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "19",
+    "station": "35.18",
+    "lateral": "-0.00",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "12.85",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "20",
+    "station": "39.89",
+    "lateral": "-0.00",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "12.87",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "21",
+    "station": "44.62",
+    "lateral": "-0.00",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "13.07",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "22",
+    "station": "49.80",
+    "lateral": "-0.00",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "14.88",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "23",
+    "station": "55.39",
+    "lateral": "-0.00",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.48",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "24",
+    "station": "61.11",
+    "lateral": "-0.00",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.66",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "25",
+    "station": "66.86",
+    "lateral": "-0.00",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.71",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "26",
+    "station": "72.63",
+    "lateral": "-0.00",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.72",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "27",
+    "station": "78.39",
+    "lateral": "-0.00",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.71",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "28",
+    "station": "84.15",
+    "lateral": "0.05",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.70",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "29",
+    "station": "89.91",
+    "lateral": "0.06",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "15.68",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "30",
+    "station": "95.66",
+    "lateral": "0.06",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "15.67",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "31",
+    "station": "101.41",
+    "lateral": "0.05",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "15.66",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "32",
+    "station": "107.16",
+    "lateral": "0.05",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "15.66",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "33",
+    "station": "112.90",
+    "lateral": "0.05",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "15.66",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "34",
+    "station": "118.65",
+    "lateral": "0.04",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "15.66",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "35",
+    "station": "124.39",
+    "lateral": "0.04",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "15.66",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "36",
+    "station": "130.14",
+    "lateral": "0.04",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "15.67",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "37",
+    "station": "135.89",
+    "lateral": "0.04",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "15.68",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "38",
+    "station": "141.64",
+    "lateral": "0.04",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.69",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "39",
+    "station": "147.40",
+    "lateral": "0.04",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.70",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "40",
+    "station": "153.16",
+    "lateral": "0.03",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.71",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "41",
+    "station": "158.93",
+    "lateral": "0.03",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.73",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "42",
+    "station": "164.70",
+    "lateral": "0.03",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.74",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "43",
+    "station": "170.48",
+    "lateral": "0.03",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.76",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "44",
+    "station": "176.26",
+    "lateral": "0.03",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.79",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "45",
+    "station": "182.06",
+    "lateral": "0.03",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.81",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "46",
+    "station": "187.87",
+    "lateral": "0.03",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.84",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "47",
+    "station": "193.68",
+    "lateral": "0.03",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.86",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "48",
+    "station": "199.50",
+    "lateral": "-0.01",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.88",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "49",
+    "station": "205.32",
+    "lateral": "-0.04",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.90",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "50",
+    "station": "211.16",
+    "lateral": "-0.03",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.92",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "51",
+    "station": "217.00",
+    "lateral": "-0.02",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.93",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "52",
+    "station": "222.84",
+    "lateral": "-0.02",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "15.94",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "53",
+    "station": "228.51",
+    "lateral": "-0.02",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "14.82",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "54",
+    "station": "233.66",
+    "lateral": "-0.02",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "13.31",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "55",
+    "station": "238.26",
+    "lateral": "-0.01",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "11.79",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "56",
+    "station": "242.29",
+    "lateral": "-0.01",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "10.26",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "57",
+    "station": "245.76",
+    "lateral": "-0.01",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "8.71",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "58",
+    "station": "248.67",
+    "lateral": "-0.01",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "7.15",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "59",
+    "station": "250.99",
+    "lateral": "-0.01",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "5.56",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "60",
+    "station": "252.73",
+    "lateral": "-0.01",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "3.90",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "61",
+    "station": "253.80",
+    "lateral": "-0.01",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "1.62",
+    "view": "1",
+    "stage": "ready"
+  },
+  {
+    "frame": "62",
+    "station": "253.93",
+    "lateral": "-0.01",
+    "mode": "chase",
+    "gate": "1",
+    "speed": "0.06",
+    "view": "1",
+    "stage": "ready"
+  }
+]

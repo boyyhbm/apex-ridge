@@ -1,0 +1,6 @@
+Maximum base height relative to pavement (m) -0.049156250505993704
+Route sections, planting and control poses checked
+KeyW 0 => 2.9182288553334246 velocity 7.328020281988735 contact
+KeyW 13 => 10.082049371950879 velocity 7.325999191532734 contact
+KeyB 20 => 16.130409198908673 velocity 7.33003526155281 contact
+KeyW 267.5 => 268 velocity 0 contact Конец участка · R в бокс

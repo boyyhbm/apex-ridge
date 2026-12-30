@@ -1,0 +1,142 @@
+{
+  "revision": "d1aeed6014b926a79207bca0370185193e396f50",
+  "previous": "37ae70084962408927d0d71f9e38e5aa668bb5e6",
+  "root": "https://boyyhbm.github.io/apex-ridge/",
+  "checks": [
+    {
+      "path": "environment/world.js",
+      "status": 200,
+      "sha256": "5ac9868679cd5234c0b80a6cae15c7a6e3dbebb37cfe2131006ce632a0a8deab"
+    },
+    {
+      "path": "environment/style.css",
+      "status": 200,
+      "sha256": "a14d83dbe4d27871acde85a5a7f80e4bbff29b15525d4551c8c8d0cb5f304df5"
+    },
+    {
+      "path": "environment/credits.txt",
+      "status": 200,
+      "sha256": "6327c7bfcfcf70e0b776c3adf8c454edf2825347f45799dd282c12fd12bf85ad"
+    },
+    {
+      "path": "environment/litter-Diffuse.jpg",
+      "status": 200,
+      "sha256": "50a4dda30875020c64385261aa7e00e2155b592302fa6794165f58fae73cbd2c"
+    },
+    {
+      "path": "environment/rock_moss_set_01.glb",
+      "status": 200,
+      "sha256": "2aae56e314345050f9ebd7d96074056bb7b1c85d8d3ca0dd0e1f0381d9c10e1a"
+    },
+    {
+      "path": "environment/cc0.json",
+      "status": 200,
+      "sha256": "cb132720836792273bcb7ac31053ddba50a9fdfc6133ce0a7ab23c025b529b26"
+    },
+    {
+      "path": "environment/index.html",
+      "status": 200,
+      "sha256": "6a3ddaef9faae442339cd535c79612c9c3157150ed1f032af2b21b18b7d06b21"
+    },
+    {
+      "path": "environment/shell.glb",
+      "status": 200,
+      "sha256": "06b8bae7e579ca57b9e522703d26de1caa16e54af5ac2ad574c15c304a5a3e1f"
+    },
+    {
+      "path": "environment/traffic.glb",
+      "status": 200,
+      "sha256": "5963ee05d3ebe08002f328a78b15708d5c6629c2468e4a22f887d915b2a5faec"
+    },
+    {
+      "path": "environment/far.glb",
+      "status": 200,
+      "sha256": "7e7230746679209e9cf6504e1420a93246fba49e39880135b13169c0d5c5a452"
+    },
+    {
+      "path": "environment/rock_09.glb",
+      "status": 200,
+      "sha256": "506e127b55865825361380c6e893a3c0ebbd01dd539e92440c621782070c8055"
+    },
+    {
+      "path": "environment/game.glb",
+      "status": 200,
+      "sha256": "258d53bd1e892bd30860e17d4e7dde0f71a30716b75cf73ac6ab0ac2d8522445"
+    },
+    {
+      "path": "environment/coupe.glb",
+      "status": 200,
+      "sha256": "195a73e41d021859f9bafdf64033e1b3efe63988069768dfe83c68e9da81d8fb"
+    },
+    {
+      "path": "environment/middle.glb",
+      "status": 200,
+      "sha256": "49d064ed83d874b969e69b663166348222696552c6f928e9c4dcd4396c27e13c"
+    },
+    {
+      "path": "environment/dead_tree_trunk.glb",
+      "status": 200,
+      "sha256": "ed89f54ebaa5d83b5266443a88db63ce1ddf525807e069e3e922ed297ff66ff5"
+    },
+    {
+      "path": "environment/litter-nor_gl.jpg",
+      "status": 200,
+      "sha256": "9c3a0200e02ce40edffbbf9f5f623ef08ea9b1b7812b556182ec978f88887151"
+    },
+    {
+      "path": "environment/",
+      "status": 200,
+      "sha256": "6a3ddaef9faae442339cd535c79612c9c3157150ed1f032af2b21b18b7d06b21"
+    },
+    {
+      "path": "index.html",
+      "status": 200,
+      "sha256": "5621cda02773fbc77984e46373f3a2f3b8417d733a0363e47e5f99e058ee14e3"
+    },
+    {
+      "path": "fidelity/index.html",
+      "status": 200,
+      "sha256": "2e3ac0192bd746ffd89693791ef35ae6efb4709707f497907e263237cea03d41"
+    },
+    {
+      "path": "fidelity/webgl.png",
+      "status": 200,
+      "sha256": "cdc21c8dd88fa705c6cd14161067f87bdf2837017a50818beca6404ec82eaf65"
+    },
+    {
+      "path": "fidelity/lab.js",
+      "status": 200,
+      "sha256": "59d73b6f8c1cf13c228499255ef153c8fa669c18002bbd8c92f0128834409c31"
+    },
+    {
+      "path": "game.js",
+      "status": 200,
+      "sha256": "01b0b33c3db235f545bb67921e75aa55f5157ffd1093d9237b30d9d85ac9d278"
+    },
+    {
+      "path": "release.json",
+      "status": 200,
+      "sha256": "d087d2adbb8337f2e8f9954cbe8c9798bbc59b1d2d8acc63f66641e75bdc2249"
+    },
+    {
+      "path": "assets/mark.svg",
+      "status": 200,
+      "sha256": "71420c8a6b272323852f98657272b8c15659ce3366912d3dc7b4474e5685acb4"
+    },
+    {
+      "path": "living/park.js",
+      "status": 200,
+      "sha256": "b7ea2367ee79c2a0f42644c46bdaa6620b22ef7de2d64cdd3dedfa6600f0315a"
+    },
+    {
+      "path": "living/index.html",
+      "status": 200,
+      "sha256": "a3fa7073e91ac3059486522b1337530ea6db6a78dd44f12c15e97e2f72524afb"
+    },
+    {
+      "path": "living/proofs/v7/after05.webp",
+      "status": 200,
+      "sha256": "16ac2264886f6c6ac641d4c35044110c04940d55d91a929d08542707c19b3d09"
+    }
+  ]
+}
