@@ -1,0 +1,27 @@
+name: Integrated release journey
+on:
+  push:
+    branches: [qa/rc-journey]
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: pip install playwright==1.55.0 pillow && python -m playwright install ffmpeg
+      - name: Record a real two-client private sprint
+        run: |
+          python -m http.server 3906 --bind 127.0.0.1 >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          python -u scripts/delivery/online.py http://127.0.0.1:3906/ /tmp/journey https://apex-ridge.mazapoytt.workers.dev
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: journey
+          path: /tmp/journey/
+          retention-days: 7
