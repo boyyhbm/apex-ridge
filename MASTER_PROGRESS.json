@@ -1,0 +1,404 @@
+{
+  "version": "2.0.0-rc.1",
+  "baseline": {
+    "site": "9c14165e5ec12995486031410af106fecc0f6080",
+    "dev": "1d942e8d4a0466738792bbc39e83ff2c9335c83f"
+  },
+  "components": [
+    {
+      "id": "pipeline",
+      "title": "Единый графический pipeline",
+      "status": "IN_PROGRESS",
+      "dependencies": [],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Единый графический pipeline"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "campus",
+      "title": "Living World в основной сборке",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "pipeline"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Living World в основной сборке"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "terrain",
+      "title": "Рельеф и горная долина",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "campus"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Рельеф и горная долина"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "flora",
+      "title": "Растительность",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "terrain"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Растительность"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "pavilion",
+      "title": "Павильон",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "campus"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Павильон"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "bays",
+      "title": "Шесть секций сервиса",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "campus"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Шесть секций сервиса"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "collection",
+      "title": "Шоурум",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "vehicles"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Шоурум"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "grid",
+      "title": "Башня APEX GRID",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "campus"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Башня APEX GRID"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "stands",
+      "title": "Трибуны и паддок",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "campus"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Трибуны и паддок"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "roads",
+      "title": "Дороги и инфраструктура",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "terrain"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Дороги и инфраструктура"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "vehicles",
+      "title": "Автомобили и LOD",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "pipeline"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Автомобили и LOD"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "light",
+      "title": "Свет",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "pipeline"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Свет"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "probe",
+      "title": "Отражения",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "light"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Отражения"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "periods",
+      "title": "Время суток",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "light"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Время суток"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "navigation",
+      "title": "Карта и навигация",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "campus"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Карта и навигация"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "screens",
+      "title": "Игровые разделы",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "navigation"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Игровые разделы"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "handoff",
+      "title": "Переходы",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "screens"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Переходы"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "performance",
+      "title": "Оптимизация",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "pipeline"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Оптимизация"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "physics",
+      "title": "Одиночный заезд",
+      "status": "NOT_STARTED",
+      "dependencies": [
+        "handoff"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Одиночный заезд"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "online",
+      "title": "Сетевой заезд",
+      "status": "NOT_STARTED",
+      "dependencies": [
+        "handoff"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Сетевой заезд"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "input",
+      "title": "Управление и профили",
+      "status": "NOT_STARTED",
+      "dependencies": [
+        "navigation"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Управление и профили"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "tests",
+      "title": "Интеграционное тестирование",
+      "status": "NOT_STARTED",
+      "dependencies": [
+        "physics",
+        "online",
+        "input"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Интеграционное тестирование"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "review",
+      "title": "Визуальный аудит",
+      "status": "NOT_STARTED",
+      "dependencies": [
+        "screens",
+        "periods",
+        "vehicles"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Визуальный аудит"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "publish",
+      "title": "Основной сайт",
+      "status": "NOT_STARTED",
+      "dependencies": [
+        "rollback",
+        "tests",
+        "review"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Основной сайт"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "live",
+      "title": "Проверка сайта",
+      "status": "NOT_STARTED",
+      "dependencies": [
+        "publish"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Проверка сайта"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "rollback",
+      "title": "Точка возврата",
+      "status": "VERIFIED",
+      "dependencies": [],
+      "issues": [],
+      "visual": [],
+      "functional": [
+        "Сверены хеши четырёх страниц с main. Сохранены ветки возврата."
+      ],
+      "next": [],
+      "evidence": [
+        "rollback/pages-9c14165e5ec12995486031410af106fecc0f6080",
+        "checkpoint/rc-start-1d942e8"
+      ]
+    }
+  ]
+}
