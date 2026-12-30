@@ -203,8 +203,15 @@ async function run() {
       c = driver.c
     r.info.reset()
     const p = pose(c)
-    let inside = c.s < 5
-    if (!inside && hero.root.visible && (!compact || params.has('probe'))) {
+    const inside = c.s < 5
+    // Separate the enclosed bay, the threshold and the open circuit. A probe
+    // centred in the apron can see both sides of the workshop envelope.
+    const roadProbe = c.s >= 18 && (!compact || params.has('probe'))
+    if (!roadProbe) {
+      probeAt = -1000
+      probePhase = 0
+    }
+    if (roadProbe && hero.root.visible) {
       if (Math.abs(probeAt - c.s) > 7 || probePhase > 0) {
         const jump = Math.abs(probeAt - c.s) > 17 || !gear
         if (!probePhase) probeAt = c.s
@@ -226,7 +233,7 @@ async function run() {
         probePhase = jump ? 0 : (probePhase + 1) % 3
       }
     }
-    const env = inside ? room : outdoorProbe && probeAt > -999 ? outdoorProbe : sky
+    const env = inside ? room : roadProbe && outdoorProbe && probeAt > -999 ? outdoorProbe : sky
     hero.setEnv(env)
     const rot = inside ? PI / 2 : env === sky ? scene.environmentRotation.y : 0
     hero.root.traverse((m) => {

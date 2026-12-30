@@ -48,6 +48,17 @@ for k in "brt":
             im.draft("RGB", (480, 270))
             im.thumbnail((480, 270))
             assert min(ImageStat.Stat(im.convert("RGB")).stddev) > 4, key
+            if k in "rt" and i in {1, 3, 4, 5, 14, 15, 16}:
+                # The garage threshold regression affected only the car.
+                # Whole-frame luminance checks missed a black vehicle.
+                rgb = im.convert("RGB")
+                pixels = (
+                    rgb.get_flattened_data()
+                    if hasattr(rgb, "get_flattened_data")
+                    else rgb.getdata()
+                )
+                blue = sum(b > 45 and b > 1.8 * r and b > 1.24 * g for r, g, b in pixels)
+                assert blue > 240, (key, blue)
 assert len(shots) == 48 and len(list((root / "views").iterdir())) == 48
 v = subprocess.check_output(
     [

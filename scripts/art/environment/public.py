@@ -1,6 +1,6 @@
 """Public keyboard exercise, cold/warm timing and live gallery checks. No capture hooks."""
 
-import sys, json, time, os
+import sys, json
 from check import D, browser, prepare, sync_playwright
 
 base = sys.argv[1]
@@ -63,15 +63,13 @@ with sync_playwright() as pw:
     print("warm", result["warm"], flush=True)
     p.screenshot(path=str(D / "ui.png"))
     (D / "public.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
-    if os.getenv("AFTER_GALLERY"):
-        boundary = time.monotonic() + 800
-        while not (D / "gallery-ready").is_file() and time.monotonic() < boundary:
-            time.sleep(3)
     p.goto(base + "review.html#15", wait_until="domcontentloaded")
     p.wait_for_selector('#views option[value="16"]', state="attached")
     assert p.locator("#views").input_value() == "15"
     p.locator('button[data-pair="rt"]').click()
     p.select_option("#views", "1")
+    p.wait_for_function('document.getElementById("counts").children.length===2')
+    result["cost"] = p.locator("#counts tr").all_inner_texts()
     p.locator("#cut").focus()
     p.keyboard.press("ArrowRight")
     assert p.locator("#cut").input_value() == "51"

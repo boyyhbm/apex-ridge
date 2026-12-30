@@ -1,0 +1,57 @@
+{
+  "url": "https://boyyhbm.github.io/apex-ridge/environment/",
+  "cold": {
+    "requests": 55,
+    "transfer": 37698596,
+    "decoded": 45622189,
+    "timing": 62361.19999998808,
+    "controls": "Мышь · осмотр / WASD и Q E · полёт / C · камера / H · скрыть / I · данные"
+  },
+  "open": {
+    "frame": "17",
+    "station": "0.00",
+    "lateral": "0.00",
+    "mode": "orbit",
+    "gate": "1",
+    "speed": "0.00",
+    "view": "1",
+    "stage": "ready"
+  },
+  "exit": {
+    "frame": "32",
+    "station": "8.22",
+    "lateral": "0.00",
+    "mode": "seat",
+    "gate": "1",
+    "speed": "12.82",
+    "view": "1",
+    "stage": "ready"
+  },
+  "stop": {
+    "frame": "34",
+    "station": "9.76",
+    "lateral": "0.00",
+    "mode": "orbit",
+    "gate": "1",
+    "speed": "0.00",
+    "view": "1",
+    "stage": "ready"
+  },
+  "orbit": {
+    "frame": "36",
+    "station": "0.00",
+    "lateral": "0.00",
+    "mode": "orbit",
+    "gate": "0",
+    "speed": "0.00",
+    "view": "1",
+    "stage": "ready"
+  },
+  "warm": {
+    "requests": 55,
+    "transfer": 0,
+    "decoded": 45622189,
+    "timing": 22469.40000000596,
+    "controls": "Мышь · осмотр / WASD и Q E · полёт / C · камера / H · скрыть / I · данные"
+  }
+}

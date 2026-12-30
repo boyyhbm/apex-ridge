@@ -1,0 +1,158 @@
+{
+  "br1": {
+    "landmarks": 108,
+    "medianPixelOffset": 0.85,
+    "scale": 0.9999
+  },
+  "br2": {
+    "landmarks": 16,
+    "medianPixelOffset": 1.81,
+    "scale": 0.9997
+  },
+  "br3": {
+    "landmarks": 55,
+    "medianPixelOffset": 0.96,
+    "scale": 0.9997
+  },
+  "br4": {
+    "landmarks": 65,
+    "medianPixelOffset": 1.11,
+    "scale": 0.9985
+  },
+  "br5": {
+    "landmarks": 6,
+    "medianPixelOffset": 1.98,
+    "scale": 1.0006
+  },
+  "br6": {},
+  "br7": {
+    "landmarks": 17,
+    "medianPixelOffset": 1.53,
+    "scale": 0.9982
+  },
+  "br8": {
+    "landmarks": 32,
+    "medianPixelOffset": 0.74,
+    "scale": 0.9999
+  },
+  "br9": {
+    "landmarks": 20,
+    "medianPixelOffset": 1.23,
+    "scale": 0.999
+  },
+  "br10": {
+    "landmarks": 64,
+    "medianPixelOffset": 1.09,
+    "scale": 1.0003
+  },
+  "br11": {
+    "landmarks": 21,
+    "medianPixelOffset": 1.28,
+    "scale": 0.9994
+  },
+  "br12": {
+    "landmarks": 36,
+    "medianPixelOffset": 1.35,
+    "scale": 1.0003
+  },
+  "br13": {
+    "landmarks": 17,
+    "medianPixelOffset": 1.46,
+    "scale": 1.0006
+  },
+  "br14": {
+    "landmarks": 28,
+    "medianPixelOffset": 1.32,
+    "scale": 1.0001
+  },
+  "br15": {
+    "landmarks": 31,
+    "medianPixelOffset": 0.84,
+    "scale": 0.9998
+  },
+  "br16": {
+    "landmarks": 32,
+    "medianPixelOffset": 1.5,
+    "scale": 0.9998
+  },
+  "rt1": {
+    "landmarks": 645,
+    "medianPixelOffset": 0.39,
+    "scale": 1.0
+  },
+  "rt2": {
+    "landmarks": 1085,
+    "medianPixelOffset": 0.27,
+    "scale": 1.0
+  },
+  "rt3": {
+    "landmarks": 736,
+    "medianPixelOffset": 0.34,
+    "scale": 1.0001
+  },
+  "rt4": {
+    "landmarks": 694,
+    "medianPixelOffset": 0.08,
+    "scale": 0.9999
+  },
+  "rt5": {
+    "landmarks": 885,
+    "medianPixelOffset": 0.06,
+    "scale": 1.0
+  },
+  "rt6": {
+    "landmarks": 671,
+    "medianPixelOffset": 0.48,
+    "scale": 1.0
+  },
+  "rt7": {
+    "landmarks": 1070,
+    "medianPixelOffset": 0.19,
+    "scale": 1.0
+  },
+  "rt8": {
+    "landmarks": 1192,
+    "medianPixelOffset": 0.14,
+    "scale": 1.0
+  },
+  "rt9": {
+    "landmarks": 1279,
+    "medianPixelOffset": 0.11,
+    "scale": 1.0
+  },
+  "rt10": {
+    "landmarks": 1308,
+    "medianPixelOffset": 0.06,
+    "scale": 1.0
+  },
+  "rt11": {
+    "landmarks": 1332,
+    "medianPixelOffset": 0.12,
+    "scale": 1.0
+  },
+  "rt12": {
+    "landmarks": 1176,
+    "medianPixelOffset": 0.14,
+    "scale": 1.0
+  },
+  "rt13": {
+    "landmarks": 1043,
+    "medianPixelOffset": 0.17,
+    "scale": 1.0
+  },
+  "rt14": {
+    "landmarks": 526,
+    "medianPixelOffset": 0.34,
+    "scale": 1.0
+  },
+  "rt15": {
+    "landmarks": 674,
+    "medianPixelOffset": 0.2,
+    "scale": 1.0
+  },
+  "rt16": {
+    "landmarks": 1051,
+    "medianPixelOffset": 0.19,
+    "scale": 0.9999
+  }
+}
