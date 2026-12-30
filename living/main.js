@@ -183,6 +183,15 @@ function reset() {
 function manual(dx, dy, zoom = 0) {
   if (flight || !panel.hidden || !ready || failed) return
   const bound = (value, lo, hi, delta) => clamp(value + delta, Math.min(value, lo), Math.max(value, hi))
+  // Stay in the aisle on the inside of the curtain wall.
+  if (detailView && id === 'cars') {
+    target[4] = clamp(target[4] + dx, -.82, -.65)
+    target[5] = clamp(target[5] + dy, 1, 21)
+    target[3] = clamp(target[3] * Math.exp(zoom), 6.2, 8.7)
+    idle = clock
+    state('Selected')
+    return
+  }
   const bay = detailView && id==='studio'
   target[4] = bound(target[4], bay ? -.96 : -1.07, bay ? .03 : 1.07, dx)
   target[5] = bound(target[5], detailView ? 1 : close ? 8 : 9, bay ? 14 : 39, dy)
@@ -392,6 +401,7 @@ async function enter(returning) {
       pose = camera.slice()
       target = camera.slice()
       detailed((viewIndex >= 2 && viewIndex < 9) || viewIndex>=16)
+      detailView = viewIndex >= 17
       focusPower = close ? 1 : 0
       if (viewIndex > 0) clean()
       describe()

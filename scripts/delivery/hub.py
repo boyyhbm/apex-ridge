@@ -29,8 +29,8 @@ with sync_playwright() as pw:
  assert 'Alix' in a.inner_text('#pilot')
  a.wait_for_selector('#park[data-state=Idle]')
  def press(k):
-  a.evaluate("k=>usb.buttons[k].pressed=true",k);a.wait_for_timeout(175)
-  a.evaluate("k=>usb.buttons[k].pressed=false",k);a.wait_for_timeout(120)
+  a.evaluate("k=>usb.buttons[k].pressed=true",k);a.evaluate("()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))")
+  a.evaluate("k=>usb.buttons[k].pressed=false",k);a.evaluate("()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))")
  for _ in range(3):press(5)
  a.wait_for_function("document.activeElement.id=='pin-online'")
  press(0)
@@ -42,7 +42,7 @@ with sync_playwright() as pw:
  assert len(code)==6 and 'Spa Club' in a.inner_text('#stage')
  link=a.input_value('#link')
  assert '#join='+code in link
- g.goto(sys.argv[1]);g.click('#pin-online');g.click('#byCode')
+ g.goto(sys.argv[1]);g.wait_for_selector('#park[data-state=Idle]');g.locator('#pin-online').focus();g.keyboard.press('Enter');g.click('#byCode')
  for ch in code:g.click('[data-key="'+ch+'"]')
  g.click('#join');g.wait_for_selector('#ready')
  assert g.inner_text('#roomCode').strip()==code

@@ -2,7 +2,7 @@ name: Test and promote Pages
 on:
   push:
     branches: [dev/spa-visual-lab]
-    paths-ignore: ["**.md", "evidence/**", "ACCEPTANCE_STATUS.json"]
+    paths-ignore: ["**.md", "evidence/**", "ACCEPTANCE_STATUS.json", "MASTER_PROGRESS.json"]
   workflow_dispatch:
     inputs:
       publish:
@@ -28,7 +28,11 @@ jobs:
       - run: |
           python -m http.server 3906 --bind 127.0.0.1 >/dev/null 2>&1 &
           server=$!
-          trap 'kill "$server"' EXIT
+          PORT=3971 node server/node.js &
+          grid=$!
+          trap 'kill "$server" "$grid" || true' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:3971/health
+          kill -0 "$grid"
           python -u scripts/delivery/rendering.py http://127.0.0.1:3906/ /tmp/apex-smoke/rendering
       - run: python scripts/visual/photolab.py /tmp/apex-smoke/photolab --software --small --drive
       - uses: actions/upload-artifact@v7.0.2
