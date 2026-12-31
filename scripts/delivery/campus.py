@@ -37,17 +37,29 @@ def run():
             if i:p.evaluate('n=>parkSurvey.shot(n)',int(k))
             p.wait_for_function("()=>parkSurvey.rig.c.frames>=2 && !parkSurvey.rig.pending()",polling=170)
             if k in ('18','19'):
-                # The distant fleet is visible until the asynchronously decoded coupe can replace it.
-                for _ in range(3):
-                    if p.evaluate("""k=>{const {c}=parkSurvey.rig;return (k==='18'?c.exhibit:c.galleryCar)?.userData.lod===(c.level<2?'game':'coupe')&& !c.loadingTools && c.probeState?.().some(p=>p[0]===(k==='18'?'bay4':'salon'))}""", k):break
+                # A late decode can change userData.lod after the survey has
+                # stopped rendering. Require paint in the last main pass.
+                def drawn():
+                    return p.evaluate("""k=>{
+                      const {renderer,c}=parkSurvey.rig
+                      const car=k==='18'?c.exhibit:c.galleryCar
+                      const d=car?.userData
+                      return d?.drawnFrame===renderer.info.render.frame &&
+                        d.drawnLod===(c.level<2?'game':'coupe') && !c.loadingTools &&
+                        c.probeState?.().some(p=>p[0]===(k==='18'?'bay4':'salon'))
+                    }""",k)
+                for _ in range(5):
+                    if drawn():break
                     p.wait_for_timeout(650)
                     p.evaluate('n=>parkSurvey.shot(n)',int(k))
                     p.wait_for_function("parkSurvey.rig.c.frames>=3 && !parkSurvey.rig.pending()",polling=250)
+                assert drawn(), f"View {k}: no confirmed main-pass draw of the requested vehicle"
             p.wait_for_timeout(450)
             stats=p.evaluate("""()=>{const {renderer:r,c}=parkSurvey.rig,gl=r.getContext()
             const ext=gl.getExtension('WEBGL_debug_renderer_info')
             return {time:performance.now(),renderer:ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
              bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,0),lod:c.exhibit?.userData.lod,gallery:c.galleryCar?.userData.lod,volumes:c.probeState?.(),baked:!!c.studioLight,fleet:[...c.modelsLoaded||[]],
+             submitted:[c.exhibit,c.galleryCar].map(car=>car?.userData.drawnFrame===r.info.render.frame?car.userData.drawnLod:null),
              size:[gl.drawingBufferWidth,gl.drawingBufferHeight],...r.info.render,...r.info.memory}}""")
             name=str(k).zfill(2)
             p.screenshot(path=out/(name+'.png'))

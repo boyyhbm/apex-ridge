@@ -1,0 +1,43 @@
+{
+  "meanAbsRGB": [
+    0.04791280864197531,
+    0.04971739969135802,
+    0.0490186149691358
+  ],
+  "rmsRGB": [
+    0.2418880690794049,
+    0.25117202125089344,
+    0.24111027105588426
+  ],
+  "rangeRGB": [
+    [
+      0,
+      10
+    ],
+    [
+      0,
+      11
+    ],
+    [
+      0,
+      10
+    ]
+  ],
+  "site": "https://boyyhbm.github.io/apex-ridge/?inspection=997",
+  "source": "30db6f954c017dde55859dec29eb956cf18b6b4e",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "quality": "High",
+  "entry": "Garage > exhibit 04, H, Esc, exhibit 04, E, E",
+  "comparedTo": "fidelity/webgl.png",
+  "software": true,
+  "sha256": {
+    "997.png": "15d1af993d19bad727cb42f49eba94530577a09305bffe45a504295776ef612a",
+    "ar-91.png": "cb404330ac7cd41c62a3bcd7b420ed4d2b8fc244f86f4065b5be0fd9449144ea",
+    "ar-28.png": "5276663e5202078ce68b4fde553d1bd967f6854762ea6eaabc0e6587cc0e283e",
+    "ar-46.png": "1f25c86a59cb273d6eb859a18c19faa0b89a9a22d16dfb52a08cf2b5a13d754e"
+  },
+  "errors": []
+}

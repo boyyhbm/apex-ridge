@@ -452,13 +452,15 @@
       ],
       "visual": [],
       "functional": [
-        "Два чистых клиента кандидата, код, приглашение, повторное подключение и два спринта через рабочий WSS с одинаковыми результатами. Проверена передача комнаты."
+        "Два чистых клиента кандидата, код, приглашение, повторное подключение и два спринта через рабочий WSS с одинаковыми результатами. Проверена передача комнаты.",
+        "После публикации два отдельных профиля браузера вошли с главного адреса без подмены сервера. Проверены код, приглашение, восстановление соединения, два спринта с общим финишем и передача управления комнатой."
       ],
       "next": [
-        "Повторить после публикации с основного адреса."
+        "Проверить реальную пару устройств в разных сетях."
       ],
       "evidence": [
-        "evidence/rc2/acceptance.json"
+        "evidence/rc2/acceptance.json",
+        "evidence/rc2/live-grid.json"
       ]
     },
     {
@@ -469,19 +471,21 @@
         "navigation"
       ],
       "issues": [
-        "Вид 19 около 7,31 млн треугольников. 60 fps не подтверждены."
+        "Проверены программные события контроллера. Физических устройств в этой среде нет."
       ],
       "visual": [],
       "functional": [
         "Клавиатура и программный USB-контроллер. Смена профиля, назначение кнопок, калибровка и сохранение пройдены.",
-        "Программные измерения High 1920×1080 и проверка событий ввода."
+        "Программные измерения High 1920×1080 и проверка событий ввода.",
+        "Виртуальный контроллер в гараже. Осмотр, правый стик, триггер, возврат камеры, смена машин и возврат в парк прошли без ошибок WebGL и JS."
       ],
       "next": [
-        "Физическая MOZA R3, геймпады, телевизор и замер на реальном GPU через ?meter."
+        "Проверить MOZA R3, Xbox и DualSense на физических устройствах."
       ],
       "evidence": [
         "https://github.com/boyyhbm/apex-ridge/actions/runs/52764916758",
-        "evidence/rc2/first.json"
+        "evidence/rc2/first.json",
+        "evidence/rc2/pad.py"
       ]
     },
     {
@@ -527,7 +531,7 @@
     {
       "id": "publish",
       "title": "Основной сайт",
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "dependencies": [
         "rollback",
         "tests",
@@ -535,26 +539,36 @@
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Проверить main, контрольные суммы Pages и два клиента с главного адреса."
+      "functional": [
+        "Сборка fd9f78a опубликована на main. Сверены адреса и контрольные суммы страниц, скриптов и стилей."
       ],
-      "evidence": []
+      "next": [],
+      "evidence": [
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/52934253140"
+      ]
     },
     {
       "id": "live",
       "title": "Проверка сайта",
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "dependencies": [
         "publish"
       ],
       "issues": [],
-      "visual": [],
-      "functional": [],
-      "next": [
-        "Проверить main, контрольные суммы Pages и два клиента с главного адреса."
+      "visual": [
+        "На основном сайте контрольный кадр GT3 RS 4.0 совпал побайтово с локальным PNG. Повторно сняты три гоночные машины."
       ],
-      "evidence": []
+      "functional": [
+        "Контрольные суммы 93 файлов релиза и ещё 71 файла парка, мастерской, моделей и исходников совпали. В Chromium проверены 41 пара кадров и видео. В гараже открыты все три машины и 997.",
+        "Одиночный заезд, разгон, поворот, торможение, пауза, выгрузка телеметрии и выход проверены на основном сайте."
+      ],
+      "next": [],
+      "evidence": [
+        "evidence/rc2/live-garage.json",
+        "evidence/rc2/live-solo.json",
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/52934521956",
+        "evidence/rc2/verify-live.py"
+      ]
     },
     {
       "id": "rollback",
@@ -578,6 +592,8 @@
     "source": "30db6f954c017dde55859dec29eb956cf18b6b4e",
     "build": "57bc1fb18c712f2e1486ce39ac131a6f2f203516",
     "survey": "https://github.com/boyyhbm/apex-ridge/actions/runs/52933209037",
-    "verification": "https://github.com/boyyhbm/apex-ridge/actions/runs/52933179270"
+    "verification": "https://github.com/boyyhbm/apex-ridge/actions/runs/52933179270",
+    "firstPublished": "fd9f78a4f15d6516829ed5ae5a1bea598dbd760a",
+    "live": "https://github.com/boyyhbm/apex-ridge/actions/runs/52934521956"
   }
 }
