@@ -1,0 +1,145 @@
+{
+  "14": {
+    "time": 32658.29999999999,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 26953556,
+    "lod": null,
+    "gallery": null,
+    "volumes": [
+      [
+        "driveGlass",
+        128,
+        2
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "submitted": [
+      null,
+      null
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 51,
+    "calls": 610,
+    "triangles": 2154110,
+    "points": 0,
+    "lines": 0,
+    "geometries": 334,
+    "textures": 74
+  },
+  "15": {
+    "time": 46884,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 26953556,
+    "lod": null,
+    "gallery": null,
+    "volumes": [
+      [
+        "driveGlass",
+        128,
+        3
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "submitted": [
+      null,
+      null
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 79,
+    "calls": 610,
+    "triangles": 2154110,
+    "points": 0,
+    "lines": 0,
+    "geometries": 334,
+    "textures": 74
+  },
+  "16": {
+    "time": 60140.899999999994,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 26953556,
+    "lod": null,
+    "gallery": null,
+    "volumes": [
+      [
+        "driveGlass",
+        128,
+        0
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "submitted": [
+      null,
+      null
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 107,
+    "calls": 610,
+    "triangles": 2154110,
+    "points": 0,
+    "lines": 0,
+    "geometries": 334,
+    "textures": 74
+  },
+  "17": {
+    "time": 76987.79999999999,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 33096400,
+    "lod": "far",
+    "gallery": "middle",
+    "volumes": [
+      [
+        "rotunda",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        0
+      ],
+      [
+        "onlineGlass",
+        128,
+        1
+      ],
+      [
+        "settingsGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-28",
+      "ar-46",
+      "ar-91"
+    ],
+    "submitted": [
+      null,
+      null
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 166,
+    "calls": 776,
+    "triangles": 6719375,
+    "points": 0,
+    "lines": 0,
+    "geometries": 565,
+    "textures": 84
+  }
+}

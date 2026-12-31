@@ -1,0 +1,254 @@
+{
+  "08": {
+    "time": 42515.80000000005,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 27365142,
+    "lod": "far",
+    "gallery": "middle",
+    "volumes": [
+      [
+        "salon",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        1
+      ],
+      [
+        "carsGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "submitted": [
+      null,
+      null
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 101,
+    "calls": 745,
+    "triangles": 2722320,
+    "points": 0,
+    "lines": 0,
+    "geometries": 519,
+    "textures": 78
+  },
+  "09": {
+    "time": 64123.80000000005,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 30669274,
+    "lod": "far",
+    "gallery": "middle",
+    "volumes": [
+      [
+        "salon",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        1
+      ],
+      [
+        "onlineGlass",
+        128,
+        1
+      ],
+      [
+        "carsGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-28",
+      "ar-46",
+      "ar-91"
+    ],
+    "submitted": [
+      null,
+      "middle"
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 129,
+    "calls": 895,
+    "triangles": 4443781,
+    "points": 0,
+    "lines": 0,
+    "geometries": 565,
+    "textures": 82
+  },
+  "10": {
+    "time": 72481.19999999995,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 30669274,
+    "lod": "far",
+    "gallery": "middle",
+    "volumes": [
+      [
+        "salon",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        1
+      ],
+      [
+        "onlineGlass",
+        128,
+        1
+      ],
+      [
+        "carsGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-28",
+      "ar-46",
+      "ar-91"
+    ],
+    "submitted": [
+      null,
+      null
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 132,
+    "calls": 674,
+    "triangles": 3356542,
+    "points": 0,
+    "lines": 0,
+    "geometries": 568,
+    "textures": 82
+  },
+  "11": {
+    "time": 81884.80000000005,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 37413538,
+    "lod": "middle",
+    "gallery": "far",
+    "volumes": [
+      [
+        "salon",
+        128,
+        1
+      ],
+      [
+        "rotunda",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        1
+      ],
+      [
+        "onlineGlass",
+        128,
+        1
+      ],
+      [
+        "carsGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-28",
+      "ar-46",
+      "ar-91"
+    ],
+    "submitted": [
+      null,
+      null
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 141,
+    "calls": 591,
+    "triangles": 2545840,
+    "points": 0,
+    "lines": 0,
+    "geometries": 667,
+    "textures": 83
+  },
+  "12": {
+    "time": 93642.90000000002,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 37732434,
+    "lod": "traffic",
+    "gallery": "traffic",
+    "volumes": [],
+    "baked": true,
+    "fleet": [],
+    "submitted": [
+      "traffic",
+      "traffic"
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 144,
+    "calls": 760,
+    "triangles": 1855634,
+    "points": 0,
+    "lines": 0,
+    "geometries": 586,
+    "textures": 78
+  },
+  "13": {
+    "time": 111674.59999999998,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 37965250,
+    "lod": "far",
+    "gallery": "traffic",
+    "volumes": [
+      [
+        "driveGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "submitted": [
+      "far",
+      "traffic"
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 172,
+    "calls": 831,
+    "triangles": 2239392,
+    "points": 0,
+    "lines": 0,
+    "geometries": 587,
+    "textures": 80
+  }
+}
