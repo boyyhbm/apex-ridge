@@ -156,7 +156,7 @@ export function inspect(canvas, id) {
     source.load(root+light+'.hdr'),
     source.load(root+'sky.hdr'),
     source.finish(),
-    fetch(root+'display.rgba').then(res=>res.arrayBuffer())
+    fetch(window.apexAssets?.[root+'display.rgba'] || root+'display.rgba').then(res=>res.arrayBuffer())
   ]).then(([building,tools,hdr,sky,maps,transfer])=>{
     if(idle())return
     bay=lightBay({r,scene,mirror,library,light,noCar,realtime,hdr,sky,transfer,building,tools,maps})

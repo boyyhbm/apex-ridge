@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 const html = readFileSync('index.html', 'utf8')
-const css = readFileSync('style.css', 'utf8')
+const css = readFileSync('style.css', 'utf8') + '\n' + readFileSync('living/interior.css', 'utf8')
 // The legacy self-contained HTML export cannot stream the campus from file://.
 import { build } from 'esbuild'
 const js = (await build({entryPoints:['src/main.js'], bundle:true,minify:true,write:false})).outputFiles[0].text
@@ -42,7 +42,15 @@ const textures = Object.fromEntries(
     ([name]) => /\.(jpg|png|glb|hdr|webp|mp3)$/.test(name),
   ),
 )
-const credits = ['inter', 'barlow-condensed', 'three', 'meshoptimizer', 'cars', 'circuits']
+// The file:// build keeps the race cars. Include the same workshop and
+// uncompressed material sources without requiring a network or a WASM worker.
+for (const file of readdirSync('fidelity')) {
+  if (!/^(shell|service(-lod)?)\.glb$|^(day|cloud|evening|sky)\.hdr$|^display\.rgba$|^(empty|ground|plates|rear|west|south|vault)\.png$|\.webp$/.test(file)) continue
+  const path = 'fidelity/' + file
+  const type = /\.(png|webp)$/.test(file) ? 'image/' + file.split('.').pop() : 'application/octet-stream'
+  textures[path] = 'data:' + type + ';base64,' + readFileSync(path).toString('base64')
+}
+const credits = readFileSync('fidelity/credits.txt','utf8') + '\n' + ['inter', 'barlow-condensed', 'three', 'meshoptimizer', 'cars', 'circuits']
   .map((file) => readFileSync('licenses/' + file + '.txt', 'utf8'))
   .join('\n')
 writeFileSync(
