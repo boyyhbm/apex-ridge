@@ -36,6 +36,10 @@ export function heritage(c, car, batch, index) {
   point.renderOrder=3
   root.add(point)
   let started=false, room, last
+  const empty = new T.Matrix4().makeScale(0,0,0)
+  const parked = new T.Matrix4()
+  batch.getMatrixAt(index, parked)
+  let culled=false
   const projected=new Set()
   return () => {
     const dist = c.camera.position.distanceTo(root.position)
@@ -48,7 +52,15 @@ export function heritage(c, car, batch, index) {
         root.visible = true
       }).catch(e=>console.warn('Bay 04',e))
     }
-    if (!root.visible) return
+    if (!root.visible) {
+      // Never show a traffic surrogate in a close shot, even on a slow connection.
+      if ((dist < 29) !== culled) {
+        culled=dist<29
+        batch.setMatrixAt(index,culled?empty:parked)
+        batch.instanceMatrix.needsUpdate=true
+      }
+      return
+    }
     room ||= c.roomOf?.(root.position)
     model.update(rest,c.camera,c.renderer.domElement.height*[.58,.85,1,1.32,1.7][c.level],dist<10)
     if(room && last!==root.userData.lod) {

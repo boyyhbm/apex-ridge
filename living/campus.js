@@ -462,6 +462,29 @@ function grandstand(w, a) {
 }
 function engineering(w, a) {
   offices(w, a)
+  // Access to the instrument shop. The thresholds are 238 mm above datum.
+  // Three landings, two risers and a ramp to the north car park.
+  w.box('tiles', 0, -.04, 6.84, 27.1, .225, 3.62)
+  w.box('concrete', -10, .086, 6.39, 5.41, .287, 2.24)
+  w.box('tiles', -10, .067, 7.72, 5.41, .154, .46)
+  for(const z of [7.485,7.925])w.box('steel',-10,z<7.6?.224:.144,z,5.43,.017,.05)
+  for(const s of [-1,1]){
+    w.box('lamp',-10+s*2.39,3.28,6.42,.053,.041,1.82)
+    w.beam('titanium',[-10+s*.22,1.08,5.61],[-10+s*.22,1.84,5.61],.035,8)
+    for(const y of [1.08,1.84])w.beam('steel',[-10+s*.22,y,5.5],[-10+s*.22,y,5.61],.022)
+    w.box('truss',s*13.53,.042,6.85,.064,.13,3.69)
+  }
+  for(const x of [-5.4,1.8,9.3]){
+    a.fit(w,'Planter','concrete',x,.08,7.8)
+    w.spot(x,7.8,2.38,1.68,.083)
+  }
+  for(let i=0;i<13;i++)w.box('steel',-12+i*2,.081,6.9,.016,.012,3.4)
+  // Building end wall: rain-screen cassettes with a recessed vertical joint.
+  for(let j=0;j<2;j++)for(let i=0;i<7;i++){
+    const y=2.31+j*4.41, z=-4.5+1.5*i, x=j*4-13.36
+    w.box('truss',x,y,z,.135,4.14,1.495)
+    for(let n=0;n<3;n++) w.box('titanium',x-.09,y+1.37*(n-1),z,.068,1.334,1.459)
+  }
   for (let j = 0; j < 2; j++) {
     const x = j * 4,
       y = j * 4.41
@@ -474,11 +497,12 @@ function engineering(w, a) {
       }
     for (let i = 0; i < 34; i++) {
       const h = x + i * 0.8 - 13
+      if (!j && Math.abs(h+10)<1.9) continue
       if (j === 1 && i % 2 === 0) {
-        const slat = mesh(w.group, new T.BoxGeometry(0.27, 4.32, 1.08), w.m.thin)
+        const slat = mesh(w.group, new T.BoxGeometry(0.103, 4.32, .83), w.m.steel)
         slat.position.set(h, y + 2.4, 5.49)
         a.fins.push(slat)
-      } else w.box('thin', h, y + 2.4, 5.49, 0.27, 4.32, 1.08, -0.42)
+      } else w.box('titanium', h, y + 2.4, 5.49, 0.103, 4.32, .83, -.28)
       if (i % 3 === 0) w.box('gold', h, y + 2, -0.4, 0.46, 3, 0.16)
     }
     w.box(a.strip, x, y + 4.23, 6, 28, 0.12, 0.24)
