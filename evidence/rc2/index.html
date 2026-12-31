@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX RIDGE · RC.2 / Визуальная приёмка</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121417;color:#f6f5f0;font:16px/1.5 system-ui,sans-serif;--red:#ff613f}
+main{width:min(1570px,96%);margin:0 auto 7rem}header,nav,footer{display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+header{padding:1.1em 0;letter-spacing:.11em;border-bottom:1px solid #444;font-weight:bold;font-style:italic}header span{color:var(--red)}header a{margin-left:auto}nav{margin:1em 0;gap:.45em}
+a{color:inherit;text-underline-offset:.28em}a:hover{color:var(--red)}button,select{font:inherit;background:#262a2e;color:inherit;padding:.45em .82em;border:0;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{color:#141618;background:#f3f0e9}button:hover,select:hover{outline:1px solid #eee}
+#group{flex:1;min-width:215px}input{width:100%;margin:1em 0;accent-color:var(--red)}figure{position:relative;margin:0;aspect-ratio:16/9;background:#08090b;overflow:hidden}
+img,video{width:100%;height:auto;display:block}figure img{height:100%;position:absolute;object-fit:contain;inset:0}
+#bar{position:absolute;height:100%;border-left:2px solid #fff;top:0;left:50%;box-shadow:0 0 4px #000}
+figure b{position:absolute;bottom:.6em;left:.6em;font-size:.81em;padding:.35em .6em;background:#111b}#new{left:auto;right:.6em}
+h1,h2{font-size:clamp(21px,2.4vw,36px);line-height:1.2;font-weight:600;letter-spacing:-.03em;margin:.55em 0}
+p{margin:.65em 0;max-width:92ch;color:#cacac8}#detail{color:#f4f3f0}#counter{font-size:.875em;color:#adb7c1;font-variant-numeric:tabular-nums}footer{margin-top:1.35em;border-top:1px solid #444;padding:1em 0;font-size:.95em}section{margin-top:2em}#viewer:fullscreen{display:flex;flex-direction:column;justify-content:center;background:#111}#viewer:fullscreen figure{max-height:90vh}#viewer:fullscreen nav{margin:.5em}#viewer:fullscreen input{margin:.3em}
+@media(min-width:1050px){#viewer{width:min(100%,130vh);margin:auto}nav{gap:.65em}}
+@media(max-width:620px){main{width:94%}header{font-size:13px}button,select{font-size:14px}#group{order:-1;flex-basis:100%}#viewer nav{gap:4px}p{font-size:15px}}
+</style>
+<main>
+<header>APEX RIDGE <span>RC.2</span> <a href="../../">В игру ↗</a></header>
+<div id="viewer">
+<nav><button id="prev" aria-label="Предыдущий кадр">←</button><select id="group" aria-label="Контрольный кадр"></select><button id="next" aria-label="Следующий кадр">→</button>
+<button id="oldOnly">RC.1</button><button id="wipe">Сравнить</button><button id="newOnly">RC.2</button><button id="full">На весь экран</button></nav>
+<figure><img id="after" alt="RC.2"><img id="before" alt="Предыдущая версия"><i id="bar"></i><b id="old">RC.1</b><b id="new">RC.2</b></figure>
+<input type="range" min="0" max="100" value="50" aria-label="Положение границы сравнения" id="split">
+<h1 id="heading"></h1><p id="detail"></p><p id="counter"></p>
+<nav><a id="raw" target="_blank" rel="noopener">RC.2 · оригинальный размер</a><a id="original" target="_blank" rel="noopener">Исходный кадр</a><a id="photo" target="_blank" rel="noopener">Фотография ↗</a><a id="cycles" target="_blank" rel="noopener">Cycles</a><a id="initial" target="_blank" rel="noopener">До второй правки</a><a id="open" target="_blank" rel="noopener">Открыть в игре ↗</a></nav>
+</div>
+<section><h2>Как читать сравнение</h2>
+<p>Выберите вид и переместите ползунок. Стрелки переключают кадры. Все 20 камер парка сняты в Chromium при 1920×1080, High, на программном рендерере. Для панорамы изменены высота и азимут. Положение машин и свет могут различаться между кадрами. Ссылки на фотографии ведут на сайты правообладателей.</p>
+<p><a href="#997">Проверка переноса 997</a> использует один ракурс, машину, мастерскую и дневной свет. Слева опубликованный WebGL Visual Fidelity Lab, справа гараж игры. Для камер 18–20 Cycles показывает только слой архитектуры из Blender в 768×432. Внешнее окружение и машины парк загружает отдельно.</p>
+<p>Мастерская открывается через «Гараж» и кнопку «Экспонат 04». Для осмотра нажмите H, для возврата к исходному ракурсу R. Перетаскивайте мышью или используйте правый стик. Экспонат не меняет машину для заезда.</p>
+</section>
+<section><h2>Путь игрока</h2>
+<video controls playsinline preload="none" poster="garage-r8.webp" src="journey.mp4"></video>
+<p>Монтаж реальной записи двух браузерных клиентов на промежуточной сборке RC.2 до коррекции покрытия листвы и входа TECH. Время ускорено, ожидания вырезаны, сетевой спринт записан с локальным сервером в 640×360. Низкая частота кадров программного WebGL особенно заметна на старте.</p>
+<p><a href="acceptance.json">Проверка публичного WSS со сборкой-кандидатом</a> · <a href="https://github.com/boyyhbm/apex-ridge/actions/workflows/journey.yml?query=branch%3Aqa%2Frc-journey">Проверки двух клиентов на GitHub</a></p>
+</section>
+<footer><a href="audit.md">Ассеты и ограничения</a><a href="cost.json">Все камеры</a><a href="first.json">Первый запуск</a><a href="reload.json">Повтор</a><a href="../../?meter">Диагностика на своём устройстве</a><a href="unit.log">Тесты</a><a href="../../living/credits.txt">Парк</a><a href="../../fidelity/credits.txt">Бокс 04</a><a href="https://github.com/boyyhbm/apex-ridge/tree/main/scripts/studio">Blender</a><a href="../rc/">Архив RC.1</a></footer>
+</main>
+<script src="review.js"></script>
+</html>
