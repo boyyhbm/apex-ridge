@@ -1,0 +1,230 @@
+{
+  "08": {
+    "time": 34186.100000000006,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 27681726,
+    "lod": "far",
+    "gallery": "middle",
+    "volumes": [
+      [
+        "salon",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        1
+      ],
+      [
+        "carsGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 101,
+    "calls": 737,
+    "triangles": 2715754,
+    "points": 0,
+    "lines": 0,
+    "geometries": 576,
+    "textures": 78
+  },
+  "09": {
+    "time": 48876.3,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 30985858,
+    "lod": "far",
+    "gallery": "middle",
+    "volumes": [
+      [
+        "salon",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        1
+      ],
+      [
+        "onlineGlass",
+        128,
+        1
+      ],
+      [
+        "carsGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-28",
+      "ar-46",
+      "ar-91"
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 129,
+    "calls": 887,
+    "triangles": 4437215,
+    "points": 0,
+    "lines": 0,
+    "geometries": 622,
+    "textures": 82
+  },
+  "10": {
+    "time": 54728.80000000002,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 30985858,
+    "lod": "far",
+    "gallery": "middle",
+    "volumes": [
+      [
+        "salon",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        1
+      ],
+      [
+        "onlineGlass",
+        128,
+        1
+      ],
+      [
+        "carsGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-28",
+      "ar-46",
+      "ar-91"
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 132,
+    "calls": 672,
+    "triangles": 3353218,
+    "points": 0,
+    "lines": 0,
+    "geometries": 625,
+    "textures": 82
+  },
+  "11": {
+    "time": 61340.100000000006,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 37730122,
+    "lod": "middle",
+    "gallery": "far",
+    "volumes": [
+      [
+        "salon",
+        128,
+        1
+      ],
+      [
+        "rotunda",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        1
+      ],
+      [
+        "onlineGlass",
+        128,
+        1
+      ],
+      [
+        "carsGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-28",
+      "ar-46",
+      "ar-91"
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 141,
+    "calls": 589,
+    "triangles": 2542516,
+    "points": 0,
+    "lines": 0,
+    "geometries": 664,
+    "textures": 83
+  },
+  "12": {
+    "time": 69119.5,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 38049018,
+    "lod": "traffic",
+    "gallery": "traffic",
+    "volumes": [],
+    "baked": true,
+    "fleet": [],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 144,
+    "calls": 718,
+    "triangles": 1847412,
+    "points": 0,
+    "lines": 0,
+    "geometries": 583,
+    "textures": 78
+  },
+  "13": {
+    "time": 81372.6,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 38281834,
+    "lod": "far",
+    "gallery": "traffic",
+    "volumes": [
+      [
+        "driveGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 172,
+    "calls": 823,
+    "triangles": 2232826,
+    "points": 0,
+    "lines": 0,
+    "geometries": 584,
+    "textures": 80
+  }
+}

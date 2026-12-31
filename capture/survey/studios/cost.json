@@ -1,0 +1,273 @@
+{
+  "04": {
+    "time": 34925.200000000186,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 34668850,
+    "lod": "middle",
+    "gallery": null,
+    "volumes": [
+      [
+        "driveGlass",
+        128,
+        1
+      ],
+      [
+        "studioGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 76,
+    "calls": 898,
+    "triangles": 3672394,
+    "points": 0,
+    "lines": 0,
+    "geometries": 590,
+    "textures": 112
+  },
+  "05": {
+    "time": 61090.10000000009,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 45203566,
+    "lod": "coupe",
+    "gallery": null,
+    "volumes": [
+      [
+        "bay3",
+        128,
+        1
+      ],
+      [
+        "bay4",
+        128,
+        1
+      ],
+      [
+        "rotunda",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        1
+      ],
+      [
+        "studioGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-28",
+      "ar-91",
+      "ar-46"
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 154,
+    "calls": 930,
+    "triangles": 6654351,
+    "points": 0,
+    "lines": 0,
+    "geometries": 624,
+    "textures": 121
+  },
+  "18": {
+    "time": 82209.80000000005,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 45203566,
+    "lod": "coupe",
+    "gallery": null,
+    "volumes": [
+      [
+        "bay3",
+        128,
+        1
+      ],
+      [
+        "bay4",
+        128,
+        1
+      ],
+      [
+        "bay6",
+        128,
+        1
+      ],
+      [
+        "rotunda",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        1
+      ],
+      [
+        "studioGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-28",
+      "ar-91",
+      "ar-46"
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 163,
+    "calls": 846,
+    "triangles": 6781112,
+    "points": 0,
+    "lines": 0,
+    "geometries": 624,
+    "textures": 122
+  },
+  "19": {
+    "time": 97426.90000000014,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 55191962,
+    "lod": "far",
+    "gallery": "coupe",
+    "volumes": [
+      [
+        "bay4",
+        128,
+        1
+      ],
+      [
+        "bay6",
+        128,
+        1
+      ],
+      [
+        "salon",
+        128,
+        1
+      ],
+      [
+        "rotunda",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        1
+      ],
+      [
+        "onlineGlass",
+        128,
+        1
+      ],
+      [
+        "studioGlass",
+        128,
+        1
+      ],
+      [
+        "carsGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-28",
+      "ar-91",
+      "ar-46"
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 241,
+    "calls": 787,
+    "triangles": 7301500,
+    "points": 0,
+    "lines": 0,
+    "geometries": 696,
+    "textures": 127
+  },
+  "20": {
+    "time": 109374.20000000019,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 56123026,
+    "lod": "middle",
+    "gallery": "middle",
+    "volumes": [
+      [
+        "bay4",
+        128,
+        1
+      ],
+      [
+        "bay6",
+        128,
+        1
+      ],
+      [
+        "salon",
+        128,
+        1
+      ],
+      [
+        "rotunda",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        1
+      ],
+      [
+        "onlineGlass",
+        128,
+        1
+      ],
+      [
+        "studioGlass",
+        128,
+        1
+      ],
+      [
+        "carsGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-28",
+      "ar-91",
+      "ar-46"
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 244,
+    "calls": 857,
+    "triangles": 4658402,
+    "points": 0,
+    "lines": 0,
+    "geometries": 761,
+    "textures": 127
+  }
+}

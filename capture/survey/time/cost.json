@@ -1,0 +1,129 @@
+{
+  "14": {
+    "time": 28827.29999999999,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 26664482,
+    "lod": null,
+    "gallery": null,
+    "volumes": [
+      [
+        "driveGlass",
+        128,
+        2
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 51,
+    "calls": 602,
+    "triangles": 2147544,
+    "points": 0,
+    "lines": 0,
+    "geometries": 331,
+    "textures": 74
+  },
+  "15": {
+    "time": 42243.79999999999,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 26664482,
+    "lod": null,
+    "gallery": null,
+    "volumes": [
+      [
+        "driveGlass",
+        128,
+        3
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 79,
+    "calls": 602,
+    "triangles": 2147544,
+    "points": 0,
+    "lines": 0,
+    "geometries": 331,
+    "textures": 74
+  },
+  "16": {
+    "time": 54408.899999999994,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 26664482,
+    "lod": null,
+    "gallery": null,
+    "volumes": [
+      [
+        "driveGlass",
+        128,
+        0
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 107,
+    "calls": 602,
+    "triangles": 2147544,
+    "points": 0,
+    "lines": 0,
+    "geometries": 331,
+    "textures": 74
+  },
+  "17": {
+    "time": 67834.5,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 33126222,
+    "lod": "far",
+    "gallery": "middle",
+    "volumes": [
+      [
+        "rotunda",
+        128,
+        1
+      ],
+      [
+        "driveGlass",
+        128,
+        0
+      ],
+      [
+        "onlineGlass",
+        128,
+        1
+      ],
+      [
+        "settingsGlass",
+        128,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-28",
+      "ar-46",
+      "ar-91"
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 166,
+    "calls": 766,
+    "triangles": 5855217,
+    "points": 0,
+    "lines": 0,
+    "geometries": 621,
+    "textures": 81
+  }
+}
