@@ -1,9 +1,10 @@
+import { assetURL } from '../src/asset-url.js'
 import * as T from 'three'
 import { standard, v, sequence } from './fabric.js'
 
 // Meshopt source vertices are quantised. Apply each node's basis before joining
 // submeshes by finish, including inverse transpose for the wheel normals.
-function parts(source) {
+function parts(source, full = false) {
   const finishes = {
     paint: new T.MeshPhysicalMaterial({
       color: 0xffffff,
@@ -17,14 +18,23 @@ function parts(source) {
     lens: standard(0xc0ccd0, 0.77, 0.15),
     rotor: standard(0x747579, 0.69, 0.36),
     brake: standard(0xa41f0e, 0.32, 0.4),
-    glass: standard(0x233541, 0.48, 0.088),
+    glass: new T.MeshPhysicalMaterial({
+      color:0x5e808a,metalness:.18,roughness:.052,ior:1.52,transparent:true,
+      opacity:.31,depthWrite:false,forceSinglePass:true,specularIntensity:1,clearcoat:1,clearcoatRoughness:.032,
+    }),
+    alloy: standard(0xa6a7a7,.87,.24),
+    optic:standard(0xb7c5c7,.26,.09,{transparent:true,opacity:.43,depthWrite:false}),
+    cabin:standard(0x3e4144,.035,.68),
   }
   const packets = {}
   source.updateMatrixWorld(true)
   source.traverse((m) => {
     if (!m.isMesh) return
     const name = m.name
-    const k = /paint/.test(name)
+    const k = /^rim/.test(name)?'alloy'
+      : /^lens/.test(name)?'optic'
+      : name==='black'?'cabin'
+      : /paint/.test(name)
       ? 'paint'
       : /^tyre/.test(name)
         ? 'rubber'
@@ -37,12 +47,15 @@ function parts(source) {
               : /rim|chrome|lamp|lens/.test(name)
                 ? 'lens'
                 : 'trim'
-    const { p, n, f } = (packets[k] ??= { p: [], n: [], f: [] })
+    const { p, n, f, ao } = (packets[k] ??= { p: [], n: [], f: [], ao:[] })
     const { position, normal } = m.geometry.attributes,
       base = p.length / 3,
       basis = new T.Matrix3().getNormalMatrix(m.matrixWorld),
       a = v()
     for (let i = 0; i < position.count; i++) {
+      const vis=m.geometry.attributes.color
+      const r=vis?Math.max(.22,vis.getX(i)):1
+      ao.push(r,r,r)
       a.fromBufferAttribute(position, i).applyMatrix4(m.matrixWorld).toArray(p, p.length)
       a.fromBufferAttribute(normal, i).applyNormalMatrix(basis).toArray(n, n.length)
     }
@@ -50,64 +63,132 @@ function parts(source) {
     for (let i = 0; i < index.count; i += 3)
       f.push(base + index.getX(i), base + index.getX(i + 1), base + index.getX(i + 2))
   })
-  return Object.entries(packets).map(([k, { p, n, f }]) => {
+  return Object.entries(packets).map(([k, { p, n, f, ao }]) => {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
     g.setAttribute('normal', new T.Float32BufferAttribute(n, 3))
     g.setIndex(f)
     const mat = finishes[k]
-    mat.side = T.DoubleSide
+    mat.name=k
+    if(full&&k!=='glass'){
+      g.setAttribute('color',new T.Float32BufferAttribute(ao,3))
+      mat.vertexColors=true
+    }
+    mat.side = k==='glass'?T.FrontSide:T.DoubleSide
     return { g, mat, tint: k === 'paint' }
   })
 }
 
-export function displays(c, inst, group, model) {
-  const src = c.library[model]
-  if (!src) return () => {}
-  const objects = parts(src).map(({ g, mat, tint }) => {
-    const batch = new T.InstancedMesh(g, mat, group.length)
-    batch.frustumCulled = false
-    batch.castShadow = batch.receiveShadow = true
-    batch.count = 0
-    batch.userData.body = tint
-    c.scene.add(batch)
-    if (tint || mat.roughness < 0.1) c.reflect.push(mat)
-    return batch
-  })
-  const rows = [],
-    empty = new T.Matrix4().makeScale(0, 0, 0)
-  group.forEach((car, i) => {
-    if (!car.p || car.role === 'heritage') return
-    const pose = new T.Matrix4(),
-      color = new T.Color()
-    inst.getMatrixAt(i, pose)
-    inst.getColorAt(i, color)
-    rows.push({ i, pose, color, location: v(...car.p), high: false })
-  })
-  let last = ''
-  return () => {
-    const visible = []
-    for (const entry of rows) {
-      const dist = entry.location.distanceTo(c.camera.position)
-      const high = dist < (c.level === 3 ? 59 : c.level === 2 ? 47 : 32) + (entry.high ? 4 : 0)
-      if (high !== entry.high) {
-        entry.high = high
-        inst.setMatrixAt(entry.i, high ? empty : entry.pose)
-        inst.instanceMatrix.needsUpdate = true
-      }
-      if (high) visible.push(entry)
+// Cars share geometry but not reflection volumes. A garage finish must
+// never leak onto a passing vehicle or a museum plinth.
+export function displays(c,inst,group,model){
+  const source=c.library[model]
+  const medium=source?parts(source):null
+  const bins=new Map(), empty=new T.Matrix4().makeScale(0,0,0)
+  const rows=[]
+  let full, loading=false, failed=false
+  c.modelsLoaded ||= new Set()
+  async function fetchDetail(){
+    loading=true
+    try{
+      const data=await c.loader.loadAsync(assetURL(model+'.glb'))
+      if(c.signal.aborted)return
+      full=parts(data.scene,true)
+      c.modelsLoaded.add(model)
+    }catch(error){
+      failed=true
+      console.warn('Display geometry',model,error)
+    }finally{loading=false}
+  }
+  function release(bin){
+    for(const obj of bin.objects){
+      obj.removeFromParent()
+      obj.material.dispose()
+      obj.dispose()
     }
-    const key = visible.map((e) => e.i).join(',')
-    if (last === key) return
-    last = key
-    for (const obj of objects) {
-      obj.count = visible.length
-      visible.forEach(({ pose, color }, j) => {
-        obj.setMatrixAt(j, pose)
-        if (obj.userData.body) obj.setColorAt(j, color)
-      })
-      obj.instanceMatrix.needsUpdate = true
-      if (obj.instanceColor) obj.instanceColor.needsUpdate = true
+    bins.delete(bin.key)
+  }
+  function make(tier,room){
+    const key=tier+'/' + (room?.id || 'exterior')
+    if(bins.has(key)) return bins.get(key)
+    const objects=(tier===2?full:medium).map(({g,mat,tint})=>{
+      const finish=mat.clone()
+      const batch=new T.InstancedMesh(g,finish,group.length)
+      batch.count=0
+      batch.userData.body=tint
+      batch.userData.fleet=true
+      batch.name=model+'/'+key+'/'+mat.name
+      batch.castShadow=!finish.transparent
+      batch.receiveShadow=true
+      batch.visible=false
+      if(room)c.projectRoom(finish,room)
+      c.scene.add(batch)
+      return batch
+    })
+    const bin={objects,key,count:0,signature:'',tick:0}
+    bins.set(key,bin)
+    return bin
+  }
+  group.forEach((car,i)=>{
+    if(car.role)return
+    const pose=new T.Matrix4(),color=new T.Color()
+    inst.getMatrixAt(i,pose)
+    inst.getColorAt(i,color)
+    rows.push({i,pose,color,location:new T.Vector3().setFromMatrixPosition(pose),mobile:!car.p,tier:0})
+  })
+  const discard=()=>{
+    for(const bin of bins.values())release(bin)
+    for(const v of [...(medium||[]),...(full||[])]){v.g.dispose();v.mat.dispose()}
+  }
+  c.signal.addEventListener('abort',discard,{once:true})
+  const range=[30,42,55,72,92][c.level],hero=[12,15,20,26,34][c.level]
+  return ()=>{
+    for(const bin of bins.values()){bin.count=0;bin.tick++}
+    let closest=Infinity
+    for(const row of rows){
+      const {i,pose,color,location,mobile}=row
+      if(mobile){
+        inst.getMatrixAt(i,pose)
+        location.setFromMatrixPosition(pose)
+      }
+      const d=c.camera.position.distanceTo(location)
+      closest=Math.min(closest,d)
+      if(!full&&!failed&&!loading&&d<hero+12)fetchDetail()
+      const tier=full&&d<hero+(row.tier===2?3:0)?2:medium&&d<range+(row.tier?4:0)?1:0
+      // Missing optional meshes should not expose the distant impostor in a close shot.
+      const hidden=tier>0 || d<29
+      if(hidden!==row.hidden || mobile){
+        inst.setMatrixAt(i,hidden?empty:pose)
+        inst.instanceMatrix.needsUpdate=true
+        row.hidden=hidden
+      }
+      row.tier=tier
+      if(!tier)continue
+      if(!mobile && row.room===undefined)row.room=c.roomOf?.(location) || null
+      const bin=make(tier,row.room)
+      for(const obj of bin.objects){
+        obj.setMatrixAt(bin.count,pose)
+        if(obj.userData.body)obj.setColorAt(bin.count,color)
+      }
+      bin.count++
+      bin.tick=0
+    }
+    for(const bin of bins.values()){
+      if(bin.tick>160){release(bin);continue}
+      for(const obj of bin.objects){
+        obj.visible=!!bin.count
+        if(!obj.visible)continue
+        obj.count=bin.count
+        obj.instanceMatrix.needsUpdate=true
+        if(obj.instanceColor)obj.instanceColor.needsUpdate=true
+        obj.computeBoundingSphere()
+      }
+    }
+    if(full && closest>hero+57){
+      for(const bin of bins.values())if(bin.key.startsWith('2/'))release(bin)
+      for(const {g,mat} of full){g.dispose();mat.dispose()}
+      full=null
+      c.modelsLoaded.delete(model)
     }
   }
 }

@@ -1,368 +1,294 @@
 {
-  "version": "2.0.0-rc.1",
+  "version": "2.0.0-rc.2",
   "baseline": {
-    "site": "9c14165e5ec12995486031410af106fecc0f6080",
-    "dev": "1d942e8d4a0466738792bbc39e83ff2c9335c83f"
+    "site": "7fe08b8fbf107c09bffec05b40d5fb6ae637c676",
+    "report": "evidence/rc/manifest-rc1.json"
   },
   "components": [
     {
       "id": "pipeline",
       "title": "Единый графический pipeline",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
+      "functional": [],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs"
-      ]
+      "evidence": []
     },
     {
       "id": "campus",
       "title": "Living World в основной сборке",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "pipeline"
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
+      "functional": [],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs"
-      ]
+      "evidence": []
     },
     {
       "id": "terrain",
       "title": "Рельеф и горная долина",
-      "status": "IMPLEMENTED",
-      "dependencies": [
-        "campus"
-      ],
-      "issues": [],
-      "visual": [
-        "Обнаружены светлые прогалины и срезанные основания деревьев. Добавлена карта затенения от реальных посадок."
-      ],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
-      "next": [
-        "Проверить контакт крон на дальнем склоне."
-      ],
-      "evidence": [
-        "scripts/delivery/build.mjs",
-        "living/watershed.js"
-      ]
-    },
-    {
-      "id": "flora",
-      "title": "Растительность",
-      "status": "IMPLEMENTED",
-      "dependencies": [
-        "terrain"
-      ],
-      "issues": [],
-      "visual": [
-        "Обнаружены светлые прогалины и срезанные основания деревьев. Добавлена карта затенения от реальных посадок."
-      ],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
-      "next": [
-        "Проверить контакт крон на дальнем склоне."
-      ],
-      "evidence": [
-        "scripts/delivery/build.mjs",
-        "living/watershed.js"
-      ]
-    },
-    {
-      "id": "pavilion",
-      "title": "Павильон",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "campus"
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
+      "functional": [],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs"
-      ]
+      "evidence": []
     },
     {
-      "id": "bays",
-      "title": "Шесть секций сервиса",
-      "status": "VISUALLY_REVIEWED",
+      "id": "flora",
+      "title": "Растительность",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "terrain"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "pavilion",
+      "title": "Павильон",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "campus"
       ],
       "issues": [],
-      "visual": [
-        "Рассмотрены планы 04, 05 и 18. Блик капота и стыки подъёмника требуют аппаратной проверки."
-      ],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит.",
-        "Измерены LOD traffic, far, middle, game, coupe."
-      ],
+      "visual": [],
+      "functional": [],
       "next": [
-        "Повторить после окончательной сборки."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs",
-        "living/heritage.js"
-      ]
+      "evidence": []
+    },
+    {
+      "id": "bays",
+      "title": "Шесть секций сервиса",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "campus"
+      ],
+      "issues": [],
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
+      ],
+      "evidence": []
     },
     {
       "id": "collection",
       "title": "Шоурум",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "vehicles"
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
+      "functional": [],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs"
-      ]
+      "evidence": []
     },
     {
       "id": "grid",
       "title": "Башня APEX GRID",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "campus"
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
+      "functional": [],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs"
-      ]
+      "evidence": []
     },
     {
       "id": "stands",
       "title": "Трибуны и паддок",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "campus"
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
+      "functional": [],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs"
-      ]
+      "evidence": []
     },
     {
       "id": "roads",
       "title": "Дороги и инфраструктура",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "terrain"
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
+      "functional": [],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs"
-      ]
+      "evidence": []
     },
     {
       "id": "vehicles",
       "title": "Автомобили и LOD",
-      "status": "VISUALLY_REVIEWED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "pipeline"
       ],
-      "issues": [],
-      "visual": [
-        "Рассмотрены планы 04, 05 и 18. Блик капота и стыки подъёмника требуют аппаратной проверки."
+      "issues": [
+        "В RC.1 подробная 997 отражает небо, выставочные машины ограничены уровнем ar-*-lod."
       ],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит.",
-        "Измерены LOD traffic, far, middle, game, coupe."
-      ],
+      "visual": [],
+      "functional": [],
       "next": [
-        "Повторить после окончательной сборки."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs",
-        "living/heritage.js"
-      ]
+      "evidence": []
     },
     {
       "id": "light",
       "title": "Свет",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "pipeline"
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
+      "functional": [],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs"
-      ]
+      "evidence": []
     },
     {
       "id": "probe",
       "title": "Отражения",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "light"
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
+      "functional": [],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs"
-      ]
+      "evidence": []
     },
     {
       "id": "periods",
       "title": "Время суток",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "light"
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
+      "functional": [],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs"
-      ]
+      "evidence": []
     },
     {
       "id": "navigation",
       "title": "Карта и навигация",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "campus"
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
+      "functional": [],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs"
-      ]
+      "evidence": []
     },
     {
       "id": "screens",
       "title": "Игровые разделы",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "navigation"
       ],
-      "issues": [],
+      "issues": [
+        "В RC.1 экран гаража отделён от парка серым фоном."
+      ],
       "visual": [],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
+      "functional": [],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs"
-      ]
+      "evidence": []
     },
     {
       "id": "handoff",
       "title": "Переходы",
-      "status": "IMPLEMENTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "screens"
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
-      ],
+      "functional": [],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/build.mjs"
-      ]
+      "evidence": []
     },
     {
       "id": "performance",
       "title": "Оптимизация",
-      "status": "IMPLEMENTED",
+      "status": "HARDWARE_VALIDATION_REQUIRED",
       "dependencies": [
         "pipeline"
       ],
       "issues": [],
       "visual": [],
       "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит."
+        "Основной запуск через living/main.js. Сборка esbuild проходит.",
+        "Высокий профиль, программный Mesa llvmpipe. Измерены счётчики видимых сцен и загрузки.",
+        "На программном Mesa в профиле High оценка начальных карт 185315243 байт. Первый fence при холодном старте 38,65 с, повторно 36,62 с под параллельной нагрузкой. Возможен быстрый переход до готовности парка."
       ],
       "next": [
-        "Проверить итоговую сборку на контрольных камерах и в заезде."
+        "Проверить время кадра и память в 1080p на физическом GPU."
       ],
       "evidence": [
-        "scripts/delivery/build.mjs"
+        "scripts/delivery/build.mjs",
+        "evidence/rc/cost.json",
+        "evidence/rc/first.json"
       ]
     },
     {
       "id": "physics",
       "title": "Одиночный заезд",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "handoff"
       ],
@@ -370,7 +296,7 @@
       "visual": [],
       "functional": [],
       "next": [
-        "Одиночный заезд"
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
       "evidence": []
     },
@@ -383,30 +309,30 @@
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Вход по коду и ссылке, повторное присоединение двух клиентов к публичному WSS из локальной сборки."
-      ],
+      "functional": [],
       "next": [
-        "Получить совпадающие результаты и повторить с основного адреса."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/public-grid.py"
-      ]
+      "evidence": []
     },
     {
       "id": "input",
       "title": "Управление и профили",
-      "status": "NOT_STARTED",
+      "status": "HARDWARE_VALIDATION_REQUIRED",
       "dependencies": [
         "navigation"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Управление и профили"
+      "functional": [
+        "Клавиатура и программный USB-контроллер. Смена профиля, назначение кнопок, калибровка и сохранение пройдены."
       ],
-      "evidence": []
+      "next": [
+        "Проверить физические Xbox, DualSense и MOZA R3 вместе с педалями."
+      ],
+      "evidence": [
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/52764916758"
+      ]
     },
     {
       "id": "tests",
@@ -419,15 +345,11 @@
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "156/156 Node. Проверка событий управления пройдена."
-      ],
+      "functional": [],
       "next": [
-        "Выполнить Chromium smoke на кандидате."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "evidence/rc/unit.log"
-      ]
+      "evidence": []
     },
     {
       "id": "review",
@@ -442,16 +364,14 @@
       "visual": [],
       "functional": [],
       "next": [
-        "Снять 20 камер и пройти игровые маршруты."
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
-      "evidence": [
-        "scripts/delivery/campus.py"
-      ]
+      "evidence": []
     },
     {
       "id": "publish",
       "title": "Основной сайт",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "rollback",
         "tests",
@@ -461,14 +381,14 @@
       "visual": [],
       "functional": [],
       "next": [
-        "Основной сайт"
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
       "evidence": []
     },
     {
       "id": "live",
       "title": "Проверка сайта",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "publish"
       ],
@@ -476,7 +396,7 @@
       "visual": [],
       "functional": [],
       "next": [
-        "Проверка сайта"
+        "Сверить RC.2 с RC.1 по реальным кадрам и проверить поведение в основной сборке."
       ],
       "evidence": []
     },
@@ -488,13 +408,16 @@
       "issues": [],
       "visual": [],
       "functional": [
-        "Сверены хеши четырёх страниц с main. Сохранены ветки возврата."
+        "Проверены main и dev, сохранён полный RC.1"
       ],
       "next": [],
       "evidence": [
-        "rollback/pages-9c14165e5ec12995486031410af106fecc0f6080",
-        "checkpoint/rc-start-1d942e8"
+        "rollback/rc1-7fe08b8"
       ]
     }
-  ]
+  ],
+  "site": "https://boyyhbm.github.io/apex-ridge/",
+  "releaseCandidate": {
+    "rollbackBranch": "rollback/rc1-7fe08b8"
+  }
 }

@@ -1,6 +1,15 @@
 import * as T from 'three'
 import { lamps, glazing, incident, lacquer, sheet } from '../../fidelity/optical.js'
 
+export const bayReflection = T.ShaderChunk.envmap_physical_pars_fragment.replace(
+        'vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );',
+        `vec3 plane = mix(vec3(-5.3,0.,-4.21),vec3(4.44,3.55,7.58),step(vec3(0.),reflectVec));
+   vec3 t=(plane-bayP)/(sign(reflectVec)*max(abs(reflectVec),vec3(.00001))+vec3(1e-8));
+   float dist=max(.0,min(min(t.x,t.y),t.z));
+   vec3 corrected=normalize(bayP+reflectVec*dist-vec3(0.,.92,0.));
+   vec4 envMapColor = textureCubeUV(envMap,envMapRotation*normalize(mix(corrected,reflectVec,smoothstep(.22,.82,roughness))),roughness);`,
+      )
+
 // Bound per scene so receivers never retain the previous garage's texture set.
 export function materialLibrary(light, noCar) {
   const rig = lamps[light]
@@ -37,14 +46,7 @@ export function materialLibrary(light, noCar) {
         ? name
         : 'base')
     m.onBeforeCompile = (s) => {
-      const code = T.ShaderChunk.envmap_physical_pars_fragment.replace(
-        'vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );',
-        `vec3 plane = mix(vec3(-5.3,0.,-4.21),vec3(4.44,3.55,7.58),step(vec3(0.),reflectVec));
-   vec3 t=(plane-bayP)/(sign(reflectVec)*max(abs(reflectVec),vec3(.00001))+vec3(1e-8));
-   float dist=max(.0,min(min(t.x,t.y),t.z));
-   vec3 corrected=normalize(bayP+reflectVec*dist-vec3(0.,.92,0.));
-   vec4 envMapColor = textureCubeUV(envMap,envMapRotation*normalize(mix(corrected,reflectVec,smoothstep(.22,.82,roughness))),roughness);`,
-      )
+      const code = bayReflection
       world(s)
       if (!mobile)
         s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', code)

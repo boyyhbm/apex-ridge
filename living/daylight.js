@@ -1,7 +1,7 @@
-import * as T from 'three'
+import { volume } from './volumes.js'
 
 // A is a fully dynamic control. B adds sky transfer from the actual walls and
-// slabs. C adds three on-site HDR captures. All three share the same direct sun.
+// slabs. C adds spatially selected HDR captures. All three share the same direct sun.
 export function daylight(c) {
   const { scene, renderer, m, level, tex } = c
   const mode = new URLSearchParams(location.search).get('light') || 'C'
@@ -76,73 +76,9 @@ export function daylight(c) {
     }
     mat.customProgramCacheKey = () => 'campus-transfer/' + key
   }
-  const probes = []
-  if (mode === 'C' && level >= 2 && renderer.extensions.has('EXT_color_buffer_float')) {
-    // Receivers use prefiltered GGX radiance. Skip their own surfaces in
-    // capture and regenerate only on solar preset changes, never on orbit.
-    const studioGlass = m.glazing.clone()
-    studioGlass.onBeforeCompile = m.glazing.onBeforeCompile
-    studioGlass.customProgramCacheKey = m.glazing.customProgramCacheKey
-    c.spaces.cars.group.traverse((o) => {
-      if (o.material === m.glazing) o.material = studioGlass
-    })
-    for (const [x, y, z, receivers] of [
-      [-2, 4.2, 14, [m.glazing, m.smoked]],
-      [-44.85, 1.31, 28.1, [...c.reflect]],
-    ]) {
-      const rt = new T.WebGLCubeRenderTarget(level === 3 ? 128 : 64, { type: T.HalfFloatType })
-      const camera = new T.CubeCamera(0.58, 3320, rt)
-      camera.position.set(x, y, z)
-      probes.push({ rt, camera, receivers })
-    }
-    const rt = new T.WebGLCubeRenderTarget(level === 3 ? 128 : 64, { type: T.HalfFloatType })
-    const camera = new T.CubeCamera(0.58, 3320, rt)
-    camera.position.set(40, 2.9, 55)
-    probes.push({ rt, camera, receivers: [studioGlass] })
-  }
-  c.releaseLight = () => {
-    for (const p of probes) p.rt.dispose()
-  }
-  return (period) => {
-    night.value = c.night
-    // A cold panorama uses distant sky radiance. Only refresh the closest
-    // reflectors, and never capture eighteen views in a single frame.
-    if (!probes.length) return
-    const next = probes.filter(p=>p.period!==period &&
-      p.camera.position.distanceTo(c.camera.position)<(p===probes[0]?215:87))
-      .sort((a,b)=>a.camera.position.distanceTo(c.camera.position)-b.camera.position.distanceTo(c.camera.position))[0]
-    if (!next) return
-    const hidden = []
-    const exclude = new Set(probes.flatMap((p) => p.receivers))
-    scene.traverseVisible((o) => {
-      if (!o.isMesh) return
-      if (
-        exclude.has(o.material) || o.userData.car ||
-        (o.isInstancedMesh && (!o.material.alphaTest || !o.castShadow)) ||
-        o.material.transparent ||
-        o.geometry.attributes.position.count > 28000
-      ) {
-        hidden.push(o)
-        o.visible = false
-      }
-    })
-    const enabled = renderer.shadowMap.enabled
-    renderer.shadowMap.enabled = false
-    try {
-      {
-        const {rt,camera,receivers} = next
-        camera.update(renderer, scene)
-        for (const mat of receivers) {
-          mat.envMap = rt.texture
-          mat.envMapIntensity = (mat.transparent ? 1.36 : 0.8) * (1 - c.night * 0.58)
-          if (next.period === undefined) mat.needsUpdate = true
-        }
-      }
-      next.period=period
-      if (next===probes[1]) c.bayProbe=next.rt.texture
-    } finally {
-      renderer.shadowMap.enabled = enabled
-      for (const o of hidden) o.visible = true
-    }
+  const update = mode === 'C' ? volume(c) : null
+  return period => {
+    night.value=c.night
+    update?.(period)
   }
 }

@@ -51,7 +51,7 @@ export function plate(root, opt, audio) {
  ${Object.entries(sliders)
    .map(([k, l]) => bar(k, l, audio.mix[k]))
    .join('')}
- <a href="living/credits.txt" target="_blank" rel="noopener">APEX RIDGE · 2.0 RC 1 &nbsp; / &nbsp; Авторы ↗</a></section>
+ <a href="living/credits.txt" target="_blank" rel="noopener">APEX RIDGE · 2.0 RC 2 &nbsp; / &nbsp; Авторы ↗</a></section>
  <div id="pk-notice" hidden></div>
  <button id="pk-reveal" hidden>Вернуть меню</button>`
   $('pk-level').selectedIndex = opt.quality

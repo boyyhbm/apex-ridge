@@ -48,3 +48,14 @@ https://boyyhbm.github.io/apex-ridge/environment/credits.txt
 Basis Universal https://boyyhbm.github.io/apex-ridge/fidelity/basis/LICENSE.txt
 Poly Haven CC0 materials asphalt_pit_lane, rock_face_04 and gravel_ground_01.
 Swiss Alps relief adapted and rescaled for the fictional park. Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Mapzen Terrain Tiles https://github.com/tilezen/joerd/blob/master/docs/attribution.md.
+
+RC.2 — Poly Haven, CC0 1.0, reduced mesh & texture derivatives
+https://polyhaven.com/a/portable_welding_cart — Georgii Gorbunov
+https://polyhaven.com/a/industrial_storage_cart — Jule Bielitz
+https://polyhaven.com/a/concrete_road_barrier_02 — Amal Kumar
+https://polyhaven.com/a/fir_sapling
+https://polyhaven.com/a/tree_stump_01
+https://polyhaven.com/a/searsia_lucida
+https://polyhaven.com/a/shrub_04
+https://polyhaven.com/a/tree_small_02 — derived medium crown from r2-tree_small_02
+License https://polyhaven.com/license

@@ -25,7 +25,7 @@ let inspection = shots[viewIndex]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const opt = {
   time: inspection?.[2] ?? (times[stored.time] ? stored.time : 1),
-  quality: [0, 1, 2, 3].includes(stored.quality) ? stored.quality : defaultQuality(),
+  quality: [0, 1, 2, 3, 4].includes(stored.quality) ? stored.quality : defaultQuality(),
   fast: stored.fast ?? (reduced || !!prefs().still),
 }
 const save = () => {

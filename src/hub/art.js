@@ -15,11 +15,12 @@ export const pict = (k) =>
       paths[k] +
       '</svg>'
     : icon(k)
-export const board = (v) => assetURL(v.portrait || v.cover)
+const artURL = (file) => new URL(assetURL(file), document.baseURI).href
+export const board = (v) => artURL(v.portrait || v.cover)
 export const concept =
   { world: 'world', editorial: 'editorial', hq: 'hq' }[new URLSearchParams(location.search).get('concept')] ||
   'hq'
-export const picture = (file) => 'url("' + assetURL(file) + '")'
+export const picture = (file) => 'url("' + artURL(file) + '")'
 export function headquarters(stage, menu, tabs, car, track, go, garage) {
   const details = {
     drive: [track.name, track.layouts[0].name + ' · ' + (track.length / 1000).toFixed(3) + ' км'],

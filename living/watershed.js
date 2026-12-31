@@ -32,7 +32,7 @@ export function catchment(c) {
   // terrain coordinates. Project samples towards the current solar direction
   // instead of painting a fixed directional shadow into the terrain albedo.
   const extent = 1560
-  const side = [512,1024,1536,2048][c.level]
+  const side = [512,1024,1536,2048,2560][c.level]
   const grid = new Uint8Array(side*side)
   const footprint = new T.DataTexture(grid,side,side,T.RedFormat)
   footprint.minFilter = T.LinearMipMapLinearFilter
@@ -41,7 +41,7 @@ export function catchment(c) {
   owned.add(footprint)
   c.shadeStand=trees=>{
     for(const {p:[x,,z],h,type} of trees) {
-      if(x*x+z*z<116*116)continue
+      if(x*x+z*z<75*75)continue
       const x0=(.5+x/extent)*side-.5,z0=(.5+z/extent)*side-.5
       const r=Math.max(1.2,side/extent*h*(type==='oak'?.62:.47))
       const inv=1/(r*r)
@@ -80,6 +80,7 @@ export function catchment(c) {
   const strata=detail('rock_face_04Diffuse.jpg', c.tex.stone)
   const pit=detail('asphalt_pit_laneDiffuse.webp',c.tex.asphalt)
   const ballast=detail('gravel_ground_01Diffuse.jpg',c.tex.stone,true,2)
+  const ground=detail('grass_groundDiffuse.jpg', c.tex.turf)
   const aggregate=detail('asphalt_track_disp_2k.jpg',c.tex.wear||c.tex.stone,false,2)
   // Matching metre-based coordinates keep colour, tangents and wear
   // continuous at changes in curvature, across the pit lane and trail.
@@ -127,9 +128,9 @@ export function catchment(c) {
   }
   return (m)=>{
     m.onBeforeCompile=s=>{
-      Object.assign(s.uniforms,{canopyCover:{value:footprint},outcrop:strata,sod:{value:c.tex.turf},lawn:{value:c.m.grass.color}})
+      Object.assign(s.uniforms,{canopyCover:{value:footprint},outcrop:strata,sod:{value:c.tex.turf},lawn:{value:c.m.grass.color},rawGrass:ground,gravel:ballast})
       s.vertexShader='varying vec3 plot;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nplot=position;')
-      s.fragmentShader=bits+'\nvarying vec3 plot; uniform sampler2D sod,outcrop,canopyCover; uniform vec3 lawn;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+      s.fragmentShader=bits+'\nvarying vec3 plot; uniform sampler2D sod,rawGrass,gravel,outcrop,canopyCover; uniform vec3 lawn;\n'+s.fragmentShader.replace('#include <map_fragment>',`
         vec2 mids=plot.xz;
         vec3 surface=abs(inverseTransformDirection(normalize(vNormal),viewMatrix));
         vec3 weight=surface*surface;
@@ -140,8 +141,8 @@ export function catchment(c) {
         vec3 deposits=texture2D(outcrop,vec2(plot.z*.029,bandU)).rgb*weight.x
           +texture2D(outcrop,vec2(plot.x*.026,bandU)).rgb*weight.z
           +texture2D(outcrop,mids*.041).rgb*weight.y;
-        float granite=smoothstep(.024,.135,steep+.022*(rain-.5));
-        float treeline=smoothstep(49.,85.,plot.y+rain*14.);
+        float granite=smoothstep(.013,.106,steep+.027*(rain-.5));
+        float treeline=smoothstep(86.,153.,plot.y+rain*19.);
         float slopeMask=max(granite,treeline);
         float cover=dot(mottled(map,vMapUv).rgb,vec3(.30,.57,.13));
         vec3 loam=mix(vec3(.15+cover*1.14),deposits*2.83,slopeMask);
@@ -151,21 +152,41 @@ export function catchment(c) {
       `).replace('#include <color_fragment>',`
         #include <color_fragment>
         float d=length(mids);
-        float land=smoothstep(127.,157.,d+6.*(peat-.5));
+        float macro=patchNoise(mids*.0107+peat*.1);
+        vec2 district=mids*mat2(.93,.367,-.367,.93);
+        float land=smoothstep(84.,196.,d+39.*(rain-.5)+26.*(macro-.5));
+        float engineered=1.-smoothstep(72.,137.,d+19.*(rain-.5));
+        float mow=abs(fract(mids.x*.192+mids.y*.071)-.5);
+        float row=1.-smoothstep(.20,.29,mow);
+        float crop=patchNoise(district*.083);
+        float thatch=patchNoise(mids*.89+.24*rain);
+        float worn=smoothstep(.77,1.08,crop*.51+thatch*.29+peat*.27+.13*macro);
         vec3 grass=mottled(sod,mids*.09)*lawn;
-        diffuseColor.rgb=mix(grass,diffuseColor.rgb,land);
+        grass*=mix(vec3(.79,.76,.83),vec3(1.47,1.09,.92),crop);
+        grass*=.86+row*.069*engineered+.21*macro+.08*thatch;
+        vec3 wild=mottled(rawGrass,mids*.176)*vec3(.69,.85,.58);
+        grass=mix(grass,wild,.18+.38*(1.-engineered)*rain);
+        grass=mix(grass,texture2D(gravel,mids*.214).rgb,.39*worn);
+        float ditch=smoothstep(.07,.38,-plot.y-.04)*(1.-smoothstep(115.,152.,d));
+        grass=mix(grass,texture2D(gravel,mids*.148).rgb*.72,ditch*.68);
+        // Widen the exposed rock on eroded cuts. A softer boundary runs
+        // through the pasture rather than around a disc beneath the park.
+        vec3 fields=diffuseColor.rgb;
+        fields=mix(fields,grass*vec3(1.18,1.,.73),.52*(1.-granite)*(1.-treeline));
+        diffuseColor.rgb=mix(grass,fields,max(land,granite*.7*(1.-engineered)));
         // North-facing concavities retain snow past the tree line.
-        float snowLine=112.+10.*rain+7.*peat+27.*steep;
+        float snowLine=218.+12.*rain+12.*peat+43.*steep;
         float snow=smoothstep(snowLine,snowLine+12.,plot.y);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.53,.60,.68),snow);
         vec2 coverUv=mids/1560.+.5;
         float contact=texture2D(canopyCover,coverUv).r;
-        diffuseColor.rgb*=1.-.39*contact;
+        float conifer=smoothstep(.1,.78,contact);
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.72,.56,.47),conifer);
         #if NUM_DIR_LIGHTS > 0
           vec3 beam=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
           vec2 offset=beam.xz/max(.24,beam.y)*(4./1560.);
           float canopyMask=max(contact,texture2D(canopyCover,coverUv+offset).r);
-          canopyMask=max(canopyMask,texture2D(canopyCover,coverUv+offset*2.).r*.72);
+          canopyMask=max(canopyMask,texture2D(canopyCover,coverUv+offset*2.).r*.72)*smoothstep(92.,147.,d);
         #endif
       `).replace('#include <lights_fragment_end>',`
         #include <lights_fragment_end>

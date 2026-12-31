@@ -1,0 +1,451 @@
+{
+  "software": true,
+  "quality": "High",
+  "measure": "WebGLRenderer.info.render after reset before main render. Bytes and elapsed milliseconds are cumulative within each pass. No hardware FPS estimate.",
+  "fullTour": {
+    "01": {
+      "time": 77407,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 20373061,
+      "lod": "traffic",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 49,
+      "calls": 605,
+      "triangles": 1949843,
+      "points": 0,
+      "lines": 0,
+      "geometries": 345,
+      "textures": 68
+    },
+    "02": {
+      "time": 109406.40000000596,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 20373061,
+      "lod": "traffic",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 52,
+      "calls": 605,
+      "triangles": 1949843,
+      "points": 0,
+      "lines": 0,
+      "geometries": 345,
+      "textures": 68
+    },
+    "03": {
+      "time": 159428,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 20605877,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 101,
+      "calls": 674,
+      "triangles": 2358121,
+      "points": 0,
+      "lines": 0,
+      "geometries": 469,
+      "textures": 72
+    },
+    "04": {
+      "time": 186654.80000001192,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 27117325,
+      "lod": "middle",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 104,
+      "calls": 720,
+      "triangles": 2827941,
+      "points": 0,
+      "lines": 0,
+      "geometries": 526,
+      "textures": 100
+    },
+    "05": {
+      "time": 232366.69999998808,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 34347909,
+      "lod": "coupe",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 107,
+      "calls": 744,
+      "triangles": 5057671,
+      "points": 0,
+      "lines": 0,
+      "geometries": 528,
+      "textures": 103
+    },
+    "18": {
+      "time": 261407.40000000596,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 34347909,
+      "lod": "coupe",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 110,
+      "calls": 685,
+      "triangles": 4945823,
+      "points": 0,
+      "lines": 0,
+      "geometries": 528,
+      "textures": 103
+    },
+    "19": {
+      "time": 292646,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 34580725,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 113,
+      "calls": 610,
+      "triangles": 3479706,
+      "points": 0,
+      "lines": 0,
+      "geometries": 448,
+      "textures": 72
+    },
+    "09": {
+      "time": 310620.5,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 34580725,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 116,
+      "calls": 590,
+      "triangles": 3106114,
+      "points": 0,
+      "lines": 0,
+      "geometries": 448,
+      "textures": 72
+    },
+    "20": {
+      "time": 322764,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 41092173,
+      "lod": "middle",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 119,
+      "calls": 607,
+      "triangles": 3451491,
+      "points": 0,
+      "lines": 0,
+      "geometries": 510,
+      "textures": 72
+    },
+    "06": {
+      "time": 340278.6999999881,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 41092173,
+      "lod": "middle",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 122,
+      "calls": 463,
+      "triangles": 2218164,
+      "points": 0,
+      "lines": 0,
+      "geometries": 510,
+      "textures": 72
+    },
+    "07": {
+      "time": 351952.8000000119,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 41092173,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 125,
+      "calls": 372,
+      "triangles": 2066448,
+      "points": 0,
+      "lines": 0,
+      "geometries": 453,
+      "textures": 72
+    },
+    "08": {
+      "time": 363478.59999999404,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 41092173,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 128,
+      "calls": 544,
+      "triangles": 2909484,
+      "points": 0,
+      "lines": 0,
+      "geometries": 453,
+      "textures": 72
+    },
+    "17": {
+      "time": 381910.90000000596,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 41092173,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 131,
+      "calls": 499,
+      "triangles": 4296240,
+      "points": 0,
+      "lines": 0,
+      "geometries": 453,
+      "textures": 72
+    },
+    "10": {
+      "time": 396956.40000000596,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 41092173,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 134,
+      "calls": 495,
+      "triangles": 2643297,
+      "points": 0,
+      "lines": 0,
+      "geometries": 453,
+      "textures": 72
+    },
+    "11": {
+      "time": 411360.40000000596,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 47603621,
+      "lod": "middle",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 137,
+      "calls": 479,
+      "triangles": 2558692,
+      "points": 0,
+      "lines": 0,
+      "geometries": 515,
+      "textures": 72
+    },
+    "12": {
+      "time": 430602.90000000596,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 47763069,
+      "lod": "traffic",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 140,
+      "calls": 539,
+      "triangles": 1841683,
+      "points": 0,
+      "lines": 0,
+      "geometries": 454,
+      "textures": 72
+    },
+    "13": {
+      "time": 458408.09999999404,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 47995885,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 143,
+      "calls": 603,
+      "triangles": 1919131,
+      "points": 0,
+      "lines": 0,
+      "geometries": 455,
+      "textures": 72
+    },
+    "14": {
+      "time": 507355.5,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 47995885,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 169,
+      "calls": 617,
+      "triangles": 1976293,
+      "points": 0,
+      "lines": 0,
+      "geometries": 466,
+      "textures": 72
+    },
+    "15": {
+      "time": 543754.8000000119,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 47995885,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 195,
+      "calls": 617,
+      "triangles": 1976293,
+      "points": 0,
+      "lines": 0,
+      "geometries": 466,
+      "textures": 72
+    },
+    "16": {
+      "time": 579017.099999994,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 47995885,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 221,
+      "calls": 619,
+      "triangles": 1976301,
+      "points": 0,
+      "lines": 0,
+      "geometries": 467,
+      "textures": 72
+    }
+  },
+  "galleryAndContactPass": {
+    "19": {
+      "time": 80671.5,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 20893713,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 95,
+      "calls": 483,
+      "triangles": 3621851,
+      "points": 0,
+      "lines": 0,
+      "geometries": 392,
+      "textures": 72
+    },
+    "01": {
+      "time": 109488.90000000596,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 20893713,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 98,
+      "calls": 608,
+      "triangles": 1976259,
+      "points": 0,
+      "lines": 0,
+      "geometries": 405,
+      "textures": 72
+    },
+    "04": {
+      "time": 153879.80000001192,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 27405161,
+      "lod": "middle",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 101,
+      "calls": 707,
+      "triangles": 2739669,
+      "points": 0,
+      "lines": 0,
+      "geometries": 526,
+      "textures": 100
+    },
+    "10": {
+      "time": 183078,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 27405161,
+      "lod": "far",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 104,
+      "calls": 496,
+      "triangles": 2643427,
+      "points": 0,
+      "lines": 0,
+      "geometries": 450,
+      "textures": 72
+    },
+    "05": {
+      "time": 251973.69999998808,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 40681661,
+      "lod": "coupe",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 107,
+      "calls": 745,
+      "triangles": 5057801,
+      "points": 0,
+      "lines": 0,
+      "geometries": 527,
+      "textures": 103
+    },
+    "18": {
+      "time": 308432.09999999404,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "bytes": 40681661,
+      "lod": "coupe",
+      "size": [
+        1920,
+        1080
+      ],
+      "frame": 110,
+      "calls": 684,
+      "triangles": 4945949,
+      "points": 0,
+      "lines": 0,
+      "geometries": 527,
+      "textures": 103
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import { studio } from './studio.js'
+import { equipment } from './equipment.js'
 import { separateSky } from '../src/visual/sky.js'
 import { monitor } from './meter.js'
 import { daylight } from './daylight.js'
@@ -30,6 +32,7 @@ const pv = (pose) => {
 }
 export function place(cam, pose, w, h) {
   cam.aspect = w / h
+  cam.near = T.MathUtils.clamp(pose[3]*.018,.06,1.3)
   cam.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.max(0.283, Math.min(0.78, 0.496 / cam.aspect))))
   cam.position.copy(pv(pose))
   cam.lookAt(...pose.slice(0, 3))
@@ -45,7 +48,7 @@ export async function parkScene(canvas, level, progress, signal) {
       alpha: false,
     })
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(32, 1, 0.5, 3350)
+    camera = new T.PerspectiveCamera(32, 1, 0.25, 3350)
   const c = { signal, fins: [], level, scene, camera, renderer, q, gates: [], spaces: {}, tex: {} }
   const textures = new Set()
   let disposed = false
@@ -76,9 +79,9 @@ export async function parkScene(canvas, level, progress, signal) {
   const tex = new T.TextureLoader()
   c.library = {}
   c.reflect = []
-  const models = ['fittings']
-  if (level > 0) models.push('ar-28', 'ar-46', 'ar-91', 'shrub_02', 'pine_sapling_small')
-  if (level > 1) models.push('tree_small_02', 'grass_medium_02')
+  const models = ['fittings','tree_small_02','ar-28','ar-46','ar-91']
+  if (level > 0) models.push('shrub_02', 'pine_sapling_small')
+  if (level > 1) models.push('fir_sapling_medium','grass_medium_02')
   const maps = level > 0 ? ['aggregate', 'wear', 'formwork', 'mesh', 'bounce'] : []
   let n = 0
   const load = async (job, done, optional = false) => {
@@ -97,7 +100,7 @@ export async function parkScene(canvas, level, progress, signal) {
     if (!disposed) progress(++n / (9 + models.length + maps.length))
   }
   try {
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+    const loader = c.loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
     await Promise.all([
       ...models.map((name) =>
         load(
@@ -164,12 +167,13 @@ export async function parkScene(canvas, level, progress, signal) {
     const sun = new T.DirectionalLight(),
       hemi = new T.HemisphereLight(0xdbedff, 0xa38d73)
     scene.add(sun, hemi)
+    c.sun=sun
     sun.castShadow = true
     Object.assign(sun.shadow.camera, { top: 108, bottom: -108, left: -108, right: 108, near: 0.5, far: 300 })
     sun.shadow.camera.updateProjectionMatrix()
     sun.shadow.normalBias = 0.074
     sun.shadow.bias = -0.00015
-    sun.shadow.mapSize.set(q.shadow, q.shadow)
+    sun.shadow.mapSize.setScalar(Math.min(q.shadow,renderer.capabilities.maxTextureSize))
     scene.fog = new T.FogExp2(0xd0dfef, 0.00154)
     const sky = skyDome(scene,level>=2 && scene.environment)
     const fill = new T.PointLight(0xffcb83, 0, 26, 2)
@@ -177,7 +181,11 @@ export async function parkScene(canvas, level, progress, signal) {
     c.m = palette(c.tex)
     c.m.road.color.multiplyScalar(2.42)
     c.m.apron.color.multiplyScalar(2.89)
-    c.m.glazing.color.multiplyScalar(0.84)
+    c.m.glazing.color.setHex(0x9caead)
+    c.m.glazing.opacity=.32
+    c.m.glazing.metalness=.66
+    c.m.glazing.roughness=.069
+    c.m.glazing.forceSinglePass=true
     c.m.concrete.color.multiplyScalar(0.82)
     if (level === 0) {
       renderer.shadowMap.autoUpdate = false
@@ -193,6 +201,9 @@ export async function parkScene(canvas, level, progress, signal) {
     logistics(c)
     grounds(c)
     campus(c)
+    await studio(c)
+    if (disposed) return
+    const serviceKit=equipment(c)
     c.install()
     c.populate()
     // The corner board shows the current registry route, not a fictional Spa layout.
@@ -259,6 +270,7 @@ export async function parkScene(canvas, level, progress, signal) {
       c.m.smoked.emissive.setHex(0xffae6c).multiplyScalar(night * 0.084)
       c.m.roof.emissive.setHex(0x9ca5c3).multiplyScalar(night * 0.056)
       c.night = night
+      c.studioLight?.(period)
     }
     c.meter = monitor(c)
     const gl = renderer.getContext()
@@ -284,7 +296,7 @@ export async function parkScene(canvas, level, progress, signal) {
       c.meter?.begin()
       prevTime = t
       if (++frames === 38) {
-        if (adaptive && measure > 38 * 24) scale = Math.max(0.71, scale - 0.095)
+        if (adaptive && level < 4 && measure > 38 * 24) scale = Math.max(0.71, scale - 0.095)
         else if (measure < 38 * 15) scale = Math.min(1, scale + 0.04)
         frames = 0
         measure = 0
@@ -301,6 +313,7 @@ export async function parkScene(canvas, level, progress, signal) {
       sky.time.value = t
       c.groundTick?.(t, camera)
       c.archTick?.(t, camera)
+      serviceKit(camera)
       c.life(t, camera, c.night)
       if (c.rows) {
         const near = c.spaces.circuits.group.position.distanceTo(camera.position) < (level ? 140 : 70)

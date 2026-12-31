@@ -77,6 +77,8 @@ export function monitor(c) {
         geometries: memory.geometries,
         period,
         pose: pose.slice(),
+        volumes: c.probeState?.(), workshop:c.exhibit?.userData.lod, gallery:c.galleryCar?.userData.lod,
+        fleet: c.modelsLoaded ? [...c.modelsLoaded] : [],
         width: gl.drawingBufferWidth,
         height: gl.drawingBufferHeight,
       }

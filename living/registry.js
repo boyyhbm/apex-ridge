@@ -97,12 +97,13 @@ export const park = [
     destination: 'settings',
   },
 ].map((x) => ({ lod: [105, 260], availability: x.id === 'online' ? 'gridStatus' : 'always', ...x }))
-export const overview = [0, 10.1, -3, 193, 0.053, 11.84]
+export const overview = [-1.4, 9.25, -4, 182, -0.216, 10.6]
 export const quality = [
   { label: 'Low', height: 720, shadow: 1024, trees: 14, density: 0.41 },
   { label: 'Medium', height: 960, shadow: 1536, trees: 53, density: 0.77 },
   { label: 'High', height: 1350, shadow: 2048, trees: 105, density: 1 },
   { label: 'Ultra', height: 2160, shadow: 4096, trees: 162, density: 1.28 },
+  { label: 'Cinematic', height: 2880, shadow: 6144, trees: 208, density: 1.48 },
 ]
 export const times = ['Утро', 'День', 'Закат', 'Ночь', 'Местное время']
 export function period(index, hour = new Date().getHours()) {

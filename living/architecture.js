@@ -9,7 +9,7 @@ export function detail(parent, a, range) {
   a.closeups.push({
     center: parent.group.position.clone(),
     group: inner.group,
-    range: range * [0.55, 0.77, 1, 1.3][a.level],
+    range: range * [0.55, 0.77, 1, 1.3, 1.62][a.level],
   })
   return inner
 }
@@ -248,7 +248,7 @@ export function gallery(w, a) {
     near.box('truss', x, 0.385, -3.548, 3.81, 0.419, 0.592)
     near.box('curb', x, 0.627, -3.548, 3.95, 0.094, 0.657)
     near.spot(x, -3.524, 6, 2.29, 0.17)
-    near.box('smoked', x + 2.35, 1.097, 3, 0.412, 0.018, 0.308)
+    near.box('smoked', x + 2.35, 1.097, -2.9, 0.412, 0.018, 0.308)
     for (let k = 0; k < 23; k++) near.box('thin', x - 2.19 + 0.2 * k, 2.611, -5.018, 0.024, 4.78, 0.057)
   }
   // Shadow line and sill, continuous cross rail, canopy at the centre.

@@ -102,7 +102,7 @@ export function vehicleLOD(streams, lib, compact, { progressive = false, signal 
   function select(name) {
     current = cache.get(name)
     for (const x of cache.values()) x.root.visible = x === current
-    for (const m of current.paints) m.envMap = env
+    if (env) for (const m of current.paints) m.envMap = env
     root.userData.lod = name
   }
   function evict(name) {

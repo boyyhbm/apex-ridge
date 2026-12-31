@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX RIDGE · Сравнение кадров</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101314;color:#f5f4ed;font:16px/1.5 system-ui,sans-serif}
+main{width:min(96vw,1680px);margin:0 auto 5em}header,nav,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{margin:18px 0;justify-content:space-between}header strong{letter-spacing:.13em;font-style:italic}nav{padding:.75em 0;gap:7px}
+a{color:inherit;text-underline-offset:4px}button,select{border:1px solid #495258;color:inherit;padding:.45em .7em;background:#1a2023;font:inherit;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{color:#111;background:#f6f5ee}a:hover,button:hover{color:#ff8266}a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #fe5732}
+button[hidden],a[hidden]{display:none}figure{position:relative;margin:0}figure img{display:block;width:100%;height:auto;max-height:73vh;object-fit:contain;background:#090c0e;aspect-ratio:16/9}
+p{max-width:980px;color:#c1cacd}footer{margin-top:24px;padding-top:1em;border-top:1px solid #465055;font-size:15px}#open{margin-left:auto}#next,#prev{font-size:20px;padding:4px 14px}#status{font-size:14px;color:#ced1d2}video{display:block;width:100%;max-width:1280px;max-height:78vh}h2{font-weight:500;font-size:1.26rem;margin:1.6em 0 .4em}
+</style>
+<main>
+<header><strong>APEX RIDGE &nbsp; / &nbsp; 2.0.0-rc.1</strong><a href="#movie">Путь игрока</a><a href="#duel">Два пилота</a><a href="../../">В игру ↗</a></header>
+<nav aria-label="Контрольный кадр">
+<button id="prev" aria-label="Предыдущий кадр">←</button><select id="views" aria-label="Выбрать кадр"></select><button id="next" aria-label="Следующий кадр">→</button>
+<button id="base">beta.5</button><button id="park">Парк beta.7</button><button id="now">RC</button>
+<a id="open">Осмотреть в игре ↗</a>
+</nav>
+<figure><a id="raw" target="_blank" rel="noopener"><img id="frame" width="1920" height="1080" alt=""></a></figure>
+<div id="status" aria-live="polite"></div><p id="description"></p>
+<p>Стрелки меняют кадр. Пробел переключает версии. Нажмите на изображение, чтобы открыть его в исходном разрешении. Камеры 01–20 сняты в WebGL при высоком качестве на программном рендерере. Последние восемь кадров получены с основного адреса. Съёмка загрузки проводилась с ограничением скорости сети. Сжатие WebP сохранено без изменения размеров. В старых и новых заездах могут различаться автомобиль и профиль.</p>
+<h2 id="movie">От входа в парк до финиша</h2>
+<video controls playsinline preload="none" poster="01.webp" src="journey.mp4"></video>
+<p id="timing">Сборка кандидата 2e606aa до уточнения камеры галереи и теней. Приватный спринт в Спа на действующем APEX GRID. Это монтаж записи Chromium с сокращёнными паузами и изменением скорости. В короткой гонке программный рендерер успел вывести почти только старт и результаты. Движение обеих машин видно в отдельной записи ниже.</p>
+<h2 id="duel">Два клиента на основном сайте</h2>
+<video controls playsinline preload="none" poster="pair.webp" src="duel.mp4"></video>
+<p>Та же сборка, что опубликована на Pages, с ревизией ccdeaad в интерфейсе. В отдельном заезде пилоты на Porsche и Audi разгонялись короткими нажатиями. Слева и справа две записи WebGL по 720 × 404 с одного компьютера, показанные с двукратным ускорением. Из-за низкой частоты отрисовки на CPU показания таймеров в кадре расходятся. Каждый клиент получил 530 обновлений с обеими машинами. <a href="public-movement.json">Положения по тактам сервера</a>.</p>
+<h2>Условия проверки</h2>
+<p>В двух проверках основного сайта с разных хостов пройдены по два спринта с переподключением и сменой владельца. В каждой паре браузеры находились на одном хосте. <a href="acceptance.json">Первый запуск</a> · <a href="https://github.com/boyyhbm/apex-ridge/actions/runs/52768137581">Повтор с GitHub Actions</a> · <a href="drive.json">Одиночный заезд</a> · <a href="drive.csv">Телеметрия</a>.</p>
+<p>Высокое качество при 1920 × 1080. На панораме зафиксировано 608 вызовов отрисовки и 1,98 млн треугольников, у бокса 04 до 745 вызовов и 5,06 млн с учётом проходов рендерера. Начальная оценка объёма карт 177 МиБ без буферов и поздних подгрузок. При параллельной нагрузке на Mesa llvmpipe первый кадр завершился за 38,7 с, после перезагрузки за 36,6 с. Плавность на физической видеокарте, работа с реальным рулём и геймпадами ожидают проверки. <a href="first.json">Первый запуск</a> · <a href="reload.json">Перезагрузка</a> · <a href="../../?meter">Измерить на устройстве</a>.</p>
+<footer><a href="journey.mp4">Скачать видео</a><a href="cost.json">Счётчики WebGL</a><a href="acceptance.json">Проверка сети</a><a href="../../living/credits.txt">Авторы и лицензии</a><a href="https://github.com/boyyhbm/apex-ridge/tree/dev/spa-visual-lab">Исходники и журнал</a></footer>
+</main>
+<script>
+const data=[
+['Главное меню','Выбор места в парке ведёт к настройке заезда, коллекции, автодромам, гаражу, APEX GRID и настройкам. Для сравнения доступны оба предыдущих экрана.'],
+['Общий вид','Вид с той же точки без интерфейса. Отличия хорошо видны по линии леса и глубине долины.'],
+['Павильон','Радиальные профили и пояса остекления. На дальних планах возможны ступеньки по краю крыши.'],
+['Сервис','У каждого бокса своя расстановка оборудования. Инструменты и отделка пола загружаются при приближении.'],
+['Бокс 04','Экспозиция Porsche 911 GT3 RS 4.0 поколения 997. Для заезда выбирается отдельная машина из каталога.'],
+['Трасса','Слоистый асфальт, поребрики, ограждения и экран с контуром выбранной трассы. Территория парка вымышленная.'],
+['Трибуна','Отдельные сиденья, опоры и лестницы. На расстоянии используется упрощённый ряд.'],
+['APEX GRID','Диспетчерская башня и стеклянные этажи в дневном свете.'],
+['Галерея','Автомобильная экспозиция за стеклом. Повторный осмотр переносит камеру внутрь.'],
+['Парковка','Контакт шин с покрытием, солнечные тени, примыкание газона к дорожному полотну.'],
+['Долина','Рельеф по открытым данным высот. Дальние кроны упрощены и могут повторяться.'],
+['План парка','Вид сверху. Видны дорожная петля, въезд и лесная граница.'],
+['Западный склон','Второй общий план для проверки глубины за павильоном.'],
+['Закат','Смена направления света, яркости неба и отражений.'],
+['Ночь','Подсветка зданий, входов и проезда. Локальная подсветка ограничена по числу одновременных источников.'],
+['Утро','Низкое солнце и длинные тени. В игре клавиша T меняет время суток.'],
+['Инженерный центр','Здание настроек с поворотными ламелями у главного фасада.'],
+['Porsche 997','Ближний уровень детализации экспоната в боксе 04. Смотрите на краску, переднюю оптику и посадку колёс.'],
+['Экспозиция','Проход вдоль витрины. У выставочных машин используются облегчённые модели с упрощёнными стёклами.'],
+['Двор павильона','Вид со стороны парадного въезда на остекление и внутренний двор.'],
+['Профиль','Гостевой профиль, его настройки и история сохраняются на устройстве.','profile'],
+['Настройки','Параметры игры. Для параметров парка нажмите M в главном меню.','settings'],
+['Управление','Устройства и калибровка. Реальный руль ещё требует проверки.','controls'],
+['Коллекция','Модель и характеристики выбраны из реестра.','collection'],
+['Игровой гараж','Поворот выбранной для заезда машины в трёхмерном шоуруме.','garage'],
+['Подготовка','Автомобиль, трасса, условия и соперники.','drive'],
+['Автодромы','Схема, режимы и выбор конфигурации.','circuit'],
+['Сетевые комнаты','Состояние APEX GRID в момент проверки. Список меняется в реальном времени.','rooms'],
+['Создание комнаты','Выбор режима, трассы, числа участников и доступа.','create'],
+['Лобби','Код комнаты относится к завершённому тесту.','lobby'],
+['Результаты','Порядок финиша определён сервером.','results'],
+['Запуск','Индикатор загрузки и быстрый переход к заездам.','boot'],
+['Парк на Pages','Реальная загрузка по основному адресу при экономном профиле графики парка.','published'],
+['Руль и педали','Первый шаг калибровки на эмуляторе USB.','pedals'],
+['Открытые комнаты','При проверке список был пуст.','browse'],
+['Ввод кода','Экранная клавиатура и шесть знаков кода.','join'],
+['Загрузка трассы','Загрузка ресурсов Спа на основном сайте.','track-load'],
+['На решётке','Старт одиночного заезда в Спа.','solo'],
+['Пауза','Меню паузы в одиночном заезде.','pause']
+]
+const $=id=>document.getElementById(id)
+const select=$('views')
+data.forEach(([name],i)=>select.add(new Option(String(i+1).padStart(2,'0')+'  ·  '+name,i)))
+let current=0,mode='now'
+function render(index,kind='now'){
+  current=(index+data.length)%data.length
+  select.selectedIndex=current
+  const [name,desc,key]=data[current],n=current+1,num=String(n).padStart(2,'0')
+  const variants={now:(key||num)+'.webp'}
+  if(n<=15)variants.park='../../living/proofs/v7/after'+num+'.webp'
+  if(n===1)variants.base='../../atelier/proofs/beta5.webp'
+  if(key&&n<=28)variants.base='old-'+key+'.webp'
+  mode=variants[kind]?kind:'now'
+  for(const id of ['base','park','now']){
+    $(id).hidden=!variants[id]
+    $(id).setAttribute('aria-pressed',String(mode===id))
+  }
+  $('open').hidden=!!key
+  $('open').href='../../?view='+n
+  $('frame').alt=name+' · '+$(mode).textContent
+  $('frame').onload=()=>$('status').textContent=$('frame').alt+'   /   '+$('frame').naturalWidth+' × '+$('frame').naturalHeight
+  $('raw').href=$('frame').src=variants[mode]
+  $('description').textContent=desc
+  history.replaceState(null,'','?shot='+n)
+}
+$('next').onclick=()=>render(current+1)
+$('prev').onclick=()=>render(current-1)
+for(const id of ['base','park','now'])$(id).onclick=()=>render(current,id)
+select.onchange=()=>render(select.selectedIndex)
+addEventListener('keydown',e=>{
+ if(e.target.matches('select,video')||e.metaKey||e.ctrlKey||e.altKey)return
+ if(e.key==='ArrowRight')render(current+1)
+ else if(e.key==='ArrowLeft')render(current-1)
+ else if(e.code==='Space'){e.preventDefault();render(current,mode==='now'?($('park').hidden?'base':'park'):'now')}
+})
+const videoId=['#movie','#duel'].includes(location.hash)?location.hash.slice(1):null
+render((parseInt(new URLSearchParams(location.search).get('shot'))||1)-1)
+if(videoId)$(videoId).scrollIntoView()
+</script>
+</html>

@@ -251,3 +251,198 @@
   border-radius:50%;
   font-size:.8em;
 }
+
+/* Bay 04 is the whole viewport. Controls stay within the same safe frame as
+   Living World, with a continuous picture behind the navigation and data. */
+#menu[data-screen=studio]::before,#menu[data-screen=studio]::after{display:none}
+#menu[data-screen=studio] :is(header,#deck){
+  position:relative;z-index:3;border-color:transparent
+}
+#menu #stage.studio{
+  animation:none;display:flex;flex-direction:column;justify-content:space-between;
+  align-items:stretch;overflow:visible;gap:0;padding:0;
+  pointer-events:none;position:static;
+}
+#menu .booth{position:absolute;inset:0;pointer-events:auto}
+#menu .booth canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#menu .booth canvas:active{cursor:grabbing}
+#menu .booth small{position:absolute;inset:49% auto auto 50%;transform:translate(-50%,-50%);white-space:nowrap;letter-spacing:.065em;background:var(--ink);padding:.9em 1.4em}
+#menu .booth::after{
+  position:absolute;inset:0;content:'';pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,10,12,.87),rgba(9,11,13,.44) 13%,transparent 31% 68%,rgba(9,11,13,.62) 80%,rgba(9,11,13,.98) 99%)
+}
+#menu .bayHead,#menu .bayFoot {position:relative;z-index:1}
+#menu .bayHead,#menu .bayTools,#menu .lens,#menu .factsBar,#menu #bayValues {display:flex;align-items:center}
+#menu .bayHead,#menu .factsBar{justify-content:space-between}
+#menu .bayHead {align-items:start}
+#menu .bayHead small {font-size:.77em;letter-spacing:.13em}
+#menu .bayHead small,#menu .bayHead #garage,#menu .bayHead #museumName {text-shadow:0 1px 5px #10141acc}
+#menu #stage.studio :is(button,#garage){pointer-events:auto}
+#menu #stage.studio #garage{
+  width:auto;gap:.45em;justify-content:flex-start;text-align:left;margin:.22em 0;align-items:center
+}
+#menu #stage.studio #garage>div{display:flex;align-items:center;flex-direction:column-reverse}
+#menu #stage.studio #garage .caption{font-size:.65em;font-weight:650;letter-spacing:.15em;display:block}
+#menu #stage.studio :is(#carName,#museumName) {font:680 clamp(19px,32 * var(--unit),64px)/1.16 var(--ui);letter-spacing:-.03em}
+#menu #stage.studio #museumName{display:block;margin:.23em 0}
+#menu #museumName span {font-weight:420}
+#menu #stage.studio #garage .icon{border:1px solid #fff8;border-radius:50%;width:2.1em;height:2.1em}
+#menu #stage.studio #garage .icon svg {width:1.04em;height:1.04em}
+#menu .bayTools{gap:.65em}
+#menu #stage.studio .action{margin:0;width:auto;border:1px solid #fff5;display:flex;align-items:center;justify-content:center;gap:.6em;min-height:0}
+#menu #stage.studio .action:not(.launch){background:#111417ad;color:var(--paper);font-size:.83em;padding:.6em 1em}
+#menu #stage.studio .action:not(.launch):is(:hover,:focus-visible){background:var(--paper);color:var(--ink)}
+#menu #stage.studio svg{height:1.25em;width:1.25em}
+#menu .lens{gap:.35em;justify-content:flex-end;margin-bottom:.6em}
+#menu #stage .lens .action:not(.launch){height:2.3em;padding:0;width:2.3em;font-size:1em}
+#menu #stage.studio #resetCar{width:auto;font-size:.81em;height:2.84em;padding:0 .87em}
+#menu .lens #pullCar{margin-left:.5em}
+#menu .factsBar{gap:1em;border-top:1px solid #ffffff59;padding-top:.82em}
+#menu #bayValues{flex:auto;gap:.8em;justify-content:space-between;max-width:84%}
+#menu #bayValues>.field{flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.13;gap:.42em;border:0;padding:0}
+#menu #bayValues .field span{font-size:.79em;color:#e3e1dc}
+#menu #bayValues .field b{margin:0;font:650 1.14em/1.1 var(--ui);letter-spacing:-.025em;white-space:nowrap}
+#menu #bayValues>b{font:650 1.26em var(--ui)}
+#menu #stage.studio #useCar{min-width:12vw;gap:1.3em;border:0;border-left:.3em solid var(--red)}
+#menu #bayNote{margin:.65em 0 0;color:#d9dad9;font-size:.73em}
+#menu[data-inspect] :is(header,#deck,.bayHead,.bayFoot), #menu[data-inspect] .booth:after{visibility:hidden}
+#menu #stage.studio [hidden] {display:none!important}
+@media(max-width:1120px) {
+  #menu #bayValues .field:nth-child(n+6){display:none}
+}
+@media(max-width:860px),(max-height:530px) {
+  #menu #bayValues .field:nth-child(n+5),#menu #bayNote{display:none}
+  #menu .bayHead small{display:none}
+  #menu #stage.studio #garage .caption{display:none}
+  #menu .factsBar{padding-top:.48em}
+  #menu .lens{margin-bottom:.32em}
+  #menu #stage.studio #useCar{min-width:0;gap:.45em}
+}
+@media(orientation:portrait),(max-width:670px) {
+  #menu .bayHead {flex-direction:column;gap:.75em}
+  #menu .bayTools {align-self:flex-end}
+  #menu .factsBar{flex-direction:column;align-items:stretch;gap:1.05em}
+  #menu #bayValues{max-width:none;gap:.55em}
+  #menu #bayValues .field:nth-child(n+5){display:none}
+  #menu #bayValues .field b{font-size:.96em}
+  #menu .lens {justify-content:center}
+  #menu .booth::after{background:linear-gradient(#05070af2,transparent 35% 64%,#05070af2 93%)}
+  #menu #stage.studio #garage{margin:.25em 0}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  #menu #bayValues .field:nth-child(n+4),#menu #stage.studio #cleanCar :is(kbd,span){display:none}
+  #menu .bayHead {flex-direction:row;align-items:center}
+  #menu .bayTools{align-self:center;gap:.32em}
+  #menu .factsBar{flex-direction:row;align-items:center;padding-top:.28em}
+  #menu .lens{position:absolute;inset:auto 0 100% auto;justify-content:flex-end}
+  #menu #stage.studio #useCar {padding:.6em .75em}
+}
+
+/* Archive. The filmstrip stays in focus while the selected frame fills the
+   space above the technical printout. Real track layouts stay on a clear field. */
+#menu #filterCars summary {
+  display:flex; align-items:center; gap:1em; list-style:none; cursor:pointer;
+  border-bottom:1px solid var(--stroke); padding:.88em 0; font-weight:650;
+}
+#menu #filterCars summary::before { content:'+'; color:var(--red); font-size:1.55em; line-height:.75 }
+#menu #filterCars[open] summary::before { content:'−' }
+#menu #matches { font-variant-numeric:tabular-nums; margin-left:auto; color:var(--quiet) }
+#menu #filterCars[open] + #catalog { max-height:23vh }
+#menu :is(#catalog,#routes) .pick { gap:.95em; margin:0; padding:.46em .7em }
+#menu :is(#catalog,#routes) img { width:27%; aspect-ratio:2; height:auto; object-fit:cover; flex:none }
+#menu #catalog .pick span { display:grid; gap:.3em }
+#menu #catalog .pick i { margin-left:auto; font-style:normal; font-size:.8em; white-space:nowrap; font-variant-numeric:tabular-nums }
+#menu #catalog .pick em { margin:0; font-size:.7em; line-height:1; text-transform:uppercase; letter-spacing:.12em }
+#menu #catalog { max-height:44vh }
+#menu :is(#catalog,#routes) .pick.chosen { color:var(--ink); background:var(--paper) }
+#menu :is(#catalog,#routes) .pick.chosen :is(em,b) { color:inherit }
+#menu #loadMap { position:absolute; bottom:max(14vh,108px); right:var(--margin); width:min(28vw,44vh); filter:drop-shadow(0 1px 5px #000b) }
+#menu #loadMap svg { width:100%; margin:0 }
+#menu #loadMap path { stroke-width:6 }
+
+/* The timing control room uses the actual venue instead of repeating the
+   multiplayer cover behind invitations and the results ledger. */
+#menu .gridMenu .action { justify-content:flex-start; gap:1.2em; border-left:0 }
+#menu .gridMenu .action svg { height:1.42em; width:1.42em }
+#menu .gridMenu .action::after { margin-left:auto }
+#menu #stage.online:is([data-grid=lobby],[data-grid=results],[data-grid=create]) .detail {
+  padding:0; min-width:0; text-align:left; flex-basis:42%;
+}
+#menu #meeting {
+  isolation:isolate; display:flex; align-items:flex-end; justify-content:space-between;
+  overflow:hidden; position:relative; padding:1.5em; gap:1.2em; min-height:28vh;
+  background:center 50%/cover; margin:1.4em 0 1em;
+}
+#menu #meeting::before { content:''; position:absolute; z-index:-1; inset:0; background:linear-gradient(transparent,#090a0ae0) }
+#menu #meeting div { order:-1; min-width:0; text-shadow:0 2px 6px #0008 }
+#menu #meeting b { font-size:1.64em; letter-spacing:-.043em; display:block; line-height:1.12; margin-top:.32em; overflow-wrap:anywhere }
+#menu #meeting .outline { width:39%; margin:0; flex:none; filter:drop-shadow(1px 2px 4px #0008) }
+#menu #meeting path { stroke-width:7 }
+#menu #roomCode { font-family:var(--ui); font-weight:660; letter-spacing:.13em }
+#menu .online #link { opacity:.76; width:100%; text-align:left; padding-inline:0 }
+#menu .online #roster .field { font-variant-numeric:tabular-nums; min-height:5.7vh }
+#menu #stage.online[data-grid=results] h2:not(#roomCode)::after {
+  content:''; display:inline-block; width:1.5em; height:.75em; margin-left:.5em; transform:skew(-16deg);
+  background:repeating-conic-gradient(var(--paper) 0% 25%,transparent 25% 50%) 0 0/.5em .5em;
+}
+#menu:has(.online:is([data-grid=lobby],[data-grid=results],[data-grid=create]))::after {
+  background:linear-gradient(90deg,#101214 0 54%,#191b1d 54%); inset:0;
+}
+#menu:has(.online[data-grid=list])::after { background:linear-gradient(90deg,#101214 0 65%,#0d0e10b8) }
+#menu .online[data-grid=list] #roomList { padding:1.4em 0; border-top:1px solid var(--stroke); border-bottom:1px solid var(--stroke) }
+#menu .online[data-grid=create] #meeting { min-height:49vh; margin:0 }
+#menu .online[data-grid=code] #keypad button { min-height:5.7vh; font-size:1.1em; font-weight:680; font-family:var(--ui) }
+#menu .online[data-grid=code] #keypad button:is(:hover,:focus-visible) { color:var(--ink); background:var(--paper) }
+#menu .online .gridHead { border-bottom-color:var(--stroke) }
+
+/* Keep the track at the top and the designated car on the lower stop. */
+@media(orientation:landscape) and (min-width:980px) and (min-height:570px) {
+  #menu:is([data-screen=cars],[data-screen=circuits])::before { background:#151719; inset:0 }
+  #menu:is([data-screen=cars],[data-screen=circuits])::after {
+    background:linear-gradient(90deg,#0f1011 0 40%,transparent 60%),
+               linear-gradient(#0f1011de,transparent 15% 34%,#151719 57%),
+               var(--cover) 100% 0 / 61vw 60vh no-repeat;
+    inset:0;
+  }
+  #menu[data-screen=circuits]::after {
+    background:linear-gradient(90deg,#0f1011 0 40%,transparent 56%),
+               linear-gradient(#0f1011de,transparent 22% 30%,#151719 53%),
+               var(--circuit) 100% 0 / 61vw 55vh no-repeat;
+  }
+  #menu:not(.loading) :is(.cars,.circuits) .detail { align-self:safe end; padding-bottom:1vh }
+  #menu #stage :is(.destination,.modelPlate) { height:0; margin:0 }
+  #menu .cars .detail h2 { font-size:2em; margin:.16em 0 .25em }
+  #menu .circuits .detail h2 { margin:.18em 0 .32em }
+  #menu #spec .field { min-height:4vh }
+  #menu .cars .detail small,#menu .circuits .detail small,
+  #menu .cars .detail h2,#menu .circuits .detail h2 { text-shadow:0 2px 7px #000b }
+  #menu .profile .sheet { align-self:safe end; padding-bottom:5vh }
+  #menu .profile .sheet .profileVehicle { height:0; margin:0 }
+  #menu[data-screen=profile]::before {
+    background:linear-gradient(#151617cb,transparent 17% 36%,#151617 58%), var(--cover) left top/49vw 57vh no-repeat;
+  }
+  #menu .drive .trackrow { align-items:center; padding:.8em 0; border-bottom:1px solid var(--stroke); border-top:1px solid var(--stroke) }
+  #menu .drive .trackrow .outline { width:24%; max-height:10vh }
+  #menu .drive #options .caption { color:var(--quiet); font-weight:700; letter-spacing:.14em }
+  #menu .drive .passport { bottom:5vh; text-align:left; left:48%; padding-left:1.35em; border-left:4px solid var(--red) }
+  #menu .drive .passport strong { margin:.15em 0; line-height:1.1 }
+  #menu .online[data-grid=list] .sheet { flex-basis:63% }
+}
+@media(orientation:portrait),(max-width:690px),(max-height:435px) {
+  #menu #loadMap { display:none }
+  #menu:has(.online:is([data-grid=lobby],[data-grid=results],[data-grid=create],[data-grid=list]))::after { background:#101214 }
+  #menu #stage.online #meeting { min-height:21vh; margin:1em 0; padding:1em }
+  #menu #stage.online #roomCode { font-size:2.4em }
+  #menu :is(#catalog,#routes) img { max-height:10vh }
+  #menu #catalog .pick i { font-size:.74em }
+}
+
+#modal:has(#settingsGrid,#inputGrid)::backdrop { background:linear-gradient(90deg,#0d0f11f2 0 60%,#0d0f1170) }
+#modal:has(#settingsGrid,#inputGrid) { background:#151819; border-left:1px solid var(--stroke) }
+#modal #panel .settingLabel { color:var(--ink); background:var(--paper); padding:.72em .85em; font-weight:760 }
+#modal #panel .row:focus-within,#modal #panel .toggle:focus-within { background:#ffffff0b }
+#modal #panel :is(.toggle,.row,select,.tune) { border-radius:0 }
+#modal #panel #activeDevice { border-left:.25em solid var(--red); padding-left:.9em }
+#modal:has(#resume),#modal:has(#exit):not(:has(#settingsGrid,#inputGrid)) { background:#101214ef }
+#modal:has(#resume) #panel button:not(.icon) { justify-content:space-between }
+#modal:has(#resume) #panel button:not(.icon)::after { content:'›'; margin-left:auto }

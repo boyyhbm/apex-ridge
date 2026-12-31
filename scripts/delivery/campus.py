@@ -12,7 +12,7 @@ def launch(pw):
         (["--use-angle=gl","--use-gl=angle"] if mesa else ["--enable-unsafe-swiftshader"]))
 def context(b,w=1280,h=720,quality=1):
     p=b.new_page(viewport=dict(width=w,height=h))
-    p.set_default_timeout(145000)
+    p.set_default_timeout(300000)
     p.errors=[]
     def err(s):
         print('ERROR',s[:600],flush=True);p.errors.append(s[:600])
@@ -36,11 +36,18 @@ def run():
         for i,k in enumerate(sys.argv[3:]):
             if i:p.evaluate('n=>parkSurvey.shot(n)',int(k))
             p.wait_for_function("()=>parkSurvey.rig.c.frames>=2 && !parkSurvey.rig.pending()",polling=170)
+            if k in ('18','19'):
+                # The distant fleet is visible until the asynchronously decoded coupe can replace it.
+                for _ in range(3):
+                    if p.evaluate("""k=>{const {c}=parkSurvey.rig;return (k==='18'?c.exhibit:c.galleryCar)?.userData.lod===(c.level<2?'game':'coupe')&& !c.loadingTools && c.probeState?.().some(p=>p[0]===(k==='18'?'bay4':'salon'))}""", k):break
+                    p.wait_for_timeout(650)
+                    p.evaluate('n=>parkSurvey.shot(n)',int(k))
+                    p.wait_for_function("parkSurvey.rig.c.frames>=3 && !parkSurvey.rig.pending()",polling=250)
             p.wait_for_timeout(450)
             stats=p.evaluate("""()=>{const {renderer:r,c}=parkSurvey.rig,gl=r.getContext()
             const ext=gl.getExtension('WEBGL_debug_renderer_info')
             return {time:performance.now(),renderer:ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
-             bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,0),lod:c.exhibit?.userData.lod,
+             bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,0),lod:c.exhibit?.userData.lod,gallery:c.galleryCar?.userData.lod,volumes:c.probeState?.(),baked:!!c.studioLight,fleet:[...c.modelsLoaded||[]],
              size:[gl.drawingBufferWidth,gl.drawingBufferHeight],...r.info.render,...r.info.memory}}""")
             name=str(k).zfill(2)
             p.screenshot(path=out/(name+'.png'))
