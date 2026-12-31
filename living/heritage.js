@@ -35,7 +35,7 @@ export function heritage(c, car, batch, index) {
   point.position.y=.024
   point.renderOrder=3
   root.add(point)
-  let started=false, room, last
+  let started=false, loaded=false, room, last
   const empty = new T.Matrix4().makeScale(0,0,0)
   const parked = new T.Matrix4()
   batch.getMatrixAt(index, parked)
@@ -43,16 +43,18 @@ export function heritage(c, car, batch, index) {
   const projected=new Set()
   return () => {
     const dist = c.camera.position.distanceTo(root.position)
+    const height = c.renderer.domElement.height * [.58,.85,1,1.32,1.7][c.level]
+    const close = dist < 10
     if (!started && dist < (car.role==='museum'?69:105)) {
       started=true
-      model.init().then(()=>{
+      model.init(c.camera, height, close).then(()=>{
         if (c.signal.aborted) return
         batch.setMatrixAt(index, new T.Matrix4().makeScale(0,0,0))
         batch.instanceMatrix.needsUpdate=true
-        root.visible = true
+        loaded = true
       }).catch(e=>console.warn('Bay 04',e))
     }
-    if (!root.visible) {
+    if (!loaded) {
       // Never show a traffic surrogate in a close shot, even on a slow connection.
       if ((dist < 29) !== culled) {
         culled=dist<29
@@ -62,7 +64,13 @@ export function heritage(c, car, batch, index) {
       return
     }
     room ||= c.roomOf?.(root.position)
-    model.update(rest,c.camera,c.renderer.domElement.height*[.58,.85,1,1.32,1.7][c.level],dist<10)
+    model.update(rest, c.camera, height, close)
+    // On rapid camera jumps the far mesh may still be resident while the
+    // requested body decodes. Keep updating the stream, but never draw that
+    // silhouette over a close-up.
+    const lod = root.userData.lod
+    root.visible = !close || (lod !== 'traffic' && lod !== 'far' && lod !== 'middle')
+    if (!root.visible) return
     if(room && last!==root.userData.lod) {
       last=root.userData.lod
       root.traverseVisible(obj=>{
@@ -70,6 +78,13 @@ export function heritage(c, car, batch, index) {
         if(!mat?.isMeshStandardMaterial || projected.has(mat))return
         projected.add(mat)
         if(mat.name==='Riviera | 2K coat'){
+          // A decoded mesh can be selected after the last submitted frame.
+          // Distinguish a real draw in the main view from a reflection capture.
+          obj.onAfterRender = (renderer, scene, camera) => {
+            if (camera !== c.camera) return
+            root.userData.drawnLod = lod
+            root.userData.drawnFrame = renderer.info.render.frame
+          }
           if(car.role==='museum')mat.color.setRGB(.62,.094,.026)
           mat.clearcoatRoughness=.055
         }

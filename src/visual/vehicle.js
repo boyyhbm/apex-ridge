@@ -150,9 +150,37 @@ export function vehicleLOD(streams, lib, compact, { progressive = false, signal 
       m.envMap = t
     }
   }
+  async function requestPreferred(name) {
+    try {
+      await request(name)
+    } catch (error) {
+      if (!progressive || signal?.aborted || desired !== name || name !== 'coupe') throw error
+      // Retain panel and optical geometry if the largest optional file fails.
+      // Keep the requested slot to avoid repeating failed fetches every frame.
+      desired = 'game'
+      await request(desired)
+    }
+  }
+  // Use the very first camera, including a direct link into an interior.
+  // Never start a close inspection by requesting the traffic mesh.
+  function target(camera, height, lock) {
+    const pixels =
+      (4.5 * height * camera.projectionMatrix.elements[5]) /
+      (2 * Math.max(0.2, camera.position.distanceTo(root.position)))
+    let slot = 0
+    while (slot < thresholds.length && pixels < thresholds[slot]) slot++
+    if (lock) slot = 0
+    return { slot, pixels }
+  }
   return {
     root,
-    init: () => request(desired),
+    async init(camera, height, lock = false) {
+      if (progressive && camera) {
+        last = target(camera, height, lock).slot
+        desired = variants[last]
+      }
+      await requestPreferred(desired)
+    },
     trim() {
       for (const name of cache.keys()) if (name !== desired) evict(name)
     },
@@ -162,17 +190,12 @@ export function vehicleLOD(streams, lib, compact, { progressive = false, signal 
     update(c, camera, height, lock = false) {
       root.updateMatrixWorld(true)
       local.value.copy(root.matrixWorld).invert()
-      const pixels =
-        (4.5 * height * camera.projectionMatrix.elements[5]) /
-        (2 * Math.max(0.2, camera.position.distanceTo(root.position)))
-      let slot = 0
-      while (slot < thresholds.length && pixels < thresholds[slot]) slot++
-      if (lock) slot = 0
+      const { slot, pixels } = target(camera, height, lock)
       if (slot !== last && (lock || Math.abs(pixels / thresholds[Math.min(slot, last)] - 1) > 0.09)) {
         last = slot
         desired = variants[slot]
         const wanted = desired
-        request(wanted).catch(() => {
+        requestPreferred(wanted).catch(() => {
           if (desired !== wanted) return
           // Keep the resident tier if a single optional file is unavailable.
           if (progressive) return
