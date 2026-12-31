@@ -60,11 +60,18 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
     if (n % 100 >= 11 && n % 100 <= 14) return many
     return units === 1 ? one : units >= 2 && units <= 4 ? few : many
   }
+  let studioSelect
+  let inspectOnce = !window.apexAssets && new URLSearchParams(location.search).get('inspection') === '997'
   function carBy(d) {
     chooseCar(p.model + d)
-    go(current)
+    if (current === 'studio') studioSelect(false)
+    else go(current)
   }
   function back() {
+    if (current === 'studio' && menu.hasAttribute('data-inspect')) {
+      $('cleanCar').click()
+      return
+    }
     if (current === 'online' && online.back()) return
     if (current !== 'home')
       go(
@@ -152,24 +159,73 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
         }
       }
     } else if (id === 'studio') {
-      stage.innerHTML = `<div class="showroom"><canvas id="turntable" aria-label="Обзор автомобиля"></canvas><small>Загрузка модели…</small><div>${button('spinL', icon('left'))} Обзор 360°<span class="orbitHint">RS</span> ${button('spinR', icon('right'))}</div></div><div class="sheet specs"><small>Гараж &nbsp; / &nbsp; ${v.manufacturer}</small><h2>${v.name.replace(v.manufacturer + " ", "")}</h2><div id="cycler"></div>${stats(v)}<p>Параметры симуляции · базовая окраска</p>${v.id === 'ar-91' ? '<p>Здесь показан 992 Aerokit. У Rendering 2.0 кузов 991 с салоном 992.</p>' : ''}${button('useCar', 'К заезду', true)}</div>`
+      stage.innerHTML = `<div class="booth"><canvas id="turntable" aria-label="Обзор автомобиля"></canvas><small role="status">Загрузка мастерской…</small></div>
+        <div class="bayHead">
+          <div><small>Гараж &nbsp; / &nbsp; 04</small><div id="cycler"></div><strong id="museumName">911 GT3 RS 4.0 <span>997</span></strong></div>
+          <div class="bayTools">
+            ${button('exhibit04','Экспонат 04')}${button('cleanCar',icon('cam')+'<span>Осмотр</span><kbd>H</kbd>')}
+          </div>
+        </div>
+        <div class="bayFoot">
+          <div class="lens">
+            ${button('spinL',icon('left'))}${button('resetCar','360°')}${button('spinR',icon('right'))}
+            <span class="orbitHint">RS</span>
+            ${button('pullCar','−')}${button('pushCar','+')}
+          </div>
+          <div class="factsBar"><div id="bayValues"></div>${button('useCar','К заезду'+icon('go'),true)}</div>
+          <p id="bayNote"></p>
+        </div>`
+      $('exhibit04').hidden = !!window.apexAssets
       $('cycler').append(garage)
-      $('useCar').onclick = () => go('drive')
       const canvas = $('turntable')
-      $('spinL').setAttribute('aria-label', 'Повернуть влево')
-      $('spinR').setAttribute('aria-label', 'Повернуть вправо')
-      $('spinL').onclick = () => canvas.rotateBy?.(-0.32)
-      $('spinR').onclick = () => canvas.rotateBy?.(0.32)
-      inspect(canvas, p.model)
-        .then((dispose) => {
-          if (canvas.isConnected) cleanup = dispose
-          else dispose?.()
-        })
-        .catch((e) => {
-          console.warn(e)
-          if (canvas.isConnected)
-            canvas.nextElementSibling.textContent = 'Модель недоступна · проверьте WebGL 2 и подключение'
-        })
+      let booth, exhibit = inspectOnce
+      inspectOnce=false
+      const show=(museum)=>{
+        exhibit=museum
+        const car=models[p.model]
+        $('cycler').hidden=museum
+        $('museumName').hidden=!museum
+        $('useCar').hidden=museum
+        $('exhibit04').textContent=museum?'Мой автомобиль':'Экспонат 04'
+        $('exhibit04').setAttribute('aria-pressed',String(museum))
+        $('bayValues').innerHTML=museum
+          ? '<b>Porsche 911 GT3 RS 4.0</b>'
+          : stats(car)
+        $('bayNote').textContent=museum
+          ? 'Выставочная модель 997. Для заезда выбран '+car.name+'.'
+          : 'Параметры симуляции'+(car.id==='ar-91'?' · Здесь 992 Aerokit. В Rendering 2.0 кузов 991 с салоном 992.':'')
+        booth?.select(museum?'997':p.model)
+      }
+      studioSelect=show
+      show(exhibit)
+      $('exhibit04').onclick=()=>show(!exhibit)
+      $('useCar').onclick = () => go('drive')
+      $('cleanCar').onclick = () => {
+        menu.toggleAttribute('data-inspect')
+        if(!menu.hasAttribute('data-inspect'))$('cleanCar').focus()
+      }
+      canvas.ondblclick=()=>$('cleanCar').click()
+      const move = (id,name,x,z=0) => {
+        $(id).setAttribute('aria-label',name)
+        $(id).onclick=()=>canvas.rotateBy?.(x,0,z)
+      }
+      move('spinL','Повернуть влево',-.29)
+      move('spinR','Повернуть вправо',.29)
+      move('pushCar','Приблизить',0,-.16)
+      move('pullCar','Отдалить',0,.16)
+      $('resetCar').setAttribute('aria-label','Восстановить ракурс')
+      $('resetCar').onclick=()=>canvas.resetView?.()
+      try {
+        booth=inspect(canvas,exhibit?'997':p.model)
+      } catch(e) {
+        console.warn(e)
+        canvas.nextElementSibling.textContent='Мастерская недоступна · проверьте WebGL 2'
+      }
+      cleanup=()=>{
+        menu.removeAttribute('data-inspect')
+        studioSelect=null
+        booth?.dispose()
+      }
     } else if (id === 'circuits') {
       const km = trackLength(t)
       stage.innerHTML = `<section class="sheet"><small>${t.region} &nbsp; / &nbsp; ${circuits.length} ${countForm(circuits.length,'трасса','трассы','трасс')}</small><h2>Автодромы</h2><input id="find" placeholder="Трасса или страна" aria-label="Поиск"><div id="routes"></div></section><section class="detail"><div class="destination" role="img" aria-label="Трасса в игре · ${t.name}"></div><small>${t.country} &nbsp; / &nbsp; ${t.location}</small><h2>${t.name}</h2><div class="routeData">${outline(t)}<div class="facts"><div class="routeMetrics"><b>${km}<span>км</span></b>${t.corners ? '<b>' + t.corners + '<span>' + countForm(t.corners,'поворот','поворота','поворотов') + '</span></b>' : ''}</div>${t.clockwise === null ? '' : (t.clockwise ? 'По часовой стрелке' : 'Против часовой стрелки') + '<br>'}${t.weather.join(' · ')}<br>Практика · Гонка · Спринт<div class="personalBest">Личный рекорд &nbsp; <b>${p.records[t.id] ? time(p.records[t.id]) : '—'}</b></div></div></div>${select(
@@ -188,7 +244,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
             )
             .map(
               (r) =>
-                `<button class="pick ${r === t ? 'chosen' : ''}" data-track="${r.id}">${outline(r)}<span><b>${r.name}</b><em>${r.country} · ${r.location}</em></span></button>`,
+                `<button class="pick ${r === t ? 'chosen' : ''}" data-track="${r.id}"><img loading="lazy" alt="" src="${esc(board({cover:r.image || 'paddock.webp'}))}"><span><b>${r.name}</b><em>${r.country} · ${r.location}</em></span></button>`,
             )
             .join('') || '<p>Нет совпадений</p>'
       }
@@ -211,7 +267,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
       }
       $('driveFrom').onclick = () => go('drive')
     } else if (id === 'cars') {
-      stage.innerHTML = `<section class="sheet"><small>Автомобили &nbsp; / &nbsp; ${models.length}</small><h2>Коллекция</h2><input id="search" placeholder="Марка или модель" aria-label="Поиск автомобиля">${[
+      stage.innerHTML = `<section class="sheet"><small>Автомобили &nbsp; / &nbsp; ${models.length}</small><h2>Коллекция</h2><input id="search" placeholder="Марка или модель" aria-label="Поиск автомобиля"><details id="filterCars"><summary>Фильтры и сортировка <span id="matches"></span></summary>${[
         ['make', 'Марка', manufacturers],
         ['driveBy', 'Привод', [...new Set(models.map((v) => v.drivetrain))]],
         ['classBy', 'Класс', [...new Set(models.map((v) => v.category))]],
@@ -225,7 +281,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
         ['name', 'По названию'],
         ['power', 'По мощности'],
         ['fav', 'Избранное'],
-      ])}<div id="catalog"></div></section><div class="detail"><div class="modelPlate" role="img" aria-label="Иллюстрация · ${v.name}"></div><small>${v.manufacturer} / ${v.category}</small><h2>${v.name}</h2>${select('versus', 'Сравнить с', [['', '—'], ...models.flatMap((m, i) => (m === v ? [] : [[i, m.short]]))])}<div id="spec"></div><div class="pair">${button('fav', '')}${button('present', 'В гараж', true)}</div></div>`
+      ])}</details><div id="catalog"></div></section><div class="detail"><div class="modelPlate" role="img" aria-label="Иллюстрация · ${v.name}"></div><small>${v.manufacturer} / ${v.category}</small><h2>${v.name}</h2>${select('versus', 'Сравнить с', [['', '—'], ...models.flatMap((m, i) => (m === v ? [] : [[i, m.short]]))])}<div id="spec"></div><div class="pair">${button('fav', '')}${button('present', 'В гараж', true)}</div></div>`
       const favorites = profile.favorites
       const list = () => {
         $('fav').textContent = favorites.includes(v.id) ? 'Убрать из избранного' : 'В избранное'
@@ -245,9 +301,10 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
             )
             .map(
               (m) =>
-                `<button class="pick ${m === v ? 'chosen' : ''}" data-model="${models.indexOf(m)}"><b>${m.name}</b><em>${m.maximumKW} кВт</em></button>`,
+                `<button class="pick ${m === v ? 'chosen' : ''}" data-model="${models.indexOf(m)}"><img alt="" loading="lazy" src="${esc(board(m))}"><span><em>${m.manufacturer}</em><b>${m.name.replace(m.manufacturer + ' ', '')}</b></span><i>${m.maximumKW} кВт</i></button>`,
             )
             .join('') || '<p>Нет совпадений</p>'
+        $('matches').textContent = $('catalog').querySelectorAll('button').length + ' / ' + models.length
       }
       stage.querySelector('.sheet').oninput = list
       list()
@@ -280,7 +337,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
       $('versus').onchange()
       $('present').onclick = () => go('studio')
     } else if (id === 'profile') {
-      stage.innerHTML = `<div class="sheet"><div class="profileVehicle" role="img" aria-label="Иллюстрация · ${v.name}"></div><small>Профиль пилота &nbsp; / &nbsp; Гость</small><h2>${esc(profile.name)}</h2><label>Имя пилота<input id="nickname" maxlength="20" value="${esc(profile.name)}"></label><p>Данные хранятся на этом устройстве.</p>${button('saveName', 'Сохранить', true)}</div><div class="detail"><small>Личные рекорды</small>${circuits.map((t) => `<div class="field">${outline(t)}${t.name}<b>${p.records[t.id] ? time(p.records[t.id]) : '—'}</b></div>`).join('')}<small>Последние финиши</small><div class="history">${profile.history.map((h) => `<div class="field">${esc(h.track)} · ${esc(h.car)}<b>${time(h.time)}</b></div>`).join('') || '<p>Завершите первый заезд</p>'}</div></div>`
+      stage.innerHTML = `<div class="sheet"><div class="profileVehicle" role="img" aria-label="Иллюстрация · ${v.name}"></div><small>Профиль пилота &nbsp; / &nbsp; Гость</small><h2>${esc(profile.name)}</h2><label>Имя пилота<input id="nickname" maxlength="20" value="${esc(profile.name)}"></label><p>Данные хранятся на этом устройстве.</p>${button('saveName', 'Сохранить', true)}</div><div class="detail"><small>Личные рекорды</small><h2>Время круга</h2>${circuits.map((t) => `<div class="field">${outline(t)}${t.name}<b>${p.records[t.id] ? time(p.records[t.id]) : '—'}</b></div>`).join('')}<small>Последние финиши</small><div class="history">${profile.history.map((h) => `<div class="field">${esc(h.track)} · ${esc(h.car)}<b>${time(h.time)}</b></div>`).join('') || '<p>Завершите первый заезд</p>'}</div></div>`
       $('saveName').onclick = () => {
         profile.name = $('nickname').value.trim() || 'Пилот'
         save()
@@ -290,6 +347,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
     if (id === 'home')
       (stage.querySelector('[data-route="' + last + '"]') || $('drive')).focus({ preventScroll: true })
     else if (id === 'drive') launch.focus({ preventScroll: true })
+    else if (id === 'studio') ($('useCar').hidden ? $('exhibit04') : $('useCar')).focus({preventScroll:true})
     else if (id !== 'online')
       (stage.querySelector('.chosen') || stage.querySelector('button'))?.focus({ preventScroll: true })
   }
@@ -324,6 +382,13 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
     if (on) {
       menu.style.setProperty('--circuit', picture(activeTrack.image || 'paddock.webp'))
       $('loadWhere').textContent = 'Загрузка  /  ' + activeTrack.country
+      let layout = $('loadMap')
+      if (!layout) {
+        layout = document.createElement('div')
+        layout.id = 'loadMap'
+        $('waiting').append(layout)
+      }
+      layout.innerHTML = outline(activeTrack)
       $('loadName').textContent = activeTrack.name
       $('loadCar').textContent = models[p.model].name + '   ·   ' + activeTrack.layouts[0].name
       quiet()

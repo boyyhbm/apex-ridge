@@ -1,3 +1,4 @@
+import { picture, pict } from './art.js'
 import { updateRoom } from './grid-results.js'
 import { gridClock } from './grid-clock.js'
 import { gridRoute } from './grid-route.js'
@@ -282,6 +283,11 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     const sheet = (html, aside = '') => {
       stage.innerHTML = '<section class="sheet">' + header + html + '</section>' + aside
     }
+    function meeting(track) {
+      const area = $('meeting')
+      area.style.backgroundImage = picture(track.image || 'paddock.webp')
+      area.innerHTML = outline(track) + '<div><small>' + esc(track.country) + '</small><b>' + esc(track.name) + '</b></div>'
+    }
     if (!connected) {
       const url = endpoint || invitation.get('host') || ''
       sheet(
@@ -329,10 +335,10 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
       if (page === 'main') {
         sheet(
           '<h2>Сетевая игра</h2><div class="gridMenu">' +
-            button('quick', 'Быстрый вход', true) +
-            button('browse', 'Открытые комнаты') +
-            button('host', 'Создать комнату') +
-            button('byCode', 'Войти по коду') +
+            button('quick', pict('go') + 'Быстрый вход', true) +
+            button('browse', pict('online') + 'Открытые комнаты') +
+            button('host', pict('drive') + 'Создать комнату') +
+            button('byCode', pict('circuits') + 'Войти по коду') +
             '</div><p>До 8 пилотов · Ghost &nbsp; / &nbsp; Без контакта машин</p>' +
             button('address', 'Сменить сервер'),
         )
@@ -441,7 +447,10 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
             ) +
             '<p>День · сухо · Ghost</p>' +
             button('create', 'Создать комнату', true),
+          '<section class="detail"><div id="meeting"></div></section>',
         )
+        $('netTrack').onchange = () => meeting(tracksFor({track: $('netTrack').value}))
+        $('netTrack').onchange()
         $('roomName').value = p.pilot.name + ' · GT'
         $('netMode').onchange = () => ($('netLaps').parentNode.hidden = $('netMode').value !== 'race')
         $('create').onclick = () =>
@@ -514,14 +523,14 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
         '</small><h2 id="roomCode">' +
         code +
         '</h2>' +
-        outline(track) +
-        '<div class="pair">' +
+        '<div id="meeting"></div><div class="pair">' +
         button('copyCode', 'Копировать код') +
         button('invite', 'Скопировать ссылку') +
         '</div><input id="link" aria-label="Ссылка на комнату" readonly value="' +
         esc(link()) +
         '"></section>',
     )
+    meeting(track)
     $('leave').onclick = leave
     const copy = (value, msg) => async () => {
       try {

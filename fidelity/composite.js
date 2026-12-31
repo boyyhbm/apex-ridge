@@ -38,11 +38,17 @@ export function linearComposite(renderer, lut, ev, aa) {
   pass.frustumCulled = false
   screen.add(pass)
   const lens = new T.Camera()
-  return (scene, camera) => {
+  const draw = (scene, camera) => {
     target.setSize(renderer.domElement.width, renderer.domElement.height)
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)
     renderer.render(screen, lens)
   }
+  draw.dispose = () => {
+    tri.dispose()
+    pass.material.dispose()
+    target.dispose()
+  }
+  return draw
 }

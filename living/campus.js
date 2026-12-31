@@ -367,12 +367,12 @@ function museum(w, a) {
   }
   for (let i = 0; i < 7; i++) {
     const x = i * 5.9 - 17.7
-    a.car(w, x, 1, -2.29, 0.29)
+    a.car(w, x, 1, i===4 ? 2.92 : -2.29, 0.29, i===4 ? 'museum' : undefined)
     w.disc('steel', x, 0.275, 1, 2.52)
     w.spot(x, 1, 3.83, 6.14, 0.323)
     w.beam('truss', [x, 0.16, 1], [x, 0.27, 1], 2.47, 42)
-    w.box('truss', x + 2.35, 0.6, 3, 0.18, 0.84, 0.21)
-    w.box('titanium', x + 2.35, 1.06, 3, 0.55, 0.06, 0.36)
+    w.box('truss', x + 2.35, 0.6, -2.9, 0.18, 0.84, 0.21)
+    w.box('titanium', x + 2.35, 1.06, -2.9, 0.55, 0.06, 0.36)
     w.box('warm', x, 2.9, -5.19, 5.6, 5, 0.3)
     w.box('gold', x, 4.96, -1, 4, 0.12, 0.43)
     w.spot(x, 2, 7, 9, 0.31, 'pool')

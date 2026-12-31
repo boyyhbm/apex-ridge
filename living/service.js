@@ -139,6 +139,7 @@ export function service(c, closeups, floor) {
   const base = { map: floor.map, normalMap: floor.normalMap, roughnessMap: floor.roughnessMap }
   async function fetchLayer() {
     pending = true
+    c.loadingTools=true
     const compressed = [
       'WEBGL_compressed_texture_s3tc',
       'WEBGL_compressed_texture_astc',
@@ -151,7 +152,7 @@ export function service(c, closeups, floor) {
     try {
       const names = ['Diffuse', 'nor_gl', 'Rough']
       const [service, ...tex] = await Promise.allSettled([
-        stream.load('fidelity/service-lod.glb'),
+        stream.load(c.level>=3?'fidelity/service.glb':'fidelity/service-lod.glb'),
         ...names.map((k) => {
           const file = 'fidelity/garage_floor_' + k
           const fallback = () => stream.load(file + '.webp')
@@ -183,6 +184,7 @@ export function service(c, closeups, floor) {
       stream.disposeDecoder()
       if (next !== layer) free(next)
       pending = false
+      c.loadingTools=false
     }
   }
   function evict() {

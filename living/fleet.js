@@ -12,7 +12,7 @@ export function fleet(c, parked) {
   ]
   // One shared metre-space footprint for parked cars. The wider diffuse
   // occlusion in the site mesh stays independent of the four contact patches.
-  const floorCars = parked.filter(car => car.role !== 'heritage')
+  const floorCars = parked.filter(car => !car.role)
   const footprintsMat = new T.ShaderMaterial({
     transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
     vertexShader:`varying vec2 q;
@@ -74,11 +74,12 @@ export function fleet(c, parked) {
       } else slots.push({ car, inst, index: i })
       inst.setColorAt(i, new T.Color(paint[(j * 5 + i * 4) % paint.length]))
     })
+    inst.userData.fleet = true
     inst.frustumCulled = false
     inst.castShadow = inst.receiveShadow = true
     c.scene.add(inst)
     group.forEach((car,i) => {
-      if (car.role==='heritage') detail.push(heritage(c, car, inst, i))
+      if (car.role==='heritage'||car.role==='museum') detail.push(heritage(c, car, inst, i))
     })
     detail.push(displays(c, inst, group, ['ar-28', 'ar-46', 'ar-91'][j]))
   }
@@ -93,7 +94,6 @@ export function fleet(c, parked) {
     return w.finish()
   })
   return (t, night) => {
-    for (const apply of detail) apply()
     for (let i = 0; i < slots.length; i++) {
       const { inst, car, index } = slots[i],
         s = car.s + car.speed * t
@@ -112,5 +112,6 @@ export function fleet(c, parked) {
       })
       if (i === 0) c.leader = o.position.clone()
     }
+    for (const apply of detail) apply()
   }
 }
