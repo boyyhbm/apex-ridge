@@ -3,26 +3,41 @@ on:
   push:
     branches: [qa/rc-journey]
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
-  record:
+  archive:
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          persist-credentials: false
-      - run: npm ci && pip install playwright==1.55.0 pillow && python -m playwright install ffmpeg
-      - name: Record the integrated product with independent clients and a local simulation
-        run: |
-          python -m http.server 3906 --bind 127.0.0.1 >/dev/null 2>&1 &
-          server=$!
-          trap 'kill "$server"' EXIT
-          PORT=3971 node server/node.js &
-          python -u scripts/delivery/online.py http://127.0.0.1:3906/ /tmp/journey
-      - uses: actions/upload-artifact@v7.0.2
-        if: always()
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v5
         with:
-          name: journey
-          path: /tmp/journey/
-          retention-days: 7
+          run-id: 52931589081
+          github-token: ${{ github.token }}
+          path: capture/survey
+      - name: Wait for the navigation capture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..32};do
+            x=$(gh api repos/boyyhbm/apex-ridge/actions/runs/52931685687 --jq .status)
+            if test "$x" = completed; then break; fi
+            sleep 7
+          done
+      - uses: actions/download-artifact@v5
+        continue-on-error: true
+        with:
+          run-id: 52931685687
+          github-token: ${{ github.token }}
+          path: capture/story
+      - name: Store original Chromium images, measurements and the two gameplay recordings on the evidence branch
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find capture -type f \( -name '*.png' -o -name 'cost.json' -o -name 'acceptance.json' -o -name 'one.webm' -o -name 'two.webm' \) -size -90M -print0 | xargs -0 git add --sparse -f --
+          git commit -m 'Original RC.2 Chromium shots from the production candidate and local gameplay video'
+          git push origin HEAD:refs/heads/qa/rc2-captures
