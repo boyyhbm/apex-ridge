@@ -24,6 +24,10 @@ function specimen(c, root, wind, category, capacity) {
     })
     if(cutout)mat.onBeforeCompile=s=>{
       s.uniforms.plantTime=wind
+      if(category==='hero'||category==='deciduous'){
+        s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',
+          'diffuseColor.a=1.-pow(max(0.,1.-diffuseColor.a),2.65);\n#include <alphatest_fragment>')
+      }
       s.vertexShader='uniform float plantTime;varying float branchLight;\n'+s.vertexShader.replace('#include <begin_vertex>',`
         #include <begin_vertex>
         branchLight=clamp(.5+.5*position.y,0.,1.);
@@ -48,7 +52,7 @@ function specimen(c, root, wind, category, capacity) {
     for(const [name,attr] of Object.entries(o.geometry.attributes))shape.setAttribute(name,attr)
     shape.setAttribute('plantShare',blend)
     const apply=mat.onBeforeCompile.bind(mat), key=mat.customProgramCacheKey()
-    mat.customProgramCacheKey=()=>key+'-crown-coverage'
+    mat.customProgramCacheKey=()=>key+'-crown-coverage-'+category
     mat.onBeforeCompile=(s,r)=>{
       apply(s,r)
       s.vertexShader='attribute float plantShare;varying float canopyShare;\n'+s.vertexShader.replace(

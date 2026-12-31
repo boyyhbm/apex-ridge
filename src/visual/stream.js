@@ -10,12 +10,14 @@ export function streams(renderer, compact, root = '../fidelity/') {
   const files = new Map(),
     decode = {},
     images = new Set()
-  const ktx = compact ? new KTX2Loader().setTranscoderPath(root + 'basis/').detectSupport(renderer) : null
+  const packed = globalThis.apexAssets
+  const ktx = compact && !packed ? new KTX2Loader().setTranscoderPath(root + 'basis/').detectSupport(renderer) : null
   async function load(path) {
     if (files.has(path)) return files.get(path)
+    const uri = packed?.[path] || path
     const task = (async () => {
       if (path.endsWith('.glb')) {
-        const res = await fetch(path)
+        const res = await fetch(uri)
         if (!res.ok) throw Error(path)
         const b = await res.arrayBuffer(),
           t = performance.now(),
@@ -24,7 +26,7 @@ export function streams(renderer, compact, root = '../fidelity/') {
         return g.scene
       }
       const tex = await (path.endsWith('.hdr') ? hdr : path.endsWith('.ktx2') ? ktx : textures).loadAsync(
-        path,
+        uri,
       )
       images.add(tex)
       tex.anisotropy = Math.min(compact ? 4 : 8, renderer.capabilities.getMaxAnisotropy())

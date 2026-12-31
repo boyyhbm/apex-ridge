@@ -341,7 +341,7 @@ export function grounds(c) {
     [0, 64, 8, 43],
     [-49, 9, 21, 7],
     [59, 16, 35, 19],
-    [61, -27, 34, 14],
+    [59, -27, 38, 16.4],
     [59, 5, 7, 21],
     [14, -82, 117, 13],
     [37, 32, 8, 18],
@@ -424,6 +424,14 @@ export function grounds(c) {
       w.box('hedge', x, 0.49, z, 5.15, 0.42, 4.14)
       w.spot(x, z, 9, 7, 0.068)
     }
+  // Walking link from the west end of the north parking aisle to TECH 06.
+  // The footway falls to meet the lot, without a step in the wheel path.
+  w.face('tiles',[39.24,.034,-30],[43.86,.034,-30],[43.86,.074,-35.3],[39.24,.074,-35.3],[0,0,4.62,0,4.62,5.3,0,5.3])
+  for(const x of [39.34,43.76]){
+    w.box('curb',x,.063,-32.64,.18,.143,5.31)
+    for(const z of [-30.41,-33.16])c.fit?.(w,'Bollard','steel',x,.142,z)
+  }
+  for(let i=0;i<6;i++)w.box('white',41.58,.033,-29.3+i*.88,3.22,.014,.39)
   // Painted grid boxes, kerb joint lines and pit lane apron.
   for (let i = 0; i < 8; i++) {
     const x = -60 + i * 7.9,

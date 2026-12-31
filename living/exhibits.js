@@ -305,6 +305,7 @@ export function understory(c, trees, actual) {
         side: T.DoubleSide,
         alphaTest: m.alphaTest ? (grass ? 0.06 : specimen ? 0.117 : 0.21) : 0,
         alphaToCoverage: c.level >= 2 && !!m.alphaTest,
+        alphaMap: m.alphaMap,
       })
       if (m.alphaTest)
         mat.onBeforeCompile = (s) => {
@@ -318,6 +319,10 @@ export function understory(c, trees, actual) {
        mvPosition.x+=sin(season*1.6+instanceMatrix[3].x+position.z*1.8)*.009*max(position.y,0.);
        gl_Position=projectionMatrix*mvPosition;`,
             )
+          // Retain broadleaf coverage when a leaf cluster shrinks below a pixel.
+          // Keep the 0 and 1 endpoints of the original cutout unchanged.
+          if(specimen)s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',
+            'diffuseColor.a=1.-pow(max(0.,1.-diffuseColor.a),3.1);\n#include <alphatest_fragment>')
           s.fragmentShader = s.fragmentShader.replace(
             '#include <opaque_fragment>',
             `
@@ -325,6 +330,7 @@ export function understory(c, trees, actual) {
        #include <opaque_fragment>`,
           )
         }
+      mat.customProgramCacheKey=()=>key+'-'+(m.alphaTest?'leaf':'stem')
       const batch = new T.InstancedMesh(o.geometry, mat, points.length)
       const matrix = new T.Matrix4().makeTranslation(-foot.x, -foot.y, -foot.z).multiply(o.matrixWorld)
       points.forEach(([x, y, z, h, a, t], i) => {

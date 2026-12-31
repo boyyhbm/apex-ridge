@@ -59,8 +59,12 @@ test('Overview marker anchors remain in front of camera at desktop and landscape
     }
   }
 })
+test('Saved quality indices stay stable and Cinematic raises the ceiling', () => {
+  assert.deepEqual(quality.map(q=>q.label), ['Low','Medium','High','Ultra','Cinematic'])
+  for (const k of ['height','shadow','trees','density'])
+    for (let i=1;i<quality.length;i++) assert.ok(quality[i][k] > quality[i-1][k], k)
+})
 test('Local time boundaries and manual light presets', () => {
-  assert.equal(quality.length, 4)
   for (let i = 0; i < 4; i++) assert.equal(period(i, 1), i)
   assert.deepEqual(
     [0, 5, 6, 9, 10, 16, 17, 20, 21, 23].map((h) => period(4, h)),
