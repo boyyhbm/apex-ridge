@@ -317,6 +317,7 @@ export class Workshop {
         mat,
         !mat.transparent && !['lamp', 'gold', 'tail', 'tiles', 'grass', 'road', 'apron', 'white'].includes(k),
       )
+      o.userData.staticPacket = true
       if (k==='pool') o.userData.lightingOnly=true
       if (mat.transparent) o.renderOrder = k === 'glazing' ? 2 : 1
     }
@@ -345,6 +346,7 @@ export class Workshop {
       g.setIndex(new T.BufferAttribute(ids,1))
       g.computeVertexNormals()
       const o=mesh(this.group,g,this.m.alloys)
+      o.userData.staticPacket = true
       o.name='Folded sheet and metalwork'
       o.castShadow=this.group.name!=='Interior'
     }

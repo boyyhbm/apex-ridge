@@ -86,6 +86,7 @@ export function catchment(c) {
   // continuous at changes in curvature, across the pit lane and trail.
   for(const [m,track] of [[c.m.road,true],[c.m.apron,false]]){
     m.color.setRGB(.89,1.08,1.26)
+    if(!c.level)m.color.multiplyScalar(1.37)
     m.customProgramCacheKey=()=>track?'track-dry':'service-dry'
     m.onBeforeCompile=s=>{
       Object.assign(s.uniforms,{ pitScan:pit,depthScan:aggregate })
@@ -153,7 +154,10 @@ export function catchment(c) {
         float cover=dot(texture2D(map,vMapUv).rgb,vec3(.30,.57,.13));
         vec3 loam=mix(vec3(.12+cover*1.19),deposits*(1.9+1.65*flake),slopeMask);
         loam*=mix(vec3(.75,.86,.92),vec3(.98,1.,1.02),rain);
-        float basinShade=.73+.36*rain+.21*peat;
+        // Cut the reflectance of broken scree with the same scan used on
+        // the foreground rock. No regularly spaced bands on the hillside.
+        float escarpment=mix(1.,${c.level===0?'.68':'.90'}+.66*(peat-.5)+.37*(rain-.5),granite);
+        float basinShade=(.73+.36*rain+.21*peat)*escarpment;
         diffuseColor.rgb*=loam*basinShade;
       `).replace('#include <color_fragment>',`
         #include <color_fragment>

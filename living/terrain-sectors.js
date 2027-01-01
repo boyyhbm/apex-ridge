@@ -45,3 +45,24 @@ export function terrainSectors(g,cols,radii){
     g.setDrawRange(0,n)
   }
 }
+
+// The camera index above clips the back of the mountain. A local cube needs
+// all 360 degrees, but a six-face, 256 px capture cannot resolve every rock.
+// Reuse the full-resolution position, UV and normal buffers, sample complete
+// rings, and keep the road apron intact for the lower hemisphere.
+export function reflectionTerrain(geometry,cols,rows,inner) {
+  const shape=new T.BufferGeometry()
+  for (const [k,v] of Object.entries(geometry.attributes))shape.setAttribute(k,v)
+  const indices=[],step=Math.max(2,Math.ceil(cols/124))
+  for(let j=0;j<rows;) {
+    const next=Math.min(rows,j+(j<inner?4:step))
+    for(let i=0;i<cols;i+=step) {
+      const k=i+step<cols?i+step:0
+      indices.push(j*cols+i,next*cols+i,j*cols+k, j*cols+k,next*cols+i,next*cols+k)
+    }
+    j=next
+  }
+  shape.setIndex(indices)
+  shape.computeBoundingSphere()
+  return shape
+}

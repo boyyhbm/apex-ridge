@@ -187,7 +187,7 @@ function pavilion(w, a) {
         z = 5 - 3.1 * i
       a.fit(w, 'Planter', 'concrete', x, 0.065, z)
       w.disc('dark', x, 0.58, z, 0.48)
-      w.disc('hedge', x, 0.67, z, 0.42)
+      a.plant(w,x,z,1.39+.22*sin(x*z),'oak',.56)
     }
   }
 }
@@ -495,6 +495,7 @@ function engineering(w, a) {
   }
   for(const x of [-5.4,1.8,9.3]){
     a.fit(w,'Planter','concrete',x,.08,7.8)
+    a.plant(w,x,7.8,1.67+.12*cos(x),'fir',.61)
     w.spot(x,7.8,2.38,1.68,.083)
   }
   for(let i=0;i<13;i++)w.box('steel',-12+i*2,.081,6.9,.016,.012,3.4)
@@ -525,7 +526,9 @@ function engineering(w, a) {
     w.box(a.strip, x, y + 4.23, 6, 28, 0.12, 0.24)
   }
   w.box('concrete', -10, 4.23, 0, 3.7, 8.46, 10.5)
-  w.sign('TECH   /   06', -9, 3.65, 6.43, 8, 1.42)
+  // Mount the lettering on the entrance fascia, clear of the roof lip.
+  w.box('truss',-10,3.8,7.88,5.08,.94,.096)
+  w.sign('TECH   /   06', -10, 3.8, 7.934, 4.93, .88)
 }
 export function campus(c) {
   c.m.service = c.m.floor.clone()

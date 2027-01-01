@@ -1,3 +1,4 @@
+import { panorama } from './panorama.js'
 import * as T from 'three'
 import {park} from './registry.js'
 
@@ -10,7 +11,7 @@ export function visibility(c) {
   const origin=new T.Vector3(), sphere=new T.Sphere()
   const groups=park.map(z=>[z.id,c.spaces[z.id].group,
     new T.Sphere(new T.Vector3(...z.position).setY(z.bounds[1]*.5),Math.hypot(...z.bounds)*.55+5)])
-  const hidden=[]
+  const hidden=[], restore=[], wide=panorama(c)
   let lastCell, lastSun=-10,oldDetail='',oldPeriod=-1
   const view=c.view={frustum,interior:null,cell:'',bay:null,culled:0}
   const into=(key,v)=>v.applyMatrix4(c.spaces[key].group.matrixWorld.clone().invert())
@@ -91,9 +92,12 @@ export function visibility(c) {
       for(const [,g,bounds] of groups)if(!frustum.intersectsSphere(bounds))hide(g)
     }
     view.culled=hidden.length
+    wide?.(hide,restore)
     try {renderer.render(scene,camera)}finally{
       for(const o of hidden)o.visible=true
       hidden.length=0
+      for(const o of restore)o.visible=false
+      restore.length=0
       sun.position.sub(origin)
       sun.target.position.set(0,0,0)
     }

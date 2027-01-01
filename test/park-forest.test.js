@@ -62,3 +62,49 @@ test('Frustum packing restores every survey triangle and leaves stable index dat
   const triples=data=>Array.from({length:data.length/3},(_,i)=>data.slice(i*3,i*3+3).join()).sort()
   assert.deepEqual(triples(geo.index.array),triples(idx))
 })
+
+import { reflectionTerrain } from '../living/terrain-sectors.js'
+import { panorama } from '../living/panorama.js'
+
+test('Cube-capture relief shares vertex data but retains a closed horizon behind the player',()=>{
+  const geometry=new T.BufferGeometry(), cols=221,rows=73
+  geometry.setAttribute('position',new T.BufferAttribute(new Float32Array((rows+1)*cols*3),3))
+  geometry.setIndex([0,1,2])
+  const coarse=reflectionTerrain(geometry,cols,rows,22)
+  assert.equal(geometry.attributes.position,coarse.attributes.position)
+  assert.notEqual(geometry.index,coarse.index)
+  const indices=coarse.index.array
+  assert.ok(indices.length<cols*rows*3)
+  assert.ok(indices.every(i=>i<geometry.attributes.position.count))
+  assert.equal(indices[indices.length-1],cols*rows)
+  assert.equal(indices[indices.length-3],(rows-1)*cols)
+})
+
+test('ECO merges only exposed fixed meshes of matching finish for the wide lens',()=>{
+  const scene=new T.Scene(),roof=new T.MeshStandardMaterial(),camera=new T.PerspectiveCamera()
+  const buildings=['a','b'].map((name,i)=>{
+    const group=new T.Group()
+    group.position.x=i*17
+    const box=new T.Mesh(new T.BoxGeometry(),roof)
+    box.userData.staticPacket=true
+    group.add(box,new T.Mesh(new T.BoxGeometry(),roof))
+    scene.add(group)
+    return {group}
+  })
+  const batch=panorama({scene, m:{roof},eco:true,spaces:buildings,camera,view:{}})
+  const hidden=[],restore=[],simulate=()=>batch(o=>hidden.push(o),restore)
+  simulate()
+  assert.equal(hidden.length,0)
+  camera.position.y=35
+  buildings[0].group.visible=false
+  simulate()
+  assert.equal(hidden.length,0)
+  buildings[0].group.visible=true
+  simulate()
+  assert.equal(hidden.length,2)
+  assert.equal(restore.length,1)
+  assert.ok(hidden.every(o=>o.userData.staticPacket))
+  const g=restore[0].geometry
+  g.computeBoundingBox()
+  assert.equal(g.boundingBox.max.x,17.5)
+})

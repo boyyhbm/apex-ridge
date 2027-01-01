@@ -154,13 +154,17 @@ export function volume(c) {
       // output pixel in the rough specular chain. Keep the near canopy.
       const subpixel=o.isInstancedMesh&&o.material.alphaTest&&o.count>(interior?180:490)
       const small=next.size<=128&&o.userData.cutoff===1
-      if(o.name==='Forest / distant canopy'||skip.has(o.material)||o.userData.car||o.material.transparent||small||subpixel||(service&&foliage)||
+      const thinProfiles=o.material===m.profiles && o.parent.position.distanceTo(next.camera.position)>42
+      if(o===c.rows||thinProfiles||o.name==='Forest / distant canopy'||skip.has(o.material)||o.userData.car||o.material.transparent||small||subpixel||(service&&foliage)||
         (o.isInstancedMesh && o.material.alphaTest && interior && o.count>360)||
         (o.isInstancedMesh && !o.material.alphaTest && o.userData.fleet)||
         (terrain && interior)) {
         hidden.push(o);o.visible=false
       }
     })
+    const benches=c.spaces.circuits.group.children.find(o=>o.material===m.bench)
+    const oldBench=benches?.visible
+    const terrain=c.probeTerrain, original=terrain?.basin.geometry
     const enabled=renderer.shadowMap.enabled
     const oldSun=c.sun.intensity, oldLamp=m.lamp.emissiveIntensity
     try {
@@ -168,12 +172,18 @@ export function volume(c) {
       renderer.shadowMap.enabled=false
       if(interior) c.sun.intensity=0
       m.lamp.emissiveIntensity=interior ? 6.4+3*c.night : oldLamp
+      // A reflection uses the stand's continuous seat rows rather than
+      // the active camera's tightly clipped subset of individual buckets.
+      if(benches)benches.visible=true
+      if(terrain)terrain.basin.geometry=terrain.coarse
       next.camera.update(renderer,scene)
       filter??=new T.PMREMGenerator(renderer)
       next.rt=filter.fromCubemap(scratch.texture,next.rt||null)
       next.period=period
       for(const mat of next.receivers)apply(mat,next)
     }finally{
+      if(benches)benches.visible=oldBench
+      if(terrain)terrain.basin.geometry=original
       next.camera.renderTarget=null
       renderer.shadowMap.enabled=enabled
       c.sun.intensity=oldSun

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { talus } from './talus.js'
-import { terrainSectors } from './terrain-sectors.js'
+import { reflectionTerrain,terrainSectors } from './terrain-sectors.js'
 import { approach } from './approach.js'
 import { ridge, catchment } from './watershed.js'
 import { kerbProfile } from '../src/ride.js'
@@ -153,7 +153,10 @@ function mountains(c, ridgeShader) {
   ridgeShader(alpine)
   const terrain=geometry(p,uv,indices,colors)
   c.terrainTick=terrainSectors(terrain,cols,radii)
-  mesh(c.scene, terrain, alpine, false, true).name='Mountain basin / surveyed terrain'
+  const basin=mesh(c.scene, terrain, alpine, false, true)
+  basin.name='Mountain basin / surveyed terrain'
+  c.probeTerrain={basin,coarse:reflectionTerrain(terrain,cols,rows,inner)}
+  c.signal?.addEventListener('abort',()=>c.probeTerrain.coarse.dispose(),{once:true})
 }
 function path(coords, closed = true) {
   const curve = new T.CatmullRomCurve3(
@@ -595,6 +598,29 @@ export function grounds(c) {
         n>1&&belt()<.23 ? (species==='fir'?'oak':'fir'):species,
         c.forestFloor(u,v)-.33,
       )
+    }
+  }
+  // Vegetation islands follow the valley contour. The sparse tier retains
+  // the shoulders of the distant road without paying for more close meshes.
+  const upland=sequence(347814)
+  for(let n=0;n<(c.level===0?1020:1740);n++){
+    const z=-154-655*upland(),x=620*(upland()-.5)
+    const humidity=woodland(x,z)
+    const crownBase=c.forestFloor(x,z)
+    if(crownBase>115||crownBase< -13||Math.abs(channel(x,z))<30||c.serviceLane(x,z,10))continue
+    const strata=noise(x*.015,z*.028)
+    if(.44*humidity+.34*strata+.23*noise(x*.047,z*.012)<.23)continue
+    const size=(7+upland()*8)*(1-.46*smooth(crownBase,66,117))
+    const ox=c.forestFloor(x+6,z)-crownBase,oz=c.forestFloor(x,z+6)-crownBase
+    const incline=Math.hypot(ox,oz)
+    if(incline>5.3)continue
+    const az=Math.atan2(ox,-oz)
+    for(let i=0;i<13;i++){
+      const along=(upland()-.5)*53,cross=(upland()-.5)*23
+      const u=x+along*cos(az)-cross*sin(az),v=z+along*sin(az)+cross*cos(az)
+      const h=size*(.41+.6*upland())
+      if(!spaced(u,v,h))continue
+      c.plant(w,u,v,h,(upland()<.14&&crownBase<59)?'oak':'fir',c.forestFloor(u,v)-.28)
     }
   }
   w.finish().name='Ground / circuit, parking and spectator access'
