@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-rc.3",
-  "revision": "b7b0ee00a7056bd55aadf78c4ed20acd160d3117",
-  "game": "01866ca9e14b",
+  "revision": "c7f74ebf34a4799119ac896453daf32ea997e7ac",
+  "game": "089214f7cc58",
   "style": "f2a4fae8c82e",
   "worldStyles": {
     "living/park.css": "fbdbcebf3e15",
