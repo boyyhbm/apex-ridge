@@ -26,6 +26,10 @@ p{margin:.65em 0;max-width:92ch;color:#cacac8}#detail{color:#f4f3f0}#counter{fon
 <h1 id="heading"></h1><p id="detail"></p><p id="counter"></p>
 <nav><a id="raw" target="_blank" rel="noopener">RC.2 · оригинальный размер</a><a id="original" target="_blank" rel="noopener">Исходный кадр</a><a id="photo" target="_blank" rel="noopener">Фотография ↗</a><a id="cycles" target="_blank" rel="noopener">Cycles</a><a id="initial" target="_blank" rel="noopener">До второй правки</a><a id="open" target="_blank" rel="noopener">Открыть в игре ↗</a></nav>
 </div>
+<section><h2>Прямой вход в галерею</h2>
+<p><a href="#cold">Первый вход до и после</a> · <a href="#compare-18">Low и High в боксе</a> · <a href="#compare-19">Low и High в галерее</a></p>
+<p>Для повторения дефекта загрузка полной модели была задержана до третьего кадра. Прежняя проверка могла принять уже загруженную сетку за отрисованный автомобиль. На снимке тогда оставался дальний силуэт. Повторный тест проверяет, попала ли краска кузова в последний кадр основной камеры. <a href="entry.json">Результаты двух маршрутов</a> включают уровень детализации обоих экспонатов.</p>
+</section>
 <section><h2>Как читать сравнение</h2>
 <p>Выберите вид и переместите ползунок. Стрелки переключают кадры. Все 20 камер парка сняты в Chromium при 1920×1080, High, на программном рендерере. Для панорамы изменены высота и азимут. Положение машин и свет могут различаться между кадрами. Ссылки на фотографии ведут на сайты правообладателей.</p>
 <p><a href="#997">Проверка переноса 997</a> использует один ракурс, машину, мастерскую и дневной свет. Слева опубликованный WebGL Visual Fidelity Lab, справа гараж игры. Для камер 18–20 Cycles показывает только слой архитектуры из Blender в 768×432. Внешнее окружение и машины парк загружает отдельно.</p>
@@ -34,11 +38,11 @@ p{margin:.65em 0;max-width:92ch;color:#cacac8}#detail{color:#f4f3f0}#counter{fon
 <section><h2>Путь игрока</h2>
 <video controls playsinline preload="none" poster="garage-r8.webp" src="journey.mp4"></video>
 <p>Монтаж реальной записи двух браузерных клиентов на промежуточной сборке RC.2 до коррекции покрытия листвы и входа TECH. Время ускорено, ожидания вырезаны, сетевой спринт записан с локальным сервером в 640×360. Низкая частота кадров программного WebGL особенно заметна на старте.</p>
-<p><a href="acceptance.json">Проверка публичного WSS со сборкой-кандидатом</a> · <a href="https://github.com/boyyhbm/apex-ridge/actions/workflows/journey.yml?query=branch%3Aqa%2Frc-journey">Проверки двух клиентов на GitHub</a></p>
+<p><a href="acceptance.json">Два спринта через публичный WSS со сборкой 2fcd8bc</a> · <a href="https://github.com/boyyhbm/apex-ridge/actions/workflows/journey.yml?query=branch%3Aqa%2Frc-journey">Проверки двух клиентов на GitHub</a></p>
 </section>
 <section><h2>Проверка с основного сайта</h2>
 <p>Два отдельных профиля Chromium открыли игру в одной сети. Первый создал закрытую комнату. Второй вошёл по коду, затем по приглашению и восстановил связь после обрыва. Оба получили одинаковые результаты двух спринтов. После ухода владельца второй игрок сохранил результаты и управление комнатой.</p>
-<p><a href="https://github.com/boyyhbm/apex-ridge/actions/runs/52934521956">Запуск проверки</a> · <a href="live-grid.json">Результаты APEX GRID</a> · <a href="live-solo.json">Одиночный заезд</a> · <a href="live-garage.json">Гараж</a></p>
+<p><a href="https://github.com/boyyhbm/apex-ridge/actions/runs/53074670288">Запуск проверки</a> · <a href="live-grid.json">Результаты APEX GRID</a> · <a href="live-solo.json">Одиночный заезд</a> · <a href="live-garage.json">Гараж</a></p>
 <p>Гараж с C4S, R8 и M4 снят повторно с основного адреса. Кадр 997 совпал побайтово с контрольным кадром сборки. Сверены <a href="public-assets.json">93 файла релиза</a> и <a href="park-assets.json">71 дополнительный файл</a>.</p>
 </section>
 <footer><a href="audit.md">Ассеты и ограничения</a><a href="cost.json">Все камеры</a><a href="first.json">Первый запуск</a><a href="reload.json">Повтор</a><a href="../../?meter">Диагностика на своём устройстве</a><a href="unit.log">Тесты</a><a href="../../living/credits.txt">Парк</a><a href="../../fidelity/credits.txt">Бокс 04</a><a href="https://github.com/boyyhbm/apex-ridge/tree/main/scripts/studio">Blender</a><a href="../rc/">Архив RC.1</a></footer>

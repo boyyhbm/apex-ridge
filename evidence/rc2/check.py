@@ -12,9 +12,13 @@ with sync_playwright() as pw:
  p.wait_for_function("document.querySelectorAll('#group option').length>35")
  for k in p.locator('#group option').evaluate_all('(items)=>items.map(o=>o.value)'):
   p.select_option('#group',k)
-  p.wait_for_function("k=>document.querySelector('#raw').href.split('/').pop().startsWith(k+'.')",arg=k)
+  name='cold-new' if k=='cold' else k.replace('compare-', 'high-')
+  p.wait_for_function("([k,name])=>location.hash==='#'+k && document.querySelector('#raw').href.split('/').pop().startsWith(name+'.') && document.querySelector('#heading').innerText===document.querySelector('#group option:checked').textContent.slice(2).trim()",arg=[k,name])
   sizes=p.evaluate("""async()=>await Promise.all([...document.images].map(async im=>{await im.decode();return [im.naturalWidth,im.naturalHeight]}))""")
   assert sizes[0]==[1920,1080],(k,sizes)
+  if k.startswith('compare-'):
+   assert sizes[1]==[1280,720] and p.inner_text('#oldOnly')=='Low' and p.inner_text('#newOnly')=='High'
+  if k=='cold':assert p.inner_text('#oldOnly')=='До' and sizes[1]==[1920,1080]
   print(k,sizes,flush=True)
   if k in ['19','garage','997']:
    p.click('#wipe')

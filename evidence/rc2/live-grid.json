@@ -7,7 +7,7 @@
   "independentNetworks": false,
   "rounds": [
     {
-      "start": 1798707164134,
+      "start": 1798769947551,
       "results": [
         [
           "Porsche",
@@ -24,7 +24,7 @@
       ]
     },
     {
-      "start": 1798707178704,
+      "start": 1798769965463,
       "results": [
         [
           "Porsche",
@@ -43,15 +43,12 @@
   ],
   "countdown": [
     [
-      4,
-      1,
-      4,
-      1
+      2
     ],
     [
       3,
-      1,
-      2
+      2,
+      1
     ]
   ],
   "retainedFinish": true,

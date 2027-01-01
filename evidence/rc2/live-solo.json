@@ -5,16 +5,16 @@
     "rawGas": 1.0,
     "rawBrake": 1.0,
     "road_angle_deg": 16.4238,
-    "brake_force_n": 17475.2688,
-    "frameMs": 2549.8,
+    "brake_force_n": 17475.2511,
+    "frameMs": 3766.5,
     "inputCpuMs": 1.5,
-    "eventAgeMs": 32570.5
+    "eventAgeMs": 48673.5
   },
   "url": "https://boyyhbm.github.io/apex-ridge/",
-  "version": "v2.0.0-rc.2 · 30db6f9",
+  "version": "v2.0.0-rc.2 · 9eb87ea",
   "browser": "158.0.8127.88",
   "software": true,
-  "elapsed_s": 55.534139138,
+  "elapsed_s": 83.08946166199996,
   "actions": [
     "menu",
     "start",
