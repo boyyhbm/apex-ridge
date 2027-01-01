@@ -1,4 +1,4 @@
-import { startLights, gridFrame, gridPresent } from './hub/lights-out.js'
+import { startLights, gridFrame, gridPresent, gridInput } from './hub/lights-out.js'
 import { steeringTorque } from './steering-torque.js'
 import { recorder } from './replay.js'
 import { estimate, station, PIT } from './pit.js'
@@ -694,9 +694,10 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (e.repeat) return
-  if (state === 'race') {
+  if (gridInput(state, $('race').hidden, online.active)) {
     e.preventDefault()
     inputs.keyboard.enqueue(e.code, true, e.timeStamp)
+    if (state !== 'race') return
     if (e.code === 'Escape' || e.code === 'KeyP') pause()
     if (e.code === 'KeyC') camera()
     if (e.code === 'KeyF') {
@@ -719,7 +720,7 @@ window.addEventListener('keydown', (e) => {
   } else if (state === 'paused' && e.code === 'KeyP' && $('resume')) resume()
 })
 window.addEventListener('keyup', (e) => {
-  if (state === 'race') inputs.keyboard.enqueue(e.code, false, e.timeStamp)
+  if (gridInput(state, $('race').hidden, online.active)) inputs.keyboard.enqueue(e.code, false, e.timeStamp)
 })
 window.addEventListener('blur', () => {
   inputs.reset()
