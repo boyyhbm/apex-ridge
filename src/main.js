@@ -1,4 +1,4 @@
-import { startLights } from './hub/lights-out.js'
+import { startLights, gridFrame, gridPresent } from './hub/lights-out.js'
 import { steeringTorque } from './steering-torque.js'
 import { recorder } from './replay.js'
 import { estimate, station, PIT } from './pit.js'
@@ -891,7 +891,8 @@ function finish() {
 }
 // Do not starve control packets between slow WebGL presents. The two
 // schedulers share one timestamp and one fixed-step accumulator.
-let onlineClock, lastPaint
+let onlineClock, lastPaint, slowGrid=false, gridView
+const gridKey = () => [prefs.cam, prefs.quality, innerWidth, innerHeight, race.cars.length, race.orbit?.angle, race.orbit?.height, race.orbit?.range].join('/')
 function simulate(t) {
   if (state !== 'race') return
   const elapsed = t - previous
@@ -961,7 +962,11 @@ function loop(t) {
   if (online.active) {
     online.draw(race, dt)
     try {
-      draw(race, prefs.cam, prefs.quality, dt)
+      const view=remaining>0 ? gridKey() : ''
+      if(gridFrame(slowGrid,online.phase,remaining,gridView,view)){
+        draw(race, prefs.cam, prefs.quality, dt)
+        gridView=view
+      }
       hud()
     } finally {
       race.cars = [race.me]
@@ -1039,7 +1044,12 @@ async function start() {
     draw(race, prefs.cam, prefs.quality, 0)
     hud()
     if (remote) {
+      const entered=race
+      gridView=gridKey()
       race.cars = [race.me]
+      slowGrid=await gridPresent($('view').getContext('webgl2'),
+        ()=>race===entered && state==='loading' && online.phase==='loading')
+      if(race!==entered || state!=='loading' || !online.active)return
       online.loaded()
     }
     resume()
