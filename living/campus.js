@@ -1,7 +1,8 @@
-import * as T from 'three'
-import { Workshop, mesh, standard, v, PI, tau, cos, sin, polar } from './fabric.js'
+import { Workshop, standard, v, PI, tau, cos, sin, polar } from './fabric.js'
 import { park } from './registry.js'
 import {
+  detail,
+  treeWell,
   atrium,
   workstation,
   serviceRoof,
@@ -11,11 +12,14 @@ import {
   grandstandDeck,
   paddock,
 } from './architecture.js'
+import { coatingsFor, curtainWall, roofing } from './alloys.js'
+import { stand, fins } from './stand.js'
 import { service } from './service.js'
 
 // The crescent follows two different radii. Its tapered leading edge, clerestory,
 // curved parapet and exposed trusses are actual surfaces, including their underside.
 function pavilion(w, a) {
+  const joints=detail(w,a,68)
   const N = 108,
     theta = (i) => 0.67 + ((tau - 1.34) * i) / N
   const P = (i, r, h) => polar(r, theta(i), h)
@@ -44,7 +48,9 @@ function pavilion(w, a) {
     const h = 10.4 + 1.6 * cos(theta(i) * 2),
       H = 10.4 + 1.6 * cos(theta(i + 1) * 2)
     const span = (k, r, y, s, z, Y = y, Z = z) => {
-      w.face(k, P(i, r, y), P(i + 1, r, Y), P(i + 1, s, Z), P(i, s, z))
+      const d=Math.abs(r-s)
+      w.face(k, P(i, r, y), P(i + 1, r, Y), P(i + 1, s, Z), P(i, s, z),
+        k==='zinc'?[i,0,i+1,0,i+1,d,i,d]:undefined)
     }
     for (const [r, y, s, z] of [
       [37, 0, 21, 0],
@@ -111,14 +117,14 @@ function pavilion(w, a) {
     }
     // Seam standing zinc roof follows the changing cross section.
     span('truss', 21, 9, 36.8, h - 0.48, 9, H - 0.48)
-    span('roof', 37, h, 32, 10.7, H, 10.7)
-    span('smoked', 32, 10.65, 28, 10.4)
-    span('roof', 28, 10.4, 20.8, 9.55)
+    span('zinc', 37, h, 32, 10.7, H, 10.7)
+    span('skylight', 32, 10.65, 28, 10.4)
+    span('zinc', 28, 10.4, 20.8, 9.55)
     span('titanium', 37, h - 0.56, 37, h, H - 0.56, H)
     span('titanium', 20.8, 9.55, 20.8, 9)
-    w.beam('steel', P(i, 37, h + 0.03), P(i, 32, 10.74), 0.033, 4)
-    w.beam('steel', P(i, 32, 10.74), P(i, 28, 10.48), 0.075, 4)
-    w.beam('titanium', P(i, 28, 10.45), P(i, 20.8, 9.58), 0.035, 4)
+    joints.beam('steel', P(i, 37, h + 0.03), P(i, 32, 10.74), 0.033, 4)
+    if(i%2===0)w.beam('steel', P(i, 32, 10.74), P(i, 28, 10.48), 0.059, 4)
+    joints.beam('titanium', P(i, 28, 10.45), P(i, 20.8, 9.58), 0.035, 4)
     span(a.strip, 36.99, h - 0.61, 36.99, h - 0.49, H - 0.61, H - 0.49)
     if (i % 2 === 0) {
       w.beam('warm', P(i, 34.55, 0.24), P(i, 34.55, 8.95), 0.11, 4)
@@ -141,7 +147,7 @@ function pavilion(w, a) {
       entry.beam('truss', [sign * 2.39, 1.47, 1.1], [sign * 2.39, 1.09, 2.66], 0.047)
       entry.beam('truss', [sign * 2.39, 0.1, 2.66], [sign * 2.39, 1.1, 2.66], 0.047)
     }
-    entry.finish()
+    entry.join(w)
     for (const [r, s, y, Y] of [
       [21, 28, 9.55, 10.4],
       [28, 32, 10.4, 10.7],
@@ -149,20 +155,28 @@ function pavilion(w, a) {
     ])
       w.face('titanium', P(i, r, 9), P(i, s, 9), P(i, s, Y), P(i, r, y))
   }
+  joints.finish()
   atrium(w, a, theta, P, N)
   // Entry bridge, silver portal and circular arrival court.
   w.box('truss', 0, 4.7, -21.6, 16, 0.47, 5)
   w.sign('APEX  RIDGE', 0, 5.9, -20.4, 14, 2)
   w.disc('steel', 0, 0.097, 0, 8.2)
-  w.disc('smoked', 0, 0.11, 0, 7.86)
+  w.disc('basin', 0, 0.11, 0, 7.86,96)
+  w.disc('truss',0,.127,0,3.54,64)
+  w.disc('titanium',0,.139,0,3.46,64)
+  w.disc('steel',0,.156,0,3.33,64)
+  for(let n=0;n<64;n++) {
+    const t=n*tau/64,u=(n+1)*tau/64
+    w.face('truss',polar(7.86,t,.113),polar(7.86,u,.113),polar(7.72,u,.113),polar(7.72,t,.113))
+    if(n%4===0)w.beam('gold',polar(7.79,t,.157),polar(7.79,u,.157),.037,4)
+  }
   for (let i = 0; i < 32; i++)
     w.beam('curb', polar(8.15, (i * tau) / 32, 0.18), polar(8.15, ((i + 1) * tau) / 32, 0.18), 0.12)
   for (let i = 0; i < 3; i++)
     w.beam('titanium', [-2 + i * 1.35, 0.2, 0.4], [0.88 + i * 1.4, 4 + i * 0.86, -0.45], 0.52, 4, 0.22)
   for (const x of [-11, 11])
     for (const z of [13, 24, 33]) {
-      w.disc('truss', x, 0.13, z, 2.6)
-      w.disc('hedge', x, 0.18, z, 2.39)
+      treeWell(w,x,z)
       a.plant(w, x, z, 6.6, 'oak')
     }
   w.box('tiles', 0, 0.015, 35, 18, 0.065, 17)
@@ -181,7 +195,7 @@ function pit(w, a) {
   serviceRoof(w, a)
   w.box('apron', 0, 0.02, 3, 34, 0.12, 21)
   w.box('concrete', 0, 2.65, -4.88, 33, 5.3, 0.25)
-  w.box('roof', 0, 5.64, 0, 33.6, 0.32, 11.4)
+  w.box('zinc', 0, 5.64, 0, 33.6, 0.32, 11.4)
   w.box('fascia', 0, 5.02, 5, 33.7, 1.02, 1.15)
   for (let i = -9; i <= 9; i++) if (Math.abs(i) > 2) w.box('thin', i * 1.72, 5.02, 5.579, 0.015, 1.0, 0.016)
   for (let j = 0; j < 20; j++) {
@@ -280,7 +294,9 @@ function pit(w, a) {
     a.car(w, c, parked, PI + 0.05 * i, 0.1, i === 0 ? 'heritage' : undefined)
     w.spot(c, parked, 3.8, 5.82, 0.152)
   }
-  for (let j = 0; j < 49; j++) w.box('titanium', j * 0.68 - 16.32, 5.83, 0, 0.035, 0.065, 11)
+  const ribs=detail(w,a,52)
+  for (let j = 0; j < 33; j++) ribs.box('steel', j-16, 5.824, 0, .032, .052, 11)
+  ribs.finish()
   for (let j = 0; j < 4; j++) {
     const c = j * 6 - 9
     w.box('steel', c, 6.13, -2.8, 3, 0.6, 1.7)
@@ -370,6 +386,7 @@ function museum(w, a) {
     a.car(w, x, 1, i===4 ? 2.92 : -2.29, 0.29, i===4 ? 'museum' : undefined)
     w.disc('steel', x, 0.275, 1, 2.52)
     w.spot(x, 1, 3.83, 6.14, 0.323)
+    w.spot(x, 1, 6.09, 6.09, .185)
     w.beam('truss', [x, 0.16, 1], [x, 0.27, 1], 2.47, 42)
     w.box('truss', x + 2.35, 0.6, -2.9, 0.18, 0.84, 0.21)
     w.box('titanium', x + 2.35, 1.06, -2.9, 0.55, 0.06, 0.36)
@@ -377,15 +394,15 @@ function museum(w, a) {
     w.box('gold', x, 4.96, -1, 4, 0.12, 0.43)
     w.spot(x, 2, 7, 9, 0.31, 'pool')
   }
-  for (const s of [-1, 1]) w.box('roof', 0, 5.85, s * 4.27, 44, 0.51, 4.7)
-  w.box('smoked', 0, 5.67, 0, 43, 0.13, 4)
+  for (const s of [-1, 1]) w.box('zinc', 0, 5.85, s * 4.27, 44, 0.51, 4.7)
+  w.box('skylight', 0, 5.67, 0, 43, 0.13, 4)
   w.box('tiles', 0, 0.042, 8, 44, 0.083, 3.88)
   for (let i = -5; i <= 5; i++) {
     w.box('steel', i * 3.8, 0.47, 9.62, 0.13, 0.95, 0.13)
     w.box('lamp', i * 3.8, 0.98, 9.62, 0.146, 0.11, 0.146)
     w.spot(i * 3.8, 9.62, 3.67, 3.67, 0.11, 'pool')
   }
-  for (let j = -21; j <= 21; j++) w.box('titanium', j, 6, 0, 0.085, 0.36, 12.7)
+  for (let j = -21; j <= 21; j+=2) w.box('steel', j, 5.836, 0, .092, .202, 4.12)
   w.box(a.strip, 0, 5.59, 6.63, 44, 0.106, 0.1)
   w.sign('G A L L E R Y', 12, 5.96, 6.65, 7, 1)
 }
@@ -408,7 +425,9 @@ function grandstand(w, a) {
           0,
           0,
           1,
-          j === 4 || j === 13 ? 0x9e342b : i % 2 ? 0x47535e : 0x263542,
+          j===4 || j===13
+            ? ((j+k+i)%3===0?0x9c382e:0xa43c32)
+            : ((i+j*3+k*5+50)%4===0 ? 0x354752 : i%2 ? 0x445561 : 0x30414d),
         )
       w.box('steel', center, tread + 0.23, z, 9.01, 0.12, 0.19)
       if (i < 8) {
@@ -437,12 +456,12 @@ function grandstand(w, a) {
     }
   }
   w.box('concrete', 0, 4, -7.33, 93, 8, 0.45)
-  w.box('roof', 0, 14.4, 0, 96, 0.49, 20)
+  w.box('zinc', 0, 14.4, 0, 96, 0.49, 20)
   w.box('thin', 0, 14.22, 10, 96, 0.19, 0.31)
   for (let i = 0; i <= 16; i++) {
     const x = i * 5.82 - 46.56
-    w.beam('steel', [x, 0, -8.1], [x, 14.2, -6.8], 0.26)
-    w.beam('titanium', [x, 7.8, -7.4], [x, 14.2, 3], 0.22)
+    w.beam('steel', [x, 0, -8.49], [x, 14.2, -7.48], 0.242)
+    w.beam('titanium', [x, 12.31, -7.4], [x, 14.2, 3], 0.192)
     w.beam('truss', [x, 14.2, -10], [x, 13.87, 9.9], 0.19)
     w.box(a.pitLight, x, 13.88, 9.4, 3.55, 0.25, 0.3)
     w.box('titanium', x, 14.74, 0, 0.09, 0.19, 20)
@@ -489,7 +508,7 @@ function engineering(w, a) {
     const x = j * 4,
       y = j * 4.41
     w.box('glazing', x, y + 2.31, 0, 26, 4.2, 10)
-    w.box('roof', x, y + 4.51, 0, 29, 0.46, 12.7)
+    w.box('zinc', x, y + 4.51, 0, 29, 0.46, 12.7)
     for (let side of [-1, 1])
       for (let k = -4; k <= 4; k++) {
         w.box('thin', x + side * 13.04, y + 2.21, k, 0.19, 4.16, 0.83)
@@ -499,9 +518,7 @@ function engineering(w, a) {
       const h = x + i * 0.8 - 13
       if (!j && Math.abs(h+10)<1.9) continue
       if (j === 1 && i % 2 === 0) {
-        const slat = mesh(w.group, new T.BoxGeometry(0.103, 4.32, .83), w.m.steel)
-        slat.position.set(h, y + 2.4, 5.49)
-        a.fins.push(slat)
+        a.fins.push(v(h,y+2.4,5.49))
       } else w.box('titanium', h, y + 2.4, 5.49, 0.103, 4.32, .83, -.28)
       if (i % 3 === 0) w.box('gold', h, y + 2, -0.4, 0.46, 3, 0.16)
     }
@@ -523,6 +540,9 @@ export function campus(c) {
   c.m.fascia.color.setHex(0x78211d)
   c.m.fascia.roughness = 0.46
   c.m.fascia.metalness = 0.3
+  coatingsFor(c)
+  roofing(c)
+  curtainWall(c.m.glazing)
   c.closeups = []
   paddock(c)
   const builders = { pavilion, pit, tower, museum, engineering, grandstand }
@@ -540,5 +560,7 @@ export function campus(c) {
     }
     c.spaces[s.id] = { strip, group }
   }
-  service(c, c.closeups, c.m.service)
+  stand(c)
+  fins(c)
+  service(c, c.closeups)
 }

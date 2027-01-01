@@ -1,0 +1,19 @@
+{
+  "rollback": "rollback/rc2-c4929ba",
+  "status": {
+    "build": "VERIFIED",
+    "test": "IN_PROGRESS",
+    "screens": "IN_PROGRESS",
+    "survey": "IN_PROGRESS",
+    "cold": "NOT_STARTED",
+    "warm": "NOT_STARTED",
+    "eco": "NOT_STARTED",
+    "low": "NOT_STARTED",
+    "loop20": "VERIFIED",
+    "solo": "NOT_STARTED",
+    "grid": "NOT_STARTED",
+    "raceRelease": "NOT_STARTED",
+    "assets": "NOT_STARTED",
+    "live": "NOT_STARTED"
+  }
+}

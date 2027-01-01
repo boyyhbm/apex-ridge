@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import * as T from 'three'
-import { park } from '../../living/registry.js'
+import { park, overview } from '../../living/registry.js'
 import { place } from '../../living/scene.js'
 import { grounds } from '../../living/grounds.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -13,7 +13,9 @@ test('All survey positions use park destinations and finite metre-based camera c
   assert.equal(new Set(shots.map(([key])=>key)).size,20)
   assert.deepEqual(new Set(shots.map(k=>k[2])), new Set([0,1,2,3]))
   assert.deepEqual(new Set(shots.map(k=>k[3])), new Set(park.map(x=>x.id)))
-  assert.deepEqual(shots[0][1], shots[1][1])
+  assert.deepEqual(shots[0][1], overview)
+  // Keep the RC.2 lens and position for a controlled comparison after reframing the hub.
+  assert.deepEqual(shots[1][1], [-1.4, 9.25, -4, 182, -0.216, 10.6])
   const camera = new T.PerspectiveCamera(32, 1, 0.5, 3350)
   for (const [, pose, time, space] of shots) {
     assert(park.some((item) => item.id === space))

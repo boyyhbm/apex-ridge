@@ -1,0 +1,68 @@
+{
+  "baseline": "evidence/rc2/audit.md",
+  "items": [
+    {
+      "id": "alpine",
+      "classification": "REBUILD",
+      "views": "02 11 12",
+      "check": "Форма склонов и границы леса",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "canopy",
+      "classification": "REBUILD",
+      "views": "06 11 13",
+      "check": "Разные возрасты и породы",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "silhouette",
+      "classification": "DISTANT_LOD_ONLY",
+      "views": "02 11",
+      "check": "Только дальний план",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "architecture",
+      "classification": "REBUILD",
+      "views": "03 04 07 08 09 17 20",
+      "check": "Отделка, UV и пространственное разбиение",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "equipment",
+      "classification": "KEEP",
+      "views": "05 18",
+      "check": "Освещение, дистанция вывода",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "997",
+      "classification": "KEEP",
+      "views": "18 19 997",
+      "check": "Контролировать детализацию и резидентность",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "fleet",
+      "classification": "REBUILD",
+      "views": "10 19 garage-r8 bmw",
+      "check": "Устранить избыточную геометрию при невидимости",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "ground",
+      "classification": "REBUILD",
+      "views": "06 10",
+      "check": "Геология и переход на дорогу",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "art",
+      "classification": "KEEP",
+      "views": "profile circuit collection rooms",
+      "check": "Адаптация под разные экраны",
+      "status": "IMPLEMENTED"
+    }
+  ]
+}

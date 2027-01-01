@@ -32,7 +32,7 @@ export function catchment(c) {
   // terrain coordinates. Project samples towards the current solar direction
   // instead of painting a fixed directional shadow into the terrain albedo.
   const extent = 1560
-  const side = [512,1024,1536,2048,2560][c.level]
+  const side = c.eco?384:[512,896,1280,1792,2304][c.level]
   const grid = new Uint8Array(side*side)
   const footprint = new T.DataTexture(grid,side,side,T.RedFormat)
   footprint.minFilter = T.LinearMipMapLinearFilter
@@ -41,7 +41,7 @@ export function catchment(c) {
   owned.add(footprint)
   c.shadeStand=trees=>{
     for(const {p:[x,,z],h,type} of trees) {
-      if(x*x+z*z<75*75)continue
+      if(x*x+z*z<36*36)continue
       const x0=(.5+x/extent)*side-.5,z0=(.5+z/extent)*side-.5
       const r=Math.max(1.2,side/extent*h*(type==='oak'?.62:.47))
       const inv=1/(r*r)
@@ -95,12 +95,16 @@ export function catchment(c) {
       float pathOffset=2.25*sin(pq.y*.048);
       float tyreBand=abs(abs(pq.x-pathOffset)-.86);
       float rubber=exp(-tyreBand*tyreBand*1.41)*(.21+.55*abrasion);
+      float braking=smoothstep(.15,.90,sin(pq.y*.083));
+      float streaks=1.-smoothstep(.105,.23,tyreBand+.083*patchNoise(pq*vec2(8.,.47)));
+      rubber+=.74*braking*streaks;
       float roadDust=smoothstep(4.58,6.35,abs(pq.x)+.62*(abrasion-.5));
       float chip=texture2D(depthScan,vMapUv).r;
       float edgeFleck=patchNoise(pq*6.);
       vec3 worn=mottled(map,vMapUv)*(3.22+.48*chip+.58*abrasion);
       vec3 stripe=mix(worn,texture2D(pitScan,pq*.125).rgb,roadDust*.41);
-      float patchLength=max(abs(pq.x+2.8)*1.13,abs(mod(pq.y+56.,126.)-63.)*.206);
+      float patchLength=max(abs(pq.x+2.8)*1.13,abs(pq.y-134.)*.206);
+      patchLength=min(patchLength,max(abs(pq.x-3.1)*1.28,abs(pq.y-305.)*.36));
       float repair=1.-smoothstep(.85,1.,patchLength+.19*edgeFleck);
       diffuseColor.rgb*=stripe*(1.-rubber*.34-.17*repair)*(1.+.25*roadDust);
       `:`
@@ -137,15 +141,17 @@ export function catchment(c) {
         float steep=1.-surface.y;
         float rain=patchNoise(mids*.041);
         float peat=patchNoise(mids*.133+.05);
-        float bandU=plot.y*.054+.07*rain;
+        float bandU=plot.y*.073+.074*rain+.018*peat+.008*mids.x;
+        float strata=texture2D(map,vec2(dot(mids,vec2(.032,.015)),bandU)).g;
+        float flake=smoothstep(.085,.29,strata+.041*peat);
         vec3 deposits=texture2D(outcrop,vec2(plot.z*.029,bandU)).rgb*weight.x
           +texture2D(outcrop,vec2(plot.x*.026,bandU)).rgb*weight.z
           +texture2D(outcrop,mids*.041).rgb*weight.y;
-        float granite=smoothstep(.013,.106,steep+.027*(rain-.5));
+        float granite=smoothstep(.022,.137,steep+.074*(rain-.5)+.058*(flake-.5));
         float treeline=smoothstep(86.,153.,plot.y+rain*19.);
         float slopeMask=max(granite,treeline);
-        float cover=dot(mottled(map,vMapUv).rgb,vec3(.30,.57,.13));
-        vec3 loam=mix(vec3(.15+cover*1.14),deposits*2.83,slopeMask);
+        float cover=dot(texture2D(map,vMapUv).rgb,vec3(.30,.57,.13));
+        vec3 loam=mix(vec3(.12+cover*1.19),deposits*(1.9+1.65*flake),slopeMask);
         loam*=mix(vec3(.75,.86,.92),vec3(.98,1.,1.02),rain);
         float basinShade=.73+.36*rain+.21*peat;
         diffuseColor.rgb*=loam*basinShade;
@@ -161,19 +167,29 @@ export function catchment(c) {
         float crop=patchNoise(district*.083);
         float thatch=patchNoise(mids*.89+.24*rain);
         float worn=smoothstep(.77,1.08,crop*.51+thatch*.29+peat*.27+.13*macro);
-        vec3 grass=mottled(sod,mids*.09)*lawn;
+        vec3 grass=texture2D(sod,mids*.09+.06*macro).rgb*lawn;
         grass*=mix(vec3(.79,.76,.83),vec3(1.47,1.09,.92),crop);
         grass*=.86+row*.069*engineered+.21*macro+.08*thatch;
-        vec3 wild=mottled(rawGrass,mids*.176)*vec3(.69,.85,.58);
+        vec3 wild=texture2D(rawGrass,district*.176).rgb*vec3(.62,.85,.61);
         grass=mix(grass,wild,.18+.38*(1.-engineered)*rain);
-        grass=mix(grass,texture2D(gravel,mids*.214).rgb,.39*worn);
+        vec3 alluvium=texture2D(gravel,mids*.214).rgb;
+        grass=mix(grass,alluvium,.36*worn);
         float ditch=smoothstep(.07,.38,-plot.y-.04)*(1.-smoothstep(115.,152.,d));
-        grass=mix(grass,texture2D(gravel,mids*.148).rgb*.72,ditch*.68);
+        grass=mix(grass,alluvium*.72,ditch*.68);
         // Widen the exposed rock on eroded cuts. A softer boundary runs
         // through the pasture rather than around a disc beneath the park.
         vec3 fields=diffuseColor.rgb;
         fields=mix(fields,grass*vec3(1.18,1.,.73),.52*(1.-granite)*(1.-treeline));
         diffuseColor.rgb=mix(grass,fields,max(land,granite*.7*(1.-engineered)));
+        // Fresh gravel in the tributary and straw-coloured rough at its margins.
+        float z=mids.y;
+        float tributary=-61.+13.*sin(.038*z)+9.*sin(.015*z)+4.*sin(.091*z)+17.*exp(-pow(abs(z+185.)/77.,2.));
+        float bank=abs(mids.x-tributary)+peat*1.7+.51*thatch;
+        float reach=smoothstep(130.,167.,-z)*(1.-smoothstep(478.,590.,-z));
+        float riparian=reach*(1.-smoothstep(3.,16.,bank));
+        float gravelBed=reach*(1.-smoothstep(1.7,3.8,bank));
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.67,.89,.76),riparian);
+        diffuseColor.rgb=mix(diffuseColor.rgb,alluvium*vec3(.68,.65,.58),gravelBed*.76);
         // North-facing concavities retain snow past the tree line.
         float snowLine=218.+12.*rain+12.*peat+43.*steep;
         float snow=smoothstep(snowLine,snowLine+12.,plot.y);
@@ -181,18 +197,18 @@ export function catchment(c) {
         vec2 coverUv=mids/1560.+.5;
         float contact=texture2D(canopyCover,coverUv).r;
         float conifer=smoothstep(.1,.78,contact);
-        diffuseColor.rgb*=mix(vec3(1.),vec3(.72,.56,.47),conifer);
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.74,.59,.52),conifer);
         #if NUM_DIR_LIGHTS > 0
           vec3 beam=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
           vec2 offset=beam.xz/max(.24,beam.y)*(4./1560.);
           float canopyMask=max(contact,texture2D(canopyCover,coverUv+offset).r);
-          canopyMask=max(canopyMask,texture2D(canopyCover,coverUv+offset*2.).r*.72)*smoothstep(92.,147.,d);
+          canopyMask=max(canopyMask,texture2D(canopyCover,coverUv+offset*2.).r*.72)*smoothstep(29.,64.,d);
         #endif
       `).replace('#include <lights_fragment_end>',`
         #include <lights_fragment_end>
         #if NUM_DIR_LIGHTS > 0
-          reflectedLight.directDiffuse*=1.-canopyMask*.94;
-          reflectedLight.directSpecular*=1.-canopyMask*.94;
+          reflectedLight.directDiffuse*=1.-canopyMask*.77;
+          reflectedLight.directSpecular*=1.-canopyMask*.77;
         #endif
       `)
     }

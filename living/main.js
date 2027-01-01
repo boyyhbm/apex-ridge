@@ -3,6 +3,7 @@
 import '../src/main.js'
 import shots from './shots.json'
 import * as T from 'three'
+import { graphics, profile, calibrate } from './adaptive.js'
 import { parkScene } from './scene.js'
 import { overview, park, times, period } from './registry.js'
 import { checkGrid, prefs, load } from '../atelier/services.js'
@@ -14,23 +15,18 @@ const root = $('park'),
   dialog = $('modal'),
   audio = acoustics()
 const stored = load('apex.world')
-function defaultQuality() {
-  if (navigator.hardwareConcurrency <= 2) return 0
-  if (innerWidth < 960) return 1
-  return 2
-}
 // Review links are one-shot camera cues, never a saved quality override.
 const viewIndex = Number(new URLSearchParams(location.search).get('view')) - 1
 let inspection = shots[viewIndex]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const opt = {
   time: inspection?.[2] ?? (times[stored.time] ? stored.time : 1),
-  quality: [0, 1, 2, 3, 4].includes(stored.quality) ? stored.quality : defaultQuality(),
+  ...graphics(stored),
   fast: stored.fast ?? (reduced || !!prefs().still),
 }
 const save = () => {
   try {
-    localStorage.setItem('apex.world', JSON.stringify(opt))
+    localStorage.setItem('apex.world', JSON.stringify({...stored,...opt}))
   } catch {}
 }
 plate(root, opt, audio)
@@ -82,6 +78,7 @@ function notice(s) {
 function describe() {
   const s = byId(id)
   const exhibit = detailView && id==='studio'
+  $('pk-zone').textContent=({drive:'Главный павильон',studio:'Сервисный центр',cars:'Автогалерея',circuits:'Гоночный паддок',online:'Центр соревнований',settings:'Инженерный центр'})[id]
   $('pk-title').textContent = exhibit ? 'Сервис · 04' : s.title
   $('pk-load-go').textContent = s.title
   $('pk-sub').textContent =
@@ -116,6 +113,7 @@ function detailed(flag) {
   hints(input, close)
 }
 function focus(key, reason = 'Focus', follow = true) {
+  wake()
   if (!byId(key) || flight || !active() || !panel.hidden) return
   const changed = key !== id
   id = key
@@ -227,9 +225,31 @@ function periodChange(i) {
 }
 $('pk-light').onchange = (e) => periodChange(e.target.selectedIndex)
 $('pk-level').onchange = (e) => {
-  opt.quality = e.target.selectedIndex
-  qualityChanged = true
+  const i=e.target.selectedIndex
+  opt.mode=['eco','auto','custom'][i-5]||'preset'
+  opt.eco=opt.mode==='eco'
+  if(opt.eco)opt.quality=0
+  if(i<5)opt.quality=i
+  if(i===7)opt.quality=$('pk-detail').selectedIndex
+  $('pk-custom').hidden=i!==7
+  forceCalibration=i===6
+  updateQuality()
+}
+let forceCalibration=false
+function legend(){
+  const p=profile(opt)
+  $('pk-result').textContent=(forceCalibration?'Калибровка при закрытии':(p.eco?'ECO':['Low','Medium','High','Ultra','Cinematic'][p.level])+' · '+(p.fps?p.fps+' FPS':'Без лимита')+(opt.battery?' · Экономия':''))
+}
+legend()
+function updateQuality(){
+  legend()
+  qualityChanged=true
   save()
+}
+for(const name of ['detail','scale','shadows','dynamic','fps','battery']) $('pk-'+name).onchange=({target:n})=>{
+  if(name==='detail')opt.quality=n.selectedIndex
+  else opt[name]=n.type==='checkbox'?n.checked:n.value===''?null:Number(n.value)
+  updateQuality()
 }
 $('pk-fast').onchange = (e) => {
   opt.fast = e.target.checked
@@ -387,14 +407,32 @@ async function enter(returning) {
   previous = 0
   pin(id).focus({ preventScroll: true })
   try {
+    const activity=$('pk-task')
+    if(!cached&&opt.mode==='auto'){
+      activity.textContent='Калибровка графики'
+      const result=await calibrate(token.signal,forceCalibration)
+      if(token.signal.aborted)return
+      forceCalibration=false
+      opt.quality=Math.max(0,result.grade)
+      opt.eco=result.grade===-1
+      $('pk-detail').selectedIndex=opt.quality
+      legend()
+      if(!inspection)save()
+    }
+    activity.textContent='Загрузка парка'
     const result = cached ? rig : await parkScene(
       canvas,
       opt.quality,
-      (p) => (progress.value = Math.round(p * 100)),
-      token.signal,
+      (p) => {
+        progress.value=Math.round(p*100)
+        activity.textContent=p>=1?'Подготовка кадра':p>=.99?'Сборка комплекса':'Загрузка парка'
+      },
+      token.signal, profile(opt),
     )
     if (token.signal.aborted) return
     rig = result
+    wake()
+    rig.c.pacing.reset()
     if (inspection && !returning) {
       const [, camera, , space] = inspection
       id = space
@@ -509,7 +547,7 @@ function markers() {
     const gap = portrait
       ? 54
       : unit *
-        (s.id === 'circuits'
+        (s.id==='drive'?194:s.id === 'circuits'
           ? 151
           : s.id === 'online'
             ? 157
@@ -546,6 +584,14 @@ function markers() {
     lead.style.visibility = ax < 0 || ax > W || ay > H || ay < 0 ? 'hidden' : ''
   }
 }
+let interaction=performance.now()
+function wake(){
+  const now=performance.now()
+  if(now-interaction>5500)rig?.c.pacing.reset()
+  interaction=now
+}
+for(const type of ['pointerdown','pointermove','wheel','keydown','touchstart','resize'])
+  window.addEventListener(type,wake,{passive:true,capture:true})
 function tick(now) {
   if (!rig || !active() || document.hidden) return
   const dt = Math.max(0.001, Math.min(0.1, (now - (previous || now - 16)) * 0.001))
@@ -584,10 +630,12 @@ function tick(now) {
       ),
     )
   }
-  if (rig.pending()) {
+  const quiet=!flight && now-interaction>5500 && clock-idle>4
+  if (rig.pending()||(!window.parkSurvey&&!rig.c.pacing.permit(now,quiet))) {
     raf = requestAnimationFrame(tick)
     return
   }
+  rig.c.idle=quiet&&!window.parkSurvey
   rig.paint(pose, clock, period(opt.time), id, focusPower, !window.parkSurvey)
   audio.locate(rig, clock, byId(id).sound)
   for (const s of park) {
@@ -602,6 +650,8 @@ function resume() {
   if (active() && !document.hidden && rig) {
     cancelAnimationFrame(raf)
     previous = 0
+    wake()
+    rig.c.pacing.reset()
     raf = requestAnimationFrame(tick)
   }
 }

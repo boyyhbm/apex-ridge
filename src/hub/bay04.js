@@ -13,12 +13,24 @@ export function planar(renderer, scene) {
   })
   const mirror = new T.PerspectiveCamera(),
     matrix = new T.Matrix4(),
-    flip = new T.Vector3(1, -1, 1)
+    flip = new T.Vector3(1, -1, 1),
+    view = new T.Matrix4(), reflected = new T.Matrix4(),
+    floor = new T.Box3(new T.Vector3(-5.4,-.01,-4.23),new T.Vector3(5.4,.02,7.65)),
+    frustum = new T.Frustum(),
+    clip = [new T.Plane(new T.Vector3(0, 1, 0), -.0001)]
+  let last
   return {
     tex: rt.texture,
     dispose: () => rt.dispose(),
     matrix,
-    draw(cam, aim) {
+    draw(cam, aim, car) {
+      // The garage is stationary and the resin is the only planar receiver.
+      // Preserve the mirror on duplicate paints and when the floor is off-screen.
+      if (car) {
+        view.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+        if (!frustum.setFromProjectionMatrix(view).intersectsBox(floor)) return
+        if (last===car && view.equals(reflected)) return
+      }
       mirror.projectionMatrix.copy(cam.projectionMatrix)
       mirror.projectionMatrixInverse.copy(cam.projectionMatrixInverse)
       mirror.position.copy(cam.position).multiply(flip)
@@ -27,11 +39,17 @@ export function planar(renderer, scene) {
       mirror.layers.set(0)
       mirror.updateMatrixWorld()
       matrix.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
-      renderer.clippingPlanes = [new T.Plane(new T.Vector3(0, 1, 0), -0.0001)]
-      renderer.setRenderTarget(rt)
-      renderer.render(scene, mirror)
-      renderer.setRenderTarget(null)
-      renderer.clippingPlanes = []
+      const target = renderer.getRenderTarget(), planes = renderer.clippingPlanes
+      try {
+        renderer.clippingPlanes = clip
+        renderer.setRenderTarget(rt)
+        renderer.render(scene, mirror)
+        reflected.copy(view)
+        last=car
+      } finally {
+        renderer.setRenderTarget(target)
+        renderer.clippingPlanes = planes
+      }
     },
   }
 }
@@ -156,6 +174,7 @@ export function lightBay({r,scene,mirror,library,light,noCar,realtime,hdr,sky,tr
     lut, blend, cache,
     addExhibit(obj) { applyBay(obj, obj, null) },
     dispose() {
+      cache.clear()
       lut.dispose()
       blend?.dispose()
       mirror?.dispose()

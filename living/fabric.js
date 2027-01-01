@@ -117,6 +117,7 @@ export function palette(tex) {
       color: 0xffe1ae,
     }),
   }
+  m.shadow.forceSinglePass=m.pool.forceSinglePass=true
   // An independently drawn warm light footprint. No screen-space filters.
   m.pool.map = canvasMap(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
@@ -162,6 +163,31 @@ export function palette(tex) {
 }
 // Per-building, per-material indexed batches. Metre-based UVs keep paving, seams
 // and brushed finishes at a consistent scale along a curve and around corners.
+// Shared lettering atlas. All signs are registered before the first frame.
+// Leave a gutter for minification and avoid a full 1K canvas per bay number.
+function signCell(m, text, ratio, bg, fg) {
+  if (!m.signs) {
+    const map = canvasMap(2048,1024,()=>{})
+    const stock = standard(0xffffff,.07,.45,{map,emissiveMap:map,emissive:0x81796b})
+    m.signs={map,stock,x:0,y:0}
+  }
+  const sheet=m.signs, {map}=sheet
+  const w=Math.min(616,Math.round(104*ratio)), h=104
+  if (sheet.x+w+12>2048) {sheet.x=0;sheet.y+=120}
+  const x=sheet.x+6, y=sheet.y+6
+  if (y+h>1024) throw Error('Architectural lettering atlas is full')
+  sheet.x+=w+12
+  const ctx=map.image.getContext('2d')
+  ctx.fillStyle=bg
+  ctx.fillRect(x-6,y-6,w+12,h+12)
+  ctx.textAlign='center'
+  ctx.textBaseline='middle'
+  ctx.font='bold 69px sans-serif'
+  ctx.fillStyle=fg
+  ctx.fillText(text,x+w*.5,y+h*.54,w*.91)
+  const l=x/2048,r=(x+w)/2048,t=1-y/1024,b=1-(y+h)/1024
+  return [sheet.stock,[l,b,r,b,r,t,l,t]]
+}
 export class Workshop {
   constructor(root, m, x = 0, z = 0, a = 0) {
     this.m = m
@@ -180,9 +206,15 @@ export class Workshop {
     if (!this.packets.has(key)) this.packets.set(key, { p: [], uv: [], i: [] })
     const bch = this.packets.get(key),
       i = bch.p.length / 3
-    bch.p.push(...a, ...b, ...c, ...d)
-    bch.uv.push(...(uv || [0, 0, 1, 0, 1, 1, 0, 1]))
-    bch.i.push(i, i + 1, i + 2, i, i + 2, i + 3)
+    const tri = a[0]===d[0] && a[1]===d[1] && a[2]===d[2]
+    bch.p.push(...a,...b,...c)
+    const tex=uv || [0,0,1,0,1,1,0,1]
+    bch.uv.push(...(tri?tex.slice(0,6):tex))
+    bch.i.push(i,i+1,i+2)
+    if (!tri) {
+      bch.p.push(...d)
+      bch.i.push(i,i+2,i+3)
+    }
   }
   box(k, x, y, z, w, h, d, r = 0) {
     const u = w * 0.5 * cos(r),
@@ -226,7 +258,9 @@ export class Workshop {
     for (let j = 0; j < n; j++) {
       const c = point(q, j, top),
         d = point(q, j + 1, top)
-      this.face(k, point(p, j, r), point(p, j + 1, r), d, c)
+      const uv=k==='concrete' ? [tau*j*r/n,0,tau*(j+1)*r/n,0,
+        tau*(j+1)*r/n,p.distanceTo(q),tau*j*r/n,p.distanceTo(q)]:undefined
+      this.face(k, point(p, j, r), point(p, j + 1, r), d, c,uv)
       if (r > 0.3) this.face(k, b, c, d, b)
     }
   }
@@ -239,7 +273,7 @@ export class Workshop {
         p(j),
         p(j + 1),
         [x, y, z],
-        [0, 0, p(j)[0], p(j)[2], p(j + 1)[0], p(j + 1)[2], 0, 0],
+        [x, z, p(j)[0], p(j)[2], p(j + 1)[0], p(j + 1)[2], x, z],
       )
     }
   }
@@ -253,22 +287,29 @@ export class Workshop {
     )
   }
   sign(text, x, y, z, w, h, bg = '#151b20', fg = '#ffffff', rot = 0) {
-    const map = canvasMap(1024, Math.max(64, Math.round((1024 * h) / w)), (c, W, H) => {
-      c.fillStyle = bg
-      c.fillRect(0, 0, W, H)
-      c.font = 'italic 900 ' + Math.round(H * 0.67) + 'px sans-serif'
-      c.textAlign = 'center'
-      c.textBaseline = 'middle'
-      c.fillStyle = fg
-      c.fillText(text, W / 2, H * 0.54, W * 0.92)
-    })
-    const mat = standard(0xffffff, 0.2, 0.4, { map, emissiveMap: map, emissive: 0x62615b })
-    const o = mesh(this.group, new T.PlaneGeometry(w, h), mat, false)
-    o.position.set(x, y, z)
-    o.rotation.y = rot
+    const [stock,uv] = signCell(this.m,text,w/h,bg,fg)
+    const dx=w*.5*cos(rot), dz=w*.5*sin(rot)
+    this.face(stock,[x-dx,y-h*.5,z+dz],[x+dx,y-h*.5,z-dz],
+      [x+dx,y+h*.5,z-dz],[x-dx,y+h*.5,z+dz],uv)
+  }
+  // Fold fixed secondary coordinate frames (stair flights and showcases)
+  // into the same local indexed batch as their enclosing building.
+  join(parent) {
+    for (const [k,b] of this.packets) {
+      if (!parent.packets.has(k)) parent.packets.set(k,{p:[],uv:[],i:[]})
+      const out=parent.packets.get(k), offset=out.p.length/3
+      for(let i=0;i<b.p.length;i+=3)out.p.push(...this.world(b.p[i],b.p[i+2],b.p[i+1]))
+      out.uv.push(...b.uv)
+      for(const i of b.i)out.i.push(i+offset)
+    }
+    this.packets.clear()
+    this.group.removeFromParent()
   }
   finish() {
+    const coated=[]
     for (const [k, b] of this.packets) {
+      const finish = this.m.coatings?.get?.(k)
+      if (finish) { coated.push({b,finish});continue }
       const mat = this.m[k] || k
       const o = mesh(
         this.group,
@@ -276,7 +317,36 @@ export class Workshop {
         mat,
         !mat.transparent && !['lamp', 'gold', 'tail', 'tiles', 'grass', 'road', 'apron', 'white'].includes(k),
       )
+      if (k==='pool') o.userData.lightingOnly=true
       if (mat.transparent) o.renderOrder = k === 'glazing' ? 2 : 1
+    }
+    if (coated.length) {
+      const verts=coated.reduce((n,{b})=>n+b.p.length/3,0)
+      const nindex=coated.reduce((n,{b})=>n+b.i.length,0)
+      const positions=new Float32Array(verts*3), colors=new Uint8Array(verts*3)
+      const params=new Uint8Array(verts*4)
+      const ids=verts>65535 ? new Uint32Array(nindex) : new Uint16Array(nindex)
+      let head=0,n=0
+      for (const {b,finish} of coated) {
+        const {linear,metal,rough}=finish
+        const base=linear.map(x=>Math.round(x*255))
+        const spec=[Math.round(metal*255),Math.round(rough*255),0,0]
+        positions.set(b.p,head*3)
+        for(const i of b.i)ids[n++]=head+i
+        for(let i=0;i<b.p.length;i+=3) {
+          colors.set(base,head*3)
+          params.set(spec,head++*4)
+        }
+      }
+      const g=new T.BufferGeometry()
+      g.setAttribute('position',new T.BufferAttribute(positions,3))
+      g.setAttribute('color',new T.BufferAttribute(colors,3,true))
+      g.setAttribute('_finish',new T.BufferAttribute(params,4,true))
+      g.setIndex(new T.BufferAttribute(ids,1))
+      g.computeVertexNormals()
+      const o=mesh(this.group,g,this.m.alloys)
+      o.name='Folded sheet and metalwork'
+      o.castShadow=this.group.name!=='Interior'
     }
     this.packets.clear()
     return this.group

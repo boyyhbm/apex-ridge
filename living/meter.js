@@ -1,9 +1,12 @@
-import * as T from 'three'
+import {distribution} from './adaptive.js'
+import {observe,resident} from './telemetry.js'
 
 // Explicit, local-only diagnostic. No beacons, polling, or change to camera speed.
 // Read EXT_disjoint_timer_query_webgl2 asynchronously once a frame fence retires.
 export function monitor(c) {
-  if (!new URLSearchParams(location.search).has('meter')) return
+  const params=new URLSearchParams(location.search)
+  if(!params.has('meter')&&!params.has('inspect'))return
+  const tracker=observe(c)
   const { renderer } = c,
     gl = renderer.getContext()
   const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2')
@@ -17,28 +20,18 @@ export function monitor(c) {
     renderer: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
     timer: !!ext,
     readyMs: performance.now(),
-    frames: [],
+    frames: [], settings:c.settings,
   }
-  // Decoded texture estimate for referenced maps only. This excludes private
-  // PMREM targets, driver copies, shadow maps and frame buffers.
-  const maps = new Map()
-  function add(t) {
-    if (!t?.isTexture || t.isRenderTargetTexture || !t.image?.width) return
-    const bytes = t.type === T.HalfFloatType ? 8 : t.type === T.FloatType ? 16 : 4
-    maps.set(t.source, t.image.width * t.image.height * bytes * (t.generateMipmaps ? 4 / 3 : 1))
-  }
-  c.scene.traverse((o) => {
-    if (o.material) for (const t of Object.values(o.material)) add(t)
-  })
-  add(c.tex.bounce)
-  add(c.scene.environment)
-  info.mapBytesEstimate = Math.round(Array.from(maps.values()).reduce((a, b) => a + b, 0))
+  let memorySample=resident(c)
+  info.mapBytesEstimate=memorySample.mapBytes
+  c.report=info
   const hud = document.createElement('button')
   hud.style.cssText =
     'position:fixed;left:2vw;top:15vh;border:0;background:#111e;color:#eee;font:14px/1.6 monospace;padding:.55em 1em;text-align:left;white-space:pre;z-index:5000'
   hud.textContent = 'Living World · ' + info.tier + '  /  …'
   hud.title = 'Скачать локальные измерения JSON'
   hud.onclick = () => {
+    info.pacing=distribution(info.frames.filter(f=>!f.idle).map(f=>f.dtMs))
     const loc = URL.createObjectURL(new Blob([JSON.stringify(info)], { type: 'application/json' }))
     const a = document.createElement('a')
     a.href = loc
@@ -46,7 +39,7 @@ export function monitor(c) {
     a.click()
     setTimeout(() => URL.revokeObjectURL(loc), 1000)
   }
-  document.body.append(hud)
+  if(params.has('meter'))document.body.append(hud)
   function poll() {
     if (!pending) return
     if (!gl.getQueryParameter(pending.q, gl.QUERY_RESULT_AVAILABLE)) return
@@ -56,7 +49,9 @@ export function monitor(c) {
     pending = null
   }
   return {
+    primary:tracker.primary,
     begin() {
+      tracker.begin()
       poll()
       start = performance.now()
       if (ext && !pending) {
@@ -66,10 +61,17 @@ export function monitor(c) {
     },
     end(period, pose) {
       const { render, memory } = renderer.info
+      const cpuSubmitMs=performance.now()-start
+      if(info.frames.length<4||start-(info.memAt||0)>2000||params.has('inspect')){
+        info.memAt=start
+        memorySample=resident(c)
+      }
       const sample = {
         t: start,
         dtMs: last ? start - last : null,
-        cpuSubmitMs: performance.now() - start,
+        cpuSubmitMs,passes:tracker.data(),memoryEstimate:memorySample,
+        transport:c.transportState?.(), cell:c.view?.cell, hidden:c.view?.culled, capture:c.capture,
+        scale:c.pacing.scale,idle:c.idle,
         gpuMs: null,
         calls: render.calls,
         triangles: render.triangles,
@@ -126,9 +128,12 @@ export function monitor(c) {
         r.triangles +
         ' tris · ' +
         r.textures +
-        ' tex'
+        ' tex · '+Math.round(r.memoryEstimate.total/1048576)+' MiB ≈'+
+        '\nmain '+r.passes.main.calls+'  shadow '+r.passes.shadow.calls+'  probe '+r.passes.reflection.calls+
+        '  p95 '+(distribution(a.map(f=>f.dtMs))?.p95Ms.toFixed(1)||'—')+' ms'
     },
     release() {
+      tracker.stop()
       hud.remove()
       if (pending) gl.deleteQuery(pending.q)
     },

@@ -1,0 +1,136 @@
+[
+  {
+    "id": "P01",
+    "scope": "Панорама",
+    "cause": "Теневая карта всех зданий каждый кадр",
+    "visualPriority": "2",
+    "technicalPriority": "1",
+    "solution": "Разделить виды и кешировать статическую часть",
+    "criterion": "Повторный кадр без shadow при неподвижном свете",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "P02",
+    "scope": "Боксы и галерея",
+    "cause": "Группы с улицы и три автомобиля видны рендереру сквозь стены",
+    "visualPriority": "1",
+    "technicalPriority": "1",
+    "solution": "Проекция порталов, отсечение по секторам и LOD",
+    "criterion": "18/19 независимы от порядка посещения",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "P03",
+    "scope": "Все сцены",
+    "cause": "Счётчик сбрасывается после захвата окружения",
+    "visualPriority": "2",
+    "technicalPriority": "1",
+    "solution": "Считать проходы, буферы и времена раздельно",
+    "criterion": "Отчёт видит первый захват и кеш",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "P04",
+    "scope": "Парк",
+    "cause": "Фиксированный профиль и однонаправленное изменение разрешения",
+    "visualPriority": "1",
+    "technicalPriority": "1",
+    "solution": "Калибровка и устойчивый регулятор",
+    "criterion": "Автовыбор, сохранение, выход из idle, проверка частот",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "P05",
+    "scope": "Переходы",
+    "cause": "Грузятся модели за пределами кадра",
+    "visualPriority": "2",
+    "technicalPriority": "1",
+    "solution": "Выборочная подгрузка и освобождение",
+    "criterion": "20 циклов и два запуска",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "A01",
+    "scope": "Панорама 02/11",
+    "cause": "Повторение силуэта дальней хвои, лысые откосы",
+    "visualPriority": "1",
+    "technicalPriority": "1",
+    "solution": "Атлас крон и биомы",
+    "criterion": "Осмотр 02/06/11/13 в движении",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "A02",
+    "scope": "Территория",
+    "cause": "Один меш и дорогая выборка грунта",
+    "visualPriority": "1",
+    "technicalPriority": "1",
+    "solution": "Разделить рельеф, геологические границы",
+    "criterion": "Камеры 08/10/12 без щелей",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "A03",
+    "scope": "Архитектура",
+    "cause": "Плоские торцы, дробление вывесок, шум indirect",
+    "visualPriority": "1",
+    "technicalPriority": "1",
+    "solution": "Мастер Blender и локальные карты",
+    "criterion": "Сравнить павильон, гаражи, TECH, трибуны",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "A04",
+    "scope": "Экспозиция",
+    "cause": "Холодная подмена машин и несоразмерные LOD",
+    "visualPriority": "1",
+    "technicalPriority": "1",
+    "solution": "Ранжировать по экранному размеру и доступу",
+    "criterion": "Крупный план, все марки и холодный вход",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "A05",
+    "scope": "Свет",
+    "cause": "Отражения лишних зданий, слабо читается ночной рельеф",
+    "visualPriority": "1",
+    "technicalPriority": "2",
+    "solution": "Согласовать свет по зонам, дальний свет",
+    "criterion": "14–16 и закрытые интерьеры без утечки неба",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "U01",
+    "scope": "Интерфейс",
+    "cause": "Одинаковая компоновка форм и мелкая типографика",
+    "visualPriority": "1",
+    "technicalPriority": "2",
+    "solution": "Спортивная вёрстка, мобильный фокус и читаемость",
+    "criterion": "Все экраны, включая загрузку и итоги",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "N01",
+    "scope": "APEX GRID",
+    "cause": "Обратный отсчёт зависит от дорогого WebGL кадра",
+    "visualPriority": "1",
+    "technicalPriority": "1",
+    "solution": "Вынести отрисовку таймера с привязкой к серверу",
+    "criterion": "Два клиента, поздний пакет, длинный кадр",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "P06",
+    "scope": "WebGL PMREM",
+    "visualPriority": 2,
+    "technicalPriority": 1,
+    "status": "VERIFIED",
+    "cause": "Three r180 не освобождает производную карту при автоматической конвертации динамической кубической текстуры",
+    "solution": "Собственный PMREM на зону и общая временная кубическая карта",
+    "criterion": "20 переходов 18→19→02→18 без накопления WebGL текстур после прогрева",
+    "evidence": [
+      "evidence/master/leak-before.json",
+      "evidence/master/residency.json"
+    ]
+  }
+]

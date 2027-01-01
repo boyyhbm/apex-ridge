@@ -1,61 +1,83 @@
 import * as T from 'three'
+import { resources, transport } from './transport.js'
 
-// Metric origins from Poly Haven. Weld rigs occupy the side strips of the
-// fabrication and prep bays. The modules facing the pit lane sit in the
-// missing part of the continuous guardrail at the paddock openings.
+// Test each module in world space before allocating its textured mesh. The two
+// carts in one kit may sit in independently occluded workshops.
 export function equipment(c) {
   const pit=c.spaces.studio.group
+  const stream=transport(c)
+  pit.updateWorldMatrix(true,false)
   const kits=[
     ['portable_welding_cart',pit,[[-4.43,.096,-.4,1.3],[6.46,.096,.11,.44]]],
     ['industrial_storage_cart',pit,[[-8.23,.096,.25,.16],[13.62,.096,.5,-.05]]],
     ['concrete_road_barrier_02',c.scene,[-32,-24,-16,-8,0,8,16,24,32].flatMap(x=>
       [-1,1].map(s=>[x+s*.82,.033,-76.25+(x+s*.82)*.132,-.13]))]
-  ].map(([file,parent,poses])=>({file,parent,poses,center:parent===pit?pit.position:new T.Vector3(0,0,-76)}))
-  async function load(x){
-    x.busy=true
-    try{
-      const data=await c.loader.loadAsync('living/media/kit-'+x.file+'.glb')
-      const base=data.scene
-      if(c.signal.aborted){dispose(base);return}
-      base.updateMatrixWorld()
-      const group=new T.Group()
-      group.name=x.file
-      base.traverse(o=>{
-        if(!o.isMesh)return
-        const batch=new T.InstancedMesh(o.geometry,o.material,x.poses.length)
-        batch.receiveShadow=true
-        batch.castShadow=!o.material.transparent
-        x.poses.forEach(([a,y,z,yaw],i)=>{
-          const mat=new T.Matrix4().makeRotationY(yaw).setPosition(a,y,z).multiply(o.matrixWorld)
-          batch.setMatrixAt(i,mat)
-        })
-        batch.computeBoundingSphere()
-        group.add(batch)
-      })
-      x.group=group
-      x.parent.add(group)
-    } catch(e) {x.failed=true;console.warn('Equipment unavailable',x.file,e)}
-    finally{x.busy=false}
-  }
-  function dispose(group){
-    group.removeFromParent()
-    const used=new Set()
-    group.traverse(o=>{
-      if(!o.isMesh)return
-      if(o.isInstancedMesh)o.dispose()
-      used.add(o.geometry); used.add(o.material)
-      for(const value of Object.values(o.material))if(value?.isTexture)used.add(value)
+  ].map(([file,parent,poses])=>({
+    file, parent, entries:poses.map(([x,y,z,yaw])=>{
+      const local = new T.Matrix4().makeRotationY(yaw).setPosition(x,y,z)
+      const world = new T.Matrix4().multiplyMatrices(parent.matrixWorld,local)
+      return {local,world,position:new T.Vector3().setFromMatrixPosition(world)}
     })
-    for(const obj of used)obj.dispose()
+  }))
+  async function load(kit, signal, report) {
+    const base=await stream.load('living/media/kit-'+kit.file+'.glb',signal,report)
+    const group=new T.Group(), data=resources(base)
+    group.name=kit.file
+    group.visible=false
+    base.updateMatrixWorld()
+    base.traverse(o=>{
+      if(!o.isMesh)return
+      const batch=new T.InstancedMesh(o.geometry,o.material,kit.entries.length)
+      batch.receiveShadow=true
+      batch.castShadow=c.level>0 && !o.material.transparent
+      batch.userData.equipment=true
+      batch.frustumCulled=false
+      // Quantisation transforms are common to all copies of this component.
+      batch.userData.poses=kit.entries.map(e => new T.Matrix4().multiplyMatrices(e.local,o.matrixWorld))
+      group.add(batch)
+    })
+    kit.parent.add(group)
+    return {
+      group,bytes:data.bytes+64*kit.entries.length*group.children.length,
+      dispose(){
+        group.removeFromParent()
+        for (const obj of group.children) obj.dispose()
+        data.dispose()
+      }
+    }
   }
   return camera=>{
+    stream.begin()
     for(const kit of kits) {
-      const d=camera.position.distanceTo(kit.center)
-      const reach=(kit.parent===pit?42:77)+c.level*4
-      if(!kit.group && !kit.failed && !kit.busy && d<reach)load(kit)
-      if(!kit.group)continue
-      kit.group.visible=d<reach+6
-      if(d>reach+36){dispose(kit.group);kit.group=null}
+      const shop=kit.parent===pit
+      const reach=shop ? (stream.eco?14:[20,26,34,41,46][c.level]) : (stream.eco?25:[32,45,57,65,78][c.level])
+      let count=0, mask=0, largest=0
+      for (const [i,e] of kit.entries.entries()) {
+        if (camera.position.distanceToSquared(e.position) > reach*reach) continue
+        if (!shop && c.view?.interior) continue
+        if (shop && !stream.throughDoor(c.roomOf?.(e.position),e.position,.64)) continue
+        const size=stream.coverage(e.world,.84,shop?.8:.45,shop?1.62:1.16)
+        if (size < (stream.eco?51:c.level<2?39:28)) continue
+        count++
+        mask|=1<<i
+        largest=Math.max(largest,size)
+      }
+      const item=count
+        ? stream.pool.demand(kit.file,largest*.72,(signal,report)=>load(kit,signal,report))
+        : stream.pool.peek(kit.file)
+      if(!item)continue
+      item.group.visible=!!count
+      if(count)stream.record('kit',count)
+      if(!count || mask===item.mask) continue
+      item.mask=mask
+      for (const obj of item.group.children) {
+        obj.count=0
+        obj.userData.poses.forEach((pose,i)=>{
+          if (mask & (1<<i)) obj.setMatrixAt(obj.count++,pose)
+        })
+        obj.instanceMatrix.needsUpdate=true
+        obj.computeBoundingSphere()
+      }
     }
   }
 }

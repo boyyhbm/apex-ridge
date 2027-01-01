@@ -1,12 +1,12 @@
 {
-  "version": "2.0.0-rc.2",
-  "revision": "9eb87ea1a251606b8a50849169b73c1342e6382b",
-  "game": "b2b90131a831",
+  "version": "2.0.0-rc.3",
+  "revision": "622d192e8632b1b3a917614b25b6f808a8c5e760",
+  "game": "0c824ceb5c53",
   "style": "f2a4fae8c82e",
   "worldStyles": {
-    "living/park.css": "8cead104cdd4",
-    "living/world.css": "c5147024f4d9",
-    "living/interior.css": "1f6fabd9fe9b"
+    "living/park.css": "fbdbcebf3e15",
+    "living/world.css": "a592d511a7b2",
+    "living/interior.css": "4fbc29b942b6"
   },
   "assets": {
     "aerial_asphalt_01_Diffuse.jpg": "a85ce28b8e6e",

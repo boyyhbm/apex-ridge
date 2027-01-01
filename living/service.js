@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { streams } from '../src/visual/stream.js'
+import { resources } from './transport.js'
 
 // The tool meshes were exported around the bench in Bay 04. Keep their basis,
 // including KHR_mesh_quantization, so the spanners still fit over the rail.
@@ -58,6 +58,7 @@ function equip(group, source) {
     const parts = new T.InstancedMesh(o.geometry, o.material, offsets.length)
     parts.name = 'Service / ' + name
     parts.receiveShadow = true
+    parts.userData.equipment = true
     // Strip illumination is local. A single sun shadow shared by the campus
     // cannot resolve the fine tools below the opaque garage roof.
     const copies = offsets.map(({ station, point }) => ({
@@ -76,7 +77,8 @@ function equip(group, source) {
   const eye = new T.Vector3(),
     localClip = new T.Matrix4(),
     frustum = new T.Frustum()
-  let previous = -1
+  const bounds = new T.Sphere()
+  for(const {parts} of sceneBatches) if(!parts.geometry.boundingSphere) parts.geometry.computeBoundingSphere()
   return (pit, camera) => {
     pit.updateWorldMatrix(true, false)
     localClip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(pit.matrixWorld)
@@ -93,12 +95,25 @@ function equip(group, source) {
         if (Math.abs(x - eye.x) <= reach && frustum.intersectsBox(volumes[i])) visible |= 1 << i
       }
     }
-    if (previous === visible) return
-    previous = visible
-    for (const { parts, copies } of sceneBatches) {
-      parts.count = 0
+    for (const batch of sceneBatches) {
+      const {parts,copies}=batch
+      let mask=0
+      for(const {station, transform} of copies) {
+        if(!(visible & station))continue
+        bounds.copy(parts.geometry.boundingSphere).applyMatrix4(transform)
+        if (!frustum.intersectsSphere(bounds))continue
+        // At the front jamb, reject tools wholly behind the neighbouring wall.
+        const centerX=(Math.log2(station)-2.5)*5.4
+        const t=Math.max(0,eye.z-4.2)/Math.max(.001,eye.z-bounds.center.z)
+        const x=eye.x+(bounds.center.x-eye.x)*t
+        if(eye.z>4.2 && t<1 && Math.abs(centerX-x)>2.57+bounds.radius)continue
+        mask|=station
+      }
+      if(batch.mask===mask)continue
+      batch.mask=mask
+      parts.count=0
       for (const { station, transform } of copies)
-        if (visible & station) parts.setMatrixAt(parts.count++, transform)
+        if (mask & station) parts.setMatrixAt(parts.count++, transform)
       parts.visible = parts.count > 0
       if (parts.visible) {
         parts.instanceMatrix.needsUpdate = true
@@ -110,109 +125,86 @@ function equip(group, source) {
 
 function free(layer) {
   if (!layer) return
-  const trash = new Set()
   layer.root.removeFromParent()
-  layer.root.traverse((o) => {
-    if (o.isInstancedMesh) o.dispose()
-  })
-  layer.source?.traverse((o) => {
-    if (!o.isMesh) return
-    trash.add(o.geometry)
-    trash.add(o.material)
-    for (const t of Object.values(o.material)) if (t?.isTexture) trash.add(t)
-  })
-  for (const item of trash) item.dispose()
-  const images = new Set(Array.from(trash, (t) => t.image).filter(Boolean))
-  for (const image of images) image.close?.()
-  for (const map of layer.maps) map.dispose()
+  layer.root.traverse(o=>{if(o.isInstancedMesh)o.dispose()})
+  layer.resources?.dispose()
 }
 
-// Enter/leave radii deliberately differ. The app can dispose while the decoder
-// runs, so late results are discarded instead of reviving an abandoned scene.
-export function service(c, closeups, floor) {
+// One shared set of tools, independently culled by station and projected
+// footprint. The industrial floor now uses the packed UV2 receiver's surface
+// channels. Loading three additional 2K textures under it would waste VRAM.
+export function service(c, closeups) {
   const pit = c.spaces.studio.group
-  let layer,
-    pending = false,
-    failed = false,
-    retired = false,
-    wanted = false
-  const base = { map: floor.map, normalMap: floor.normalMap, roughnessMap: floor.roughnessMap }
+  let layer, pending, retired=false, retryAfter=0
   async function fetchLayer() {
-    pending = true
+    const controller=pending=new AbortController()
     c.loadingTools=true
-    const compressed = [
-      'WEBGL_compressed_texture_s3tc',
-      'WEBGL_compressed_texture_astc',
-      'WEBGL_compressed_texture_etc',
-      'EXT_texture_compression_bptc',
-    ].some((key) => c.renderer.extensions.has(key))
-    const stream = streams(c.renderer, compressed, 'fidelity/')
-    const next = { root: new T.Group(), maps: stream.images }
-    next.root.name = 'Service / tools'
+    const next={root:new T.Group()}
+    next.root.name='Service / tools'
     try {
-      const names = ['Diffuse', 'nor_gl', 'Rough']
-      const [service, ...tex] = await Promise.allSettled([
-        stream.load(c.level>=3?'fidelity/service.glb':'fidelity/service-lod.glb'),
-        ...names.map((k) => {
-          const file = 'fidelity/garage_floor_' + k
-          const fallback = () => stream.load(file + '.webp')
-          return compressed ? stream.load(file + '.ktx2').catch(fallback) : fallback()
-        }),
-      ])
-      next.source = service.value
-      if (retired || !wanted) return
-      if (!next.source) throw service.reason
-      next.update = equip(next.root, next.source)
-      next.update(pit, c.camera)
-      if (tex.every((r) => r.status === 'fulfilled')) {
-        const [map, normalMap, roughnessMap] = tex.map(({ value: t }) => {
-          t.wrapS = t.wrapT = T.RepeatWrapping
-          t.repeat.setScalar(0.32)
-          t.flipY = false
-          return t
-        })
-        map.colorSpace = T.SRGBColorSpace
-        Object.assign(floor, { map, normalMap, roughnessMap })
-        floor.needsUpdate = true
-      }
+      const response=await fetch(c.level>=3?'fidelity/service.glb':'fidelity/service-lod.glb',
+        {signal:controller.signal})
+      if(!response.ok)throw Error('Missing garage tool set')
+      const data=await response.arrayBuffer()
+      controller.signal.throwIfAborted()
+      const {scene}=await c.loader.parseAsync(data,'')
+      next.resources=resources(scene)
+      if(retired || controller.signal.aborted)return
+      next.update=equip(next.root,scene)
+      next.update(pit,c.camera)
       pit.add(next.root)
-      layer = next
+      layer=next
     } catch (error) {
-      failed = true
-      console.warn('Workshop uses the built-in tools', error)
+      if(!controller.signal.aborted) {
+        retryAfter=performance.now()+15000
+        console.warn('Workshop uses the built-in tools',error)
+      }
     } finally {
-      stream.disposeDecoder()
-      if (next !== layer) free(next)
-      pending = false
-      c.loadingTools=false
+      if(next!==layer)free(next)
+      if(pending===controller){pending=null;c.loadingTools=false}
     }
   }
   function evict() {
-    if (!layer) return
-    Object.assign(floor, base)
-    floor.needsUpdate = true
+    pending?.abort()
     free(layer)
-    layer = null
+    layer=null
   }
-  c.archTick = (t, camera) => {
+  const eye=new T.Vector3(), local=new T.Matrix4(), frustum=new T.Frustum()
+  const portals=stations.map((_,i)=>new T.Box3(
+    new T.Vector3((i-3)*5.4,.08,4.14),new T.Vector3((i-2)*5.4,4.6,4.54)))
+  const pools=[]
+  c.scene.traverse(o=>{if(o.userData.lightingOnly)pools.push(o)})
+  c.archTick = (t,camera) => {
+    c.updateStudio?.(camera)
+    for (const pool of pools) pool.visible=c.night>.005
+    pit.worldToLocal(eye.copy(camera.position))
+    local.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(pit.matrixWorld)
+    frustum.setFromProjectionMatrix(local)
+    let visible=0
+    if(eye.z>4.1 || (eye.z> -4.88 && eye.y<5.4)) {
+      for(let i=0;i<6;i++) {
+        const x=(i-2.5)*5.4
+        if(eye.z>4.54 ? frustum.intersectsBox(portals[i]) : Math.abs(x-eye.x)<2.78)visible|=1<<i
+      }
+    }
     for (const { group, center, range } of closeups) {
-      group.visible = camera.position.distanceToSquared(center) < range * range
+      group.visible=camera.position.distanceToSquared(center)<range*range &&
+        (group.userData.bay==null || !!(visible & (1<<group.userData.bay)))
     }
-    const d = camera.position.distanceToSquared(pit.position)
-    if (c.level > 0 && d < (c.level === 1 ? 38 : 63) ** 2) {
-      wanted = true
-      if (!layer && !pending && !failed) fetchLayer()
-    } else if (d > 93 ** 2) {
-      wanted = false
-      evict()
-    }
-    if (layer) {
-      layer.root.visible = d < (c.level === 1 ? 28 : 48) ** 2
-      if (layer.root.visible) layer.update(pit, camera)
+    const d=eye.lengthSq()
+    const reach=[0,21,32,41,52][c.level]
+    const wanted=visible && d<reach*reach && c.view?.interior!=='cars'
+    if(wanted) {
+      if(!layer && !pending && performance.now()>retryAfter)fetchLayer()
+    } else if(d>(reach+26)**2 || c.view?.interior==='cars')evict()
+    if(layer) {
+      layer.root.visible=!!wanted
+      if(wanted)layer.update(pit,camera)
     }
   }
   c.releaseArch = () => {
-    retired = true
+    c.releaseStudio?.()
+    retired=true
     evict()
   }
 }

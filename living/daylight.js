@@ -7,6 +7,8 @@ export function daylight(c) {
   const mode = new URLSearchParams(location.search).get('light') || 'C'
   const night = { value: 0 }
   const lit = new Set([
+    m.alloys,
+    m.profiles,
     m.floor,
     m.service,
     m.lining,

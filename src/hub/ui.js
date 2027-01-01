@@ -19,3 +19,28 @@ export function outline(t) {
   const xy = (i) => [(250 + (xs[i] - midX) * k).toFixed(1), (145 + (zs[i] - midZ) * k).toFixed(1)]
   return `<svg class="outline" viewBox="0 0 500 290" fill="none"><path d="M${xs.map((_, i) => xy(i)).join('L')}Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><circle cx="${xy(0)[0]}" cy="${xy(0)[1]}" r="7" stroke="#15191b" fill="var(--red)" stroke-width="2"/></svg>`
 }
+
+// Long section of the actual driving surface. Distance along XZ, not sample
+// index, so unevenly spaced centre lines and closed curves share the scale.
+export function elevation(track) {
+  const points = track.outline
+  const heights = points.map(p => p[1])
+  const low = Math.min(...heights), high = Math.max(...heights)
+  if (points.length < 2 || !(high-low > 0.1)) return ''
+  let run = 0
+  const path = points.map((p,i) => {
+    const prev = points[i-1]
+    if (i) run += Math.hypot(p[0]-prev[0],p[2]-prev[2])
+    return [run, p[1]]
+  })
+  if (!run) return ''
+  const stride = Math.max(1,Math.floor(points.length/400))
+  const profile = path.filter(([x],i) => i%stride===0 || x===run)
+    .map(([x,y]) => (x*560/run).toFixed(1)+','+(52-(y-low)*48/(high-low)).toFixed(1)).join('L')
+  const label = 'Перепад высот'
+  const value = Math.round(high-low)+' м'
+  return '<figure class="elevation"><svg aria-hidden="true" viewBox="0 0 560 55" preserveAspectRatio="none">' +
+    '<path d="M'+profile+'V55H0Z" fill="currentColor" opacity=".14"/>' +
+    '<path d="M'+profile+'" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round"/>' +
+    '</svg><figcaption>'+label+' <b>'+value+'</b></figcaption></figure>'
+}

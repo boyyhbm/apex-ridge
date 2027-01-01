@@ -36,7 +36,10 @@ const menu=[
  ['997','Контроль · 911 GT3 RS 4.0 (997)','mr','Одинаковый ракурс в WebGL лаборатории и игровом гараже на High. Рассмотрите переднее крыло, боковое стекло и контакт шин.'],
  ['audi','Гараж · Audi R8 LMS','mr','Исходный кузов, каркас и колёса гоночной машины в боксе №04. Слева прежний экран с той же Audi R8 LMS.'],
  ['bmw','Гараж · BMW M4','mr','Камера нового гаража, другая колёсная база. Слева прежний экран для сравнения композиции.'],
- ['boot','Загрузка парка'],['profile','Профиль'],['collection','Коллекция автомобилей'],['garage-r8','Гараж после поворота камеры'],['circuit','Автодромы'],['drive','Подготовка заезда'],['rooms','APEX GRID'],['browse','Открытые комнаты'],['create','Создание комнаты'],['join','Подключение по коду'],['lobby','Лобби'],['settings','Настройки'],['controls','Калибровка и управление'],['track-load','Загрузка трассы'],['solo','Стартовая решётка'],['pause','Пауза'],['results','Результаты']
+ ['boot','Загрузка парка'],['profile','Профиль'],['collection','Коллекция автомобилей'],['garage-r8','Гараж после поворота камеры'],['circuit','Автодромы'],['drive','Подготовка заезда'],['rooms','APEX GRID'],['browse','Открытые комнаты'],['create','Создание комнаты'],['join','Подключение по коду'],['lobby','Лобби'],['settings','Настройки'],['controls','Калибровка и управление'],['track-load','Загрузка трассы'],['solo','Стартовая решётка'],['pause','Пауза'],['results','Результаты'],
+ ['cold','Первый вход · модель 997',13,'Слева зафиксирован сбой на прямом входе в RC.2. Справа та же камера после исправления. В обоих случаях загрузка полной сетки была намеренно задержана до третьего кадра. Сравните контур крыла, диски, фары и стыки дверей.'],
+ ['compare-18','Бокс 04 · Low и High','mr','Слева режим Low 1280×720. Справа High 1920×1080. Сравните оптику, тени и оборудование.'],
+ ['compare-19','Экспозиция · Low и High',13,'Слева режим Low 1280×720. Справа High 1920×1080. Сравните кривизну кузова, тонкие стойки, зеркала и ветви за окном.']
 ]
 const shots=[...park.map(([name,ref,msg],i)=>[String(i+1).padStart(2,'0'),name,ref,msg]),...menu]
 const $=id=>document.getElementById(id)
@@ -54,17 +57,20 @@ function slide(n){
 }
 function data(key){
   const v=stats[key]
+  if(key.startsWith('compare-')){ $('counter').textContent='Chromium · Low 1280×720 / High 1920×1080 · WebGL 2'; return }
   $('counter').textContent=v?'High  ·  '+v.size.join('×')+'  ·  '+v.calls+' вызовов отрисовки  ·  '+v.triangles.toLocaleString('ru')+' треугольников  ·  '+v.textures+' текстур':'Chromium  ·  1920×1080  ·  WebGL 2'
 }
 function render(){
   const [key,name,ref,text]=shots.find(([k])=>k===location.hash.slice(1))||shots[0]
   select.value=key
   const lab=key==='997',gameCar=['garage','garage-r8','bmw','audi'].includes(key)
-  const b=lab?'../../fidelity/webgl.png':'../rc/'+(gameCar?'garage':key)+'.webp'
-  $('old').textContent=$('oldOnly').textContent=lab?'Lab II':'RC.1'
+  const quality=key.startsWith('compare-'),cold=key==='cold',n=key.slice(-2)
+  const b=cold?'cold-old.webp':quality?'low-'+n+'.webp':lab?'../../fidelity/webgl.png':'../rc/'+(gameCar?'garage':key)+'.webp'
+  $('old').textContent=$('oldOnly').textContent=cold?'До':quality?'Low':lab?'Lab II':'RC.1'
+  $('new').textContent=$('newOnly').textContent=cold?'После':quality?'High':'RC.2'
   $('heading').textContent=name
   $('detail').textContent=text||'Запись из основной игры. На двух снимках могут отличаться автомобиль, участники, условия заезда и момент перехода.'
-  $('raw').href=$('after').src=lab?'997.png':key+'.webp'
+  $('raw').href=$('after').src=cold?'cold-new.webp':quality?'high-'+n+'.webp':lab?'997.png':key+'.webp'
   $('original').href=$('before').src=b
   $('photo').hidden=ref===undefined
   $('photo').href=pictures[ref]||'#'
@@ -72,8 +78,8 @@ function render(){
   $('cycles').href=lab?'../../fidelity/cycles.png':'cycles-'+key+'.png'
   $('initial').hidden=!['17','20','06'].includes(key)
   $('initial').href='pass1-'+key+'.webp'
-  $('open').href='../../'+(lab?'?inspection=997':+key<=20?'?view='+Number(key):'')
-  slide(0);data(key)
+  $('open').href='../../'+(cold?'?view=19':quality?'?view='+n:lab?'?inspection=997':+key<=20?'?view='+Number(key):'')
+  slide(cold||quality?50:0);data(key)
 }
 function shift(n){location.hash=shots[(select.selectedIndex+n+shots.length)%shots.length][0]}
 select.onchange=()=>location.hash=select.value

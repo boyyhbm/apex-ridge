@@ -13,20 +13,97 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install playwright==1.55.0 pillow && python -m playwright install ffmpeg
-      - name: Verify the live Pages root on the default server
+      - name: Check the production candidate with two real WebSockets
         run: |
-          python scripts/delivery/verify.py
-          python -u scripts/delivery/public-grid.py https://boyyhbm.github.io/apex-ridge/ /tmp/journey
-          python -u scripts/delivery/drive.py https://boyyhbm.github.io/apex-ridge/ /tmp/journey/solo
+          python -m http.server 3906 --bind 127.0.0.1 >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          python -u scripts/delivery/public-grid.py http://127.0.0.1:3906/ /tmp/journey --wan-candidate
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: journey
           path: /tmp/journey/
           retention-days: 7
-  keep:
+  views:
     runs-on: ubuntu-24.04
-    needs: record
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {zone: economy, shots: '2 18 19'}
+          - {zone: compact, shots: '19 18 2'}
+          - {zone: park, shots: '1 2 3 6 7'}
+          - {zone: towers, shots: '8 9 10 11 12 13'}
+          - {zone: time, shots: '14 15 16 17'}
+          - {zone: studios, shots: '4 5 18 19 20'}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: pip install playwright==1.55.0 pillow && npm ci
+      - name: Record 1080p Chromium frames
+        run: |
+          python -m http.server 3906 --bind 127.0.0.1 >/dev/null 2>&1 &
+          PORT=3971 node server/node.js &
+          case "${{ matrix.zone }}" in economy) export ECO=1 Q=0 W=1280;; compact) export Q=0 W=1280;; esac
+          LAB_MESA=1 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=3 xvfb-run -a -s '-screen 0 1920x1080x24' python -u scripts/delivery/campus.py http://127.0.0.1:3906/ /tmp/captures ${{ matrix.shots }}
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: ${{ matrix.zone }}
+          path: /tmp/captures/
+          retention-days: 7
+  story:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci && pip install playwright==1.55.0 pillow && python -m playwright install ffmpeg
+      - name: Record the integrated product with independent clients and a local simulation
+        run: |
+          python -m http.server 3906 --bind 127.0.0.1 >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          PORT=3971 node server/node.js &
+          python -u scripts/delivery/online.py http://127.0.0.1:3906/ /tmp/journey
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: story
+          path: /tmp/journey/
+          retention-days: 7
+  garage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci && pip install playwright==1.55.0 pillow && python -m playwright install ffmpeg
+      - name: Inspect the four vehicle selections and navigate with a virtual DualSense
+        run: |
+          python -m http.server 3906 --bind 127.0.0.1 >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          PORT=3971 node server/node.js &
+          export LAB_MESA=1 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=3 PYTHONPATH=scripts/delivery
+          xvfb-run -a -s '-screen 0 1920x1080x24' python -u evidence/rc2/garage.py http://127.0.0.1:3906/ /tmp/journey
+          xvfb-run -a -s '-screen 0 1920x1080x24' python -u evidence/rc2/pad.py http://127.0.0.1:3906/ /tmp/journey
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: workshop
+          path: /tmp/journey/
+          retention-days: 7
+  save:
+    if: always()
+    needs: [views, record, story, garage]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions:
       contents: write
     steps:
@@ -35,12 +112,11 @@ jobs:
           sparse-checkout: .github
       - uses: actions/download-artifact@v5
         with:
-          name: journey
-          path: capture/live
-      - name: Save public test receipts
+          path: capture/survey
+      - name: Save RC.3 evidence
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --sparse -f -- capture/live/acceptance.json capture/live/solo/drive.json
-          git commit -m 'Keep the two public races and solo telemetry for the verified RC.2 build'
-          git push origin HEAD:refs/heads/qa/rc2-live-verified
+          find capture/survey -type f \( -name '*.png' -o -name '*.json' -o -name 'one.webm' -o -name 'two.webm' \) -size -90M -print0 | xargs -0 git add --sparse -f --
+          git commit -m 'Confirm RC.3 after cold-start vehicle selection and draw verification'
+          git push origin HEAD:refs/heads/qa/rc3-survey

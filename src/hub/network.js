@@ -27,7 +27,7 @@ const errors = {
   room: 'Сессия истекла',
   rate: 'Слишком много попыток. Подождите минуту.',
 }
-export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, dialog }) {
+export function network({ signalPhase, prefs: p, save, chooseTrack, chooseCar, start, exit, dialog }) {
   const invitation = new URLSearchParams(location.hash.slice(1))
   const { initial, defaults, parse, fragment } = gridRoute(location.hostname, p.server, invitation)
   let page = 'main'
@@ -190,6 +190,7 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
       } else if (m.type === 'room') {
         room = updateRoom(room, m.room)
         if (['live', 'loading', 'countdown'].includes(room.phase)) {
+          if(active && prepared) signalPhase?.()
           if (!active) {
             active = true
             prepared = false
@@ -666,6 +667,9 @@ export function network({ prefs: p, save, chooseTrack, chooseCar, start, exit, d
     },
     get phase() {
       return room?.phase
+    },
+    get startDelta() {
+      return room?.phase==='countdown'?clock.remaining(room)*1000:room?.start-clock.serverTime()
     },
     get countdown() {
       return clock.remaining(room)

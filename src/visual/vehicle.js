@@ -206,3 +206,35 @@ export function vehicleLOD(streams, lib, compact, { progressive = false, signal 
     },
   }
 }
+
+// An exhibit has no suspension or steering animation. Retain the source
+// Meshopt attributes and node transforms. Splitting each tyre, brake and rim
+// into separate wheel indices would quadruple wheel submissions at rest.
+export function stationaryBody(source, lib, local) {
+  const body = source.clone()
+  body.traverse(mesh => {
+    if (!mesh.isMesh) return
+    const wheel = /^(spin|hub)\//.test(mesh.material.name)
+    const m = mesh.material = mesh.material.clone()
+    m.name = m.name.split('/').pop()
+    m.vertexColors = !!mesh.geometry.attributes.color
+    lib.vehicleMaterial(m, local)
+    if (m.name === 'Dichroic') {
+      m.metalness = .72
+      m.roughness = .078
+      m.color.setRGB(.22, .31, .43)
+    }
+    if (m.name === 'Ruby') {
+      m.emissive.setRGB(1, .018, .002)
+      m.emissiveIntensity = .24
+    }
+    // Tread contact and underbody occlusion are already on the ground.
+    // The light still needs the exterior silhouette, mirrors and wing.
+    mesh.castShadow = ['Riviera | 2K coat','ABS','EPDM','Gunmetal'].includes(m.name) && !wheel
+    mesh.receiveShadow = true
+    mesh.userData.car = true
+    mesh.updateMatrix()
+    mesh.matrixAutoUpdate = false
+  })
+  return body
+}
