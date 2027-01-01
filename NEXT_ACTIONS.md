@@ -1,6 +1,6 @@
 # APEX RIDGE 2.0.0-rc.2
 
-Исходники 30db6f9, метаданные 57bc1fb. [Контрольные камеры и сравнение](https://boyyhbm.github.io/apex-ridge/evidence/rc2/) собраны в основной игре. Точка возврата RC.1 сохранена на rollback/rc1-7fe08b8. Первая публикация fd9f78a. [Одиночный заезд и два сетевых спринта](https://github.com/boyyhbm/apex-ridge/actions/runs/52934521956) проверены через основной сайт. Для повторной сверки 164 файлов из корня соответствующей ревизии запустить `python evidence/rc2/verify-live.py`.
+Исходники 9eb87ea, метаданные 2fcd8bc. [Контрольные камеры и сравнение](https://boyyhbm.github.io/apex-ridge/evidence/rc2/) собраны в основной игре. Точка возврата RC.1 сохранена на rollback/rc1-7fe08b8. Первая публикация fd9f78a. [Одиночный заезд и два сетевых спринта](https://github.com/boyyhbm/apex-ridge/actions/runs/52934521956) проверены через основной сайт. Для повторной сверки 164 файлов из корня соответствующей ревизии запустить `python evidence/rc2/verify-live.py`.
 
 ## Проверка на оборудовании
 
