@@ -13,49 +13,20 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install playwright==1.55.0 pillow && python -m playwright install ffmpeg
-      - name: Check the production candidate with two real WebSockets
+      - name: Verify the live Pages root on the default server
         run: |
-          python -m http.server 3906 --bind 127.0.0.1 >/dev/null 2>&1 &
-          server=$!
-          trap 'kill "$server"' EXIT
-          python -u scripts/delivery/public-grid.py http://127.0.0.1:3906/ /tmp/journey --wan-candidate
+          python scripts/delivery/verify.py
+          python -u scripts/delivery/public-grid.py https://boyyhbm.github.io/apex-ridge/ /tmp/journey
+          python -u scripts/delivery/drive.py https://boyyhbm.github.io/apex-ridge/ /tmp/journey/solo
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: journey
           path: /tmp/journey/
           retention-days: 7
-  views:
+  keep:
     runs-on: ubuntu-24.04
-    timeout-minutes: 16
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {zone: park, shots: '1 2 3 6 7'}
-          - {zone: towers, shots: '8 9 10 11 12 13'}
-          - {zone: time, shots: '14 15 16 17'}
-          - {zone: studios, shots: '4 5 18 19 20'}
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - run: pip install playwright==1.55.0 pillow && npm ci
-      - name: Record 1080p Chromium frames
-        run: |
-          python -m http.server 3906 --bind 127.0.0.1 >/dev/null 2>&1 &
-          PORT=3971 node server/node.js &
-          LAB_MESA=1 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=3 xvfb-run -a -s '-screen 0 1920x1080x24' python -u scripts/delivery/campus.py http://127.0.0.1:3906/ /tmp/captures ${{ matrix.shots }}
-      - uses: actions/upload-artifact@v7.0.2
-        if: always()
-        with:
-          name: ${{ matrix.zone }}
-          path: /tmp/captures/
-          retention-days: 7
-  save:
-    needs: [views, record]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    needs: record
     permissions:
       contents: write
     steps:
@@ -64,11 +35,12 @@ jobs:
           sparse-checkout: .github
       - uses: actions/download-artifact@v5
         with:
-          path: capture/survey
-      - name: Save RC.2 evidence
+          name: journey
+          path: capture/live
+      - name: Save public test receipts
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          find capture/survey -type f \( -name '*.png' -o -name 'cost.json' -o -name 'acceptance.json' \) -print0 | xargs -0 git add --sparse -f --
-          git commit -m 'Confirm RC.2 after cold-start vehicle selection and draw verification'
-          git push origin HEAD:refs/heads/qa/rc2-verified-views
+          git add --sparse -f -- capture/live/acceptance.json capture/live/solo/drive.json
+          git commit -m 'Keep the two public races and solo telemetry for the verified RC.2 build'
+          git push origin HEAD:refs/heads/qa/rc2-live-verified
