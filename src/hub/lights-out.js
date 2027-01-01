@@ -67,3 +67,10 @@ export async function gridPresent(gl, waiting, now = () => performance.now(), pa
 export function gridFrame(slow, phase, seconds, previousView, view) {
   return !slow || (phase!=='loading' && phase!=='countdown') || seconds<=0 || previousView!==view
 }
+
+// The race canvas becomes visible before the first GPU fence can resolve.
+// Record press AND release during that interval. Simulation and commands
+// (pause, change view, reset) still wait for the real race state.
+export function gridInput(state, hidden, remote) {
+  return state === 'race' || (state === 'loading' && remote && !hidden)
+}

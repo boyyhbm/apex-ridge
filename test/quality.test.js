@@ -65,3 +65,24 @@ test('A slow GL queue cannot consume the countdown or hold the live view',async(
   assert.equal(await gridPresent(gl,()=>t<40,()=>t,wait),false)
   assert.equal(t,40)
 })
+
+import { gridInput } from '../src/hub/lights-out.js'
+import { KeyboardInput } from '../src/input.js'
+test('A held accelerator survives a pending start-grid fence and releases before green',()=>{
+  const keys=new KeyboardInput()
+  const send=(state,hidden,active,down,time)=>{
+    if(gridInput(state,hidden,active)) keys.enqueue('KeyW',down,time)
+  }
+  send('loading',true,true,true,1)
+  send('loading',false,false,true,2)
+  send('menu',false,true,true,3)
+  assert.equal(keys.sample(4).gas,0)
+  send('loading',false,true,true,5)
+  assert.equal(keys.sample(250).gas,1)
+  send('loading',false,true,false,280)
+  assert.equal(keys.sample(320).gas,0)
+  send('loading',false,true,true,350)
+  assert.equal(keys.sample(1200).gas,1)
+  send('race',false,true,false,1300)
+  assert.equal(keys.sample(1350).gas,0)
+})

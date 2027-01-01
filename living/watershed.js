@@ -182,7 +182,15 @@ export function catchment(c) {
         grass=mix(grass,alluvium*.72,ditch*.68);
         // Widen the exposed rock on eroded cuts. A softer boundary runs
         // through the pasture rather than around a disc beneath the park.
-        vec3 fields=diffuseColor.rgb;
+        // A cliff has its own reflectance. Do not multiply the dark woodland
+        // vertex colour into sRGB-decoded stone, particularly on cut banks.
+        // Vary the exposed bedding plane with the scale of the foothills.
+        float exposureMask=land*max(granite,.72*treeline);
+        float strataNoise=patchNoise(vec2(mids.x*.24+mids.y*.08,plot.y*.84)+.53*peat);
+        float broken=smoothstep(.22,.74,.50*strataNoise+.36*peat+.26*thatch);
+        vec3 schist=mix(deposits,alluvium,.18+.21*thatch);
+        vec3 cutFace=schist*vec3(.86,.84,.83)*(.52+.70*broken+.22*flake)*basinShade;
+        vec3 fields=mix(diffuseColor.rgb,cutFace,exposureMask*.87);
         fields=mix(fields,grass*vec3(1.18,1.,.73),.52*(1.-granite)*(1.-treeline));
         diffuseColor.rgb=mix(grass,fields,max(land,granite*.7*(1.-engineered)));
         // Fresh gravel in the tributary and straw-coloured rough at its margins.

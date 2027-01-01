@@ -15,7 +15,7 @@ export function talus(c) {
       const z0=z+v*Math.cos(a)+u*Math.sin(a)
       p.push(x0,y,z0)
       uv.push(.15*x0+.09*z0,.21*y+.043*z0)
-      color.push(t*tint*.45,t*tint*.44,t*tint*.43)
+      color.push(t*tint*.95,t*tint*.91,t*tint*.87)
     }
     const base=p.length/3
     for(let i=0;i<n;i++){
