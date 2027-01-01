@@ -46,3 +46,24 @@ export function startLights(node) {
   }
   return {sync,reset}
 }
+
+// A submitted frame may still be seconds away from presentation on a saturated
+// GPU. Signal readiness once the first real grid reaches the end of the queue.
+// Never wait for a live session, lost context or unresponsive fence.
+export async function gridPresent(gl, waiting, now = () => performance.now(), pause = () => new Promise(resolve=>setTimeout(resolve,14))) {
+  if(!gl?.fenceSync || !waiting()) return false
+  const started=now(), fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+  if(!fence)return false
+  try {
+    gl.flush()
+    while(waiting() && now()-started < 4000 && gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)
+      await pause()
+    return now()-started>120
+  } finally { gl.deleteSync(fence) }
+}
+
+// Reuse the actual stationary WebGL frame only during a slow network grid.
+// Repaint on camera/input changes, resize, a changed roster or green light.
+export function gridFrame(slow, phase, seconds, previousView, view) {
+  return !slow || (phase!=='loading' && phase!=='countdown') || seconds<=0 || previousView!==view
+}

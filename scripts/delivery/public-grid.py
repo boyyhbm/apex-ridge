@@ -59,6 +59,17 @@ with sync_playwright() as pw:
         }
         addEventListener('DOMContentLoaded',()=>{
           const node=document.getElementById('count')
+          // Sample the actual presentation layer on animation frames, independently
+          // from the accessible text. Do not equate DOM updates with presentation.
+          window.lampFrames=[]
+          let last=''
+          function frame(){
+            const light=Array.from(document.querySelectorAll('.start-lamps span')).find(e=>e.getClientRects().length&&+getComputedStyle(e).opacity>.5)
+            if(light&&last!==light.textContent)lampFrames.push([light.textContent,Math.round(performance.now())])
+            last=light?.textContent||''
+            requestAnimationFrame(frame)
+          }
+          requestAnimationFrame(frame)
           new MutationObserver(()=>{
             if(/^\d+$/.test(node.innerText)) console.log('count='+node.innerText)
           }).observe(node,{childList:true})
@@ -147,7 +158,7 @@ with sync_playwright() as pw:
     assert not errors, errors
     assert all(value <= 4 for readings in counts for value in readings), counts
     report = dict(public=public, wan_candidate=candidate, site=site, origin=origins[0][0], reconnect=True, independentNetworks=False,
-                  rounds=laps, countdown=counts, retainedFinish=True, returnedWithOneDriver=True, errors=errors)
+                  rounds=laps, countdown=counts, lampFrames=[p.evaluate("lampFrames") for p in (a,g)], retainedFinish=True, returnedWithOneDriver=True, errors=errors)
     (out / "acceptance.json").write_text(json.dumps(report, indent=2))
     print(report)
     browser.close()

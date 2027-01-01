@@ -46,3 +46,22 @@ test('Join in progress and delayed room messages never replay lights after the s
   assert.deepEqual(intervals(-200),[{label:'СТАРТ',from:0,to:570}])
   assert.deepEqual(intervals(-4000),[])
 })
+
+import { gridPresent, gridFrame } from '../src/hub/lights-out.js'
+test('A slow GL queue cannot consume the countdown or hold the live view',async()=>{
+  let t=0,released=0
+  const gl={fenceSync:()=>1,flush(){},TIMEOUT_EXPIRED:9,clientWaitSync:()=>t<220?9:0,deleteSync(){released++}}
+  const wait=async()=>{t+=20}
+  assert.equal(await gridPresent(gl,()=>true,()=>t,wait),true)
+  assert.equal(t,220)
+  assert.equal(await gridPresent(gl,()=>true,()=>t,wait),false)
+  assert.equal(released,2)
+  assert.equal(gridFrame(true,'countdown',2,'1','1'),false)
+  assert.equal(gridFrame(true,'countdown',1,'1','2'),true)
+  assert.equal(gridFrame(true,'live',2,'1','1'),true)
+  assert.equal(gridFrame(true,'countdown',0,'1','1'),true)
+  assert.equal(gridFrame(false,'countdown',2,'1','1'),true)
+  t=0
+  assert.equal(await gridPresent(gl,()=>t<40,()=>t,wait),false)
+  assert.equal(t,40)
+})
