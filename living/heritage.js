@@ -1,28 +1,62 @@
 import * as T from 'three'
-import { streams } from '../src/visual/stream.js'
 import { materialLibrary } from '../src/visual/materials.js'
-import { vehicleLOD } from '../src/visual/vehicle.js'
+import { stationaryBody } from '../src/visual/vehicle.js'
+import { resources, transport } from './transport.js'
 
-// A stationary exhibit. It is not a registry entry and cannot inherit the C4S spec.
-export function heritage(c, car, batch, index) {
-  const store = streams(c.renderer, false, 'fidelity/')
-  const remote = {
-    load: file => store.load('environment/' + file),
-    forget: file => store.forget('environment/' + file)
+// The two rooms share decoded vertex/index buffers, never materials or probes.
+async function exhibitAsset(c, tier, signal, report) {
+  const src = await transport(c).load('environment/' + tier + '.glb', signal, report)
+  const base = resources(src), copies = new Map()
+  return {
+    bytes: base.bytes,
+    at(root, room, museum) {
+      if (copies.has(root)) return copies.get(root)
+      root.updateMatrixWorld()
+      const local = { value: root.matrixWorld.clone().invert() }
+      const body = stationaryBody(src, materialLibrary('day'), local)
+      body.traverse(obj => {
+        if (!obj.isMesh) return
+        const mat = obj.material
+        if (mat.name === 'Riviera | 2K coat') {
+          if (museum) mat.color.setRGB(.63,.077,.012)
+          mat.clearcoatRoughness = .051
+          obj.onAfterRender = (renderer, scene, camera) => {
+            if (camera !== c.camera) return
+            root.userData.drawnLod = tier
+            root.userData.drawnFrame = renderer.info.render.frame
+          }
+        }
+        if (room) c.projectRoom(mat, room)
+      })
+      copies.set(root, body)
+      return body
+    },
+    dispose() {
+      for (const [root, body] of copies) {
+        if (body.parent === root) {
+          body.removeFromParent()
+          root.userData.lod = null
+          root.visible = false
+        }
+        body.traverse(o => o.material?.dispose())
+      }
+      copies.clear()
+      base.dispose()
+    }
   }
-  const model = vehicleLOD(remote, materialLibrary('day'), c.level < 2,
-    { progressive: true, signal: c.signal })
-  const { root } = model
+}
+
+export function heritage(c, row) {
+  const {pool,eco,record} = transport(c)
+  const {car} = row, museum = car.role === 'museum'
+  const root = new T.Group()
   root.name = 'Porsche 911 GT3 RS 4.0 (997) · Antonis_zks'
   root.position.fromArray(car.p)
   root.rotation.y = car.a - Math.PI / 2
-  // The unscaled source faces -X. The bay centreline points out along local +Z.
   root.visible = false
   c.scene.add(root)
-  if (car.role==='museum') c.galleryCar=root
+  if (museum) c.galleryCar = root
   else c.exhibit = root
-  const rest = { heave:0, roll:0, pitch:0, brake:0,
-    wheels: Array.from({length:4},()=>({hub:0, angle:0, rotation:0})) }
   const point = new T.Mesh(new T.PlaneGeometry(5.15,2.38),new T.ShaderMaterial({
     transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1,polygonOffsetUnits:-1,
     vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -35,63 +69,41 @@ export function heritage(c, car, batch, index) {
   point.position.y=.024
   point.renderOrder=3
   root.add(point)
-  let started=false, loaded=false, room, last
-  const empty = new T.Matrix4().makeScale(0,0,0)
-  const parked = new T.Matrix4()
-  batch.getMatrixAt(index, parked)
-  let culled=false
-  const projected=new Set()
-  return () => {
-    const dist = c.camera.position.distanceTo(root.position)
-    const height = c.renderer.domElement.height * [.58,.85,1,1.32,1.7][c.level]
-    const close = dist < 10
-    if (!started && dist < (car.role==='museum'?69:105)) {
-      started=true
-      model.init(c.camera, height, close).then(()=>{
-        if (c.signal.aborted) return
-        batch.setMatrixAt(index, new T.Matrix4().makeScale(0,0,0))
-        batch.instanceMatrix.needsUpdate=true
-        loaded = true
-      }).catch(e=>console.warn('Bay 04',e))
+  let current
+  function select(asset, tier) {
+    const body = asset.at(root, row.room, museum)
+    if (current !== body) {
+      current?.removeFromParent()
+      root.add(body)
+      current = body
     }
-    if (!loaded) {
-      // Never show a traffic surrogate in a close shot, even on a slow connection.
-      if ((dist < 29) !== culled) {
-        culled=dist<29
-        batch.setMatrixAt(index,culled?empty:parked)
-        batch.instanceMatrix.needsUpdate=true
+    root.visible = true
+    root.userData.lod = tier
+  }
+  const tiers = ['coupe','game','middle','far','traffic']
+  const first = eco ? 2 : c.level < 2 ? 1 : 0
+  return (pixels,distance) => {
+    root.visible = false
+    if (!pixels || distance > (museum ? 71 : 93)) return false
+    const close = distance < 10 && pixels > Math.min(140,c.renderer.domElement.height*.16)
+    let rank = close ? first : Math.max(first,
+      pixels > 436 ? 0 : pixels > 206 ? 1 : pixels > 97 ? 2 : pixels > 48 ? 3 : 4)
+    while (rank < tiers.length && pool.failed('997-'+tiers[rank])) rank++
+    if (rank === tiers.length) return false
+    const tier = tiers[rank]
+    const wanted = pool.demand('997-'+tier,pixels + (close ? 2000 : 0),
+      (signal, report) => exhibitAsset(c, tier, signal, report), asset => select(asset, tier))
+    if (wanted) select(wanted, tier)
+    else {
+      // An already resident lighter body can bridge a zoom. Never substitute
+      // a distant shell at the inspection camera or keep drawing a costly
+      // close-up after the user has left the room.
+      for (let i=rank+1; i<(close ? 2 : tiers.length); i++) {
+        const ready = pool.peek('997-'+tiers[i])
+        if (ready) { select(ready,tiers[i]); break }
       }
-      return
     }
-    room ||= c.roomOf?.(root.position)
-    model.update(rest, c.camera, height, close)
-    // On rapid camera jumps the far mesh may still be resident while the
-    // requested body decodes. Keep updating the stream, but never draw that
-    // silhouette over a close-up.
-    const lod = root.userData.lod
-    root.visible = !close || (lod !== 'traffic' && lod !== 'far' && lod !== 'middle')
-    if (!root.visible) return
-    if(room && last!==root.userData.lod) {
-      last=root.userData.lod
-      root.traverseVisible(obj=>{
-        const mat=obj.material
-        if(!mat?.isMeshStandardMaterial || projected.has(mat))return
-        projected.add(mat)
-        if(mat.name==='Riviera | 2K coat'){
-          // A decoded mesh can be selected after the last submitted frame.
-          // Distinguish a real draw in the main view from a reflection capture.
-          obj.onAfterRender = (renderer, scene, camera) => {
-            if (camera !== c.camera) return
-            root.userData.drawnLod = lod
-            root.userData.drawnFrame = renderer.info.render.frame
-          }
-          if(car.role==='museum')mat.color.setRGB(.62,.094,.026)
-          mat.clearcoatRoughness=.055
-        }
-        c.projectRoom(mat,room)
-        mat.addEventListener('dispose',()=>projected.delete(mat))
-      })
-    }
-    if (dist>82) model.trim()
+    if (root.visible) record(root.userData.lod)
+    return root.visible
   }
 }

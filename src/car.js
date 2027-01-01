@@ -102,24 +102,31 @@ export function decodePart(m, file) {
   if (file === 'ar-91.glb' && m.name === 'paint') stampedShell.set(decoded, pressJoints(decoded.clone()))
   return decoded
 }
-export async function vehicleAssets(ids = models.map((_, i) => i), progress = () => {}) {
+export async function vehicleAssets(ids = models.map((_, i) => i), progress = () => {}, {display = false, signal} = {}) {
+  // A visit to the workshop owns only the chosen exterior. Never pin showroom
+  // meshes in the driving registry or download cockpit parts for a parked car.
+  const destination = display ? new Map() : fleet
+  const files = display ? ids.map(id => label(id, true)) :
+    ['cockpit.glb', 'parcel.glb', ...ids.flatMap(id => [label(id, true), label(id, false)])]
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   await Promise.all(
-    ['cockpit.glb', 'parcel.glb', ...ids.flatMap((id) => [label(id, true), label(id, false)])].map(
+    files.map(
       async (file) => {
-        if (fleet.has(file)) return progress(file)
-        const { scene } = await loadGeometry(loader, file)
+        if (destination.has(file)) return progress(file)
+        const { scene } = await loadGeometry(loader, file, signal)
+        signal?.throwIfAborted()
         scene.updateMatrixWorld(true)
         const parts = new Map()
         scene.traverse((m) => {
           if (!m.isMesh) return
           parts.set(m.name, decodePart(m, file))
         })
-        fleet.set(file, parts)
+        destination.set(file, parts)
         progress(file)
       },
     ),
   )
+  if (display) return destination
 }
 // Some procedural trim shares the same materials as vertex-shaded meshes.
 export function shadeVertices(geo, mat) {
@@ -131,7 +138,7 @@ export function shadeVertices(geo, mat) {
       new T.BufferAttribute(new Uint8Array(geo.attributes.position.count * 3).fill(255), 3, true),
     )
 }
-export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
+export function car(color, hero, id = 0, number = [91, 28, 46][id], assets = fleet) {
   const group = new T.Group(),
     body = new T.Group()
   group.add(body)
@@ -157,6 +164,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     inset = standard(0x030304, 0.045, 0.93)
   Object.assign(glass, { transparent: true, opacity: 0.57, depthWrite: false, envMapIntensity: 0.15 })
   const cabin = tub(id, body)
+  const helmet = assets === fleet ? null : body.children[1]
   const braking = { value: 0 }
   const brakeLED = new T.MeshBasicMaterial({ color: new T.Color(1.55, 0.006, 0.003) })
   const red = standard(0x490105, 0.46, 0.149)
@@ -304,15 +312,16 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
           )
     }
   }
-  const parts = fleet.get(label(id, hero))
+  const parts = assets.get(label(id, hero))
   const wheels = []
   const detail = []
-  const full = fleet.get(label(id, true))
+  const full = assets.get(label(id, true))
   function exterior(parent, name, mat) {
     const base = parts.get(name)
     const mesh = add(parent, base, mat)
     if (hero && stampedShell.has(base)) {
       const formed = stampedShell.get(base)
+      if (assets !== fleet) group.panelGeometries = [base, formed]
       group.selectPanels = (camera, height, inside) => {
         const distance = camera.position.distanceTo(group.position)
         const pixels = (0.0062 * height * camera.projectionMatrix.elements[5]) / (2 * Math.max(distance, 1))
@@ -655,6 +664,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
       for (const { mesh, base, high } of detail) mesh.geometry = near ? high : base
     }
     cabin(c, distance)
+    if (helmet) helmet.visible = false
     tag.visible = hero || distance < 48
     wheels.forEach(({ heat, pivot, rotor, x, y, z, far, wheel, brake, flex }, i) => {
       // Retain tyre silhouettes in the distance without drawing subpixel brake hardware.
@@ -683,7 +693,7 @@ export function car(color, hero, id = 0, number = [91, 28, 46][id]) {
     body.rotation.x = c.pitch
     body.position.y = c.heave - [0.034, 0.009, 0.012][id]
   }
-  if (hero) {
+  if (hero && assets === fleet) {
     // Cast the same damaged silhouette that is visible in the colour pass.
     group.sunDepth = new T.MeshDepthMaterial({ side: T.DoubleSide, colorWrite: false })
     group.sunDepth.onBeforeCompile = plate.onBeforeCompile

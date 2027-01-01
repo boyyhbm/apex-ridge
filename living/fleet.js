@@ -2,6 +2,7 @@ import * as T from 'three'
 import { displays } from './exhibits.js'
 import { Workshop, standard, geometry } from './fabric.js'
 import { heritage } from './heritage.js'
+import { transport } from './transport.js'
 export function fleet(c, parked) {
   let off = 0
   const moving = [
@@ -31,15 +32,12 @@ export function fleet(c, parked) {
       }`
   })
   const contact = new T.InstancedMesh(new T.PlaneGeometry(2.5,4.4), footprintsMat, floorCars.length)
-  floorCars.forEach(({p,a},i)=>{
-    const pose=new T.Matrix4().makeRotationY(a).multiply(new T.Matrix4().makeRotationX(-Math.PI/2))
-    pose.setPosition(p[0],p[1]+.009,p[2])
-    contact.setMatrixAt(i,pose)
-  })
+  const stream=transport(c)
+  contact.frustumCulled=false
   c.scene.add(contact)
   const all = parked.concat(moving)
   const paint = [0xf1f0eb, 0xd2291b, 0x353942, 0xb4bdc3, 0xe29d26, 0x1e436d, 0x657376]
-  const detail = []
+  const groups = [], candidates = []
   const slots = [],
     o = new T.Object3D()
   for (let j = 0; j < 3; j++) {
@@ -65,24 +63,31 @@ export function fleet(c, parked) {
     }
     const group = all.filter((x, i) => i % 3 === j)
     const inst = new T.InstancedMesh(g, m, group.length)
-    group.forEach((car, i) => {
+    const rows = group.map((car, i) => {
+      const row = {
+        car, pose:new T.Matrix4(), location:new T.Vector3(), mobile:!car.p,
+        color:new T.Color(paint[(j * 5 + i * 4) % paint.length]),
+      }
       if (car.p) {
-        o.rotation.y = car.a
-        o.position.set(...car.p)
-        o.updateMatrix()
-        inst.setMatrixAt(i, o.matrix)
-      } else slots.push({ car, inst, index: i })
-      inst.setColorAt(i, new T.Color(paint[(j * 5 + i * 4) % paint.length]))
+        row.location.fromArray(car.p)
+        row.pose.makeRotationY(car.a).setPosition(row.location)
+        if (car.role) row.show = heritage(c,row)
+        else {
+          row.contact=row.pose.clone().multiply(new T.Matrix4().makeRotationX(-Math.PI/2))
+          row.contact.elements[13]+=.009
+        }
+      } else slots.push(row)
+      return row
     })
+    inst.name='Traffic / '+j
     inst.userData.fleet = true
     inst.frustumCulled = false
-    inst.castShadow = inst.receiveShadow = true
+    inst.castShadow = c.level>=2
+    inst.receiveShadow = true
     c.scene.add(inst)
-    group.forEach((car,i) => {
-      if (car.role==='heritage'||car.role==='museum') detail.push(heritage(c, car, inst, i))
-    })
-    detail.push(displays(c, inst, group, ['ar-28', 'ar-46', 'ar-91'][j]))
+    groups.push({rows,inst,batches:displays(c,['ar-28','ar-46','ar-91'][j],rows.length)})
   }
+  c.binary=null
   const footprints = slots.map(() => {
     const w = new Workshop(c.scene, c.m)
     w.spot(0, 0, 4.35, 6.4, 0.083)
@@ -95,23 +100,69 @@ export function fleet(c, parked) {
   })
   return (t, night) => {
     for (let i = 0; i < slots.length; i++) {
-      const { inst, car, index } = slots[i],
+      const { pose, car, location } = slots[i],
         s = car.s + car.speed * t
       const p = car.route.at(s, car.d, 0.035),
         q = car.route.at(s + 0.32, car.d)
       o.position.set(...p)
       o.rotation.y = Math.atan2(p[0] - q[0], p[2] - q[2])
       o.updateMatrix()
-      inst.setMatrixAt(index, o.matrix)
-      inst.instanceMatrix.needsUpdate = true
+      pose.copy(o.matrix)
+      location.copy(o.position)
       const lights = footprints[i]
       lights.position.copy(o.position)
       lights.rotation.y = o.rotation.y
       lights.children.forEach((m) => {
         m.visible = m.material === c.m.shadow || night > 0.04
       })
-      if (i === 0) c.leader = o.position.clone()
+      slots[i].lights = lights
+      if (i === 0) c.leader = location
     }
-    for (const apply of detail) apply()
+    stream.begin()
+    candidates.length=0
+    const h=c.renderer.domElement.height
+    const detailSize=Math.max(130,h*(stream.eco?.49:[.39,.31,.235,.19,.16][c.level]))
+    const midSize=Math.max(44,h*(stream.eco?.19:[.135,.098,.077,.057,.044][c.level]))
+    for(const {rows} of groups)for(const row of rows) {
+      if(row.room===undefined)row.room=row.mobile ? null : c.roomOf?.(row.location) || null
+      row.distance=c.camera.position.distanceTo(row.location)
+      row.pixels=stream.throughDoor(row.room,row.location) ? stream.coverage(row.pose) : 0
+      row.promote=false
+      if(!row.show && row.pixels>detailSize && row.distance < [10,14,18,23,28][c.level]) candidates.push(row)
+    }
+    // A clipped foreground bumper should not force all seven cars into the
+    // hero preset. Resolve competing requests globally, before any fetch.
+    candidates.sort((a,b)=>b.pixels-a.pixels)
+    const cap=Math.min(candidates.length,[1,1,2,2,3][c.level])
+    for(let i=0;i<cap;i++)candidates[i].promote=true
+    contact.count=0
+    for(const {rows,inst,batches} of groups) {
+      inst.count=0
+      for(const row of rows) {
+        const {distance:d,pixels}=row
+        let drawn=row.show?.(pixels,d) || false
+        if(row.lights)row.lights.visible=false
+        if(pixels<2)continue
+        if(!row.show && (d<29 || (pixels>=midSize && d<54)))drawn=batches.add(row)
+        if(!drawn && d>=29) {
+          inst.setMatrixAt(inst.count,row.pose)
+          inst.setColorAt(inst.count++,row.color)
+          drawn=true
+        }
+        if(!drawn)continue
+        if(row.lights)row.lights.visible=true
+        if(row.contact)contact.setMatrixAt(contact.count++,row.contact)
+      }
+      batches.finish()
+      inst.visible=inst.count>0
+      if(inst.visible) {
+        stream.record('trafficProxy',inst.count)
+        inst.instanceMatrix.needsUpdate=true
+        inst.instanceColor.needsUpdate=true
+      }
+    }
+    contact.visible=contact.count>0
+    if(contact.visible)contact.instanceMatrix.needsUpdate=true
+    stream.end()
   }
 }

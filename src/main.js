@@ -1,3 +1,4 @@
+import { startLights } from './hub/lights-out.js'
 import { steeringTorque } from './steering-torque.js'
 import { recorder } from './replay.js'
 import { estimate, station, PIT } from './pit.js'
@@ -646,6 +647,7 @@ function resume() {
   ticket = requestAnimationFrame(loop)
 }
 function exit(networkReturn = false) {
+  lamps.reset()
   clearInterval(onlineClock)
   cancelAnimationFrame(ticket)
   modal.close()
@@ -798,6 +800,28 @@ const time = (s) => {
   const ms = Math.round(s * 1000)
   return Math.floor(ms / 60000) + ':' + ((ms % 60000) / 1000).toFixed(3).padStart(6, '0')
 }
+const lamps=startLights($('count'))
+function updateCount() {
+  if(online.active){
+    const ms=online.startDelta
+    lamps.sync(online.phase,ms)
+    remaining=online.countdown
+  }
+  const count =
+    online.active && online.phase === 'loading'
+      ? 'Ожидание'
+      : remaining > 0
+        ? Math.ceil(remaining)
+        : (online.active?online.startDelta > -770 : race.time < 0.77)
+          ? 'СТАРТ'
+          : ''
+  if (count !== shown) {
+    shown = count
+    $('count').classList.toggle('num', typeof count === 'number')
+    $('count').textContent = count
+    if (count) beep(remaining > 0 ? 450 : 910)
+  }
+}
 function hud() {
   $('race').classList.toggle('inside', prefs.cam === 3)
   $('race').classList.toggle('intro', remaining > 0 && prefs.cam === 0 && innerWidth / innerHeight > 1.18)
@@ -820,20 +844,7 @@ function hud() {
   $('best').textContent = best ? 'Лучший  ' + time(best) : ''
   const sector = activeTrack.sectors.findLast(([s]) => s <= wrap(m.s, length))
   $('corner').textContent = sector && m.s >= 0 ? sector[1] : ''
-  const count =
-    online.active && online.phase === 'loading'
-      ? 'Ожидание'
-      : remaining > 0
-        ? Math.ceil(remaining)
-        : race.time < 0.77
-          ? 'СТАРТ'
-          : ''
-  if (count !== shown) {
-    shown = count
-    $('count').classList.toggle('num', typeof count === 'number')
-    $('count').textContent = count
-    if (count) beep(remaining > 0 ? 450 : 910)
-  }
+  updateCount()
   const recommended = race.line?.speed(m.s) ?? limit(m.s)
   paintInstruments(race, prefs, history)
   $('hint').textContent =
@@ -887,7 +898,10 @@ function simulate(t) {
   const dt = Math.max(0, Math.min(elapsed / 1000, 0.12))
   previous = t
   const pads = devices()
-  if (online.active) remaining = online.countdown
+  if (online.active) {
+    if(remaining>0||shown) updateCount()
+    else remaining=online.countdown
+  }
   if (remaining > 0) {
     if (!online.active) remaining -= dt
     else if (online.phase === 'countdown') online.sendInput(inputs.tick(prefs, race.me, 1 / 120, pads, t))
@@ -1048,6 +1062,6 @@ const startButton = $('start')
 startButton.onclick = start
 import { shell } from './hub/shell.js'
 import { network } from './hub/network.js'
-const online = network({ prefs, save, chooseTrack, chooseCar, start, dialog, exit })
+const online = network({ signalPhase:()=>{if(state==='race')updateCount()}, prefs, save, chooseTrack, chooseCar, start, dialog, exit })
 const hub = shell({ prefs, save, chooseCar, chooseTrack, time, start, online })
 if (query.get('concept') === 'rail') $('menu').classList.add('rail')

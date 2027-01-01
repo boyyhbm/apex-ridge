@@ -103,10 +103,14 @@ export function volume(c) {
   }
   c.releaseLight=()=>{ for(const p of probes)if(p.rt)release(p) }
   return (period)=>{
+    c.capture=null
     let next, score=Infinity
     for(const p of probes) {
       const d=c.camera.position.distanceTo(p.camera.position)
-      if(p.rt && d>p.range+58)release(p)
+      if(p.rt && (d>p.range+(c.eco?14:46)||(!p.receivers.length&&d>21)))release(p)
+      if(c.view?.interior && p.id!==c.view.cell)continue
+      if(p.id==='rotunda'&&c.camera.position.y>16)continue
+      if(p.id.endsWith('Glass')&&c.camera.position.y>70)continue
       if(!p.receivers.length || d>p.range || (p.period===period && p.rt))continue
       if(level<2 && p.id.endsWith('Glass')) continue
       const priority=d+(p.id.endsWith('Glass')?15:0)
@@ -117,6 +121,7 @@ export function volume(c) {
       next.rt=new T.WebGLCubeRenderTarget(next.size,{type:fp?T.HalfFloatType:T.UnsignedByteType})
       next.camera.renderTarget=next.rt
     }
+    c.capture=next.id
     const hidden=[]
     const service=next.id.startsWith('bay')
     // Exclude other wings from a closed bay, retaining its full enclosure.
@@ -134,8 +139,13 @@ export function volume(c) {
     const interior=!next.id.endsWith('Glass')
     scene.traverseVisible(o=>{
       if(!o.isMesh)return
-      const terrain=o.name==='Mountain basin / surveyed terrain'
-      if(skip.has(o.material)||o.userData.car||o.material.transparent||
+      const terrain=/^(Mountain|Terrain|Basin|Ridge|Ground|Alpine)/i.test(o.name)
+      const foliage=/^(Forest|Plant|Grass|Understory|Meadow)/i.test(o.name)
+      // Atlas leaves and twig clusters cost several thousand samples per
+      // output pixel in the rough specular chain. Keep the near canopy.
+      const subpixel=o.isInstancedMesh&&o.material.alphaTest&&o.count>(interior?180:490)
+      const small=next.size<=128&&o.userData.cutoff===1
+      if(o.name==='Forest / distant canopy'||skip.has(o.material)||o.userData.car||o.material.transparent||small||subpixel||(service&&foliage)||
         (o.isInstancedMesh && o.material.alphaTest && interior && o.count>360)||
         (o.isInstancedMesh && !o.material.alphaTest && o.userData.fleet)||
         (terrain && interior)) {
@@ -148,7 +158,7 @@ export function volume(c) {
       // The sun must not shine through roofs during shadowless capture.
       renderer.shadowMap.enabled=false
       if(interior) c.sun.intensity=0
-      m.lamp.emissiveIntensity=interior ? 8.6+4*c.night : oldLamp
+      m.lamp.emissiveIntensity=interior ? 6.4+3*c.night : oldLamp
       next.camera.update(renderer,scene)
       next.period=period
       for(const mat of next.receivers)apply(mat,next)

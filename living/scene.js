@@ -1,3 +1,5 @@
+import { visibility } from './cells.js'
+import { governor, menuProfile } from './adaptive.js'
 import { studio } from './studio.js'
 import { equipment } from './equipment.js'
 import { separateSky } from '../src/visual/sky.js'
@@ -20,10 +22,10 @@ import { grounds } from './grounds.js'
 
 const skies = [
   // Sun, horizontal displacement, skylight, ambient floor, sky extinction and exposure.
-  [0xffd6a5, 4.2, [113, 44, -15], 0xc6deff, 0.78, 0.61, 0xe9d2be, 1.01, 0.12],
+  [0xffdeba, 4.44, [113, 44, -15], 0xc6deff, 0.78, 0.61, 0xe9d2be, 1.01, 0.12],
   [0xffedcf, 5.82, [-112, 80, -39], 0xc1dbff, 0.76, 1.04, 0xa0bdd7, 1.015, 0],
-  [0xffae75, 4.75, [-116, 28, -73], 0xb0cbff, 0.64, 0.44, 0xf5b99d, 1.06, 0.53],
-  [0x98baff, 0.47, [63, 78, 40], 0x86b5ff, 0.37, 0.105, 0x263957, 0.77, 1],
+  [0xffbb88, 4.85, [-116, 28, -73], 0xb0cbff, 0.64, 0.44, 0xf5b99d, 1.06, 0.53],
+  [0xb3ceff, 0.76, [63, 78, 40], 0x92beff, 0.46, 0.147, 0x384e67, 0.91, 1],
 ]
 const pv = (pose) => {
   const [x, y, z, dist, theta, angle] = pose,
@@ -39,22 +41,24 @@ export function place(cam, pose, w, h) {
   cam.updateProjectionMatrix()
   cam.updateMatrixWorld()
 }
-export async function parkScene(canvas, level, progress, signal) {
-  const q = quality[level],
+export async function parkScene(canvas, level, progress, signal, settings = menuProfile()) {
+  const eco=settings.eco
+  const q={...quality[level],...(eco?{label:'ECO',height:590,density:.27,trees:8}:{}),...(settings.shadows?{shadow:settings.shadows}:{})},
     renderer = new T.WebGLRenderer({
       canvas,
       antialias: level >= 1,
-      powerPreference: 'high-performance',
+      powerPreference: eco||settings.battery?'low-power':'high-performance',
       alpha: false,
     })
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(32, 1, 0.25, 3350)
-  const c = { signal, fins: [], level, scene, camera, renderer, q, gates: [], spaces: {}, tex: {} }
+  const c = { signal, eco, settings, pacing:governor(settings), fins: [], level, scene, camera, renderer, q, gates: [], spaces: {}, tex: {} }
   const textures = new Set()
   let disposed = false
   const cleanup = () => {
     if (disposed) return
     disposed = true
+    c.releaseTransport?.()
     c.releaseArch?.()
     c.releaseGround?.()
     c.releaseHeritage?.()
@@ -79,7 +83,7 @@ export async function parkScene(canvas, level, progress, signal) {
   const tex = new T.TextureLoader()
   c.library = {}
   c.reflect = []
-  const models = ['fittings','tree_small_02','ar-28','ar-46','ar-91']
+  const models = ['fittings',level<2?'deciduous':'tree_small_02']
   if (level > 0) models.push('shrub_02', 'pine_sapling_small')
   if (level > 1) models.push('fir_sapling_medium','grass_medium_02')
   const maps = level > 0 ? ['aggregate', 'wear', 'formwork', 'mesh', 'bounce'] : []
@@ -97,7 +101,7 @@ export async function parkScene(canvas, level, progress, signal) {
       if (!optional) throw e
       console.warn('Park asset', e)
     }
-    if (!disposed) progress(++n / (9 + models.length + maps.length))
+    if (!disposed) progress(++n / (8 + models.length + maps.length))
   }
   try {
     const loader = c.loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
@@ -107,7 +111,7 @@ export async function parkScene(canvas, level, progress, signal) {
           loader.loadAsync(
             name === 'fittings'
               ? 'living/media/fittings.glb'
-              : assetURL(name.startsWith('ar-') ? name + '-lod.glb' : 'r2-' + name + '.glb'),
+              : name==='deciduous'?'living/media/forest-deciduous.glb':assetURL('r2-' + name + '.glb'),
           ),
           (g) => {
             c.library[name] = g.scene
@@ -128,7 +132,20 @@ export async function parkScene(canvas, level, progress, signal) {
           true,
         ),
       ),
-      ...['asphalt', 'alpine', 'turf', 'oak', 'fir', 'stone'].map((k) =>
+      load(tex.loadAsync('living/media/forest-multiview.webp').then(t=>{
+        t.colorSpace=T.SRGBColorSpace
+        c.tex.forestAtlas=t
+        return t
+      }).catch(async()=>{
+        for(const k of ['oak','fir']){
+          const t=await tex.loadAsync('living/media/'+k+'.webp')
+          t.colorSpace=T.SRGBColorSpace
+          c.tex[k]=t
+          textures.add(t)
+        }
+        return c.tex.oak
+      }),()=>{}),
+      ...['asphalt', 'alpine', 'turf', 'stone'].map((k) =>
         load(tex.loadAsync('living/media/' + k + '.webp'), (t) => {
           t.colorSpace = T.SRGBColorSpace
           c.tex[k] = t
@@ -166,7 +183,8 @@ export async function parkScene(canvas, level, progress, signal) {
     renderer.shadowMap.type = level === 0 ? T.BasicShadowMap : T.PCFSoftShadowMap
     const sun = new T.DirectionalLight(),
       hemi = new T.HemisphereLight(0xdbedff, 0xa38d73)
-    scene.add(sun, hemi)
+    scene.add(sun, sun.target, hemi)
+    renderer.shadowMap.autoUpdate = false
     c.sun=sun
     sun.castShadow = true
     Object.assign(sun.shadow.camera, { top: 108, bottom: -108, left: -108, right: 108, near: 0.5, far: 300 })
@@ -272,6 +290,7 @@ export async function parkScene(canvas, level, progress, signal) {
       c.night = night
       c.studioLight?.(period)
     }
+    const cells=visibility(c)
     c.meter = monitor(c)
     const gl = renderer.getContext()
     let fence
@@ -283,10 +302,7 @@ export async function parkScene(canvas, level, progress, signal) {
       fence = null
       return false
     }
-    let frames = 0,
-      measure = 0,
-      scale = 1,
-      lastSize = '',
+    let lastSize = '',
       prevTime
     function paint(pose, t, period, id, emphasis, adaptive = true) {
       const w = canvas.clientWidth,
@@ -295,13 +311,7 @@ export async function parkScene(canvas, level, progress, signal) {
       if (!w || !h || disposed) return
       c.meter?.begin()
       prevTime = t
-      if (++frames === 38) {
-        if (adaptive && level < 4 && measure > 38 * 24) scale = Math.max(0.71, scale - 0.095)
-        else if (measure < 38 * 15) scale = Math.min(1, scale + 0.04)
-        frames = 0
-        measure = 0
-      }
-      measure += dt * 1000
+      const scale=adaptive?c.pacing.sample(performance.now(),c.idle):1
       const ratio = Math.min(window.devicePixelRatio || 1, q.height / h, 4096 / w) * scale
       const size = [w, h, ratio].join()
       if (lastSize !== size) {
@@ -309,13 +319,15 @@ export async function parkScene(canvas, level, progress, signal) {
         lastSize = size
       }
       place(camera, pose, w, h)
+      cells.update(pose)
       lights(period)
       sky.time.value = t
       c.groundTick?.(t, camera)
       c.archTick?.(t, camera)
       serviceKit(camera)
       c.life(t, camera, c.night)
-      if (c.rows) {
+      if(c.updateRows)c.updateRows(camera)
+      else if (c.rows) {
         const near = c.spaces.circuits.group.position.distanceTo(camera.position) < (level ? 140 : 70)
         c.rows.visible = near
         for (const row of c.spaces.circuits.group.children)
@@ -348,7 +360,8 @@ export async function parkScene(canvas, level, progress, signal) {
           c.apex.emissiveIntensity = s * (1.85 + sin(t * 3) * 0.65)
           boardMat.emissiveIntensity = 0.08 + 1.6 * s + c.night
         }
-        if (z.animation === 'fins')
+        if(z.animation==='fins'&&c.updateFins)c.updateFins(s,t)
+        else if (z.animation === 'fins')
           c.fins.forEach((slat, i) => (slat.rotation.y = -0.42 + s * (0.94 + 0.23 * sin(i * 0.27 + t))))
         if (z.animation === 'pitLane') c.pitLight.emissiveIntensity = 0.15 + s * 2.7
         for (const node of b.group.children) {
@@ -358,11 +371,11 @@ export async function parkScene(canvas, level, progress, signal) {
         if (z.animation === 'beacon') c.m.tail.emissiveIntensity += s * (1 + sin(t * 5))
         if (z.animation === 'showcase') c.m.gold.emissiveIntensity += s * 0.58
       }
-      if (level === 0 && (frames % 4 === 1 || period !== c.prevPeriod)) renderer.shadowMap.needsUpdate = true
+      renderer.info.reset()
       applyLight(period)
       c.prevPeriod = period
-      renderer.info.reset()
-      renderer.render(scene, camera)
+      c.meter?.primary()
+      cells.draw(t,period)
       c.meter?.end(period, pose)
       fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
       gl.flush()

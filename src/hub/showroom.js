@@ -6,6 +6,7 @@ import { Race } from '../race.js'
 import { materialLibrary, bayReflection } from '../visual/materials.js'
 import { streams } from '../visual/stream.js'
 import { period } from '../../living/registry.js'
+import { menuProfile } from '../../living/adaptive.js'
 import { load } from '../../atelier/services.js'
 import { lacquer } from '../../fidelity/optical.js'
 import poses from '../../fidelity/cameras.json' with { type: 'json' }
@@ -13,9 +14,10 @@ import { bayLens, lightBay, planar } from './bay04.js'
 
 // A selected racing car and the museum piece share the real workshop, but
 // never their selection state, technical data, cockpit or physics.
-async function raceCar(id,library) {
-  await vehicleAssets([id])
-  const mesh = car(models[id].color, true, id)
+async function raceCar(id,library,signal) {
+  const assets = await vehicleAssets([id],undefined,{display:true,signal})
+  signal.throwIfAborted()
+  const mesh = car(models[id].color, true, id, undefined, assets)
   const state = new Race(1,0,1,id).me
   mesh.update(state,state,0,2)
   mesh.rotation.y = Math.PI / 2
@@ -26,6 +28,28 @@ async function raceCar(id,library) {
   paint.clearcoatRoughness = .064
   paint.roughness = .244
   paint.envMapIntensity = .91
+  // The driving rig clones each rotor material for heat. Its coordinates
+  // distinguish the machined face, spokes and recessed barrel. Attenuate
+  // the open-room probe behind the spokes without darkening the rim lip.
+  for (const wheel of mesh.wheelFaces) {
+    const metal=wheel.getObjectByName('forged').material
+    const base=metal.onBeforeCompile
+    metal.customProgramCacheKey=()=> 'workshop-forged'
+    metal.onBeforeCompile=function(s,r){
+      base.call(this,s,r)
+      library.world(s)
+      s.fragmentShader=s.fragmentShader.replace('#include <envmap_physical_pars_fragment>',bayReflection)
+        .replace('#include <roughnessmap_fragment>',`
+          #include <roughnessmap_fragment>
+          float recessed=1.-smoothstep(-.092,-.041,hub.z);
+          float turned=smoothstep(.103,.116,length(hub.xy))*recessed;
+          roughnessFactor=mix(.22,.39,turned);
+        `)
+        .replace('#include <opaque_fragment>',`
+          outgoingLight*=mix(1.,.36,recessed);
+          #include <opaque_fragment>`)
+    }
+  }
   // Preserve the cockpit and molded lens surfaces. Project the reflection
   // against the local walls instead of rotating a distant environment.
   glass.name = 'Laminated'
@@ -71,10 +95,11 @@ function variableContact(mesh,foot) {
 // drawable car. Switching cars does not recompile or reload the workshop.
 export function inspect(canvas, id) {
   const settings = load('apex.world')
-  const tier = settings.quality ?? (navigator.hardwareConcurrency<=2 ? 0 : innerWidth<960 ? 1 : 2)
+  const {level:tier,eco,battery,ceiling} = menuProfile()
   const realtime = tier < 2
   const light = ['cloud','day','evening','evening'][period(settings.time ?? 1)] || 'day'
-  const r = new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'})
+  const r = new T.WebGLRenderer({canvas,antialias:false,powerPreference:eco || battery ? 'low-power':'high-performance'})
+  r.info.autoReset=false
   const scene = new T.Scene()
   const controller = new T.PerspectiveCamera(), eye = new T.PerspectiveCamera(36,1,.04,52)
   eye.layers.enable(1)
@@ -90,16 +115,21 @@ export function inspect(canvas, id) {
   const noCar = {value:true}, foot={value:new T.Vector4()}
   const library = materialLibrary(light,noCar)
   const root = 'fidelity/'
-  const source = streams(r,realtime,root)
-  const mirror = realtime ? null : planar(r,scene)
+  const lifetime=new AbortController()
+  const source = streams(r,realtime,root,{signal:lifetime.signal,eco})
+  const mirror = realtime || battery ? null : planar(r,scene)
+  const file=root+(realtime?'compact':'coupe')+'.glb'
+  let choice,loading=false,mirrorPass={}
   let bay,current,shown,resize,pending=0,request=0,gone=false
   const idle = () => gone || !canvas.isConnected
   function paint() {
     pending=0
-    if(idle()||!current||!bay)return
+    if(idle()||document.hidden||loading||!current||!bay)return
+    r.info.reset()
     adjust()
     current.selectPanels?.(eye,canvas.height,false)
-    mirror?.draw(eye,orbit.target)
+    mirror?.draw(eye,orbit.target,current)
+    mirrorPass={...r.info.render}
     if(bay.blend)bay.blend(scene,eye)
     else r.render(scene,eye)
     canvas.dataset.ready='true'
@@ -107,7 +137,7 @@ export function inspect(canvas, id) {
     canvas.parentElement.querySelector('small')?.remove()
   }
   function invalidate(){
-    if(!pending&&!gone)pending=requestAnimationFrame(paint)
+    if(!pending&&!gone&&!document.hidden)pending=requestAnimationFrame(paint)
   }
   function reset(){
     // Same physical camera and 36 mm film gate as the reference rendering.
@@ -134,9 +164,10 @@ export function inspect(canvas, id) {
     orbit.update()
   }
   function release(obj){
-    const materials=new Set(), geometries=new Set()
+    const materials=new Set(), geometries=new Set(obj.panelGeometries)
     obj.traverse(o=>{
       if(o.geometry)geometries.add(o.geometry)
+      for(const g of o.panelGeometries || [])geometries.add(g)
       if(o.material)for(const m of [o.material].flat())materials.add(m)
     })
     for(const g of geometries)g.dispose()
@@ -156,7 +187,7 @@ export function inspect(canvas, id) {
     source.load(root+light+'.hdr'),
     source.load(root+'sky.hdr'),
     source.finish(),
-    fetch(window.apexAssets?.[root+'display.rgba'] || root+'display.rgba').then(res=>res.arrayBuffer())
+    fetch(window.apexAssets?.[root+'display.rgba'] || root+'display.rgba',{signal:lifetime.signal}).then(res=>res.arrayBuffer())
   ]).then(([building,tools,hdr,sky,maps,transfer])=>{
     if(idle())return
     bay=lightBay({r,scene,mirror,library,light,noCar,realtime,hdr,sky,transfer,building,tools,maps})
@@ -170,13 +201,21 @@ export function inspect(canvas, id) {
   })
   async function select(key){
     const turn=++request
+    choice?.abort()
+    choice=new AbortController()
+    if (shown!=='997') source.forget(file)
+    loading=true
     canvas.dataset.ready='false'
     status('Загрузка · '+(key==='997'?'911 GT3 RS 4.0':models[key].short))
     try {
       const exhibit=key==='997'
-      const file=root+(realtime?'compact':'coupe')+'.glb'
-      const [next] = await Promise.all([exhibit ? source.load(file) : raceCar(key,library),building])
+      const [next] = await Promise.all([
+        current && shown===key ? current : exhibit ? source.load(file, choice.signal) : raceCar(key,library,choice.signal),
+        building
+      ])
       if(idle()||request!==turn)return
+      loading=false
+      next.visible=true
       if(current && current!==next){
         scene.remove(current)
         release(current)
@@ -196,6 +235,7 @@ export function inspect(canvas, id) {
       reset()
     } catch(e) {
       if(idle()||request!==turn)return
+      loading=false
       console.warn(e)
       canvas.dataset.ready='error'
       if(current)current.visible=false
@@ -205,12 +245,14 @@ export function inspect(canvas, id) {
   resize=new ResizeObserver(()=>{
     const w=canvas.clientWidth,h=canvas.clientHeight
     if(!w||!h||idle())return
-    const maxPixels = [1280*720,1920*1080,3600000,8600000,12000000][tier]||3600000
+    const maxPixels = eco ? 960*540 : [1280*720,1920*1080,3600000,8600000,12000000][tier]*ceiling*ceiling
     r.setPixelRatio(Math.min(devicePixelRatio,Math.sqrt(maxPixels/(w*h))))
     r.setSize(w,h,false)
     invalidate()
   })
   resize.observe(canvas)
+  document.addEventListener('visibilitychange',invalidate)
+  canvas.showroomStats=()=>({model:shown,loading,eco,mirror:mirrorPass,all:{...r.info.render},memory:{...r.info.memory},decode:{...source.decode}})
   orbit.addEventListener('change',invalidate)
   canvas.rotateBy=rotate
   canvas.resetView=reset
@@ -218,18 +260,22 @@ export function inspect(canvas, id) {
   return {
     select,
     dispose(){
+      if(gone)return
       gone=true
+      choice?.abort()
+      lifetime.abort()
       resize.disconnect()
       cancelAnimationFrame(pending)
       orbit.removeEventListener('change',invalidate)
       orbit.dispose()
+      document.removeEventListener('visibilitychange',invalidate)
+      delete canvas.showroomStats
       delete canvas.rotateBy
       delete canvas.resetView
       release(scene)
       bay?.dispose()
       if(!bay)mirror?.dispose()
-      source.disposeDecoder()
-      for(const t of source.images)t.dispose()
+      source.dispose()
       r.dispose()
       r.forceContextLoss()
     }

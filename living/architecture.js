@@ -31,6 +31,7 @@ function louvre(w, x, y, z, width, count = 8) {
 
 export function workstation(w, a, c, index) {
   const d = detail(w, a, 68)
+  d.group.userData.bay = index
   const task = ['LIFT', 'TYRES', 'AIR', 'GT', 'SETUP', 'RACE'][index]
   // Bench worktop at h=0.975 above the 91 mm pit slab. Same datum as
   // service-lod.glb. Pulls run horizontally across inset drawer fronts.
@@ -143,7 +144,7 @@ export function serviceRoof(w, a) {
   for (let j = 0; j < 6; j++) {
     const x = (j - 2.5) * 5.4
     w.box('roof', x, 5.94, 1.56, 2.45, 0.24, 3.44)
-    w.box('smoked', x, 6.085, 1.56, 2.34, 0.078, 3.3)
+    w.box('skylight', x, 6.085, 1.56, 2.34, 0.078, 3.3)
     for (let k = -1; k <= 1; k++) w.box('titanium', x, 6.13, 1.56 + 0.86 * k, 2.41, 0.054, 0.072)
   }
 }
@@ -444,7 +445,7 @@ export function atrium(w, a, theta, P, N) {
         station.beam('steel', [sign * 0.679, 0.862, 0.015], [sign * 0.679, 1.167, 0.015], 0.069, 8)
         station.box('titanium', sign * 0.679, 1.176, 0.012, 0.717, 0.076, 0.294)
       }
-      station.finish()
+      station.join(inner)
     }
     // Radial baffles break up the rooflight into identifiable glazing bays.
     for (const r of [28.14, 31.887])
@@ -470,7 +471,7 @@ export function atrium(w, a, theta, P, N) {
       stair.beam('truss', [-4.431, 0.01, 0.724 * side], [3.772, 4.779, 0.724 * side], 0.146, 4)
       stair.beam('steel', [-4.431, 1.145, 0.936 * side], [3.772, 5.916, 0.936 * side], 0.045, 8)
     }
-    stair.finish()
+    stair.join(w)
   }
   // Service bridge opening and lettering supported by wall brackets.
   w.box('thin', 0, 5.81, -20.655, 14.173, 2.241, 0.433)

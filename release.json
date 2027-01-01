@@ -1,11 +1,11 @@
 {
   "version": "2.0.0-rc.2",
   "revision": "9eb87ea1a251606b8a50849169b73c1342e6382b",
-  "game": "b2b90131a831",
+  "game": "8e86b3967928",
   "style": "f2a4fae8c82e",
   "worldStyles": {
-    "living/park.css": "8cead104cdd4",
-    "living/world.css": "c5147024f4d9",
+    "living/park.css": "fbdbcebf3e15",
+    "living/world.css": "1331d7f473ff",
     "living/interior.css": "1f6fabd9fe9b"
   },
   "assets": {

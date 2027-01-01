@@ -2,7 +2,7 @@
 Run from the repo root. See README.md for transport units and the command line.
 """
 from pathlib import Path
-import bpy, math, sys, os, numpy as np
+import bpy, math, sys, os, json, numpy as np
 from math import sin, cos, pi, tau
 from mathutils import Vector
 from collections import defaultdict
@@ -12,7 +12,7 @@ out.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.engine='CYCLES'
-sc.cycles.samples = int(os.environ.get('SAMPLES','8'))
+sc.cycles.samples = int(os.environ.get('SAMPLES','48'))
 sc.cycles.max_bounces = 4
 sc.cycles.diffuse_bounces = 3
 sc.cycles.glossy_bounces = 1
@@ -141,6 +141,10 @@ for i in range(-3,4):
     lathe('Nickel',x,1,[(2.46,.17),(2.57,.17),(2.57,.221),(2.56,.228),(2.53,.228),(2.53,.266),(2.525,.286),(2.477,.286)])
     band('Frost',x,1,.229,2.538,.01,.016)
     occult(x,.48,-3.55,3.98,.56,.67)
+    # The pedestal and angled information rail stand in front of the bench.
+    # This point is common to the baked atlas and the close-up scene.
+    occult(x+2.35,.61,-2.9,.18,.89,.21)
+    occult(x+2.35,1.07,-2.9,.54,.06,.36)
     # Folded acoustic walls and grazing cove lighting.
     for side in (-1,1):
         for j in range(10):
@@ -182,7 +186,18 @@ for i in range(6):
     wall("Gypsum",x,.094,-4.746,5.101,4.53,1.75)
     chart("Gypsum",5.2,9.678,lambda u,v:(x+(u-.5)*5.2,4.91,(v-.5)*9.678))
     occult(x,.531,-4.239,4.196,.971,.96)
+    # Fixed bench back, soffit, door head and kick plates. No tools,
+    # shutter leaves or moving chassis in the diffuse transport solution.
+    occult(x,1.965,-4.73,3.98,1.54,.067)
+    occult(x,2.88,-4.47,3.55,.17,.53)
+    occult(x,5.02,5.,5.4,1.02,1.15)
     for sign in (-1,1):
+        occult(x+sign*2.456,.194,-.22,.078,.205,8.48)
+        occult(x+sign*2.42,2.01,.45,.11,.124,7.7)
+        occult(x+sign*2.42,.7,.45,.11,.092,7.7)
+        occult(x+sign*2.66,2.37,5,.24,4.7,1.15)
+        if i in (0,3):
+            occult(x+sign*1.71,.19,.94,.59,.22,.64)
         chart("Concrete",8.65,4.55,lambda u,v:(x+sign*2.479,.145+4.55*v,-.262+(u-.5)*8.65*sign),density=1.58)
         # Angled cornice, recessed light rail and steel wall cassettes.
         sweep('Aluminium', [[(x+sign*r,y,z) for r,y in [(2.47,3.91),(2.208,4.13),(2.2,4.18),(2.48,4.22)]] for z in (-4.501,4.04)])
@@ -231,6 +246,10 @@ for k in range(2):
         lathe('Frost',0,0,[(28.61,top-.254),(28.744,top-.254),(28.744,top-.212),(28.61,top-.212)],u,v,10)
         for t in (u,v):
             section('Burnished',point(t,28.921,base),point(t,28.921,top),.29,.19,.023)
+    for j in range(27):
+        t=a+(b-a)*j/27
+        for radius in (23.,34.4):
+            section('Shadow',point(t,radius,base),point(t,radius,top),.106,.151)
     for j in range(12):
         t=a+(b-a)*(j+.5)/12
         for r in (26.24,31.76):
@@ -271,6 +290,7 @@ for R in (22.66,34.772):
     lathe('Frost',0,0,[(R-.11,4.599),(R+.134,4.599),(R+.153,4.63),(R-.115,4.63)],a,b,108)
 
 zone="Tower"
+lathe("Shadow",0,0,[(.01,17.9),(4.08,17.9),(3.8,31.89),(.01,31.89)],n=36)
 for j in range(3):
     r,y=5.52+1.08*j,18.5+4.5*j
     arc('Slate',4.04,r,y+.028,0,tau,64,.68)
@@ -303,7 +323,10 @@ for i in range(2):
     chart("Concrete",25.99,7.4,lambda u,v:(x+(u-.5)*25.99,y+4.01,-2.485+7.4*v))
     for j in range(-3,4):
         light((x+j*3.09,y+3.737,1.33),2.055,.231,96)
-        occult(x+j*3.09,y+.671,2.966,2.05,.082,.685)
+        for z in (2.948,-.151):
+            occult(x+j*3.09,y+.76,z,1.81,.088,.72)
+            for dx in (-.74,.74):
+                occult(x+j*3.09+dx,y+.36,z,.095,.726,.59)
     for j in range(3):
         trim('Nickel',x,y+4.352+j*.11,6.385+j*.086,29.24,.05,.183,.017)
     for j in range(25):
@@ -311,6 +334,7 @@ for i in range(2):
 zone="Press"
 for i in range(9):
     x=(i-4)*10.2
+    occult(x,12.178,-8.855,10.229,.229,3.519)
     floor('Terrazzo',x,9.192,-8.659,10.105,1.937,.85)
     wall("Gypsum",x,9.192,-9.698,10.09,2.846,.85)
     light((x,11.685,-8.462),6,.207,111)
@@ -411,6 +435,7 @@ def layout(density):
 d=18
 while not (placements:=layout(d)):d-=.25
 print('Atlas',size,len(fields),'charts',d,'texels/m',flush=True)
+(out/'charts.json').write_text(json.dumps([[f[0], f[1], *placements[i]] for i,f in enumerate(fields)]))
 vertices=[];faces=[];uv0=[];uv1=[];ids=[]
 target='Interior walls and decks · '+str(len(fields))+' charts'
 geo=bpy.data.meshes.new(target)

@@ -28,6 +28,7 @@ def run():
     with sync_playwright() as pw:
         b=launch(pw)
         p=context(b,w,round(w*9/16),quality)
+        if os.getenv('ECO'):p.add_init_script('localStorage.setItem("apex.world",JSON.stringify({quality:0,mode:"eco",fast:true}))')
         p.goto(url+'?inspect&view='+sys.argv[3],wait_until='domcontentloaded')
         p.wait_for_function("window.parkSurvey||document.querySelector('.pk-fail')",polling=250)
         assert p.evaluate("!!window.parkSurvey"),p.errors
@@ -36,6 +37,17 @@ def run():
         for i,k in enumerate(sys.argv[3:]):
             if i:p.evaluate('n=>parkSurvey.shot(n)',int(k))
             p.wait_for_function("()=>parkSurvey.rig.c.frames>=2 && !parkSurvey.rig.pending()",polling=170)
+            def waiting():
+                return p.evaluate("""()=>{const {c}=parkSurvey.rig
+                return !!(c.loadingTools||c.loadingStudio||c.transportState?.().pending.length)}""")
+            if waiting():
+                for j in range(3):
+                    for step in range(50):
+                        if not waiting():break
+                        p.wait_for_timeout(160)
+                    p.evaluate('n=>parkSurvey.shot(n)',int(k))
+                    p.wait_for_function("parkSurvey.rig.c.frames>=3 && !parkSurvey.rig.pending()",polling=240)
+                    if not waiting(): break
             if k in ('18','19'):
                 # A late decode can change userData.lod after the survey has
                 # stopped rendering. Require paint in the last main pass.
@@ -45,7 +57,7 @@ def run():
                       const car=k==='18'?c.exhibit:c.galleryCar
                       const d=car?.userData
                       return d?.drawnFrame===renderer.info.render.frame &&
-                        d.drawnLod===(c.level<2?'game':'coupe') && !c.loadingTools &&
+                        d.drawnLod===(c.eco?'middle':c.level<2?'game':'coupe') && !c.loadingTools && !c.loadingStudio &&
                         c.probeState?.().some(p=>p[0]===(k==='18'?'bay4':'salon'))
                     }""",k)
                 for _ in range(5):
@@ -61,9 +73,14 @@ def run():
              bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,0),lod:c.exhibit?.userData.lod,gallery:c.galleryCar?.userData.lod,volumes:c.probeState?.(),baked:!!c.studioLight,fleet:[...c.modelsLoaded||[]],
              submitted:[c.exhibit,c.galleryCar].map(car=>car?.userData.drawnFrame===r.info.render.frame?car.userData.drawnLod:null),
              size:[gl.drawingBufferWidth,gl.drawingBufferHeight],...r.info.render,...r.info.memory}}""")
+            trace=p.evaluate("""()=>{const c=parkSurvey.rig.c;return c.report?.frames.slice(-3)}""")
+            if trace:
+                stats['trace']=trace
+                stats['active']=trace[-1]['passes']
+                stats['zone']=trace[-1]['cell']
             name=str(k).zfill(2)
             p.screenshot(path=out/(name+'.png'))
-            print(name,stats,flush=True)
+            print(name,{k:v for k,v in stats.items() if k not in ('trace','volumes','active')},flush=True)
             res[name]=stats
             (out/'cost.json').write_text(json.dumps(res,indent=2))
             assert not p.errors,p.errors

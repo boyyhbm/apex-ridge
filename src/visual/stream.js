@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
-export function streams(renderer, compact, root = '../fidelity/') {
+export function streams(renderer, compact, root = '../fidelity/', {signal, eco=false} = {}) {
   const textures = new T.TextureLoader(),
     hdr = new HDRLoader(),
     gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
@@ -12,28 +12,64 @@ export function streams(renderer, compact, root = '../fidelity/') {
     images = new Set()
   const packed = globalThis.apexAssets
   const ktx = compact && !packed ? new KTX2Loader().setTranscoderPath(root + 'basis/').detectSupport(renderer) : null
-  async function load(path) {
+  let decoderClosed=false
+  function disposeDecoder(){
+    if (decoderClosed) return
+    decoderClosed=true
+    ktx?.dispose()
+  }
+  async function load(path, request = signal) {
+    request?.throwIfAborted()
     if (files.has(path)) return files.get(path)
     const uri = packed?.[path] || path
     const task = (async () => {
       if (path.endsWith('.glb')) {
-        const res = await fetch(uri)
+        const res = await fetch(uri,{signal:request})
         if (!res.ok) throw Error(path)
         const b = await res.arrayBuffer(),
           t = performance.now(),
           g = await gltf.parseAsync(b, '')
+        request?.throwIfAborted()
         decode[path] = Math.round(performance.now() - t)
         return g.scene
       }
-      const tex = await (path.endsWith('.hdr') ? hdr : path.endsWith('.ktx2') ? ktx : textures).loadAsync(
-        uri,
-      )
+      const loader=path.endsWith('.hdr') ? hdr : path.endsWith('.ktx2') ? ktx : textures
+      let objectURL, tex
+      try {
+        // Fetch cancellably while keeping Three's original HDR orientation,
+        // colour-space handling and KTX2 worker decode.
+        if (request && !uri.startsWith('data:')) {
+          const response=await fetch(uri,{signal:request})
+          if (!response.ok) throw Error(path)
+          objectURL=URL.createObjectURL(await response.blob())
+          request.throwIfAborted()
+        }
+        tex=await loader.loadAsync(objectURL || uri)
+      } finally {
+        if (objectURL) URL.revokeObjectURL(objectURL)
+      }
+      if (request?.aborted) {
+        tex.dispose()
+        request.throwIfAborted()
+      }
+      if (eco && path.endsWith('.webp') && tex.image.width>512) {
+        const small=document.createElement('canvas')
+        small.width=512
+        small.height=Math.round(512*tex.image.height/tex.image.width)
+        small.getContext('2d').drawImage(tex.image,0,0,small.width,small.height)
+        tex.image=small
+      }
       images.add(tex)
       tex.anisotropy = Math.min(compact ? 4 : 8, renderer.capabilities.getMaxAnisotropy())
       return tex
     })()
     files.set(path, task)
-    return task
+    try {
+      return await task
+    } catch (error) {
+      if (files.get(path)===task) files.delete(path)
+      throw error
+    }
   }
   async function finish() {
     const m = {}
@@ -63,7 +99,7 @@ export function streams(renderer, compact, root = '../fidelity/') {
           }
       }),
     )
-    ktx?.dispose()
+    disposeDecoder()
     return m
   }
   async function texture(path, color = true) {
@@ -72,7 +108,13 @@ export function streams(renderer, compact, root = '../fidelity/') {
     t.wrapS = t.wrapT = T.RepeatWrapping
     return t
   }
-  return { load, texture, finish, decode, images, disposeDecoder: () => ktx?.dispose(), forget: (path) => files.delete(path) }
+  function dispose(){
+    files.clear()
+    disposeDecoder()
+    for (const t of images) t.dispose()
+    images.clear()
+  }
+  return { load, texture, finish, decode, images, disposeDecoder, dispose, forget: (path) => files.delete(path) }
 }
 export function geometry(o) {
   const g = o.geometry,

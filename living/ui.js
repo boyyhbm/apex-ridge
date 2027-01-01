@@ -45,16 +45,30 @@ export function plate(root, opt, audio) {
  <section id="pk-panel" aria-label="Оформление парка" hidden>
  <div><b>Гоночный парк</b><button aria-label="Закрыть" id="pk-close">${icon('close')}</button></div>
  <label>Свет<select id="pk-light">${times.map((t) => '<option>' + t + '</option>').join('')}</select></label>
- <label>Качество<select id="pk-level">${quality.map((q) => '<option>' + q.label + '</option>').join('')}</select></label>
+ <label>Качество<select id="pk-level">${quality.map((q) => '<option>' + q.label + '</option>').join('')}<option>ECO</option><option>Авто</option><option>Свой</option></select></label>
+ <small id="pk-result"></small>
+ <fieldset id="pk-custom" hidden>
+ <label>Детализация<select id="pk-detail">${quality.map(q=>'<option>'+q.label+'</option>').join('')}</select></label>
+ <label>Масштаб 3D<select id="pk-scale">${[.6,.75,.9,1].map(s=>'<option value="'+s+'">'+100*s+'%</option>').join('')}</select></label>
+ <label>Тени<select id="pk-shadows">${[512,1024,2048,4096].map(s=>'<option>'+s+'</option>').join('')}</select></label>
+ <label>Адаптация 3D<input id="pk-dynamic" type="checkbox"></label>
+ </fieldset>
+ <label>Частота меню<select id="pk-fps"><option value="">По профилю</option>${[30,60,90,120].map(s=>'<option value="'+s+'">'+s+' FPS</option>').join('')}<option value="0">Без лимита</option></select></label>
+ <label>Экономия заряда<input type="checkbox" id="pk-battery"></label>
  <label>Быстрые переходы<input type="checkbox" id="pk-fast"></label>
  <div><b>Звук</b><small id="pk-muted"></small></div>
  ${Object.entries(sliders)
    .map(([k, l]) => bar(k, l, audio.mix[k]))
    .join('')}
- <a href="living/credits.txt" target="_blank" rel="noopener">APEX RIDGE · 2.0 RC 2 &nbsp; / &nbsp; Авторы ↗</a></section>
+ <a href="?meter" target="_blank" rel="noopener">Диагностика графики ↗</a>
+ <a href="living/credits.txt" target="_blank" rel="noopener">APEX RIDGE · 2.0 RC 3 &nbsp; / &nbsp; Авторы ↗</a></section>
  <div id="pk-notice" hidden></div>
  <button id="pk-reveal" hidden>Вернуть меню</button>`
-  $('pk-level').selectedIndex = opt.quality
+  $('pk-level').selectedIndex = ({eco:5,auto:6,custom:7})[opt.mode]??opt.quality
+  $('pk-custom').hidden=opt.mode!=='custom'
+  $('pk-detail').selectedIndex=opt.quality
+  for(const name of ['scale','shadows','fps']) $('pk-'+name).value=opt[name]??''
+  for(const name of ['dynamic','battery']) $('pk-'+name).checked=opt[name]
   $('pk-light').selectedIndex = opt.time
   $('pk-fast').checked = opt.fast
   for (const k in sliders)
