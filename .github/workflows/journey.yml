@@ -122,4 +122,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           find capture/survey -type f \( -name '*.png' -o -name '*.json' -o -name 'one.webm' -o -name 'two.webm' \) -size -90M -print0 | xargs -0 git add --sparse -f --
           git commit -m 'Confirm RC.3 after cold-start vehicle selection and draw verification'
-          git push origin HEAD:refs/heads/qa/rc3-integrated
+          git push origin HEAD:refs/heads/qa/rc3-release
