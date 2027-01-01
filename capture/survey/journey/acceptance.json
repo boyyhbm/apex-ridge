@@ -1,0 +1,69 @@
+{
+  "public": false,
+  "wan_candidate": true,
+  "site": "http://127.0.0.1:3906/",
+  "origin": "wss://apex-ridge.mazapoytt.workers.dev/grid",
+  "reconnect": true,
+  "independentNetworks": false,
+  "rounds": [
+    {
+      "start": 1798842499335,
+      "results": [
+        [
+          "Porsche",
+          5.223649126695555
+        ],
+        [
+          "Audi",
+          5.484373269537838
+        ]
+      ],
+      "received": [
+        116,
+        116
+      ]
+    },
+    {
+      "start": 1798842517377,
+      "results": [
+        [
+          "Porsche",
+          5.223649126695555
+        ],
+        [
+          "Audi",
+          5.484373269537838
+        ]
+      ],
+      "received": [
+        116,
+        116
+      ]
+    }
+  ],
+  "countdown": [
+    [
+      4,
+      3,
+      2,
+      1,
+      4,
+      3,
+      2,
+      1
+    ],
+    [
+      4,
+      3,
+      2,
+      1,
+      4,
+      3,
+      2,
+      1
+    ]
+  ],
+  "retainedFinish": true,
+  "returnedWithOneDriver": true,
+  "errors": []
+}

@@ -1,0 +1,1135 @@
+{
+  "19": {
+    "time": 13734.600000000006,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 14198682,
+    "lod": null,
+    "gallery": "game",
+    "volumes": [
+      [
+        "salon",
+        64,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-46"
+    ],
+    "submitted": [
+      null,
+      "game"
+    ],
+    "size": [
+      1280,
+      720
+    ],
+    "frame": 50,
+    "calls": 233,
+    "triangles": 991373,
+    "points": 0,
+    "lines": 0,
+    "geometries": 202,
+    "textures": 27,
+    "trace": [
+      {
+        "t": 11113.600000000006,
+        "dtMs": 3906.399999999994,
+        "cpuSubmitMs": 1375.199999999997,
+        "passes": {
+          "main": {
+            "calls": 117,
+            "triangles": 723166
+          },
+          "shadow": {
+            "calls": 116,
+            "triangles": 268207
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 13,
+            "triangles": 16977
+          },
+          "cutout": {
+            "calls": 5,
+            "triangles": 14062
+          },
+          "instances": 92,
+          "linked": 12,
+          "linkMs": 0.10000000000582077,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 31390538,
+          "mapBytes": 67861163,
+          "shadow": 8388608,
+          "sky": 6291456,
+          "probes": 983040,
+          "framebuffer": 11059200,
+          "total": 125974005
+        },
+        "transport": {
+          "bytes": 13812022,
+          "limit": 46137344,
+          "peak": 13812022,
+          "downloaded": 4599492,
+          "decode": {
+            "ar-46": 5,
+            "997-game": 25,
+            "ar-28-lod": 2,
+            "ar-46-lod": 2
+          },
+          "started": 4,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "ar-28-lod",
+            "ar-46",
+            "ar-46-lod",
+            "997-game"
+          ],
+          "requested": [
+            "ar-28-lod",
+            "ar-46",
+            "ar-46-lod",
+            "997-game"
+          ],
+          "pending": [],
+          "failures": [],
+          "visible": 10,
+          "tiers": {
+            "medium": 2,
+            "trafficProxy": 6,
+            "full": 1,
+            "game": 1
+          }
+        },
+        "cell": "salon",
+        "hidden": 0,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 788.442376,
+        "calls": 233,
+        "triangles": 991373,
+        "textures": 27,
+        "geometries": 202,
+        "period": 1,
+        "pose": [
+          40.7,
+          1.25,
+          44.16,
+          8.22,
+          -0.75,
+          4.7
+        ],
+        "volumes": [
+          [
+            "salon",
+            64,
+            1
+          ]
+        ],
+        "workshop": null,
+        "gallery": "game",
+        "fleet": [
+          "ar-46"
+        ],
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "t": 12554.300000000003,
+        "dtMs": 1440.699999999997,
+        "cpuSubmitMs": 3.400000000008731,
+        "passes": {
+          "main": {
+            "calls": 117,
+            "triangles": 723166
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 13,
+            "triangles": 16977
+          },
+          "cutout": {
+            "calls": 5,
+            "triangles": 14062
+          },
+          "instances": 92,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 31390538,
+          "mapBytes": 67861163,
+          "shadow": 8388608,
+          "sky": 6291456,
+          "probes": 983040,
+          "framebuffer": 11059200,
+          "total": 125974005
+        },
+        "transport": {
+          "bytes": 13812022,
+          "limit": 46137344,
+          "peak": 13812022,
+          "downloaded": 4599492,
+          "decode": {
+            "ar-46": 5,
+            "997-game": 25,
+            "ar-28-lod": 2,
+            "ar-46-lod": 2
+          },
+          "started": 4,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "ar-28-lod",
+            "ar-46",
+            "ar-46-lod",
+            "997-game"
+          ],
+          "requested": [
+            "ar-28-lod",
+            "ar-46",
+            "ar-46-lod",
+            "997-game"
+          ],
+          "pending": [],
+          "failures": [],
+          "visible": 10,
+          "tiers": {
+            "medium": 2,
+            "trafficProxy": 6,
+            "full": 1,
+            "game": 1
+          }
+        },
+        "cell": "salon",
+        "hidden": 2,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 214.671814,
+        "calls": 117,
+        "triangles": 723166,
+        "textures": 27,
+        "geometries": 202,
+        "period": 1,
+        "pose": [
+          40.7,
+          1.25,
+          44.16,
+          8.22,
+          -0.75,
+          4.7
+        ],
+        "volumes": [
+          [
+            "salon",
+            64,
+            1
+          ]
+        ],
+        "workshop": null,
+        "gallery": "game",
+        "fleet": [
+          "ar-46"
+        ],
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "t": 12784.5,
+        "dtMs": 230.1999999999971,
+        "cpuSubmitMs": 7.80000000000291,
+        "passes": {
+          "main": {
+            "calls": 117,
+            "triangles": 723166
+          },
+          "shadow": {
+            "calls": 116,
+            "triangles": 268207
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 13,
+            "triangles": 16977
+          },
+          "cutout": {
+            "calls": 5,
+            "triangles": 14062
+          },
+          "instances": 92,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 31390538,
+          "mapBytes": 67861163,
+          "shadow": 8388608,
+          "sky": 6291456,
+          "probes": 983040,
+          "framebuffer": 11059200,
+          "total": 125974005
+        },
+        "transport": {
+          "bytes": 13812022,
+          "limit": 46137344,
+          "peak": 13812022,
+          "downloaded": 4599492,
+          "decode": {
+            "ar-46": 5,
+            "997-game": 25,
+            "ar-28-lod": 2,
+            "ar-46-lod": 2
+          },
+          "started": 4,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "ar-28-lod",
+            "ar-46",
+            "ar-46-lod",
+            "997-game"
+          ],
+          "requested": [
+            "ar-28-lod",
+            "ar-46",
+            "ar-46-lod",
+            "997-game"
+          ],
+          "pending": [],
+          "failures": [],
+          "visible": 10,
+          "tiers": {
+            "medium": 2,
+            "trafficProxy": 6,
+            "full": 1,
+            "game": 1
+          }
+        },
+        "cell": "salon",
+        "hidden": 0,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 264.590102,
+        "calls": 233,
+        "triangles": 991373,
+        "textures": 27,
+        "geometries": 202,
+        "period": 1,
+        "pose": [
+          40.7,
+          1.25,
+          44.16,
+          8.22,
+          -0.75,
+          4.7
+        ],
+        "volumes": [
+          [
+            "salon",
+            64,
+            1
+          ]
+        ],
+        "workshop": null,
+        "gallery": "game",
+        "fleet": [
+          "ar-46"
+        ],
+        "width": 1280,
+        "height": 720
+      }
+    ],
+    "active": {
+      "main": {
+        "calls": 117,
+        "triangles": 723166
+      },
+      "shadow": {
+        "calls": 116,
+        "triangles": 268207
+      },
+      "reflection": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "transparent": {
+        "calls": 13,
+        "triangles": 16977
+      },
+      "cutout": {
+        "calls": 5,
+        "triangles": 14062
+      },
+      "instances": 92,
+      "linked": 0,
+      "linkMs": 0,
+      "uploads": 0,
+      "uploadMs": 0
+    },
+    "zone": "salon"
+  },
+  "18": {
+    "time": 15168.5,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 14290838,
+    "lod": "game",
+    "gallery": "game",
+    "volumes": [
+      [
+        "bay4",
+        64,
+        1
+      ],
+      [
+        "salon",
+        64,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-46"
+    ],
+    "submitted": [
+      "game",
+      null
+    ],
+    "size": [
+      1280,
+      720
+    ],
+    "frame": 76,
+    "calls": 57,
+    "triangles": 406488,
+    "points": 0,
+    "lines": 0,
+    "geometries": 213,
+    "textures": 28,
+    "trace": [
+      {
+        "t": 14012.100000000006,
+        "dtMs": 1227.6000000000058,
+        "cpuSubmitMs": 16.10000000000582,
+        "passes": {
+          "main": {
+            "calls": 56,
+            "triangles": 397848
+          },
+          "shadow": {
+            "calls": 28,
+            "triangles": 89994
+          },
+          "reflection": {
+            "calls": 261,
+            "triangles": 337628
+          },
+          "transparent": {
+            "calls": 5,
+            "triangles": 15729
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 34,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 1,
+          "uploadMs": 0.09999999999126885
+        },
+        "memoryEstimate": {
+          "buffers": 31390538,
+          "mapBytes": 67861163,
+          "shadow": 8388608,
+          "sky": 6291456,
+          "probes": 1671168,
+          "framebuffer": 11059200,
+          "total": 126662133
+        },
+        "transport": {
+          "bytes": 13812022,
+          "limit": 46137344,
+          "peak": 13812022,
+          "downloaded": 4599492,
+          "decode": {
+            "ar-46": 5,
+            "997-game": 25,
+            "ar-28-lod": 2,
+            "ar-46-lod": 2
+          },
+          "started": 4,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "ar-28-lod",
+            "ar-46",
+            "ar-46-lod",
+            "997-game"
+          ],
+          "requested": [
+            "997-game"
+          ],
+          "pending": [],
+          "failures": [],
+          "visible": 1,
+          "tiers": {
+            "game": 1
+          }
+        },
+        "cell": "bay4",
+        "hidden": 23,
+        "capture": "bay4",
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 203.034943,
+        "calls": 345,
+        "triangles": 825470,
+        "textures": 28,
+        "geometries": 212,
+        "period": 1,
+        "pose": [
+          -44.72,
+          1.13,
+          28,
+          6.8,
+          -0.25,
+          4
+        ],
+        "volumes": [
+          [
+            "bay4",
+            64,
+            1
+          ],
+          [
+            "salon",
+            64,
+            1
+          ]
+        ],
+        "workshop": "game",
+        "gallery": "game",
+        "fleet": [
+          "ar-46"
+        ],
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "t": 14237.5,
+        "dtMs": 225.39999999999418,
+        "cpuSubmitMs": 3.1000000000058208,
+        "passes": {
+          "main": {
+            "calls": 57,
+            "triangles": 406488
+          },
+          "shadow": {
+            "calls": 28,
+            "triangles": 89994
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 5,
+            "triangles": 15729
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 34,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 31787978,
+          "mapBytes": 67861163,
+          "shadow": 8388608,
+          "sky": 6291456,
+          "probes": 1671168,
+          "framebuffer": 11059200,
+          "total": 127059573
+        },
+        "transport": {
+          "bytes": 13812022,
+          "limit": 46137344,
+          "peak": 13812022,
+          "downloaded": 4599492,
+          "decode": {
+            "ar-46": 5,
+            "997-game": 25,
+            "ar-28-lod": 2,
+            "ar-46-lod": 2
+          },
+          "started": 4,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "ar-28-lod",
+            "ar-46",
+            "ar-46-lod",
+            "997-game"
+          ],
+          "requested": [
+            "997-game"
+          ],
+          "pending": [],
+          "failures": [],
+          "visible": 1,
+          "tiers": {
+            "game": 1
+          }
+        },
+        "cell": "bay4",
+        "hidden": 23,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 167.314541,
+        "calls": 85,
+        "triangles": 496482,
+        "textures": 28,
+        "geometries": 213,
+        "period": 1,
+        "pose": [
+          -44.72,
+          1.13,
+          28,
+          6.799999999999999,
+          -0.25,
+          4
+        ],
+        "volumes": [
+          [
+            "bay4",
+            64,
+            1
+          ],
+          [
+            "salon",
+            64,
+            1
+          ]
+        ],
+        "workshop": "game",
+        "gallery": "game",
+        "fleet": [
+          "ar-46"
+        ],
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "t": 14411.800000000003,
+        "dtMs": 174.3000000000029,
+        "cpuSubmitMs": 2.6000000000058208,
+        "passes": {
+          "main": {
+            "calls": 57,
+            "triangles": 406488
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 5,
+            "triangles": 15729
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 34,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 31787978,
+          "mapBytes": 67861163,
+          "shadow": 8388608,
+          "sky": 6291456,
+          "probes": 1671168,
+          "framebuffer": 11059200,
+          "total": 127059573
+        },
+        "transport": {
+          "bytes": 13812022,
+          "limit": 46137344,
+          "peak": 13812022,
+          "downloaded": 4599492,
+          "decode": {
+            "ar-46": 5,
+            "997-game": 25,
+            "ar-28-lod": 2,
+            "ar-46-lod": 2
+          },
+          "started": 4,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "ar-28-lod",
+            "ar-46",
+            "ar-46-lod",
+            "997-game"
+          ],
+          "requested": [
+            "997-game"
+          ],
+          "pending": [],
+          "failures": [],
+          "visible": 1,
+          "tiers": {
+            "game": 1
+          }
+        },
+        "cell": "bay4",
+        "hidden": 23,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 146.553961,
+        "calls": 57,
+        "triangles": 406488,
+        "textures": 28,
+        "geometries": 213,
+        "period": 1,
+        "pose": [
+          -44.72,
+          1.13,
+          28,
+          6.799999999999999,
+          -0.25,
+          4
+        ],
+        "volumes": [
+          [
+            "bay4",
+            64,
+            1
+          ],
+          [
+            "salon",
+            64,
+            1
+          ]
+        ],
+        "workshop": "game",
+        "gallery": "game",
+        "fleet": [
+          "ar-46"
+        ],
+        "width": 1280,
+        "height": 720
+      }
+    ],
+    "active": {
+      "main": {
+        "calls": 57,
+        "triangles": 406488
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "reflection": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "transparent": {
+        "calls": 5,
+        "triangles": 15729
+      },
+      "cutout": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "instances": 34,
+      "linked": 0,
+      "linkMs": 0,
+      "uploads": 0,
+      "uploadMs": 0
+    },
+    "zone": "bay4"
+  },
+  "02": {
+    "time": 17040.70000000001,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "bytes": 14290838,
+    "lod": "game",
+    "gallery": "game",
+    "volumes": [],
+    "baked": true,
+    "fleet": [
+      "ar-46"
+    ],
+    "submitted": [
+      null,
+      null
+    ],
+    "size": [
+      1280,
+      720
+    ],
+    "frame": 79,
+    "calls": 240,
+    "triangles": 545515,
+    "points": 0,
+    "lines": 0,
+    "geometries": 231,
+    "textures": 26,
+    "trace": [
+      {
+        "t": 15385.600000000006,
+        "dtMs": 973.8000000000029,
+        "cpuSubmitMs": 339.5,
+        "passes": {
+          "main": {
+            "calls": 153,
+            "triangles": 438689
+          },
+          "shadow": {
+            "calls": 87,
+            "triangles": 106826
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 16,
+            "triangles": 2644
+          },
+          "cutout": {
+            "calls": 1,
+            "triangles": 8008
+          },
+          "instances": 159,
+          "linked": 3,
+          "linkMs": 0.09999999999126885,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 31787978,
+          "mapBytes": 67861163,
+          "shadow": 8388608,
+          "sky": 6291456,
+          "probes": 294912,
+          "framebuffer": 11059200,
+          "total": 125683317
+        },
+        "transport": {
+          "bytes": 13812022,
+          "limit": 46137344,
+          "peak": 13812022,
+          "downloaded": 4599492,
+          "decode": {
+            "ar-46": 5,
+            "997-game": 25,
+            "ar-28-lod": 2,
+            "ar-46-lod": 2
+          },
+          "started": 4,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "ar-28-lod",
+            "ar-46",
+            "ar-46-lod",
+            "997-game"
+          ],
+          "requested": [],
+          "pending": [],
+          "failures": [],
+          "visible": 72,
+          "tiers": {
+            "trafficProxy": 72
+          }
+        },
+        "cell": "outdoor",
+        "hidden": 0,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 325.605405,
+        "calls": 240,
+        "triangles": 545515,
+        "textures": 26,
+        "geometries": 231,
+        "period": 1,
+        "pose": [
+          -1.4,
+          9.25,
+          -4,
+          182,
+          -0.216,
+          10.6
+        ],
+        "volumes": [],
+        "workshop": "game",
+        "gallery": "game",
+        "fleet": [
+          "ar-46"
+        ],
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "t": 16057.700000000012,
+        "dtMs": 672.1000000000058,
+        "cpuSubmitMs": 2.6999999999970896,
+        "passes": {
+          "main": {
+            "calls": 153,
+            "triangles": 438689
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 16,
+            "triangles": 2644
+          },
+          "cutout": {
+            "calls": 1,
+            "triangles": 8008
+          },
+          "instances": 159,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 31787978,
+          "mapBytes": 67861163,
+          "shadow": 8388608,
+          "sky": 6291456,
+          "probes": 294912,
+          "framebuffer": 11059200,
+          "total": 125683317
+        },
+        "transport": {
+          "bytes": 13812022,
+          "limit": 46137344,
+          "peak": 13812022,
+          "downloaded": 4599492,
+          "decode": {
+            "ar-46": 5,
+            "997-game": 25,
+            "ar-28-lod": 2,
+            "ar-46-lod": 2
+          },
+          "started": 4,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "ar-28-lod",
+            "ar-46",
+            "ar-46-lod",
+            "997-game"
+          ],
+          "requested": [],
+          "pending": [],
+          "failures": [],
+          "visible": 72,
+          "tiers": {
+            "trafficProxy": 72
+          }
+        },
+        "cell": "outdoor",
+        "hidden": 0,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 200.480386,
+        "calls": 153,
+        "triangles": 438689,
+        "textures": 26,
+        "geometries": 231,
+        "period": 1,
+        "pose": [
+          -1.4,
+          9.25,
+          -4,
+          182,
+          -0.216,
+          10.6
+        ],
+        "volumes": [],
+        "workshop": "game",
+        "gallery": "game",
+        "fleet": [
+          "ar-46"
+        ],
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "t": 16268.5,
+        "dtMs": 210.79999999998836,
+        "cpuSubmitMs": 4.2000000000116415,
+        "passes": {
+          "main": {
+            "calls": 153,
+            "triangles": 438689
+          },
+          "shadow": {
+            "calls": 87,
+            "triangles": 106826
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 16,
+            "triangles": 2644
+          },
+          "cutout": {
+            "calls": 1,
+            "triangles": 8008
+          },
+          "instances": 159,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 31787978,
+          "mapBytes": 67861163,
+          "shadow": 8388608,
+          "sky": 6291456,
+          "probes": 294912,
+          "framebuffer": 11059200,
+          "total": 125683317
+        },
+        "transport": {
+          "bytes": 13812022,
+          "limit": 46137344,
+          "peak": 13812022,
+          "downloaded": 4599492,
+          "decode": {
+            "ar-46": 5,
+            "997-game": 25,
+            "ar-28-lod": 2,
+            "ar-46-lod": 2
+          },
+          "started": 4,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "ar-28-lod",
+            "ar-46",
+            "ar-46-lod",
+            "997-game"
+          ],
+          "requested": [],
+          "pending": [],
+          "failures": [],
+          "visible": 72,
+          "tiers": {
+            "trafficProxy": 72
+          }
+        },
+        "cell": "outdoor",
+        "hidden": 0,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 227.60453,
+        "calls": 240,
+        "triangles": 545515,
+        "textures": 26,
+        "geometries": 231,
+        "period": 1,
+        "pose": [
+          -1.4,
+          9.25,
+          -4,
+          182,
+          -0.216,
+          10.6
+        ],
+        "volumes": [],
+        "workshop": "game",
+        "gallery": "game",
+        "fleet": [
+          "ar-46"
+        ],
+        "width": 1280,
+        "height": 720
+      }
+    ],
+    "active": {
+      "main": {
+        "calls": 153,
+        "triangles": 438689
+      },
+      "shadow": {
+        "calls": 87,
+        "triangles": 106826
+      },
+      "reflection": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "transparent": {
+        "calls": 16,
+        "triangles": 2644
+      },
+      "cutout": {
+        "calls": 1,
+        "triangles": 8008
+      },
+      "instances": 159,
+      "linked": 0,
+      "linkMs": 0,
+      "uploads": 0,
+      "uploadMs": 0
+    },
+    "zone": "outdoor"
+  }
+}
