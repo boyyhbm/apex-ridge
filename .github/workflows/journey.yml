@@ -32,8 +32,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {zone: economy, shots: '2 18 19'}
-          - {zone: compact, shots: '19 18 2'}
+          - {zone: economy, shots: '1 2 11 18 19'}
+          - {zone: compact, shots: '19 18 2 1'}
+          - {zone: medium, shots: '1 2 18 19'}
+          - {zone: ultra, shots: '1 2 18 19'}
+          - {zone: cinema, shots: '1 2 18 19'}
           - {zone: park, shots: '1 2 3 6 7'}
           - {zone: towers, shots: '8 9 10 11 12 13'}
           - {zone: time, shots: '14 15 16 17'}
@@ -47,7 +50,7 @@ jobs:
         run: |
           python -m http.server 3906 --bind 127.0.0.1 >/dev/null 2>&1 &
           PORT=3971 node server/node.js &
-          case "${{ matrix.zone }}" in economy) export ECO=1 Q=0 W=1280;; compact) export Q=0 W=1280;; esac
+          case "${{ matrix.zone }}" in economy) export ECO=1 Q=0 W=1280;; compact) export Q=0 W=1280;; medium) export Q=1;; ultra) export Q=3;; cinema) export Q=4;; esac
           LAB_MESA=1 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=3 xvfb-run -a -s '-screen 0 1920x1080x24' python -u scripts/delivery/campus.py http://127.0.0.1:3906/ /tmp/captures ${{ matrix.shots }}
       - uses: actions/upload-artifact@v7.0.2
         if: always()
@@ -119,4 +122,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           find capture/survey -type f \( -name '*.png' -o -name '*.json' -o -name 'one.webm' -o -name 'two.webm' \) -size -90M -print0 | xargs -0 git add --sparse -f --
           git commit -m 'Confirm RC.3 after cold-start vehicle selection and draw verification'
-          git push origin HEAD:refs/heads/qa/rc3-survey
+          git push origin HEAD:refs/heads/qa/rc3-camera-cost
