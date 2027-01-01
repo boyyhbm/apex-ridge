@@ -615,5 +615,14 @@
     "firstPublished": "fd9f78a4f15d6516829ed5ae5a1bea598dbd760a",
     "live": "https://github.com/boyyhbm/apex-ridge/actions/runs/53074670288",
     "siteVerified": "58994e8f1e4aeda13b77f81e0c7e2a840dd6e9de"
+  },
+  "target": "2.0.0-rc.3",
+  "work": {
+    "from": "c4929ba",
+    "defects": "VISUAL_DEFECTS.json",
+    "assets": "ASSET_QUALITY_REPORT.json",
+    "budgets": "PERFORMANCE_BUDGETS.json",
+    "verification": "RELEASE_CHECKLIST.json",
+    "visualAcceptance": "pending owner review"
   }
 }

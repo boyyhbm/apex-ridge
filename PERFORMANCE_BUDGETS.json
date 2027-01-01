@@ -1,0 +1,309 @@
+{
+  "units": "Steady panorama main pass. Record shadow, cube capture and any other passes separately. Goals only.",
+  "limits": {
+    "ECO": {
+      "calls": 120,
+      "triangles": 350000,
+      "fpsGoal": 30
+    },
+    "LOW": {
+      "calls": 180,
+      "triangles": 700000,
+      "fpsGoal": 30
+    },
+    "MEDIUM": {
+      "calls": 250,
+      "triangles": 1200000,
+      "fpsGoal": 60
+    },
+    "HIGH": {
+      "calls": 400,
+      "triangles": 2500000,
+      "fpsGoal": 60
+    },
+    "ULTRA": {
+      "calls": 600,
+      "triangles": 4000000,
+      "fpsGoal": 60
+    },
+    "CINEMATIC": {
+      "calls": null,
+      "triangles": null,
+      "fpsGoal": null
+    }
+  },
+  "rc2": {
+    "high": {
+      "19": {
+        "time": 126771.9,
+        "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+        "bytes": 40086636,
+        "lod": "far",
+        "gallery": "coupe",
+        "volumes": [
+          [
+            "salon",
+            128,
+            1
+          ],
+          [
+            "rotunda",
+            128,
+            1
+          ],
+          [
+            "driveGlass",
+            128,
+            1
+          ],
+          [
+            "onlineGlass",
+            128,
+            1
+          ],
+          [
+            "carsGlass",
+            128,
+            1
+          ]
+        ],
+        "baked": true,
+        "fleet": [
+          "ar-28",
+          "ar-46",
+          "ar-91"
+        ],
+        "submitted": [
+          null,
+          "coupe"
+        ],
+        "size": [
+          1920,
+          1080
+        ],
+        "frame": 116,
+        "calls": 774,
+        "triangles": 7305832,
+        "points": 0,
+        "lines": 0,
+        "geometries": 556,
+        "textures": 82
+      },
+      "18": {
+        "time": 177154.69999999998,
+        "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+        "bytes": 54929424,
+        "lod": "coupe",
+        "gallery": "far",
+        "volumes": [
+          [
+            "bay3",
+            128,
+            1
+          ],
+          [
+            "bay4",
+            128,
+            1
+          ],
+          [
+            "bay6",
+            128,
+            1
+          ],
+          [
+            "salon",
+            128,
+            1
+          ],
+          [
+            "rotunda",
+            128,
+            1
+          ],
+          [
+            "driveGlass",
+            128,
+            1
+          ],
+          [
+            "onlineGlass",
+            128,
+            1
+          ],
+          [
+            "carsGlass",
+            128,
+            1
+          ]
+        ],
+        "baked": true,
+        "fleet": [
+          "ar-28",
+          "ar-46",
+          "ar-91"
+        ],
+        "submitted": [
+          "coupe",
+          null
+        ],
+        "size": [
+          1920,
+          1080
+        ],
+        "frame": 213,
+        "calls": 928,
+        "triangles": 6813934,
+        "points": 0,
+        "lines": 0,
+        "geometries": 688,
+        "textures": 126
+      }
+    },
+    "low": {
+      "18": {
+        "time": 19586.599999999977,
+        "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+        "bytes": 21766782,
+        "lod": "game",
+        "gallery": null,
+        "volumes": [
+          [
+            "bay3",
+            32,
+            1
+          ],
+          [
+            "bay4",
+            32,
+            1
+          ],
+          [
+            "bay6",
+            32,
+            1
+          ]
+        ],
+        "baked": true,
+        "fleet": [
+          "ar-28",
+          "ar-46",
+          "ar-91"
+        ],
+        "submitted": [
+          "game",
+          null
+        ],
+        "size": [
+          1280,
+          720
+        ],
+        "frame": 72,
+        "calls": 351,
+        "triangles": 1487756,
+        "points": 0,
+        "lines": 0,
+        "geometries": 448,
+        "textures": 57
+      },
+      "19": {
+        "time": 24586.099999999977,
+        "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+        "bytes": 25321454,
+        "lod": "traffic",
+        "gallery": "game",
+        "volumes": [
+          [
+            "bay4",
+            32,
+            1
+          ],
+          [
+            "bay6",
+            32,
+            1
+          ],
+          [
+            "salon",
+            32,
+            1
+          ],
+          [
+            "rotunda",
+            32,
+            1
+          ]
+        ],
+        "baked": true,
+        "fleet": [
+          "ar-28",
+          "ar-46",
+          "ar-91"
+        ],
+        "submitted": [
+          null,
+          "game"
+        ],
+        "size": [
+          1280,
+          720
+        ],
+        "frame": 102,
+        "calls": 253,
+        "triangles": 1052854,
+        "points": 0,
+        "lines": 0,
+        "geometries": 574,
+        "textures": 65
+      }
+    },
+    "delayedEntry": {
+      "original": {
+        "before": {
+          "selected": "traffic",
+          "drawn": null,
+          "frame": 82,
+          "triangles": 5224456
+        },
+        "decoded": {
+          "selected": "coupe",
+          "drawn": null,
+          "frame": 82,
+          "triangles": 5224456
+        },
+        "submitted": {
+          "selected": "coupe",
+          "drawn": null,
+          "frame": 82,
+          "triangles": 5224456
+        },
+        "site": "https://boyyhbm.github.io/apex-ridge/",
+        "original": true,
+        "release": "v2.0.0-rc.2 · 30db6f9"
+      },
+      "corrected": {
+        "before": {
+          "selected": null,
+          "drawn": null,
+          "frame": 82,
+          "triangles": 5203596
+        },
+        "decoded": {
+          "selected": "coupe",
+          "drawn": null,
+          "frame": 82,
+          "triangles": 5203596
+        },
+        "submitted": {
+          "selected": "coupe",
+          "drawn": "coupe",
+          "frame": 116,
+          "triangles": 7305832
+        },
+        "site": "https://boyyhbm.github.io/apex-ridge/",
+        "original": false,
+        "release": "v2.0.0-rc.2 · 9eb87ea"
+      }
+    }
+  }
+}

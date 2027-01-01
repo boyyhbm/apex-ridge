@@ -1,0 +1,19 @@
+{
+  "rollback": "rollback/rc2-c4929ba",
+  "status": {
+    "build": "NOT_STARTED",
+    "test": "NOT_STARTED",
+    "screens": "NOT_STARTED",
+    "survey": "NOT_STARTED",
+    "cold": "NOT_STARTED",
+    "warm": "NOT_STARTED",
+    "eco": "NOT_STARTED",
+    "low": "NOT_STARTED",
+    "loop20": "NOT_STARTED",
+    "solo": "NOT_STARTED",
+    "grid": "NOT_STARTED",
+    "raceRelease": "NOT_STARTED",
+    "assets": "NOT_STARTED",
+    "live": "NOT_STARTED"
+  }
+}
