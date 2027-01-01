@@ -7,6 +7,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import * as T from 'three'
 const { MeshoptSimplifier: s } = createRequire(import.meta.url)('meshoptimizer')
 await s.ready
+const eco = process.argv.includes('--eco')
 const output = []
 for (const n of [28, 46, 91]) {
   const b = fs.readFileSync('assets/ar-' + n + '-lod.glb')
@@ -35,7 +36,13 @@ for (const n of [28, 46, 91]) {
       0.065,
       ['Prune'],
     )
-    if (cut.length > 1250) {
+    if (eco && cut.length > 150) {
+      // Preserve silhouettes and all five colour regions; only used past
+      // the medium-vehicle threshold at ECO's maximum 590 drawing rows.
+      const [lighter] = s.simplifySloppy(src,pos,3,null,
+        Math.max(108,Math.floor(cut.length*.031)*3),.15)
+      if(lighter.length>=48 && lighter.length<cut.length) cut=lighter
+    } else if (cut.length > 1250) {
       const [low] = s.simplifySloppy(
         src,
         pos,
@@ -71,4 +78,4 @@ for (const n of [28, 46, 91]) {
     Buffer.from(new Uint16Array(idx).buffer),
   )
 }
-fs.writeFileSync('living/media/fleet.bin', Buffer.concat(output))
+fs.writeFileSync(eco?'living/media/fleet-eco.bin':'living/media/fleet.bin', Buffer.concat(output))

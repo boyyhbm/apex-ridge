@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { park } from './registry.js'
 import { residency, storage } from './transport.js'
 
 // Direct sun is dynamic. Each basis is a separate Cycles diffuse transport
@@ -111,15 +112,23 @@ function restream(c) {
       }}
     }
     const show = item => {item.part.visible=true}
-    return {id,group,limit:focus[id]*scale,acquire,show}
+    // Bounds include the cantilevered roof and two metres of crop margin.
+    const sector=park.find(s=>s.id===id)
+    const size=new T.Vector3(...sector.bounds).addScalar(5)
+    const bounds=new T.Box3().setFromCenterAndSize(
+      new T.Vector3(0,sector.bounds[1]*.5,0),size)
+    group.updateWorldMatrix(true,false)
+    bounds.applyMatrix4(group.matrixWorld)
+    return {id,group,limit:focus[id]*scale,acquire,show,bounds}
   })
   c.studioState=pool.state
   c.updateStudio = camera => {
     pool.begin()
     let pending=false
-    for (const {id,group,limit,acquire,show} of rooms) {
+    for (const {id,group,limit,acquire,show,bounds} of rooms) {
       const d=camera.position.distanceTo(group.position)
-      const active=(!c.view?.interior || c.view.interior===id) && group.visible && d<limit
+      const active=(!c.view?.interior || c.view.interior===id) && group.visible && d<limit &&
+        (!c.view?.frustum || c.view.frustum.intersectsBox(bounds))
       const item=active ? pool.demand(id,limit/(d+1),acquire,show) : pool.peek(id)
       if(item) item.part.visible=active
       if(active && !item && !pool.failed(id)) pending=true

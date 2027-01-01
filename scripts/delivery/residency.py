@@ -18,12 +18,16 @@ with sync_playwright() as pw:
       const {shots,rig:{c,pending,paint}}=parkSurvey
       const [,pose,period,id]=shots[i-1]
       const pause=()=>new Promise(r=>setTimeout(r,45))
-      const busy=()=>c.transportState().pending.length || c.loadingTools || c.loadingStudio
+      const busy=()=>c.transportState().pending.length || c.loadingTools || c.studioState().pending.length
       let record
       for(let j=0;j<6;j++){
         paint(pose,performance.now()/1000,period,id,i===2?0:1,false)
         const requested=busy()
-        while(pending()||busy())await pause()
+        let spins=0
+        while(pending()||busy()){
+          if(++spins>1200)throw Error('Asset/fence timeout in '+i)
+          await pause()
+        }
         record=c.report.frames.at(-1)
         if(!requested && !record.capture)break
       }

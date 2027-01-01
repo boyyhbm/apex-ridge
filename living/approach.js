@@ -61,7 +61,7 @@ export function approach(c) {
   flank.side=T.DoubleSide
   // Local crushed stone above a rough retaining toe. The exposed face
   // narrows toward the valley floor instead of continuing as a concrete slab.
-  const rock=standard(0xb7b5a6,.015,.98,{map:c.tex.alpine,side:T.DoubleSide})
+  const rock=standard(0x928e82,.015,.98,{map:c.tex.stone,side:T.DoubleSide})
   const beam=c.m.truss.clone()
   beam.side=T.DoubleSide
   const outer=c.m.curb.clone()
@@ -78,7 +78,7 @@ export function approach(c) {
       strip('white',dir*3.1-.072,.035,dir*3.1+.072,.035)
       const lip=dir*3.64
       if(s>94){
-        const gravel=4.36+.18*Math.sin(.11*s)+.14*Math.sin(.31*s)
+        const gravel=4.19+.15*Math.sin(.11*s)+.11*Math.sin(.31*s)
         const toe=gravel+1.93+.26*Math.sin(.052*s)
         strip(rock,lip,.006,dir*gravel,-.15)
         strip(rock,dir*gravel,-.15,dir*toe,-2.14)
@@ -87,6 +87,7 @@ export function approach(c) {
           strip(flank,dir*4.38,.16,dir*4.65,-2.76)
           strip(flank,dir*4.11,.16,dir*4.11,-.19)
           strip(beam,dir*3.93,.36,dir*3.93,.69)
+          if(i%2===0)w.beam('steel',a.at(dir*3.93,-.14),a.at(dir*3.93,.71),.054,4)
         }
         if(i%11===1&&s<480){
           w.beam('white',a.at(dir*3.9,-.15),a.at(dir*3.9,.8),.07,5)

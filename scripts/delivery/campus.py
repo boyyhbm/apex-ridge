@@ -39,7 +39,7 @@ def run():
             p.wait_for_function("()=>parkSurvey.rig.c.frames>=2 && !parkSurvey.rig.pending()",polling=170)
             def waiting():
                 return p.evaluate("""()=>{const {c}=parkSurvey.rig
-                return !!(c.loadingTools||c.loadingStudio||c.transportState?.().pending.length)}""")
+                return !!(c.loadingTools||c.studioState?.().pending.length||c.transportState?.().pending.length)}""")
             if waiting():
                 for j in range(3):
                     for step in range(50):

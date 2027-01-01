@@ -29,17 +29,18 @@ export function plate(root, opt, audio) {
  ${tool('grid', 'Сетевые заезды', '<i></i><b>APEX GRID</b>', '<small>Проверка…</small>')}
  ${tool('pilot', 'Профиль', glyph('pilot'), '<span></span>')}
  ${tool('time', 'Время суток', icon('sun'), '<span></span>')}
- ${tool('mix', 'Парк и звук', glyph('sound'))}
+ ${tool('mix', 'Графика парка и звук · M', glyph('sound'))}
  ${tool('controls', 'Настройка управления', icon('wheel'))}
  ${tool('setup', 'Настройки игры', glyph('options'))}
  ${tool('full', 'Во весь экран · F', glyph('full'))}</nav></div>
  <svg id="pk-leads" aria-hidden="true">${park.map((s) => `<g id="lead-${s.id}"><path/><ellipse rx="9" ry="3.6"/><circle r="2.1"/></g>`).join('')}</svg>
  <nav id="pk-pins" aria-label="Пространства гоночного парка">${park.map((s) => `<button data-space="${s.id}" aria-label="${s.title}" id="pin-${s.id}"><i>${glyph(s.id === 'settings' ? 'options' : s.id)}</i><b>${s.title}</b><u></u></button>`).join('')}</nav>
  <div class="pk-bottom">
- <div class="pk-story"><div aria-live="polite"><strong id="pk-title"></strong><small id="pk-sub"></small></div>
+ <div class="pk-story"><div aria-live="polite"><span id="pk-zone"></span><strong id="pk-title"></strong><small id="pk-sub"></small></div>
  <div id="pk-pass"><svg viewBox="0 0 385 280"><path stroke="currentColor" fill="none" stroke-width="8" stroke-linejoin="round"/></svg><div><b></b><small></small></div></div></div>
  <div class="pk-line" id="pk-hints"></div></div></div>
- <div id="pk-load">${logo}<progress value="0" max="100"></progress><span>APEX MOTORSPORT PARK</span>
+ <div id="pk-load">${logo}<div class="load-track"><svg viewBox="0 0 385 280"><path stroke="currentColor" fill="none" stroke-width="4"/></svg></div>
+ <div class="load-stage"><span id="pk-task">APEX MOTORSPORT PARK</span><progress value="0" max="100"></progress></div>
  <nav aria-label="Быстрый переход"><button id="pk-load-go">Заезд</button><button id="pk-load-grid">APEX GRID</button></nav></div>
  <div id="pk-veil"></div>
  <section id="pk-panel" aria-label="Оформление парка" hidden>
@@ -85,6 +86,7 @@ export function passport() {
   $('pk-pass')
     .querySelector('path')
     .setAttribute('d', routes[track.id]?.d || '')
+  $('pk-load').querySelector('.load-track path').setAttribute('d',routes[track.id]?.d || '')
   $('pk-pass').querySelector('b').textContent = track.name
   $('pk-pass').querySelector('small').textContent = car.name
   $('pk-pilot').querySelector('span').textContent =

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { talus } from './talus.js'
 import { terrainSectors } from './terrain-sectors.js'
 import { approach } from './approach.js'
 import { ridge, catchment } from './watershed.js'
@@ -236,6 +237,7 @@ export function grounds(c) {
     return -.088 + (h+.088)*smooth(clearance,11.8,20.2)+disturbed*(drain+lip)
   }
   mountains(c,catchment(c))
+  talus(c)
   c.track = r
   c.road = road
   const exclude = (road, width) => {

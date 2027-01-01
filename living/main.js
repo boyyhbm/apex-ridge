@@ -78,6 +78,7 @@ function notice(s) {
 function describe() {
   const s = byId(id)
   const exhibit = detailView && id==='studio'
+  $('pk-zone').textContent=({drive:'Главный павильон',studio:'Сервисный центр',cars:'Автогалерея',circuits:'Гоночный паддок',online:'Центр соревнований',settings:'Инженерный центр'})[id]
   $('pk-title').textContent = exhibit ? 'Сервис · 04' : s.title
   $('pk-load-go').textContent = s.title
   $('pk-sub').textContent =
@@ -406,7 +407,9 @@ async function enter(returning) {
   previous = 0
   pin(id).focus({ preventScroll: true })
   try {
+    const activity=$('pk-task')
     if(!cached&&opt.mode==='auto'){
+      activity.textContent='Калибровка графики'
       const result=await calibrate(token.signal,forceCalibration)
       if(token.signal.aborted)return
       forceCalibration=false
@@ -416,10 +419,14 @@ async function enter(returning) {
       legend()
       if(!inspection)save()
     }
+    activity.textContent='Загрузка парка'
     const result = cached ? rig : await parkScene(
       canvas,
       opt.quality,
-      (p) => (progress.value = Math.round(p * 100)),
+      (p) => {
+        progress.value=Math.round(p*100)
+        activity.textContent=p>=1?'Подготовка кадра':p>=.99?'Сборка комплекса':'Загрузка парка'
+      },
       token.signal, profile(opt),
     )
     if (token.signal.aborted) return
@@ -540,7 +547,7 @@ function markers() {
     const gap = portrait
       ? 54
       : unit *
-        (s.id === 'circuits'
+        (s.id==='drive'?194:s.id === 'circuits'
           ? 151
           : s.id === 'online'
             ? 157

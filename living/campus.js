@@ -2,6 +2,7 @@ import { Workshop, standard, v, PI, tau, cos, sin, polar } from './fabric.js'
 import { park } from './registry.js'
 import {
   detail,
+  treeWell,
   atrium,
   workstation,
   serviceRoof,
@@ -175,8 +176,7 @@ function pavilion(w, a) {
     w.beam('titanium', [-2 + i * 1.35, 0.2, 0.4], [0.88 + i * 1.4, 4 + i * 0.86, -0.45], 0.52, 4, 0.22)
   for (const x of [-11, 11])
     for (const z of [13, 24, 33]) {
-      w.disc('truss', x, 0.13, z, 2.6)
-      w.disc('hedge', x, 0.18, z, 2.39)
+      treeWell(w,x,z)
       a.plant(w, x, z, 6.6, 'oak')
     }
   w.box('tiles', 0, 0.015, 35, 18, 0.065, 17)
@@ -386,6 +386,7 @@ function museum(w, a) {
     a.car(w, x, 1, i===4 ? 2.92 : -2.29, 0.29, i===4 ? 'museum' : undefined)
     w.disc('steel', x, 0.275, 1, 2.52)
     w.spot(x, 1, 3.83, 6.14, 0.323)
+    w.spot(x, 1, 6.09, 6.09, .185)
     w.beam('truss', [x, 0.16, 1], [x, 0.27, 1], 2.47, 42)
     w.box('truss', x + 2.35, 0.6, -2.9, 0.18, 0.84, 0.21)
     w.box('titanium', x + 2.35, 1.06, -2.9, 0.55, 0.06, 0.36)
@@ -424,7 +425,9 @@ function grandstand(w, a) {
           0,
           0,
           1,
-          j === 4 || j === 13 ? 0x9e342b : i % 2 ? 0x47535e : 0x263542,
+          j===4 || j===13
+            ? ((j+k+i)%3===0?0x9c382e:0xa43c32)
+            : ((i+j*3+k*5+50)%4===0 ? 0x354752 : i%2 ? 0x445561 : 0x30414d),
         )
       w.box('steel', center, tread + 0.23, z, 9.01, 0.12, 0.19)
       if (i < 8) {
@@ -457,8 +460,8 @@ function grandstand(w, a) {
   w.box('thin', 0, 14.22, 10, 96, 0.19, 0.31)
   for (let i = 0; i <= 16; i++) {
     const x = i * 5.82 - 46.56
-    w.beam('steel', [x, 0, -8.1], [x, 14.2, -6.8], 0.26)
-    w.beam('titanium', [x, 7.8, -7.4], [x, 14.2, 3], 0.22)
+    w.beam('steel', [x, 0, -8.49], [x, 14.2, -7.48], 0.242)
+    w.beam('titanium', [x, 12.31, -7.4], [x, 14.2, 3], 0.192)
     w.beam('truss', [x, 14.2, -10], [x, 13.87, 9.9], 0.19)
     w.box(a.pitLight, x, 13.88, 9.4, 3.55, 0.25, 0.3)
     w.box('titanium', x, 14.74, 0, 0.09, 0.19, 20)

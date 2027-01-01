@@ -11,9 +11,8 @@ export function logistics(c) {
     if (role !== 'heritage') w.spot(x, z, 4.9, 5.8, y + 0.018)
   }
   c.plant = (w, x, z, h, type, y = 0) => {
-    const p = w.world(x, z, y)
+    const p = w.world(x, z, h===6.6?.13:y)
     trees.push({ p, h, type, rotation: rand() * 6.28, shade: rand() })
-    if (h === 6.6) w.spot(x, z, 2.8, 2.9, .189)
   }
   c.populate = () => {
     c.shadeStand(trees)

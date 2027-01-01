@@ -2,12 +2,12 @@ import { signature } from '../../atelier/draw.js'
 import { models } from '../models.js'
 import { circuits, activeTrack } from '../race.js'
 import { modes, manufacturers } from '../content/index.js'
-import { board, headquarters, picture } from './art.js'
+import { board, headquarters, picture, pict } from './art.js'
 import { platform } from './platform.js'
 import { icon } from '../icons.js'
 import { navigation } from './nav.js'
 import { inspect } from './showroom.js'
-import { $, esc, button, select, outline } from './ui.js'
+import { $, esc, button, select, outline, elevation } from './ui.js'
 
 export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, online }) {
   const menu = $('menu'),
@@ -52,6 +52,8 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
     if (campus && current === 'home') menu.style.removeProperty('--cover')
     else menu.style.setProperty('--cover', 'url("' + board(models[p.model]) + '")')
   }
+  const search = (id, label) =>
+    `<label class="lookup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="${id}" type="search" placeholder="${label}" aria-label="${label}"></label>`
   const passport = () =>
     `<div class="passport"><small>${models[p.model].category} &nbsp; / &nbsp; ${models[p.model].drivetrain}</small><strong>${models[p.model].name}</strong><span>${models[p.model].maximumKW} кВт &nbsp; · &nbsp; ${models[p.model].mass} кг</span></div>`
   const trackLength = (t) => (t.length / 1000).toFixed(3).replace('.', ',')
@@ -124,7 +126,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
       headquarters(stage, menu, tabs, v, t, go, garage)
     } else if (id === 'drive') {
       const free = p.mode === 'practice'
-      stage.innerHTML = `<div class="sheet"><small>Заезд &nbsp; / &nbsp; ${free ? 'Практика' : 'Стартовая решётка'}</small><h2>${t.name}</h2><div class="trackrow">${outline(t)}<div>${t.country} · ${trackLength(t)} км<br>${t.layouts[0].name} · ${t.weather[p.surface]}<br>${p.light ? 'Закат' : 'День'}</div></div><div class="pair">${button('route', 'Сменить трассу')}${button('vehicle', v.short)}</div>${select(
+      stage.innerHTML = `<div class="sheet"><small>Заезд &nbsp; / &nbsp; ${free ? 'Практика' : 'Стартовая решётка'}</small><h2>${t.name}</h2><div class="trackrow">${outline(t)}<div><b>${t.country} · ${trackLength(t)} км</b><br>${t.layouts[0].name} · ${t.weather[p.surface]} · ${p.light ? 'Закат' : 'День'}</div></div><div class="pair">${button('route', pict('circuits')+'Сменить трассу')}${button('vehicle', icon('cars')+v.short)}</div>${select(
         'soloMode',
         'Режим',
         [
@@ -132,7 +134,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
           ['practice', modes.practice],
         ],
         p.mode,
-      )}<div id="gridOptions"></div>${prefsList('conditions', 'Покрытие', t.weather)}${prefsList('lighting', 'Свет', ['День', 'Закат'])}<div class="pair">${button('tune', 'Помощники')}${button('checkDevice', 'Устройство')}</div><div id="goRace"></div></div>${passport()}`
+      )}<div id="gridOptions"></div>${prefsList('conditions', 'Покрытие', t.weather)}${prefsList('lighting', 'Свет', ['День', 'Закат'])}<div class="pair">${button('tune', icon('level')+'Помощники')}${button('checkDevice', icon('wheel')+'Устройство')}</div><div id="goRace"></div></div>${passport()}`
       $('gridOptions').append(options)
       $('gridOptions').hidden = free
       $('goRace').append(launch)
@@ -228,7 +230,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
       }
     } else if (id === 'circuits') {
       const km = trackLength(t)
-      stage.innerHTML = `<section class="sheet"><small>${t.region} &nbsp; / &nbsp; ${circuits.length} ${countForm(circuits.length,'трасса','трассы','трасс')}</small><h2>Автодромы</h2><input id="find" placeholder="Трасса или страна" aria-label="Поиск"><div id="routes"></div></section><section class="detail"><div class="destination" role="img" aria-label="Трасса в игре · ${t.name}"></div><small>${t.country} &nbsp; / &nbsp; ${t.location}</small><h2>${t.name}</h2><div class="routeData">${outline(t)}<div class="facts"><div class="routeMetrics"><b>${km}<span>км</span></b>${t.corners ? '<b>' + t.corners + '<span>' + countForm(t.corners,'поворот','поворота','поворотов') + '</span></b>' : ''}</div>${t.clockwise === null ? '' : (t.clockwise ? 'По часовой стрелке' : 'Против часовой стрелки') + '<br>'}${t.weather.join(' · ')}<br>Практика · Гонка · Спринт<div class="personalBest">Личный рекорд &nbsp; <b>${p.records[t.id] ? time(p.records[t.id]) : '—'}</b></div></div></div>${select(
+      stage.innerHTML = `<section class="sheet"><small>${t.region} &nbsp; / &nbsp; ${circuits.length} ${countForm(circuits.length,'трасса','трассы','трасс')}</small><h2>Автодромы</h2>${search('find','Трасса или страна')}<div id="routes"></div></section><section class="detail"><div class="destination" role="img" aria-label="Трасса в игре · ${t.name}"></div><small>${t.country} &nbsp; / &nbsp; ${t.location}</small><h2>${t.name}</h2><div class="routeData">${outline(t)}<div class="facts"><div class="routeMetrics"><b>${km}<span>км</span></b>${t.corners ? '<b>' + t.corners + '<span>' + countForm(t.corners,'поворот','поворота','поворотов') + '</span></b>' : ''}</div>${t.clockwise === null ? '' : (t.clockwise ? 'По часовой стрелке' : 'Против часовой стрелки') + '<br>'}${t.weather.join(' · ')}<br>Практика · Гонка · Спринт<div class="personalBest">Личный рекорд &nbsp; <b>${p.records[t.id] ? time(p.records[t.id]) : '—'}</b></div></div></div>${elevation(t)}${select(
         'config',
         'Конфигурация',
         t.layouts.map((l) => [l.id, l.name]),
@@ -244,7 +246,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
             )
             .map(
               (r) =>
-                `<button class="pick ${r === t ? 'chosen' : ''}" data-track="${r.id}"><img loading="lazy" alt="" src="${esc(board({cover:r.image || 'paddock.webp'}))}"><span><b>${r.name}</b><em>${r.country} · ${r.location}</em></span></button>`,
+                `<button class="pick ${r === t ? 'chosen' : ''}" data-track="${r.id}">${outline(r)}<span><b>${r.name}</b><em>${r.country} · ${r.location}</em></span></button>`,
             )
             .join('') || '<p>Нет совпадений</p>'
       }
@@ -267,7 +269,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
       }
       $('driveFrom').onclick = () => go('drive')
     } else if (id === 'cars') {
-      stage.innerHTML = `<section class="sheet"><small>Автомобили &nbsp; / &nbsp; ${models.length}</small><h2>Коллекция</h2><input id="search" placeholder="Марка или модель" aria-label="Поиск автомобиля"><details id="filterCars"><summary>Фильтры и сортировка <span id="matches"></span></summary>${[
+      stage.innerHTML = `<section class="sheet"><small>Автомобили &nbsp; / &nbsp; ${models.length}</small><h2>Коллекция</h2>${search('search','Марка или модель')}<details id="filterCars"><summary>Фильтры и сортировка <span id="matches"></span></summary>${[
         ['make', 'Марка', manufacturers],
         ['driveBy', 'Привод', [...new Set(models.map((v) => v.drivetrain))]],
         ['classBy', 'Класс', [...new Set(models.map((v) => v.category))]],
@@ -301,7 +303,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
             )
             .map(
               (m) =>
-                `<button class="pick ${m === v ? 'chosen' : ''}" data-model="${models.indexOf(m)}"><img alt="" loading="lazy" src="${esc(board(m))}"><span><em>${m.manufacturer}</em><b>${m.name.replace(m.manufacturer + ' ', '')}</b></span><i>${m.maximumKW} кВт</i></button>`,
+                `<button class="pick ${m === v ? 'chosen' : ''}" data-model="${models.indexOf(m)}"><img alt="" loading="lazy" src="${esc(board(m))}"><span><em>${m.manufacturer}</em><b>${m.name.replace(m.manufacturer + ' ', '')}</b></span><strong class="powerFigure">${m.maximumKW} кВт</strong></button>`,
             )
             .join('') || '<p>Нет совпадений</p>'
         $('matches').textContent = $('catalog').querySelectorAll('button').length + ' / ' + models.length
@@ -311,12 +313,14 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
       $('catalog').onclick = (e) => {
         const i = e.target.closest('[data-model]')?.dataset.model
         if (i != null) {
+          const expanded = $('filterCars').open
           const filters = [...stage.querySelectorAll('.sheet input,.sheet select')].map((f) => [
             f.id,
             f.value,
           ])
           chooseCar(+i)
           go(id)
+          $('filterCars').open = expanded
           filters.forEach(([k, a]) => ($(k).value = a))
           $('search').dispatchEvent(new Event('input', { bubbles: true }))
           stage.querySelector('.chosen')?.focus()
@@ -337,7 +341,7 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
       $('versus').onchange()
       $('present').onclick = () => go('studio')
     } else if (id === 'profile') {
-      stage.innerHTML = `<div class="sheet"><div class="profileVehicle" role="img" aria-label="Иллюстрация · ${v.name}"></div><small>Профиль пилота &nbsp; / &nbsp; Гость</small><h2>${esc(profile.name)}</h2><label>Имя пилота<input id="nickname" maxlength="20" value="${esc(profile.name)}"></label><p>Данные хранятся на этом устройстве.</p>${button('saveName', 'Сохранить', true)}</div><div class="detail"><small>Личные рекорды</small><h2>Время круга</h2>${circuits.map((t) => `<div class="field">${outline(t)}${t.name}<b>${p.records[t.id] ? time(p.records[t.id]) : '—'}</b></div>`).join('')}<small>Последние финиши</small><div class="history">${profile.history.map((h) => `<div class="field">${esc(h.track)} · ${esc(h.car)}<b>${time(h.time)}</b></div>`).join('') || '<p>Завершите первый заезд</p>'}</div></div>`
+      stage.innerHTML = `<div class="sheet"><div class="profileVehicle" role="img" aria-label="Иллюстрация · ${v.name}"></div><small>Профиль пилота &nbsp; / &nbsp; Гость</small><h2>${esc(profile.name)}</h2><label>Имя пилота<input id="nickname" maxlength="20" value="${esc(profile.name)}"></label><p>Данные хранятся на этом устройстве.</p>${button('saveName', 'Сохранить', true)}</div><div class="detail"><small>Личные рекорды</small><h2>Время круга</h2>${circuits.map((t) => `<div class="field">${outline(t)}<span>${t.name}<em>${t.country} · ${trackLength(t)} км</em></span><b>${p.records[t.id] ? time(p.records[t.id]) : '—'}</b></div>`).join('')}<small>Последние финиши</small><div class="history">${profile.history.map((h) => `<div class="field">${esc(h.track)} · ${esc(h.car)}<b>${time(h.time)}</b></div>`).join('') || '<p>Здесь появятся результаты ваших гонок.</p>'}</div></div>`
       $('saveName').onclick = () => {
         profile.name = $('nickname').value.trim() || 'Пилот'
         save()
@@ -388,9 +392,9 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
         layout.id = 'loadMap'
         $('waiting').append(layout)
       }
-      layout.innerHTML = outline(activeTrack)
+      layout.innerHTML = outline(activeTrack) + '<strong>' + trackLength(activeTrack) + ' км</strong>'
       $('loadName').textContent = activeTrack.name
-      $('loadCar').textContent = models[p.model].name + '   ·   ' + activeTrack.layouts[0].name
+      $('loadCar').textContent = activeTrack.layouts[0].name + '  /  ' + models[p.model].name
       quiet()
       cleanup?.()
       cleanup = null

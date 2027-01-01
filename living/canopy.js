@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { sequence } from './fabric.js'
 import { crowns } from './crowns.js'
-import { spreadLeaves } from './leaf-clusters.js'
+import { spreadLeaves,broadleafCrown } from './leaf-clusters.js'
 
 // Replace individual crowns, never an entire tile. Distances use metres and the
 // tree's projected height so a 16 m pine stays detailed longer than a sapling.
@@ -12,6 +12,8 @@ function specimen(c, root, wind, category, capacity) {
   const box=new T.Box3().setFromObject(root,true)
   const base=box.getCenter(new T.Vector3())
   base.y=box.min.y
+  const oak=category==='hero'||category==='deciduous'
+  if(oak)base.x=base.z=0
   const size=box.max.y-base.y
   const packet=[]
   const matrix=new T.Matrix4(), color=new T.Color(), model=new T.Object3D()
@@ -19,7 +21,6 @@ function specimen(c, root, wind, category, capacity) {
   root.traverse(o=>{
     if(!o.isMesh)return
     const cutout=!!o.material.alphaTest
-    const oak=category==='hero'||category==='deciduous'
     const mat=category==='tree_stump_01'?o.material.clone():new T.MeshLambertMaterial({
       map:o.material.map,side:T.DoubleSide,alphaTest:cutout?(oak?.08:.148):0,
       alphaToCoverage:cutout&&c.level>=2&&!oak,
@@ -46,28 +47,11 @@ function specimen(c, root, wind, category, capacity) {
         #include <opaque_fragment>
       `)
     }
-    // Fractional coverage belongs to the instance, not the shared texture.
-    // Two co-located LODs use complementary samples in the overlap interval.
-    const blend=new T.InstancedBufferAttribute(new Float32Array(capacity),1)
-    blend.setUsage(T.DynamicDrawUsage)
     const shape=new T.BufferGeometry()
     shape.index=o.geometry.index
     for(const [name,attr] of Object.entries(o.geometry.attributes))shape.setAttribute(name,attr)
     if(oak&&cutout)spreadLeaves(shape,category==='hero'?1.43:1.75)
-    shape.setAttribute('plantShare',blend)
-    const apply=mat.onBeforeCompile.bind(mat), key=mat.customProgramCacheKey()
-    mat.customProgramCacheKey=()=>key+'-crown-coverage-'+category
-    mat.onBeforeCompile=(s,r)=>{
-      apply(s,r)
-      s.vertexShader='attribute float plantShare;varying float canopyShare;\n'+s.vertexShader.replace(
-        '#include <begin_vertex>', '#include <begin_vertex>\ncanopyShare=plantShare;')
-      s.fragmentShader='varying float canopyShare;\n'+s.fragmentShader.replace(
-        '#include <clipping_planes_fragment>',`
-          #include <clipping_planes_fragment>
-          float threshold=fract(52.982*.99996*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-          if(canopyShare>=0.?threshold>canopyShare:threshold<1.+canopyShare)discard;
-        `)
-    }
+    mat.customProgramCacheKey=()=>oak?'broadleaf':'needle'
     const batch=new T.InstancedMesh(shape,mat,capacity)
     batch.name='Plant / '+category+' / '+root.name
     batch.castShadow=!c.eco&&['deciduous','conifers','silverFir'].includes(category)
@@ -77,11 +61,35 @@ function specimen(c, root, wind, category, capacity) {
     batch.instanceMatrix.setUsage(T.DynamicDrawUsage)
     const basis=new T.Matrix4().makeTranslation(-base.x,-base.y,-base.z).multiply(o.matrixWorld)
     c.scene.add(batch)
-    packet.push({batch,basis,blend})
+    packet.push({batch,basis})
   })
+  if(oak){
+    const material=new T.MeshLambertMaterial({
+      map:c.tex.forestAtlas||c.tex.oak,vertexColors:true,
+      side:T.DoubleSide,alphaTest:.33,alphaToCoverage:c.level>=1,
+      color:new T.Color().setRGB(2.45,2.8,2.05)
+    })
+    material.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+        #if NUM_DIR_LIGHTS > 0
+          outgoingLight+=diffuseColor.rgb*directionalLights[0].color*.068;
+        #endif
+        #include <opaque_fragment>
+      `)
+    }
+    const batch=new T.InstancedMesh(broadleafCrown(c,size),material,capacity)
+    batch.name='Plant / broadleaf groups'
+    batch.castShadow=!c.eco
+    batch.receiveShadow=true
+    batch.userData.vegetation=true
+    batch.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    batch.count=0
+    c.scene.add(batch)
+    packet.push({batch,basis:new T.Matrix4()})
+  }
   return {
     triangles:packet.reduce((s,{batch})=>s+batch.geometry.index.count/3,0),
-    add(tree,amount=1,coverage=1){
+    add(tree,amount=1){
       if(count>=capacity||amount<=0)return false
       const {p,rotation,shade,h}=tree
       model.position.fromArray(p)
@@ -90,8 +98,7 @@ function specimen(c, root, wind, category, capacity) {
       model.scale.set(scale*(.78+.43*shade),scale,scale*(.86+.33*shade))
       model.updateMatrix()
       color.setRGB(.72+.40*shade,.75+.33*shade,.71+.36*shade)
-      for(const {batch,basis,blend} of packet){
-        blend.setX(count,coverage)
+      for(const {batch,basis} of packet){
         batch.setMatrixAt(count,matrix.multiplyMatrices(model.matrix,basis))
         batch.setColorAt(count,color)
       }
@@ -99,12 +106,12 @@ function specimen(c, root, wind, category, capacity) {
       return true
     },
     finish(){
-      for(const {batch,blend} of packet){
+      for(const {batch} of packet){
         batch.count=count
         batch.visible=count>0
         if(count){
           batch.computeBoundingSphere()
-          for(const attribute of [blend,batch.instanceMatrix,batch.instanceColor]){
+          for(const attribute of [batch.instanceMatrix,batch.instanceColor]){
             attribute.clearUpdateRanges()
             attribute.addUpdateRange(0,count*attribute.itemSize)
             attribute.needsUpdate=true
@@ -159,7 +166,7 @@ export function groves(c,trees,wind) {
   const sources={},packets=[],requests=new Set()
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const planes=crowns(c,trees.length,wind)
-  let dirty=true
+  let dirty=true,lastRoom
   function register(k,g) {
     if(!g)return
     const n=k==='hero'?16:k==='deciduous'||k==='conifers'?192:64
@@ -219,7 +226,8 @@ export function groves(c,trees,wind) {
   return camera=>{
     planes.lighting()
     clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
-    if(!dirty&&last.equals(clip))return
+    if(!dirty&&last.equals(clip)&&lastRoom===c.view?.interior)return
+    lastRoom=c.view?.interior
     last.copy(clip)
     dirty=false
     eye.copy(camera.position)
@@ -240,34 +248,32 @@ export function groves(c,trees,wind) {
         sphere.radius=h*.85
         if(!view.intersectsSphere(sphere))continue
         const d=eye.distanceTo(sphere.center)
+        const retain=tree.geometry
         tree.geometry=0
         visible.push(tree)
         if(d>reach*1.35)continue
         const r=reach*(.52+.052*Math.min(h,15))
-        if(d>=r)continue
+        if(d>=r*(retain?1.06:1))continue
         tree.range=d
-        tree.priority=d/(h+4)
-        tree.cover=1
+        tree.priority=d/(h+4)*(retain?.97:1)
         nearby.push(tree)
       }
     }
     nearby.sort((a,b)=>a.priority-b.priority)
     const budget=forestBudget(c)*(interior?.58:1)
-    let main=budget*.46, medium=budget*.43
+    let main=detail?budget*.46:0, medium=budget*.89-main
     for(const t of nearby){
       const oak=t.type==='oak'
       const hero=key(oak?sources.hero:sources.silverFir,t)
       const model=key(oak?sources.deciduous:sources.conifers,t)
       const r=detail*(.73+.04*t.h)
       if(oak&&!model)stream('deciduous')
-      const alpha=hero&&t.range<r&&main>=hero.triangles?1:0
-      if(alpha>0&&hero.add(t,1,alpha)){
+      if(hero&&t.range<r&&main>=hero.triangles&&hero.add(t)){
         main-=hero.triangles
-        t.geometry=alpha
-      }
-      if(t.geometry<1&&model&&medium>=model.triangles&&model.add(t,1,t.geometry?t.geometry-1:t.cover)){
+        t.geometry=1
+      }else if(model&&medium>=model.triangles&&model.add(t)){
         medium-=model.triangles
-        t.geometry=alpha>0?1:t.cover
+        t.geometry=1
       }
     }
     let available=budget*.11

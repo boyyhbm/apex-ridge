@@ -7,7 +7,7 @@
     "technicalPriority": "1",
     "solution": "Разделить виды и кешировать статическую часть",
     "criterion": "Повторный кадр без shadow при неподвижном свете",
-    "status": "IN_PROGRESS"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "P02",
@@ -17,7 +17,7 @@
     "technicalPriority": "1",
     "solution": "Проекция порталов, отсечение по секторам и LOD",
     "criterion": "18/19 независимы от порядка посещения",
-    "status": "IN_PROGRESS"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "P03",
@@ -27,7 +27,7 @@
     "technicalPriority": "1",
     "solution": "Считать проходы, буферы и времена раздельно",
     "criterion": "Отчёт видит первый захват и кеш",
-    "status": "IN_PROGRESS"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "P04",
@@ -37,7 +37,7 @@
     "technicalPriority": "1",
     "solution": "Калибровка и устойчивый регулятор",
     "criterion": "Автовыбор, сохранение, выход из idle, проверка частот",
-    "status": "IN_PROGRESS"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "P05",
@@ -47,7 +47,7 @@
     "technicalPriority": "1",
     "solution": "Выборочная подгрузка и освобождение",
     "criterion": "20 циклов и два запуска",
-    "status": "IN_PROGRESS"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "A01",
@@ -57,7 +57,7 @@
     "technicalPriority": "1",
     "solution": "Атлас крон и биомы",
     "criterion": "Осмотр 02/06/11/13 в движении",
-    "status": "IN_PROGRESS"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "A02",
@@ -67,7 +67,7 @@
     "technicalPriority": "1",
     "solution": "Разделить рельеф, геологические границы",
     "criterion": "Камеры 08/10/12 без щелей",
-    "status": "IN_PROGRESS"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "A03",
@@ -77,7 +77,7 @@
     "technicalPriority": "1",
     "solution": "Мастер Blender и локальные карты",
     "criterion": "Сравнить павильон, гаражи, TECH, трибуны",
-    "status": "IN_PROGRESS"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "A04",
@@ -87,7 +87,7 @@
     "technicalPriority": "1",
     "solution": "Ранжировать по экранному размеру и доступу",
     "criterion": "Крупный план, все марки и холодный вход",
-    "status": "IN_PROGRESS"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "A05",
@@ -97,7 +97,7 @@
     "technicalPriority": "2",
     "solution": "Согласовать свет по зонам, дальний свет",
     "criterion": "14–16 и закрытые интерьеры без утечки неба",
-    "status": "IN_PROGRESS"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "U01",
@@ -107,7 +107,7 @@
     "technicalPriority": "2",
     "solution": "Спортивная вёрстка, мобильный фокус и читаемость",
     "criterion": "Все экраны, включая загрузку и итоги",
-    "status": "IN_PROGRESS"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "N01",
@@ -117,6 +117,20 @@
     "technicalPriority": "1",
     "solution": "Вынести отрисовку таймера с привязкой к серверу",
     "criterion": "Два клиента, поздний пакет, длинный кадр",
-    "status": "IN_PROGRESS"
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "P06",
+    "scope": "WebGL PMREM",
+    "visualPriority": 2,
+    "technicalPriority": 1,
+    "status": "VERIFIED",
+    "cause": "Three r180 не освобождает производную карту при автоматической конвертации динамической кубической текстуры",
+    "solution": "Собственный PMREM на зону и общая временная кубическая карта",
+    "criterion": "20 переходов 18→19→02→18 без накопления WebGL текстур после прогрева",
+    "evidence": [
+      "evidence/master/leak-before.json",
+      "evidence/master/residency.json"
+    ]
   }
 ]

@@ -54,3 +54,38 @@
 #race .start-lamps .digit {font:italic clamp(62px,9vw,120px) Race}
 #race.intro .start-lamps {top:18%}
 #race.intro .start-lamps .digit {font-size:clamp(38px,7vw,100px)}
+
+/* A fixed instrument rail and a single location caption. The 3D surface can
+   change resolution independently of the reticle, lettering and route. */
+#park #pk-pins [data-space='drive'] { --stem:calc(194 * var(--u)) }
+#pk-zone { display:block; font-size:.66em; letter-spacing:.18em; font-weight:690;
+  text-transform:uppercase; color:#eeeae4; margin-bottom:.54em }
+#pk-zone::before {content:''; display:inline-block; width:1.75em;height:.18em;
+  background:var(--accent); margin:0 .72em .29em 0; transform:skewX(-32deg)}
+#park .pk-story strong { font-size:2.08em; letter-spacing:-.043em; line-height:1.12 }
+#park .pk-story small {color:#eeeeed}
+#park .pk-line {border-top-color:#fff5}
+#park .pk-top nav {font-weight:620}
+#park #pk-pins button b {font-weight:660; letter-spacing:-.01em; padding:.22em .55em .25em}
+#park #pk-pins button[aria-pressed=false] b {background:#0d1218d9}
+#park #pk-pins button[aria-pressed=true] b {padding:.31em .79em;letter-spacing:-.025em}
+#park #pk-pins button[aria-pressed=false] i {background:#151b20df;border-color:#fff9}
+#pk-leads {filter:drop-shadow(0 1px 2px #070d18a3)}
+#park #pk-load {overflow:hidden;isolation:isolate;background:#101519;gap:2.25em}
+#park #pk-load .pk-logo {width:min(21em,72vw)}
+#pk-load .load-track {position:absolute;inset:0;pointer-events:none;z-index:-1;
+  display:grid;place-items:center;opacity:.075;transform:rotate(-12deg)}
+#pk-load .load-track svg {width:105vw;overflow:visible}
+.load-stage {display:grid;justify-items:center;gap:1em}
+#pk-load .load-stage span {text-transform:uppercase;font-size:.7em}
+#pk-load progress {width:min(19em,69vw);border:0}
+#pk-load progress::-webkit-progress-bar {background:#ffffff24}
+#pk-load progress::-webkit-progress-value {background:var(--accent)}
+#park #pk-load nav {position:absolute;bottom:8%}
+#park #pk-result {font-variant-numeric:tabular-nums}
+#pk-panel #pk-custom[hidden] {display:none}
+@media (max-aspect-ratio:1/1){
+  #park #pk-pins [data-space='drive'] {--stem:54px}
+  #park .pk-story strong {font-size:1.85em}
+}
+@media(max-height:540px){#pk-zone {display:none} #park .pk-story {padding-bottom:.35em}}

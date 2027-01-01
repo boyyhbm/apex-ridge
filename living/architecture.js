@@ -29,9 +29,69 @@ function louvre(w, x, y, z, width, count = 8) {
   }
 }
 
+// End faces for turned components in a vertical bulkhead.
+function dial(w, k, x, y, z, r, count=24) {
+  const centre=[x,y,z]
+  const rim=t=>[x+cos(t*tau/count)*r,y+sin(t*tau/count)*r,z]
+  for(let i=0;i<count;i++) w.face(k,centre,rim(i),rim(i+1),centre)
+}
+function garageFittings(w,c,index) {
+  // The tenon, bezel and hands share the clock index marks on the Poly
+  // Haven tool rail. Keep the same centre as scripts/art/fidelity/finish.py.
+  if([2,3,5].includes(index)) {
+    const x=c-2.16,y=3.001
+    w.beam('thin',[x,y,-4.75],[x,y,-4.615],.207,24)
+    dial(w,'truss',x,y,-4.614,.207)
+    dial(w,'titanium',x,y,-4.612,.196)
+    dial(w,'white',x,y,-4.609,.182)
+    for (const [a,r] of [[1.13,.098],[2.81,.142]])
+      w.beam('thin',[x,y,-4.595],[x+r*cos(a),y+r*sin(a),-4.595],.008,5)
+    dial(w,'red',x,y,-4.586,.016,8)
+    dial(w,'steel',c-1.5,2.41,-4.466,.129,16)
+    dial(w,'truss',c-1.5,2.41,-4.461,.091,16)
+    dial(w,'titanium',c-1.5,2.41,-4.453,.036,10)
+  }
+  // Folded shadow gap, rolled lip of worktop and anti-slip drawer tracks.
+  w.box('truss',c,3.55,-4.725,2.245,.72,.027)
+  w.box('titanium',c,1.051,-3.697,4.24,.037,.036)
+  w.box('thin',c,.991,-3.697,4.17,.063,.029)
+  w.box('steel',c,1.116,-4.626,4.187,.128,.077)
+  w.box('truss',c,2.64,-4.65,3.935,.018,.024)
+  for(const s of [-1,1]) {
+    const x=c+s*2.15
+    w.box('steel',x,1.971,-4.659,.045,2.001,.051)
+    w.box('red',x,1.474,-4.448,.091,.073,.049)
+    w.box('white',x,1.381,-4.45,.086,.034,.052)
+    w.box('steel',c+s*2.09,.575,-3.72,.046,.83,.053)
+    w.box('thin',c+s*2.407,1.249,.1,.041,.028,7.57)
+    w.box('titanium',c+s*2.412,1.411,.1,.049,.023,7.57)
+    w.box('steel',c+s*2.442,.308,-.22,.066,.029,8.48)
+    for(const z of [-3.6,-1.8,0,1.8,3.6]) {
+      w.box('steel',c+s*2.409,2.228,z,.058,.132,.107)
+      w.box('titanium',c+s*2.387,2.223,z,.04,.051,.056)
+    }
+    if(index!==0 && index!==3)continue
+    // Slotted column feet, anchor bolts and hydraulic stop on each post.
+    const u=c+s*1.71
+    w.spot(u,.94,1.23,1.41,.109)
+    w.box('steel',u,.119,.94,.717,.042,.707)
+    w.box('truss',u,.438,1.197,.203,.302,.073)
+    w.box('titanium',u,.753,1.247,.157,.041,.071)
+    dial(w,'titanium',u,.559,1.286,.052,12)
+    dial(w,'red',u,.559,1.289,.039,12)
+    for(const a of [-1,1])for(const z of [.672,1.208]) {
+      const px=u+.311*a
+      w.beam('titanium',[px,.139,z],[px,.171,z],.024,6)
+      w.disc('steel',px,.172,z,.024,6)
+    }
+    w.box('steel',u,3.381,1.199,.178,.227,.029)
+    for(let k=0;k<4;k++)w.box('thin',u,3.317+k*.033,1.217,.127,.013,.018)
+  }
+}
 export function workstation(w, a, c, index) {
   const d = detail(w, a, 68)
   d.group.userData.bay = index
+  garageFittings(d,c,index)
   const task = ['LIFT', 'TYRES', 'AIR', 'GT', 'SETUP', 'RACE'][index]
   // Bench worktop at h=0.975 above the 91 mm pit slab. Same datum as
   // service-lod.glb. Pulls run horizontally across inset drawer fronts.
@@ -196,6 +256,26 @@ export function controlRoom(w, a) {
       ])
     }
   }
+  // Tapered cast-in-place stair core, pressure-equalised panels, open
+  // service grilles and a raking transfer bracket below the control deck.
+  for(let i=0;i<24;i++) {
+    const t=tau*i/24,u=tau*(i+1)/24
+    w.beam('steel',polar(4.366,t,15.46),polar(5.934,t,17.963),.093,5,.134)
+    if(i===5||i===6||i===7) continue
+    for (let j=0;j<4;j++) {
+      const h=4.75+2.56*j,r=4.692-h*.026
+      w.face((i%3===0 && j!==0)?'smoked':'truss',
+        polar(r,t+.011,h),polar(r,u-.011,h),
+        polar(r-.064,u-.011,h+2.329),polar(r-.064,t+.011,h+2.329))
+      w.beam('titanium',polar(r,t,h),polar(r,u,h),.046,4)
+    }
+    if(i%3===0)w.beam('gold',polar(4.579,t,5.25),polar(4.357,t,13.85),.031,4)
+  }
+  for(const s of [-1,1]) {
+    w.box('steel',1.656*s,1.995,5.037,.108,3.83,.146)
+    w.beam('titanium',[s*.317,1.13,5.163],[s*.317,1.938,5.163],.031,8)
+    w.box('steel',1.2*s,4.485,5.61,.14,.132,3.87)
+  }
   // On-site radio equipment, catwalk and anti-fall rails on the roof.
   for (let k = 0; k < 24; k++) {
     const t = (k * tau) / 24,
@@ -246,11 +326,27 @@ export function gallery(w, a) {
       w.box('gold', x + d * 2.42, 2.82, -4.97, 0.064, 3.89, 0.21)
     }
     // Rear bench recessed against a timber acoustic back wall.
-    near.box('truss', x, 0.385, -3.548, 3.81, 0.419, 0.592)
-    near.box('curb', x, 0.627, -3.548, 3.95, 0.094, 0.657)
+    near.box('truss',x,.339,-3.548,3.57,.352,.455)
+    near.box('warm',x,.491,-3.548,3.872,.128,.647)
+    near.box('thin',x,.566,-3.548,3.701,.034,.561)
+    for (let k=-1;k<=1;k++) {
+      near.box('curb',x+k*1.296,.633,-3.548,1.28,.109,.672)
+      near.box('warm',x+k*1.296,.526,-3.223,1.243,.038,.023)
+    }
+    for (const side of [-1,1]) {
+      const u=x+side*1.74
+      near.box('steel',u,.309,-3.323,.076,.294,.031)
+      near.box('thin',u,.195,-3.322,.097,.046,.043)
+    }
     near.spot(x, -3.524, 6, 2.29, 0.17)
     near.box('smoked', x + 2.35, 1.097, -2.9, 0.412, 0.018, 0.308)
-    for (let k = 0; k < 23; k++) near.box('thin', x - 2.19 + 0.2 * k, 2.611, -5.018, 0.024, 4.78, 0.057)
+    near.box('truss',x+2.35,.221,-2.9,.384,.097,.347)
+    near.box('titanium',x+2.35,.962,-2.9,.225,.041,.252)
+    near.spot(x+2.35,-2.9,.884,.687,.182)
+    // The full-height Blender slats already fill the rear recess. Keep the
+    // emergency raceway and sill, with no second set of hidden uprights.
+    near.box('thin', x, .179, -4.679, 5.86, .076, .217)
+    near.box('steel', x, .221, -4.573, 5.82, .027, .031)
   }
   // Shadow line and sill, continuous cross rail, canopy at the centre.
   for (const h of [0.265, 3.97, 5.214]) w.box('steel', 0, h, 5.6, 42, 0.081, 0.21)
@@ -404,6 +500,30 @@ export function paddock(c) {
     for (let k = -3; k <= 3; k++) w.box('titanium', x + 1.02 * k, 4.687, z - 1.026, 0.041, 0.086, 6.391)
   }
   w.finish().name = 'Pit wall and roof plant'
+}
+
+// Recessed planting bed with a cast curb, open drainage reveal and six
+// hardwood seat segments. Keep the 0.13 m planting datum used by the trees.
+export function treeWell(w,x,z) {
+  const N=36
+  const p=(j,r,y)=>[x+r*sin(tau*j/N),y,z+r*cos(tau*j/N)]
+  w.disc('grass',x,.138,z,2.24,N)
+  w.disc('dark',x,.152,z,.62,20)
+  for(let i=0;i<N;i++) {
+    const j=i+1
+    w.face('truss',p(i,2.49,.051),p(j,2.49,.051),p(j,2.49,.335),p(i,2.49,.335))
+    w.face('curb',p(i,2.49,.335),p(j,2.49,.335),p(j,2.213,.335),p(i,2.213,.335))
+    w.face('steel',p(i,2.213,.335),p(j,2.213,.335),p(j,2.213,.128),p(i,2.213,.128))
+    w.face('thin',p(i,2.59,.066),p(j,2.59,.066),p(j,2.484,.066),p(i,2.484,.066))
+    if(i%6===5)continue
+    for(const [r,h] of [[2.55,.427],[2.379,.427]]) {
+      const t=i+.06,u=j-.06
+      w.face('warm',p(t,r,h),p(u,r,h),p(u,r-.157,h),p(t,r-.157,h))
+      w.face('warm',p(t,r,.361),p(u,r,.361),p(u,r,h),p(t,r,h))
+    }
+    if(i%6===2)w.beam('steel',p(i+.5,2.382,.326),p(i+.5,2.382,.42),.059,4)
+  }
+  w.spot(x,z,6.69,6.69,.062)
 }
 
 export function atrium(w, a, theta, P, N) {

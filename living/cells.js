@@ -18,6 +18,7 @@ export function visibility(c) {
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
     view.interior=null
     view.bay=null
+    view.singleBay=false
     view.cell='outdoor'
     if(camera.position.y>5.6 || pose[3]>19)return
     for(const id of ['studio','cars']){
@@ -29,15 +30,19 @@ export function visibility(c) {
       if(studio){
         // Only close the exterior if all corners of the lens see the service
         // wall. Off-axis views through the door still see the outside.
-        let sealed=true
+        let sealed=true,low=Infinity,high=-Infinity
         for(const y of [-1,1]) for(const x of [-1,1]){
           into(id,ray.set(x,y,.5).unproject(camera)).sub(eye)
           if(ray.z>=0)sealed=false
           const t=Math.max(0,eye.z-4.9)/Math.max(-ray.z,.001)
+          low=Math.min(low,eye.x+t*ray.x)
+          high=Math.max(high,eye.x+t*ray.x)
           if(Math.abs(eye.x+t*ray.x)>15.8 || eye.y+t*ray.y>4.8 || eye.y+t*ray.y<.02)sealed=false
         }
         if(!sealed)continue
-        view.bay=Math.min(6,Math.max(1,Math.floor(eye.x/5.4)+4))
+        view.bay=Math.min(6,Math.max(1,Math.floor((low+high)/10.8)+4))
+        const x=(view.bay-3.5)*5.4
+        view.singleBay=low>x-2.7&&high<x+2.7
       }
       view.interior=id
       view.cell=studio?'bay'+view.bay:'salon'
@@ -53,7 +58,7 @@ export function visibility(c) {
     const cell=sealed?'service':view.interior||'park'
     const changed=cell!==lastCell||period!==oldPeriod
     const age=t-lastSun
-    if(changed||age<0||detail!==oldDetail||age> (sealed?3:c.idle?1:c.eco?.48:[.25,.17,.1,.06,.033][c.level])){
+    if(changed||age<0||detail!==oldDetail||age> (sealed?Infinity:c.idle?1:c.eco?.48:[.25,.17,.1,.06,.033][c.level])){
       if(changed) {
         const half=sealed?25:108
         Object.assign(sun.shadow.camera,{top:half,bottom:-half,left:-half,right:half})

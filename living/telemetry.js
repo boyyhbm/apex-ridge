@@ -76,6 +76,6 @@ export function resident(c) {
   const shadow=c.sun.shadow.mapSize.x**2*8
   const pmrem=n=>Math.max(3*n,336)*4*n*8
   const sky=c.scene.environment?pmrem(c.scene.environment.image.width/4):0
-  const probes=(c.probeState?.()||[]).reduce((a,[,n])=>a+6*n*n*12+pmrem(n),0)
+  const probes=(c.probeState?.()||[]).reduce((a,[,n])=>a+pmrem(n),0)+6*(c.probeScratch?.()||0)**2*12
   return {buffers,mapBytes,shadow,sky,probes,framebuffer,total:buffers+mapBytes+shadow+sky+probes+framebuffer}
 }

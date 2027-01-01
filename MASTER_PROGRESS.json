@@ -623,6 +623,10 @@
     "assets": "ASSET_QUALITY_REPORT.json",
     "budgets": "PERFORMANCE_BUDGETS.json",
     "verification": "RELEASE_CHECKLIST.json",
-    "visualAcceptance": "pending owner review"
+    "visualAcceptance": "pending owner review",
+    "checkpoint": "dfe7813",
+    "phase": "RC.3 integration",
+    "memory": "evidence/master/residency.json",
+    "status": "IN_PROGRESS"
   }
 }

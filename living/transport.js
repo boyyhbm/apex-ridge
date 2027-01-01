@@ -199,7 +199,21 @@ export function transport(c) {
   const pos = new T.Vector3()
   function throughDoor(room, location, radius = 1.2) {
     if (c.view?.interior === 'studio' && !room?.id.startsWith('bay')) return false
-    if (c.view?.interior === 'cars' && room?.id.startsWith('bay')) return false
+    if (c.view?.singleBay && room?.id !== c.view.cell) return false
+    if (c.view?.interior === 'cars') {
+      if (room?.id.startsWith('bay')) return false
+      if (room?.id !== 'salon') {
+        // Rear wall opaque, end walls glazed. Project a conservative
+        // footprint onto the wall so a visible bumper isn't cut at a corner.
+        c.spaces.cars.group.worldToLocal(pos.copy(location))
+        if (pos.z < -8.1) {
+          const u=(-5.35-gallery.z)/(pos.z-gallery.z)
+          const crossing=gallery.x+u*(pos.x-gallery.x)
+          const margin=2.8*u*(1+Math.abs((pos.x-gallery.x)/(pos.z-gallery.z)))
+          if(Math.abs(crossing)+margin<20.8)return false
+        }
+      }
+    }
     if (!room) return true
     if (room.id === 'salon') return gallery.z > -5.48 || Math.abs(gallery.x) > 20.8
     if (!room.id.startsWith('bay')) return true

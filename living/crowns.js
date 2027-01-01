@@ -63,7 +63,6 @@ export function crowns(c, capacity, wind) {
     varying vec4 tile,parameters;
     varying vec3 tint;
     void main(){
-      if(parameters.x>0. && fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<parameters.x)discard;
       vec2 uv=parameters.yz;
       ${atlas?`vec4 leaf=texture2D(crowns,tile.xy,-.55);
       if(tile.z>.0001)leaf=mix(leaf,texture2D(crowns,tile.xy-vec2(0.,1./9.),-.55),tile.z);`

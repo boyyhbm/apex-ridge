@@ -117,6 +117,7 @@ export function palette(tex) {
       color: 0xffe1ae,
     }),
   }
+  m.shadow.forceSinglePass=m.pool.forceSinglePass=true
   // An independently drawn warm light footprint. No screen-space filters.
   m.pool.map = canvasMap(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
@@ -257,7 +258,9 @@ export class Workshop {
     for (let j = 0; j < n; j++) {
       const c = point(q, j, top),
         d = point(q, j + 1, top)
-      this.face(k, point(p, j, r), point(p, j + 1, r), d, c)
+      const uv=k==='concrete' ? [tau*j*r/n,0,tau*(j+1)*r/n,0,
+        tau*(j+1)*r/n,p.distanceTo(q),tau*j*r/n,p.distanceTo(q)]:undefined
+      this.face(k, point(p, j, r), point(p, j + 1, r), d, c,uv)
       if (r > 0.3) this.face(k, b, c, d, b)
     }
   }
@@ -270,7 +273,7 @@ export class Workshop {
         p(j),
         p(j + 1),
         [x, y, z],
-        [0, 0, p(j)[0], p(j)[2], p(j + 1)[0], p(j + 1)[2], 0, 0],
+        [x, z, p(j)[0], p(j)[2], p(j + 1)[0], p(j + 1)[2], x, z],
       )
     }
   }

@@ -32,7 +32,7 @@ export function volume(c) {
     probes.push(p)
     return p
   }
-  const compact = [32,64,128,256,512][level]
+  const compact = c.eco?32:[64,128,256,256,512][level]
   const garages = []
   for (let i=0;i<6;i++) {
     const x = (i-2.5)*5.4
@@ -95,13 +95,22 @@ export function volume(c) {
     if(facades.size) add(key+'Glass',key,loc,[-60,0,-60],[60,45,60],reach,Math.min(256,compact),[...facades.values()])
   }
   const fp=renderer.extensions.has('EXT_color_buffer_float')
+  // Three r180's automatic conversion of a versioned CubeRenderTarget does
+  // not register its derived PMREM for disposal. Own the filtered texture and
+  // reuse a single scratch cube. No allocation per camera or per transition.
+  let scratch, filter
+  c.probeScratch=()=>scratch?.width||0
   c.probeState=()=>probes.filter(p=>p.rt).map(p=>[p.id,p.size,p.period])
   function release(p){
     for(const mat of p.receivers) if(mat.envMap===p.rt.texture){mat.envMap=null;mat.needsUpdate=true}
     p.rt.dispose()
     p.rt=p.period=null
   }
-  c.releaseLight=()=>{ for(const p of probes)if(p.rt)release(p) }
+  c.releaseLight=()=>{
+    for(const p of probes)if(p.rt)release(p)
+    scratch?.dispose()
+    filter?.dispose()
+  }
   return (period)=>{
     c.capture=null
     let next, score=Infinity
@@ -109,6 +118,7 @@ export function volume(c) {
       const d=c.camera.position.distanceTo(p.camera.position)
       if(p.rt && (d>p.range+(c.eco?14:46)||(!p.receivers.length&&d>21)))release(p)
       if(c.view?.interior && p.id!==c.view.cell)continue
+      if(p.id.endsWith('Glass')&&c.camera.position.y<4&&c.camera.position.distanceTo(c.spaces.studio.group.position)<19)continue
       if(p.id==='rotunda'&&c.camera.position.y>16)continue
       if(p.id.endsWith('Glass')&&c.camera.position.y>70)continue
       if(!p.receivers.length || d>p.range || (p.period===period && p.rt))continue
@@ -117,10 +127,9 @@ export function volume(c) {
       if(priority<score){score=priority;next=p}
     }
     if(!next)return
-    if(!next.rt){
-      next.rt=new T.WebGLCubeRenderTarget(next.size,{type:fp?T.HalfFloatType:T.UnsignedByteType})
-      next.camera.renderTarget=next.rt
-    }
+    if (!scratch) scratch=new T.WebGLCubeRenderTarget(next.size,{type:fp?T.HalfFloatType:T.UnsignedByteType})
+    else if(scratch.width!==next.size)scratch.setSize(next.size,next.size)
+    next.camera.renderTarget=scratch
     c.capture=next.id
     const hidden=[]
     const service=next.id.startsWith('bay')
@@ -160,9 +169,12 @@ export function volume(c) {
       if(interior) c.sun.intensity=0
       m.lamp.emissiveIntensity=interior ? 6.4+3*c.night : oldLamp
       next.camera.update(renderer,scene)
+      filter??=new T.PMREMGenerator(renderer)
+      next.rt=filter.fromCubemap(scratch.texture,next.rt||null)
       next.period=period
       for(const mat of next.receivers)apply(mat,next)
     }finally{
+      next.camera.renderTarget=null
       renderer.shadowMap.enabled=enabled
       c.sun.intensity=oldSun
       m.lamp.emissiveIntensity=oldLamp

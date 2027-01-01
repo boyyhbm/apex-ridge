@@ -152,7 +152,7 @@ export async function parkScene(canvas, level, progress, signal, settings = menu
         }),
       ),
       load(
-        fetch('living/media/fleet.bin', { signal }).then((r) => {
+        fetch(eco?'living/media/fleet-eco.bin':'living/media/fleet.bin', { signal }).then((r) => {
           if (!r.ok) throw Error('fleet')
           return r.arrayBuffer()
         }),
@@ -267,7 +267,7 @@ export async function parkScene(canvas, level, progress, signal, settings = menu
       hemi.color.setHex(blue)
       hemi.intensity = ambient
       scene.environmentIntensity = env * (level < 2 ? .59 : 1)
-      if (level>=2) {
+      if (level>=2 && scene.environment) {
         const yaw=2*Math.PI*(1228.5/2048-.5) - Math.atan2(dir[2],dir[0])
         scene.environmentRotation.y=yaw
         sky.yaw.value=yaw
@@ -326,8 +326,8 @@ export async function parkScene(canvas, level, progress, signal, settings = menu
       c.archTick?.(t, camera)
       serviceKit(camera)
       c.life(t, camera, c.night)
-      if(c.updateRows)c.updateRows(camera)
-      else if (c.rows) {
+      c.updateRows?.(camera)
+      if (!c.updateRows&&c.rows) {
         const near = c.spaces.circuits.group.position.distanceTo(camera.position) < (level ? 140 : 70)
         c.rows.visible = near
         for (const row of c.spaces.circuits.group.children)
@@ -360,13 +360,11 @@ export async function parkScene(canvas, level, progress, signal, settings = menu
           c.apex.emissiveIntensity = s * (1.85 + sin(t * 3) * 0.65)
           boardMat.emissiveIntensity = 0.08 + 1.6 * s + c.night
         }
-        if(z.animation==='fins'&&c.updateFins)c.updateFins(s,t)
-        else if (z.animation === 'fins')
-          c.fins.forEach((slat, i) => (slat.rotation.y = -0.42 + s * (0.94 + 0.23 * sin(i * 0.27 + t))))
+        if(z.animation==='fins')c.updateFins?.(s,t)
         if (z.animation === 'pitLane') c.pitLight.emissiveIntensity = 0.15 + s * 2.7
         for (const node of b.group.children) {
           if (!node.isMesh || !node.userData.cutoff) continue
-          node.visible = b.group.position.distanceTo(camera.position) < z.lod[node.userData.cutoff - 1]
+          node.visible = b.group.position.distanceTo(camera.position) < z.lod[node.userData.cutoff - 1] * (c.eco?.78:1)
         }
         if (z.animation === 'beacon') c.m.tail.emissiveIntensity += s * (1 + sin(t * 5))
         if (z.animation === 'showcase') c.m.gold.emissiveIntensity += s * 0.58

@@ -253,6 +253,7 @@ export function fittingShop(c) {
         b.castShadow = finish !== 'seating'
         b.name = source.name
         if (finish === 'seating') c.rows = b
+        else if(c.level<2)b.userData.cutoff=1
         w.group.add(b)
       }
     list.clear()
