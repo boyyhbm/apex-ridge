@@ -384,6 +384,9 @@ export function shell({ prefs: p, save, chooseCar, chooseTrack, time, start, onl
   })
   function busy(on) {
     if (on) {
+      // A warm restart can add and remove the loading class in the same task.
+      // Release menu resources synchronously, before any race GPU work.
+      menu.dispatchEvent(new Event('apex:track-load'))
       menu.style.setProperty('--circuit', picture(activeTrack.image || 'paddock.webp'))
       $('loadWhere').textContent = 'Загрузка  /  ' + activeTrack.country
       let layout = $('loadMap')

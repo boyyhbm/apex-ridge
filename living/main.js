@@ -673,9 +673,16 @@ dialog.addEventListener('close', () => {
     resume()
   }
 })
+menu.addEventListener('apex:track-load', () => {
+  if (root.hidden) discard()
+  else {
+    away = true
+    leave()
+  }
+})
 new MutationObserver(() => {
   const screen = menu.dataset.screen
-  if (root.hidden && rig && (screen==='studio'||menu.classList.contains('loading'))) discard()
+  if (root.hidden && rig && screen==='studio') discard()
   if (screen === lastScreen) return
   lastScreen = screen
   if (screen === 'home' && away) {
@@ -686,7 +693,7 @@ new MutationObserver(() => {
     leave()
     menu.hidden = false
   }
-}).observe(menu, { attributes: true, attributeFilter: ['data-screen','class'] })
+}).observe(menu, { attributes: true, attributeFilter: ['data-screen'] })
 lastScreen = menu.dataset.screen
 if (lastScreen === 'home') enter(false)
 else {
