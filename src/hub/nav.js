@@ -11,6 +11,10 @@ export function navigation({ menu, modal, back, change, prefs }) {
     if (device === type) return
     device = type
     menu.dataset.device = type
+    if (type === 'touch') {
+      hints.textContent = ''
+      return
+    }
     const [a, b] = type === 'pad' ? ['A', 'B'] : type === 'ps' ? ['×', '○'] : ['Enter', 'Esc']
     hints.innerHTML =
       '<kbd>' +
@@ -22,7 +26,11 @@ export function navigation({ menu, modal, back, change, prefs }) {
       (type === 'key' ? 'Q / E' : type === 'ps' ? 'L1 / R1' : 'LB / RB') +
       '</kbd> Автомобиль</span>'
   }
-  hint('key')
+  hint(matchMedia('(pointer:coarse)').matches ? 'touch' : 'key')
+  window.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') hint('touch')
+    else if (e.pointerType === 'mouse') hint('key')
+  }, {passive:true})
   function sound(yes) {
     if (!prefs.sound || menu.hidden || menu.classList.contains('loading') || (menu.dataset.screen === 'home' && document.getElementById('park'))) return
     if (!music.src) music.src = assetURL('grid.mp3')

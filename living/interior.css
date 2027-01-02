@@ -715,3 +715,71 @@
 @media(prefers-reduced-motion:reduce) {
   #menu .gridMenu .action {transition:none}
 }
+
+/* A shallow landscape viewport has room alongside the controls.
+   Keep the route and start button in reach, without shrinking touch targets. */
+@media (orientation:landscape) and (max-height:480px) and (min-width:640px) {
+  #menu #stage:is(.drive,.online[data-grid=main],.online[data-grid=code],.online[data-grid=create]) {
+    display:block;overflow:auto;scroll-padding:4px;padding-block:0
+  }
+  #menu #stage:is(.drive,.online[data-grid=main],.online[data-grid=code],.online[data-grid=create]) .sheet {
+    width:100%;max-width:none;min-height:100%;padding-block:3px;overflow:visible
+  }
+  #menu #stage:is(.drive,.online) h2:not(#roomCode) {
+    font-size:clamp(20px,5.75vh,28px);margin:0;line-height:1.16
+  }
+  #menu #stage.drive .sheet {
+    grid-template-columns:42% minmax(0,1fr);column-gap:5%;align-content:center;
+    grid-template-areas:"label mode" "name options" "map options" "map surface" "map light" "model tools" "start tools"
+  }
+  #menu #stage.drive .sheet>small { grid-area:label;align-self:end }
+  #menu #stage.drive .sheet h2 { grid-area:name;align-self:center }
+  #menu #stage.drive .trackrow { grid-area:map;height:auto;align-self:stretch;margin:.45em 0;gap:.45em;font-size:.86em }
+  #menu #stage.drive .trackrow .outline { max-height:18vh }
+  #menu #stage.drive .trackrow+.pair {grid-area:model}
+  #menu #stage.drive .sheet>.field:has(#soloMode) {grid-area:mode}
+  #menu #stage.drive .sheet>.field:has(#conditions) {grid-area:surface}
+  #menu #stage.drive .sheet>.field:has(#lighting) {grid-area:light}
+  #menu #stage.drive #gridOptions {grid-area:options;align-self:center}
+  #menu #stage.drive .pair:has(#tune) {grid-area:tools;align-self:center}
+  #menu #stage.drive #goRace {grid-area:start}
+  #menu #stage.drive #start {margin:.3em 0 0;min-height:42px}
+  #menu #stage.drive .action {font-size:clamp(12px,1.58vw,15px);padding-inline:.15em;min-height:38px;white-space:normal}
+  #menu #stage.drive .field,#menu #stage.online[data-grid=create] .field {min-height:clamp(34px,10.6vh,44px)}
+  #menu #stage.drive #options {padding:.4em 0}
+  #menu #stage.drive #options .caption {font-size:.77em}
+  #menu #stage:is(.drive,.online[data-grid=main],.online[data-grid=code],.online[data-grid=create]) .sheet {display:grid;align-content:center}
+  #menu #stage.online .gridHead {margin:0;padding:0 0 .45em}
+  #menu #stage.online[data-grid=main] .sheet {
+    grid-template-columns:40% minmax(0,1fr);gap:10px 6%;align-items:center
+  }
+  #menu #stage.online[data-grid=main] .gridMenu {grid-column:2;grid-row:1/5}
+  #menu #stage.online[data-grid=main] .sheet>p {line-height:1.4;margin:0}
+  #menu #stage.online[data-grid=main] #address {justify-self:start;min-height:38px}
+  #menu #stage.online[data-grid=code] .sheet {
+    grid-template-columns:36% minmax(0,1fr);gap:10px 5%;align-items:center
+  }
+  #menu #stage.online[data-grid=code] #keypad {
+    grid-column:2;grid-row:1/5;display:grid;grid-template-columns:repeat(8,1fr);gap:4px
+  }
+  #menu #stage.online[data-grid=code] #keypad button {min-height:clamp(36px,12vh,54px);padding:0}
+  #menu #stage.online[data-grid=code] #join {margin:0}
+  #menu #stage.online[data-grid=create] .sheet {
+    grid-template-columns:40% minmax(0,1fr);gap:0 6%;align-items:center
+  }
+  #menu #stage.online[data-grid=create] .sheet>:not(.field) {grid-column:1}
+  #menu #stage.online[data-grid=create] .sheet>.field {grid-column:2}
+  #menu #stage.online[data-grid=create] .sheet {grid-auto-flow:column;grid-template-rows:repeat(6,auto)}
+  #menu #stage.online[data-grid=create] .gridHead {grid-row:1}
+  #menu #stage.online[data-grid=create] h2 {grid-row:2}
+  #menu #stage.online[data-grid=create] #roomName {grid-row:3;margin:0;min-height:36px}
+  #menu #stage.online[data-grid=create] .sheet>p {grid-row:4;margin:0}
+  #menu #stage.online[data-grid=create] #create {grid-row:5/7;margin:0}
+  #menu #stage.online[data-grid=create] .detail {display:none}
+}
+
+#menu[data-device=touch] #cleanCar kbd {display:none}
+@media (max-width:930px), (max-height:435px) {
+  #menu[data-device=touch]:not([data-screen=studio]) {grid-template-rows:clamp(48px,8vh,72px) minmax(0,1fr) 0}
+  #menu[data-device=touch]:not([data-screen=studio]) #deck {display:none}
+}
