@@ -305,5 +305,573 @@
         "release": "v2.0.0-rc.2 · 9eb87ea"
       }
     }
-  }
+  },
+  "rc3": {
+    "high": {
+      "01": {
+        "size": [
+          1920,
+          1080
+        ],
+        "main": {
+          "calls": 168,
+          "triangles": 589884
+        },
+        "shadow": {
+          "calls": 108,
+          "triangles": 415621
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          null
+        ],
+        "estimateBytes": 324454600
+      },
+      "02": {
+        "size": [
+          1920,
+          1080
+        ],
+        "main": {
+          "calls": 170,
+          "triangles": 607378
+        },
+        "shadow": {
+          "calls": 108,
+          "triangles": 431935
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          null
+        ],
+        "estimateBytes": 324459208
+      },
+      "18": {
+        "size": [
+          1920,
+          1080
+        ],
+        "main": {
+          "calls": 67,
+          "triangles": 1292727
+        },
+        "shadow": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          "coupe",
+          null
+        ],
+        "estimateBytes": 477479753
+      },
+      "19": {
+        "size": [
+          1920,
+          1080
+        ],
+        "main": {
+          "calls": 142,
+          "triangles": 1836398
+        },
+        "shadow": {
+          "calls": 129,
+          "triangles": 690664
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          "coupe"
+        ],
+        "estimateBytes": 394102000
+      }
+    },
+    "eco": {
+      "01": {
+        "size": [
+          1049,
+          590
+        ],
+        "main": {
+          "calls": 111,
+          "triangles": 308081
+        },
+        "shadow": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          null
+        ],
+        "estimateBytes": 104387259
+      },
+      "02": {
+        "size": [
+          1049,
+          590
+        ],
+        "main": {
+          "calls": 111,
+          "triangles": 309935
+        },
+        "shadow": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          null
+        ],
+        "estimateBytes": 104387259
+      },
+      "18": {
+        "size": [
+          1049,
+          590
+        ],
+        "main": {
+          "calls": 57,
+          "triangles": 137660
+        },
+        "shadow": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          "middle",
+          null
+        ],
+        "estimateBytes": 106370055
+      },
+      "19": {
+        "size": [
+          1049,
+          590
+        ],
+        "main": {
+          "calls": 113,
+          "triangles": 424864
+        },
+        "shadow": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          "middle"
+        ],
+        "estimateBytes": 113067765
+      }
+    },
+    "low": {
+      "01": {
+        "size": [
+          1280,
+          720
+        ],
+        "main": {
+          "calls": 152,
+          "triangles": 445631
+        },
+        "shadow": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          null
+        ],
+        "estimateBytes": 125122978
+      },
+      "02": {
+        "size": [
+          1280,
+          720
+        ],
+        "main": {
+          "calls": 152,
+          "triangles": 446041
+        },
+        "shadow": {
+          "calls": 86,
+          "triangles": 106358
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          null
+        ],
+        "estimateBytes": 125122978
+      },
+      "18": {
+        "size": [
+          1280,
+          720
+        ],
+        "main": {
+          "calls": 57,
+          "triangles": 406488
+        },
+        "shadow": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          "game",
+          null
+        ],
+        "estimateBytes": 126499234
+      },
+      "19": {
+        "size": [
+          1280,
+          720
+        ],
+        "main": {
+          "calls": 114,
+          "triangles": 702323
+        },
+        "shadow": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          "game"
+        ],
+        "estimateBytes": 125413666
+      }
+    },
+    "medium": {
+      "01": {
+        "size": [
+          1707,
+          960
+        ],
+        "main": {
+          "calls": 149,
+          "triangles": 484177
+        },
+        "shadow": {
+          "calls": 88,
+          "triangles": 120736
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          null
+        ],
+        "estimateBytes": 205355288
+      },
+      "02": {
+        "size": [
+          1707,
+          960
+        ],
+        "main": {
+          "calls": 159,
+          "triangles": 498651
+        },
+        "shadow": {
+          "calls": 94,
+          "triangles": 128932
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          null
+        ],
+        "estimateBytes": 205369112
+      },
+      "18": {
+        "size": [
+          1707,
+          960
+        ],
+        "main": {
+          "calls": 67,
+          "triangles": 564266
+        },
+        "shadow": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          "game",
+          null
+        ],
+        "estimateBytes": 308720840
+      },
+      "19": {
+        "size": [
+          1707,
+          960
+        ],
+        "main": {
+          "calls": 133,
+          "triangles": 883129
+        },
+        "shadow": {
+          "calls": 119,
+          "triangles": 318249
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          "game"
+        ],
+        "estimateBytes": 226331350
+      }
+    },
+    "ultra": {
+      "01": {
+        "size": [
+          1920,
+          1080
+        ],
+        "main": {
+          "calls": 170,
+          "triangles": 718082
+        },
+        "shadow": {
+          "calls": 110,
+          "triangles": 468912
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          null
+        ],
+        "estimateBytes": 429937710
+      },
+      "02": {
+        "size": [
+          1920,
+          1080
+        ],
+        "main": {
+          "calls": 173,
+          "triangles": 729028
+        },
+        "shadow": {
+          "calls": 112,
+          "triangles": 478244
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          null
+        ],
+        "estimateBytes": 429942318
+      },
+      "18": {
+        "size": [
+          1920,
+          1080
+        ],
+        "main": {
+          "calls": 67,
+          "triangles": 1292727
+        },
+        "shadow": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          "coupe",
+          null
+        ],
+        "estimateBytes": 620173561
+      },
+      "19": {
+        "size": [
+          1920,
+          1080
+        ],
+        "main": {
+          "calls": 156,
+          "triangles": 1991699
+        },
+        "shadow": {
+          "calls": 136,
+          "triangles": 748359
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          "coupe"
+        ],
+        "estimateBytes": 472053074
+      }
+    },
+    "cinematic": {
+      "01": {
+        "size": [
+          1920,
+          1080
+        ],
+        "main": {
+          "calls": 180,
+          "triangles": 920227
+        },
+        "shadow": {
+          "calls": 114,
+          "triangles": 544752
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          null
+        ],
+        "estimateBytes": 605100368
+      },
+      "02": {
+        "size": [
+          1920,
+          1080
+        ],
+        "main": {
+          "calls": 178,
+          "triangles": 950544
+        },
+        "shadow": {
+          "calls": 112,
+          "triangles": 567311
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          null
+        ],
+        "estimateBytes": 605102672
+      },
+      "18": {
+        "size": [
+          1920,
+          1080
+        ],
+        "main": {
+          "calls": 67,
+          "triangles": 1292727
+        },
+        "shadow": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          "coupe",
+          null
+        ],
+        "estimateBytes": 828366363
+      },
+      "19": {
+        "size": [
+          1920,
+          1080
+        ],
+        "main": {
+          "calls": 155,
+          "triangles": 2300963
+        },
+        "shadow": {
+          "calls": 133,
+          "triangles": 841077
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          null,
+          "coupe"
+        ],
+        "estimateBytes": 680241748
+      }
+    }
+  },
+  "evidence": "evidence/master/cost.json",
+  "hardware": "HARDWARE_VALIDATION_REQUIRED"
 }

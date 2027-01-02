@@ -7,7 +7,8 @@
     "technicalPriority": "1",
     "solution": "Разделить виды и кешировать статическую часть",
     "criterion": "Повторный кадр без shadow при неподвижном свете",
-    "status": "IMPLEMENTED"
+    "status": "IMPLEMENTED",
+    "evidence": "evidence/master/cost.json"
   },
   {
     "id": "P02",
@@ -17,7 +18,8 @@
     "technicalPriority": "1",
     "solution": "Проекция порталов, отсечение по секторам и LOD",
     "criterion": "18/19 независимы от порядка посещения",
-    "status": "IMPLEMENTED"
+    "status": "IMPLEMENTED",
+    "evidence": "evidence/master/cost.json"
   },
   {
     "id": "P03",
@@ -27,7 +29,8 @@
     "technicalPriority": "1",
     "solution": "Считать проходы, буферы и времена раздельно",
     "criterion": "Отчёт видит первый захват и кеш",
-    "status": "IMPLEMENTED"
+    "status": "VERIFIED",
+    "evidence": "evidence/master/first.json"
   },
   {
     "id": "P04",
@@ -37,7 +40,8 @@
     "technicalPriority": "1",
     "solution": "Калибровка и устойчивый регулятор",
     "criterion": "Автовыбор, сохранение, выход из idle, проверка частот",
-    "status": "IMPLEMENTED"
+    "status": "IMPLEMENTED",
+    "evidence": "evidence/master/handoff.json"
   },
   {
     "id": "P05",
@@ -47,7 +51,8 @@
     "technicalPriority": "1",
     "solution": "Выборочная подгрузка и освобождение",
     "criterion": "20 циклов и два запуска",
-    "status": "IMPLEMENTED"
+    "status": "VERIFIED",
+    "evidence": "evidence/master/residency.json"
   },
   {
     "id": "A01",
@@ -57,7 +62,8 @@
     "technicalPriority": "1",
     "solution": "Атлас крон и биомы",
     "criterion": "Осмотр 02/06/11/13 в движении",
-    "status": "IMPLEMENTED"
+    "status": "VISUALLY_REVIEWED",
+    "evidence": "evidence/master/index.html"
   },
   {
     "id": "A02",
@@ -67,7 +73,8 @@
     "technicalPriority": "1",
     "solution": "Разделить рельеф, геологические границы",
     "criterion": "Камеры 08/10/12 без щелей",
-    "status": "IMPLEMENTED"
+    "status": "VISUALLY_REVIEWED",
+    "evidence": "evidence/master/index.html"
   },
   {
     "id": "A03",
@@ -77,7 +84,8 @@
     "technicalPriority": "1",
     "solution": "Мастер Blender и локальные карты",
     "criterion": "Сравнить павильон, гаражи, TECH, трибуны",
-    "status": "IMPLEMENTED"
+    "status": "VISUALLY_REVIEWED",
+    "evidence": "evidence/master/index.html"
   },
   {
     "id": "A04",
@@ -87,7 +95,8 @@
     "technicalPriority": "1",
     "solution": "Ранжировать по экранному размеру и доступу",
     "criterion": "Крупный план, все марки и холодный вход",
-    "status": "IMPLEMENTED"
+    "status": "VISUALLY_REVIEWED",
+    "evidence": "evidence/master/index.html"
   },
   {
     "id": "A05",
@@ -97,7 +106,8 @@
     "technicalPriority": "2",
     "solution": "Согласовать свет по зонам, дальний свет",
     "criterion": "14–16 и закрытые интерьеры без утечки неба",
-    "status": "IMPLEMENTED"
+    "status": "VISUALLY_REVIEWED",
+    "evidence": "evidence/master/index.html"
   },
   {
     "id": "U01",
@@ -107,7 +117,8 @@
     "technicalPriority": "2",
     "solution": "Спортивная вёрстка, мобильный фокус и читаемость",
     "criterion": "Все экраны, включая загрузку и итоги",
-    "status": "IMPLEMENTED"
+    "status": "VISUALLY_REVIEWED",
+    "evidence": "evidence/master/index.html"
   },
   {
     "id": "N01",
@@ -117,7 +128,8 @@
     "technicalPriority": "1",
     "solution": "Вынести отрисовку таймера с привязкой к серверу",
     "criterion": "Два клиента, поздний пакет, длинный кадр",
-    "status": "IMPLEMENTED"
+    "status": "IMPLEMENTED",
+    "evidence": "evidence/master/candidate-grid.json"
   },
   {
     "id": "P06",
@@ -128,9 +140,39 @@
     "cause": "Three r180 не освобождает производную карту при автоматической конвертации динамической кубической текстуры",
     "solution": "Собственный PMREM на зону и общая временная кубическая карта",
     "criterion": "20 переходов 18→19→02→18 без накопления WebGL текстур после прогрева",
-    "evidence": [
-      "evidence/master/leak-before.json",
-      "evidence/master/residency.json"
-    ]
+    "evidence": "evidence/master/residency.json"
+  },
+  {
+    "id": "P07",
+    "scope": "Повторная загрузка заезда",
+    "cause": "При готовом рендерере CSS-класс загрузки снимался до вызова MutationObserver. Кеш парка оставался в памяти до таймера.",
+    "visualPriority": "2",
+    "technicalPriority": "1",
+    "solution": "Синхронно освободить сцену до подготовки заезда.",
+    "criterion": "После трёх последовательных запусков прежние контексты потеряны. В парке нет холстов.",
+    "status": "VERIFIED",
+    "evidence": "evidence/master/return.json"
+  },
+  {
+    "id": "N02",
+    "scope": "Старт APEX GRID",
+    "cause": "Нажатие во время ожидания первого GPU fence могло пропасть до перехода из loading в race.",
+    "visualPriority": "2",
+    "technicalPriority": "1",
+    "solution": "Учитывать нажатие и отпускание на видимой сетевой решётке. Управление гонкой и физика по-прежнему ждут старта.",
+    "criterion": "Удержание W с видимой решётки, оба клиента финишируют в двух последовательных стартах.",
+    "status": "VERIFIED",
+    "evidence": "evidence/master/candidate-grid.json"
+  },
+  {
+    "id": "A06",
+    "scope": "Склоны долины",
+    "cause": "Цвет лесного грунта повторно затемнял участки скалы.",
+    "visualPriority": "1",
+    "technicalPriority": "2",
+    "solution": "Разделить альбедо обнажённого камня и лесной почвы по уклону и положению в долине.",
+    "criterion": "В 02 и 11 на затенённых выходах видны места излома породы.",
+    "status": "VISUALLY_REVIEWED",
+    "evidence": "evidence/master/11.webp"
   }
 ]

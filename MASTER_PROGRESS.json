@@ -1,8 +1,8 @@
 {
-  "version": "2.0.0-rc.2",
+  "version": "2.0.0-rc.3",
   "baseline": {
-    "site": "7fe08b8fbf107c09bffec05b40d5fb6ae637c676",
-    "report": "evidence/rc/manifest-rc1.json"
+    "site": "c4929ba35e345d7a8b76c3c43584318f4ad13816",
+    "report": "evidence/rc2/audit.md"
   },
   "components": [
     {
@@ -12,14 +12,16 @@
       "dependencies": [],
       "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
       "functional": [],
       "next": [
-        "Оценить свободную камеру и качество на физической видеокарте."
+        "Проверить при движении на физическом GPU."
       ],
       "evidence": [
-        "evidence/rc2/index.html"
+        "evidence/master/02.webp",
+        "evidence/master/18.webp",
+        "evidence/master/19.webp"
       ]
     },
     {
@@ -31,14 +33,16 @@
       ],
       "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
       "functional": [],
       "next": [
-        "Оценить свободную камеру и качество на физической видеокарте."
+        "Проверить при движении на физическом GPU."
       ],
       "evidence": [
-        "evidence/rc2/index.html"
+        "evidence/master/01.webp",
+        "evidence/master/02.webp",
+        "evidence/master/12.webp"
       ]
     },
     {
@@ -48,20 +52,18 @@
       "dependencies": [
         "campus"
       ],
-      "issues": [
-        "Слишком регулярное покрытие площадки в центре."
-      ],
+      "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем.",
-        "После второго прохода вход TECH связан с парковкой."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [
-        "Пять пресетов, полотно ниже асфальта, пролёт 5,16 м, деревьев на дороге не найдено."
+      "functional": [],
+      "next": [
+        "Проверить при движении на физическом GPU."
       ],
-      "next": [],
       "evidence": [
-        "evidence/rc2/index.html",
-        "evidence/rc2/terrain.log"
+        "evidence/master/02.webp",
+        "evidence/master/11.webp",
+        "evidence/master/12.webp"
       ]
     },
     {
@@ -71,20 +73,18 @@
       "dependencies": [
         "terrain"
       ],
-      "issues": [
-        "Видны повторения на дальнем склоне и редкие ветви на части посадок."
-      ],
+      "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем.",
-        "Проверены 06, 11, 20. Улучшено покрытие мелких листьев."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
       "functional": [],
       "next": [
-        "Уточнить силуэты дальнего леса и плотность средних крон при движении."
+        "Проверить при движении на физическом GPU."
       ],
       "evidence": [
-        "evidence/rc2/index.html",
-        "living/canopy.js"
+        "evidence/master/06.webp",
+        "evidence/master/11.webp",
+        "evidence/master/13.webp"
       ]
     },
     {
@@ -94,21 +94,17 @@
       "dependencies": [
         "campus"
       ],
-      "issues": [
-        "Мелкие предметы не входят в запечённое освещение статических поверхностей."
-      ],
+      "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [
-        "118 UV-островов, шесть материалов. Проверены четыре времени суток и границы местного времени."
-      ],
+      "functional": [],
       "next": [
-        "Сопоставить затенение мелких деталей на физическом GPU."
+        "Проверить при движении на физическом GPU."
       ],
       "evidence": [
-        "evidence/rc2/index.html",
-        "scripts/studio/README.md"
+        "evidence/master/03.webp",
+        "evidence/master/20.webp"
       ]
     },
     {
@@ -118,22 +114,18 @@
       "dependencies": [
         "campus"
       ],
-      "issues": [
-        "Открытые боксы в парке освещены иначе, чем гараж. Планарное отражение пола доступно только в мастерской High и выше."
-      ],
+      "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем.",
-        "Убрана перекрывавшая колесо стойка галереи. Сопоставлен WebGL из мастерской с полным 997 в той же камере."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [
-        "Крупные планы 18 и 19 используют coupe. В гараже проверены 997, ar-91, ar-28, ar-46, скрытие HUD и поворот."
-      ],
+      "functional": [],
       "next": [
-        "Проверить пороговые переходы LOD и время обновления отражений на физическом GPU."
+        "Проверить при движении на физическом GPU."
       ],
       "evidence": [
-        "evidence/rc2/index.html",
-        "evidence/rc2/transfer.json"
+        "evidence/master/04.webp",
+        "evidence/master/05.webp",
+        "evidence/master/18.webp"
       ]
     },
     {
@@ -143,25 +135,18 @@
       "dependencies": [
         "vehicles"
       ],
-      "issues": [
-        "Открытые боксы в парке освещены иначе, чем гараж. Планарное отражение пола доступно только в мастерской High и выше."
-      ],
+      "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем.",
-        "Убрана перекрывавшая колесо стойка галереи. Сопоставлен WebGL из мастерской с полным 997 в той же камере.",
-        "После исправления выбора модели при прямом входе проверены фары, диски и антикрыло 997."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [
-        "Крупные планы 18 и 19 используют coupe. В гараже проверены 997, ar-91, ar-28, ar-46, скрытие HUD и поворот.",
-        "Основной кадр проверяется по факту отрисовки кузова. На High зарегистрирован coupe, на Low используется game."
-      ],
+      "functional": [],
       "next": [
-        "Проверить пороговые переходы LOD и время обновления отражений на физическом GPU."
+        "Проверить при движении на физическом GPU."
       ],
       "evidence": [
-        "evidence/rc2/index.html",
-        "evidence/rc2/transfer.json",
-        "evidence/rc2/cost.json"
+        "evidence/master/09.webp",
+        "evidence/master/19.webp",
+        "evidence/master/collection.webp"
       ]
     },
     {
@@ -171,21 +156,17 @@
       "dependencies": [
         "campus"
       ],
-      "issues": [
-        "Мелкие предметы не входят в запечённое освещение статических поверхностей."
-      ],
+      "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [
-        "118 UV-островов, шесть материалов. Проверены четыре времени суток и границы местного времени."
-      ],
+      "functional": [],
       "next": [
-        "Сопоставить затенение мелких деталей на физическом GPU."
+        "Проверить при движении на физическом GPU."
       ],
       "evidence": [
-        "evidence/rc2/index.html",
-        "scripts/studio/README.md"
+        "evidence/master/08.webp",
+        "evidence/master/lobby.webp"
       ]
     },
     {
@@ -195,21 +176,17 @@
       "dependencies": [
         "campus"
       ],
-      "issues": [
-        "Мелкие предметы не входят в запечённое освещение статических поверхностей."
-      ],
+      "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [
-        "118 UV-островов, шесть материалов. Проверены четыре времени суток и границы местного времени."
-      ],
+      "functional": [],
       "next": [
-        "Сопоставить затенение мелких деталей на физическом GPU."
+        "Проверить при движении на физическом GPU."
       ],
       "evidence": [
-        "evidence/rc2/index.html",
-        "scripts/studio/README.md"
+        "evidence/master/06.webp",
+        "evidence/master/07.webp"
       ]
     },
     {
@@ -219,20 +196,18 @@
       "dependencies": [
         "terrain"
       ],
-      "issues": [
-        "Слишком регулярное покрытие площадки в центре."
-      ],
+      "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем.",
-        "После второго прохода вход TECH связан с парковкой."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [
-        "Пять пресетов, полотно ниже асфальта, пролёт 5,16 м, деревьев на дороге не найдено."
+      "functional": [],
+      "next": [
+        "Проверить при движении на физическом GPU."
       ],
-      "next": [],
       "evidence": [
-        "evidence/rc2/index.html",
-        "evidence/rc2/terrain.log"
+        "evidence/master/06.webp",
+        "evidence/master/10.webp",
+        "evidence/master/12.webp"
       ]
     },
     {
@@ -242,26 +217,22 @@
       "dependencies": [
         "pipeline"
       ],
-      "issues": [
-        "В RC.1 подробная 997 отражает небо, выставочные машины ограничены уровнем ar-*-lod.",
-        "Открытые боксы в парке освещены иначе, чем гараж. Планарное отражение пола доступно только в мастерской High и выше."
-      ],
+      "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем.",
-        "Убрана перекрывавшая колесо стойка галереи. Сопоставлен WebGL из мастерской с полным 997 в той же камере.",
-        "После исправления выбора модели при прямом входе проверены фары, диски и антикрыло 997."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [
-        "Крупные планы 18 и 19 используют coupe. В гараже проверены 997, ar-91, ar-28, ar-46, скрытие HUD и поворот.",
-        "Основной кадр проверяется по факту отрисовки кузова. На High зарегистрирован coupe, на Low используется game."
-      ],
+      "functional": [],
       "next": [
-        "Проверить пороговые переходы LOD и время обновления отражений на физическом GPU."
+        "Проверить при движении на физическом GPU."
       ],
       "evidence": [
-        "evidence/rc2/index.html",
-        "evidence/rc2/transfer.json",
-        "evidence/rc2/cost.json"
+        "evidence/master/10.webp",
+        "evidence/master/18.webp",
+        "evidence/master/19.webp",
+        "evidence/master/997.webp",
+        "evidence/master/garage.webp",
+        "evidence/master/audi.webp",
+        "evidence/master/bmw.webp"
       ]
     },
     {
@@ -271,21 +242,20 @@
       "dependencies": [
         "pipeline"
       ],
-      "issues": [
-        "Мелкие предметы не входят в запечённое освещение статических поверхностей."
-      ],
+      "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [
-        "118 UV-островов, шесть материалов. Проверены четыре времени суток и границы местного времени."
-      ],
+      "functional": [],
       "next": [
-        "Сопоставить затенение мелких деталей на физическом GPU."
+        "Проверить при движении на физическом GPU."
       ],
       "evidence": [
-        "evidence/rc2/index.html",
-        "scripts/studio/README.md"
+        "evidence/master/05.webp",
+        "evidence/master/14.webp",
+        "evidence/master/15.webp",
+        "evidence/master/16.webp",
+        "evidence/master/19.webp"
       ]
     },
     {
@@ -295,22 +265,18 @@
       "dependencies": [
         "light"
       ],
-      "issues": [
-        "Открытые боксы в парке освещены иначе, чем гараж. Планарное отражение пола доступно только в мастерской High и выше."
-      ],
+      "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем.",
-        "Убрана перекрывавшая колесо стойка галереи. Сопоставлен WebGL из мастерской с полным 997 в той же камере."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [
-        "Крупные планы 18 и 19 используют coupe. В гараже проверены 997, ar-91, ar-28, ar-46, скрытие HUD и поворот."
-      ],
+      "functional": [],
       "next": [
-        "Проверить пороговые переходы LOD и время обновления отражений на физическом GPU."
+        "Проверить при движении на физическом GPU."
       ],
       "evidence": [
-        "evidence/rc2/index.html",
-        "evidence/rc2/transfer.json"
+        "evidence/master/05.webp",
+        "evidence/master/18.webp",
+        "evidence/master/19.webp"
       ]
     },
     {
@@ -320,21 +286,19 @@
       "dependencies": [
         "light"
       ],
-      "issues": [
-        "Мелкие предметы не входят в запечённое освещение статических поверхностей."
-      ],
+      "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [
-        "118 UV-островов, шесть материалов. Проверены четыре времени суток и границы местного времени."
-      ],
+      "functional": [],
       "next": [
-        "Сопоставить затенение мелких деталей на физическом GPU."
+        "Проверить при движении на физическом GPU."
       ],
       "evidence": [
-        "evidence/rc2/index.html",
-        "scripts/studio/README.md"
+        "evidence/master/02.webp",
+        "evidence/master/14.webp",
+        "evidence/master/15.webp",
+        "evidence/master/16.webp"
       ]
     },
     {
@@ -346,16 +310,15 @@
       ],
       "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем.",
-        "41 сравнение, включая профиль, гараж, настройки, паузу, сетевые комнаты и результаты."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [
-        "Включены мышь, клавиатура и эмуляция геймпада. Контроль экрана сравнения при 390, 1920 и 3840 px."
+      "functional": [],
+      "next": [
+        "Проверить при движении на физическом GPU."
       ],
-      "next": [],
       "evidence": [
-        "evidence/rc2/index.html",
-        "evidence/rc2/review.log"
+        "evidence/master/01.webp",
+        "evidence/master/graphics.webp"
       ]
     },
     {
@@ -365,41 +328,55 @@
       "dependencies": [
         "navigation"
       ],
-      "issues": [
-        "В RC.1 экран гаража отделён от парка серым фоном."
-      ],
+      "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем.",
-        "41 сравнение, включая профиль, гараж, настройки, паузу, сетевые комнаты и результаты."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [
-        "Включены мышь, клавиатура и эмуляция геймпада. Контроль экрана сравнения при 390, 1920 и 3840 px."
+      "functional": [],
+      "next": [
+        "Проверить при движении на физическом GPU."
       ],
-      "next": [],
       "evidence": [
-        "evidence/rc2/index.html",
-        "evidence/rc2/review.log"
+        "evidence/master/profile.webp",
+        "evidence/master/collection.webp",
+        "evidence/master/garage-r8.webp",
+        "evidence/master/circuit.webp",
+        "evidence/master/drive.webp",
+        "evidence/master/rooms.webp",
+        "evidence/master/browse.webp",
+        "evidence/master/create.webp",
+        "evidence/master/join.webp",
+        "evidence/master/lobby.webp",
+        "evidence/master/settings.webp",
+        "evidence/master/controls.webp",
+        "evidence/master/track-load.webp",
+        "evidence/master/solo.webp",
+        "evidence/master/pause.webp",
+        "evidence/master/results.webp"
       ]
     },
     {
       "id": "handoff",
       "title": "Переходы",
-      "status": "VISUALLY_REVIEWED",
+      "status": "VERIFIED",
       "dependencies": [
         "screens"
       ],
       "issues": [],
       "visual": [
-        "Прошли два цикла съёмки 20 камер и осмотр экранов в Chromium. Решение о визуальном качестве остаётся за владельцем.",
-        "41 сравнение, включая профиль, гараж, настройки, паузу, сетевые комнаты и результаты."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
       "functional": [
-        "Включены мышь, клавиатура и эмуляция геймпада. Контроль экрана сравнения при 390, 1920 и 3840 px."
+        "Парк освобождён перед первым и двумя повторными запусками гонки."
       ],
-      "next": [],
+      "next": [
+        "Проверить при движении на физическом GPU."
+      ],
       "evidence": [
-        "evidence/rc2/index.html",
-        "evidence/rc2/review.log"
+        "evidence/master/track-load.webp",
+        "evidence/master/pause.webp",
+        "evidence/master/return.json",
+        "evidence/master/handoff.json"
       ]
     },
     {
@@ -410,24 +387,20 @@
         "pipeline"
       ],
       "issues": [
-        "Замеры зависят от порядка посещения. При прямом входе в галерею измерено до 9,32 млн треугольников. 60 fps не подтверждены.",
-        "Пик кадра в программном одиночном заезде составил 3766,5 мс."
+        "Пики захвата при входе в 05, 08 и 17."
       ],
       "visual": [],
       "functional": [
-        "Основной запуск через living/main.js. Сборка esbuild проходит.",
-        "Высокий профиль, программный Mesa llvmpipe. Измерены счётчики видимых сцен и загрузки.",
-        "На программном Mesa в профиле High оценка начальных карт 185315243 байт. Первый fence при холодном старте 38,65 с, повторно 36,62 с под параллельной нагрузкой. Возможен быстрый переход до готовности парка.",
-        "Программные измерения High 1920×1080 и проверка событий ввода."
+        "20 циклов ECO без роста числа WebGL-текстур после прогрева."
       ],
       "next": [
-        "Физическая MOZA R3, геймпады, телевизор и замер на реальном GPU через ?meter."
+        "Физические GPU и длительные замеры частоты, нагрева, overdraw и памяти."
       ],
       "evidence": [
-        "scripts/delivery/build.mjs",
-        "evidence/rc/cost.json",
-        "evidence/rc/first.json",
-        "evidence/rc2/first.json"
+        "evidence/master/cost.json",
+        "evidence/master/first.json",
+        "evidence/master/reload.json",
+        "evidence/master/residency.json"
       ]
     },
     {
@@ -440,11 +413,11 @@
       "issues": [],
       "visual": [],
       "functional": [
-        "161 тест, управление и одиночные заезды. Сервер и физическое ядро сохранены."
+        "Одиночный старт, газ, пауза, возврат. Ядро физики не менялось."
       ],
       "next": [],
       "evidence": [
-        "evidence/rc2/unit.log"
+        "evidence/master/handoff.json"
       ]
     },
     {
@@ -455,22 +428,17 @@
         "handoff"
       ],
       "issues": [
-        "Оба клиента работали в одной сети.",
-        "На одном программном клиенте обратный отсчёт отображался не полностью. Метки старта совпали."
+        "На программном рендере начальная неполная секунда 4 не всегда попадает в видимые кадры."
       ],
       "visual": [],
       "functional": [
-        "Два чистых клиента кандидата, код, приглашение, повторное подключение и два спринта через рабочий WSS с одинаковыми результатами. Проверена передача комнаты.",
-        "После публикации два отдельных профиля браузера вошли с главного адреса без подмены сервера. Проверены код, приглашение, восстановление соединения, два спринта с общим финишем и передача управления комнатой.",
-        "После изменения LOD повторно пройдены оба сетевых спринта с основного адреса. Клиенты получили одинаковые результаты."
+        "Два клиента, WSS, два спринта, reconnect, выход владельца."
       ],
       "next": [
-        "Проверить реальную пару устройств в разных сетях."
+        "Повторить на независимых физических сетях."
       ],
       "evidence": [
-        "evidence/rc2/acceptance.json",
-        "evidence/rc2/live-grid.json",
-        "https://github.com/boyyhbm/apex-ridge/actions/runs/53074670288"
+        "evidence/master/candidate-grid.json"
       ]
     },
     {
@@ -480,22 +448,17 @@
       "dependencies": [
         "navigation"
       ],
-      "issues": [
-        "Проверены программные события контроллера. Физических устройств в этой среде нет."
-      ],
+      "issues": [],
       "visual": [],
       "functional": [
-        "Клавиатура и программный USB-контроллер. Смена профиля, назначение кнопок, калибровка и сохранение пройдены.",
-        "Программные измерения High 1920×1080 и проверка событий ввода.",
-        "Виртуальный контроллер в гараже. Осмотр, правый стик, триггер, возврат камеры, смена машин и возврат в парк прошли без ошибок WebGL и JS."
+        "Клавиатура и виртуальный DualSense."
       ],
       "next": [
-        "Проверить MOZA R3, Xbox и DualSense на физических устройствах."
+        "Проверка MOZA R3, Xbox, DualSense и сенсорного ввода на устройствах."
       ],
       "evidence": [
-        "https://github.com/boyyhbm/apex-ridge/actions/runs/52764916758",
-        "evidence/rc2/first.json",
-        "evidence/rc2/pad.py"
+        "evidence/master/handoff.json",
+        "evidence/master/unit.log"
       ]
     },
     {
@@ -510,13 +473,11 @@
       "issues": [],
       "visual": [],
       "functional": [
-        "161 тест, управление и одиночные заезды. Сервер и физическое ядро сохранены.",
-        "Дополнительно проверены первоначальный выбор сетки, отказ старшей модели, поздняя отмена и смена дистанции."
+        "171 тест без ошибок."
       ],
       "next": [],
       "evidence": [
-        "evidence/rc2/unit.log",
-        "test/park-lod.test.js"
+        "evidence/master/unit.log"
       ]
     },
     {
@@ -530,20 +491,24 @@
       ],
       "issues": [],
       "visual": [
-        "Сравнение с предыдущим выпуском, фотоисточниками, тремя упрощёнными диагностическими рендерами архитектуры Cycles и исходным гаражом."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
       "functional": [],
       "next": [
-        "Независимая визуальная оценка."
+        "Владелец оценивает художественный результат."
       ],
       "evidence": [
-        "evidence/rc2/audit.md"
+        "evidence/master/01.webp",
+        "evidence/master/02.webp",
+        "evidence/master/18.webp",
+        "evidence/master/19.webp",
+        "evidence/master/audit.md"
       ]
     },
     {
       "id": "publish",
       "title": "Основной сайт",
-      "status": "VERIFIED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "rollback",
         "tests",
@@ -551,42 +516,29 @@
       ],
       "issues": [],
       "visual": [],
-      "functional": [
-        "Сборка fd9f78a опубликована на main. Сверены адреса и контрольные суммы страниц, скриптов и стилей.",
-        "Версия 9eb87ea прошла проверку с основного адреса после публикации 58994e8. Сверены контрольные суммы 164 ресурсов."
+      "functional": [],
+      "next": [
+        "Проверить опубликованный кандидат."
       ],
-      "next": [],
       "evidence": [
-        "https://github.com/boyyhbm/apex-ridge/actions/runs/52934253140",
-        "https://github.com/boyyhbm/apex-ridge/actions/runs/53074423491"
+        "evidence/master/park-assets.json"
       ]
     },
     {
       "id": "live",
       "title": "Проверка сайта",
-      "status": "VERIFIED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "publish"
       ],
       "issues": [],
-      "visual": [
-        "На основном сайте контрольный кадр GT3 RS 4.0 совпал побайтово с локальным PNG. Повторно сняты три гоночные машины.",
-        "Повторная загрузка 997 с задержкой до третьего кадра. Подтверждена отрисовка coupe на сайте. Проверены 44 сравнения в браузере."
+      "visual": [],
+      "functional": [],
+      "next": [
+        "Проверить опубликованный кандидат."
       ],
-      "functional": [
-        "Контрольные суммы 93 файлов релиза и ещё 71 файла парка, мастерской, моделей и исходников совпали. В Chromium проверены 41 пара кадров и видео. В гараже открыты все три машины и 997.",
-        "Одиночный заезд, разгон, поворот, торможение, пауза, выгрузка телеметрии и выход проверены на основном сайте.",
-        "Версия 9eb87ea прошла проверку с основного адреса после публикации 58994e8. Сверены контрольные суммы 164 ресурсов."
-      ],
-      "next": [],
       "evidence": [
-        "evidence/rc2/live-garage.json",
-        "evidence/rc2/live-solo.json",
-        "https://github.com/boyyhbm/apex-ridge/actions/runs/52934521956",
-        "evidence/rc2/verify-live.py",
-        "https://github.com/boyyhbm/apex-ridge/actions/runs/53074423491",
-        "https://github.com/boyyhbm/apex-ridge/actions/runs/53074670288",
-        "evidence/rc2/entry.json"
+        "evidence/master/verify-live.py"
       ]
     },
     {
@@ -597,24 +549,22 @@
       "issues": [],
       "visual": [],
       "functional": [
-        "Проверены main и dev, сохранён полный RC.1"
+        "Remote ref c4929ba"
       ],
       "next": [],
       "evidence": [
-        "rollback/rc1-7fe08b8"
+        "https://github.com/boyyhbm/apex-ridge/tree/rollback/rc2-c4929ba"
       ]
     }
   ],
   "site": "https://boyyhbm.github.io/apex-ridge/",
   "releaseCandidate": {
-    "rollbackBranch": "rollback/rc1-7fe08b8",
-    "source": "9eb87ea1a251606b8a50849169b73c1342e6382b",
-    "build": "2fcd8bc5e9c1e45edc0c98b8a321fbaa3481a3d8",
-    "survey": "https://github.com/boyyhbm/apex-ridge/actions/runs/52970877094",
-    "verification": "https://github.com/boyyhbm/apex-ridge/actions/runs/52970808829",
-    "firstPublished": "fd9f78a4f15d6516829ed5ae5a1bea598dbd760a",
-    "live": "https://github.com/boyyhbm/apex-ridge/actions/runs/53074670288",
-    "siteVerified": "58994e8f1e4aeda13b77f81e0c7e2a840dd6e9de"
+    "rollbackBranch": "rollback/rc2-c4929ba",
+    "source": "70ffa1a8b1e03dd952f7302aaa1d64f01974ebf4",
+    "build": "c8878ab78d593ccd0f2a4ae6c7886ce8d1947121",
+    "survey": "https://github.com/boyyhbm/apex-ridge/actions/runs/53211443006",
+    "journey": "https://github.com/boyyhbm/apex-ridge/actions/runs/53260143108",
+    "verification": "https://github.com/boyyhbm/apex-ridge/actions/runs/53260133096"
   },
   "target": "2.0.0-rc.3",
   "work": {
@@ -624,9 +574,10 @@
     "budgets": "PERFORMANCE_BUDGETS.json",
     "verification": "RELEASE_CHECKLIST.json",
     "visualAcceptance": "pending owner review",
-    "checkpoint": "dfe7813",
-    "phase": "RC.3 integration",
+    "checkpoint": "c8878ab",
+    "phase": "RC.3 release candidate",
     "memory": "evidence/master/residency.json",
-    "status": "IN_PROGRESS"
+    "status": "IN_PROGRESS",
+    "evidence": "evidence/master/"
   }
 }
