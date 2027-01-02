@@ -13,14 +13,17 @@
     "solo": "VERIFIED",
     "grid": "VERIFIED",
     "raceRelease": "VERIFIED",
-    "assets": "IN_PROGRESS",
-    "live": "IN_PROGRESS",
+    "assets": "VERIFIED",
+    "live": "VERIFIED",
     "framePacing": "HARDWARE_VALIDATION_REQUIRED",
     "moza": "HARDWARE_VALIDATION_REQUIRED",
     "mobile": "HARDWARE_VALIDATION_REQUIRED",
-    "artDirection": "IN_PROGRESS"
+    "artDirection": "IN_PROGRESS",
+    "shortViewport": "VERIFIED",
+    "repeatedRace": "VERIFIED",
+    "apron": "VISUALLY_REVIEWED"
   },
-  "source": "70ffa1a8b1e03dd952f7302aaa1d64f01974ebf4",
+  "source": "49d028bb808f77a2c27bb1520db4f7453eff8480",
   "receipts": [
     "unit.log",
     "cost.json",
@@ -29,7 +32,29 @@
     "handoff.json",
     "candidate-grid.json",
     "first.json",
-    "reload.json"
+    "reload.json",
+    "return-20.json",
+    "return-portal.json",
+    "touch.json",
+    "live-grid.json",
+    "touch-live.json",
+    "live-solo.json",
+    "touch-solo.json",
+    "pace.json",
+    "service-before.json",
+    "service-after.json",
+    "orbit.json",
+    "portal-grid.json",
+    "entry.json",
+    "first-low.json",
+    "reload-low.json",
+    "residency-portal.json",
+    "production-grid.json",
+    "production-solo.json",
+    "production-cameras.json",
+    "production-evidence.json",
+    "production-touch.json"
   ],
-  "folder": "evidence/master/"
+  "folder": "evidence/master/",
+  "verifiedRelease": "2cc7b95a6c463792c867e7fe0fce92502b8f5841"
 }

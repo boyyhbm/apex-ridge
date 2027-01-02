@@ -7,8 +7,8 @@
     "technicalPriority": "1",
     "solution": "Разделить виды и кешировать статическую часть",
     "criterion": "Повторный кадр без shadow при неподвижном свете",
-    "status": "IMPLEMENTED",
-    "evidence": "evidence/master/cost.json"
+    "status": "VERIFIED",
+    "evidence": "evidence/master/pace.json"
   },
   {
     "id": "P02",
@@ -40,8 +40,8 @@
     "technicalPriority": "1",
     "solution": "Калибровка и устойчивый регулятор",
     "criterion": "Автовыбор, сохранение, выход из idle, проверка частот",
-    "status": "IMPLEMENTED",
-    "evidence": "evidence/master/handoff.json"
+    "status": "HARDWARE_VALIDATION_REQUIRED",
+    "evidence": "evidence/master/pace.json"
   },
   {
     "id": "P05",
@@ -128,8 +128,8 @@
     "technicalPriority": "1",
     "solution": "Вынести отрисовку таймера с привязкой к серверу",
     "criterion": "Два клиента, поздний пакет, длинный кадр",
-    "status": "IMPLEMENTED",
-    "evidence": "evidence/master/candidate-grid.json"
+    "status": "VERIFIED",
+    "evidence": "evidence/master/touch-live.json"
   },
   {
     "id": "P06",
@@ -174,5 +174,27 @@
     "criterion": "В 02 и 11 на затенённых выходах видны места излома породы.",
     "status": "VISUALLY_REVIEWED",
     "evidence": "evidence/master/11.webp"
+  },
+  {
+    "id": "P08",
+    "scope": "Ворота мастерской",
+    "cause": "Край объектива ниже порога считался обзором улицы. Неактивные материалы запрашивали отражение за стеной.",
+    "visualPriority": "1",
+    "technicalPriority": "1",
+    "solution": "Отсечение по краям плиты, учёт фактически видимых машин и инструментов в соседних боксах.",
+    "criterion": "05 без захвата павильона при наличии обеих видимых машин. Панорама доступна снаружи.",
+    "status": "VERIFIED",
+    "evidence": "evidence/master/service-after.json"
+  },
+  {
+    "id": "U02",
+    "scope": "Управление касанием",
+    "cause": "На экранах малой высоты действие было ниже линии прокрутки, после входа оставались подсказки клавиатуры.",
+    "visualPriority": "1",
+    "technicalPriority": "1",
+    "solution": "Горизонтальная раскладка запуска и комнат, выбор подсказок по фактическому вводу.",
+    "criterion": "Доступность основных действий без прокрутки на четырёх размерах.",
+    "status": "VERIFIED",
+    "evidence": "evidence/master/touch.json"
   }
 ]

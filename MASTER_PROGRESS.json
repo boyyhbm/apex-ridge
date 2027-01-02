@@ -116,7 +116,8 @@
       ],
       "issues": [],
       "visual": [
-        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
+        "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров.",
+        "12 дополнительных ракурсов поперёк порога и повторная съёмка 04, 05, 18, 19, 02 в 1920 × 1080."
       ],
       "functional": [],
       "next": [
@@ -125,7 +126,8 @@
       "evidence": [
         "evidence/master/04.webp",
         "evidence/master/05.webp",
-        "evidence/master/18.webp"
+        "evidence/master/18.webp",
+        "evidence/master/orbit.json"
       ]
     },
     {
@@ -269,14 +271,18 @@
       "visual": [
         "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [],
+      "functional": [
+        "05 High. Пик из трёх кадров 411 вызовов вместо 772. Закрытая стенами панорама исключена."
+      ],
       "next": [
         "Проверить при движении на физическом GPU."
       ],
       "evidence": [
         "evidence/master/05.webp",
         "evidence/master/18.webp",
-        "evidence/master/19.webp"
+        "evidence/master/19.webp",
+        "evidence/master/service-before.json",
+        "evidence/master/service-after.json"
       ]
     },
     {
@@ -332,7 +338,9 @@
       "visual": [
         "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [],
+      "functional": [
+        "Проверено касание без прокрутки в четырёх горизонтальных окнах Chromium."
+      ],
       "next": [
         "Проверить при движении на физическом GPU."
       ],
@@ -352,7 +360,8 @@
         "evidence/master/track-load.webp",
         "evidence/master/solo.webp",
         "evidence/master/pause.webp",
-        "evidence/master/results.webp"
+        "evidence/master/results.webp",
+        "evidence/master/touch.json"
       ]
     },
     {
@@ -367,7 +376,7 @@
         "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
       "functional": [
-        "Парк освобождён перед первым и двумя повторными запусками гонки."
+        "20 выездов на трассу со сменой WebGL-контекста. Ещё три выезда на 061b5bb с проверкой каждой зоны."
       ],
       "next": [
         "Проверить при движении на физическом GPU."
@@ -376,7 +385,9 @@
         "evidence/master/track-load.webp",
         "evidence/master/pause.webp",
         "evidence/master/return.json",
-        "evidence/master/handoff.json"
+        "evidence/master/handoff.json",
+        "evidence/master/return-20.json",
+        "evidence/master/return-portal.json"
       ]
     },
     {
@@ -387,11 +398,13 @@
         "pipeline"
       ],
       "issues": [
-        "Пики захвата при входе в 05, 08 и 17."
+        "Пики захвата при входе в 05, 08 и 17.",
+        "На программном llvmpipe 30 FPS не достигнуты. Цена первого расчёта отражений существенно выше, чем на повторном кадре."
       ],
       "visual": [],
       "functional": [
-        "20 циклов ECO без роста числа WebGL-текстур после прогрева."
+        "20 циклов ECO без роста числа WebGL-текстур после прогрева.",
+        "После прогрева 233 геометрии, 23 / 22 / 23 текстуры для зала, панорамы и мастерской. ECO вышел из простоя после ввода."
       ],
       "next": [
         "Физические GPU и длительные замеры частоты, нагрева, overdraw и памяти."
@@ -400,7 +413,11 @@
         "evidence/master/cost.json",
         "evidence/master/first.json",
         "evidence/master/reload.json",
-        "evidence/master/residency.json"
+        "evidence/master/residency.json",
+        "evidence/master/residency-portal.json",
+        "evidence/master/pace.json",
+        "evidence/master/first-low.json",
+        "evidence/master/reload-low.json"
       ]
     },
     {
@@ -438,7 +455,10 @@
         "Повторить на независимых физических сетях."
       ],
       "evidence": [
-        "evidence/master/candidate-grid.json"
+        "evidence/master/candidate-grid.json",
+        "evidence/master/live-grid.json",
+        "evidence/master/touch-live.json",
+        "evidence/master/portal-grid.json"
       ]
     },
     {
@@ -473,7 +493,7 @@
       "issues": [],
       "visual": [],
       "functional": [
-        "171 тест без ошибок."
+        "173 теста без ошибок. Проверены границы боксов в обычном, широком и вертикальном поле зрения."
       ],
       "next": [],
       "evidence": [
@@ -508,7 +528,7 @@
     {
       "id": "publish",
       "title": "Основной сайт",
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "dependencies": [
         "rollback",
         "tests",
@@ -516,29 +536,40 @@
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Проверить опубликованный кандидат."
+      "functional": [
+        "7142623 и 9b35454 прошли проверку Pages. Выпуск с оптимизацией ворот в 2cc7b95."
       ],
+      "next": [],
       "evidence": [
-        "evidence/master/park-assets.json"
+        "evidence/master/park-assets.json",
+        "https://github.com/boyyhbm/apex-ridge/commit/2cc7b95a6c463792c867e7fe0fce92502b8f5841",
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/53263263160"
       ]
     },
     {
       "id": "live",
       "title": "Проверка сайта",
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "dependencies": [
         "publish"
       ],
       "issues": [],
       "visual": [],
-      "functional": [],
-      "next": [
-        "Проверить опубликованный кандидат."
+      "functional": [
+        "Два цикла публикации с двойным спринтом на публичном сайте, повторным подключением и проверкой управления.",
+        "2cc7b95. Совпадают 186 SHA-256, 20 файлов отчёта, 69 сочетаний и 12 ракурсов у порога. Два спринта на основном сайте и одиночный заезд прошли."
       ],
+      "next": [],
       "evidence": [
-        "evidence/master/verify-live.py"
+        "evidence/master/verify-live.py",
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/53261119324",
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/53262165618",
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/53263435733",
+        "evidence/master/production-grid.json",
+        "evidence/master/production-solo.json",
+        "evidence/master/production-cameras.json",
+        "evidence/master/production-evidence.json",
+        "evidence/master/production-touch.json"
       ]
     },
     {
@@ -560,11 +591,18 @@
   "site": "https://boyyhbm.github.io/apex-ridge/",
   "releaseCandidate": {
     "rollbackBranch": "rollback/rc2-c4929ba",
-    "source": "70ffa1a8b1e03dd952f7302aaa1d64f01974ebf4",
-    "build": "c8878ab78d593ccd0f2a4ae6c7886ce8d1947121",
+    "source": "49d028bb808f77a2c27bb1520db4f7453eff8480",
+    "build": "061b5bb93dcfb94fcebe61bb838a6e6619a5a477",
     "survey": "https://github.com/boyyhbm/apex-ridge/actions/runs/53211443006",
-    "journey": "https://github.com/boyyhbm/apex-ridge/actions/runs/53260143108",
-    "verification": "https://github.com/boyyhbm/apex-ridge/actions/runs/53260133096"
+    "journey": "https://github.com/boyyhbm/apex-ridge/actions/runs/53262579060",
+    "verification": "https://github.com/boyyhbm/apex-ridge/actions/runs/53262556481",
+    "firstPublished": "7142623dde4e4892b5d11c19479be6269dc79ea8",
+    "firstLive": "https://github.com/boyyhbm/apex-ridge/actions/runs/53261119324",
+    "touchPublished": "9b35454723133b452b253813ebc4f1d4506ad9ec",
+    "touchLive": "https://github.com/boyyhbm/apex-ridge/actions/runs/53262165618",
+    "delivery": "2cc7b95a6c463792c867e7fe0fce92502b8f5841",
+    "live": "https://github.com/boyyhbm/apex-ridge/actions/runs/53263435733",
+    "pages": "https://github.com/boyyhbm/apex-ridge/actions/runs/53263263160"
   },
   "target": "2.0.0-rc.3",
   "work": {
@@ -574,9 +612,9 @@
     "budgets": "PERFORMANCE_BUDGETS.json",
     "verification": "RELEASE_CHECKLIST.json",
     "visualAcceptance": "pending owner review",
-    "checkpoint": "c8878ab",
-    "phase": "RC.3 release candidate",
-    "memory": "evidence/master/residency.json",
+    "checkpoint": "061b5bb",
+    "phase": "RC.3 · WebGL / touch / service visibility",
+    "memory": "evidence/master/residency-portal.json",
     "status": "IN_PROGRESS",
     "evidence": "evidence/master/"
   }
