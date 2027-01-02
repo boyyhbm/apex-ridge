@@ -1,0 +1,1487 @@
+{
+  "01": {
+    "time": 25675.399999999907,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "surfaces": {
+      "blocks": [],
+      "webp": [
+        "forest-multiview",
+        "asphalt",
+        "alpine",
+        "turf",
+        "stone"
+      ]
+    },
+    "bytes": 24090395,
+    "lod": null,
+    "gallery": null,
+    "volumes": [
+      [
+        "driveGlass",
+        256,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "submitted": [
+      null,
+      null
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 53,
+    "calls": 280,
+    "triangles": 1185232,
+    "points": 0,
+    "lines": 0,
+    "geometries": 184,
+    "textures": 37,
+    "trace": [
+      {
+        "t": 5105.799999999814,
+        "dtMs": null,
+        "cpuSubmitMs": 12919.5,
+        "passes": {
+          "main": {
+            "calls": 166,
+            "triangles": 665140
+          },
+          "shadow": {
+            "calls": 106,
+            "triangles": 417672
+          },
+          "reflection": {
+            "calls": 426,
+            "triangles": 882163
+          },
+          "transparent": {
+            "calls": 15,
+            "triangles": 2642
+          },
+          "cutout": {
+            "calls": 6,
+            "triangles": 50072
+          },
+          "instances": 287,
+          "linked": 79,
+          "linkMs": 3.0000000004656613,
+          "uploads": 39,
+          "uploadMs": 357.7000000006519
+        },
+        "memoryEstimate": {
+          "buffers": 28137260,
+          "mapBytes": 139781462,
+          "shadow": 134217728,
+          "sky": 25165824,
+          "probes": 11010048,
+          "framebuffer": 74649600,
+          "total": 412961922
+        },
+        "transport": {
+          "bytes": 0,
+          "limit": 100663296,
+          "peak": 0,
+          "downloaded": 0,
+          "decode": {},
+          "started": 0,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [],
+          "requested": [],
+          "pending": [],
+          "failures": [],
+          "visible": 71,
+          "tiers": {
+            "trafficProxy": 71
+          }
+        },
+        "cell": "outdoor",
+        "hidden": 0,
+        "capture": "driveGlass",
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 7594.562025,
+        "calls": 675,
+        "triangles": 1964699,
+        "textures": 34,
+        "geometries": 180,
+        "period": 1,
+        "pose": [
+          -1,
+          11,
+          0,
+          170,
+          -0.095,
+          11.8
+        ],
+        "volumes": [
+          [
+            "driveGlass",
+            256,
+            1
+          ]
+        ],
+        "workshop": null,
+        "gallery": null,
+        "fleet": [],
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "t": 18234.5,
+        "dtMs": 13128.700000000186,
+        "cpuSubmitMs": 6.099999999627471,
+        "passes": {
+          "main": {
+            "calls": 166,
+            "triangles": 665140
+          },
+          "shadow": {
+            "calls": 106,
+            "triangles": 417672
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 15,
+            "triangles": 2642
+          },
+          "cutout": {
+            "calls": 6,
+            "triangles": 50072
+          },
+          "instances": 287,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 28137260,
+          "mapBytes": 139781462,
+          "shadow": 134217728,
+          "sky": 25165824,
+          "probes": 11010048,
+          "framebuffer": 74649600,
+          "total": 412961922
+        },
+        "transport": {
+          "bytes": 0,
+          "limit": 100663296,
+          "peak": 0,
+          "downloaded": 0,
+          "decode": {},
+          "started": 0,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [],
+          "requested": [],
+          "pending": [],
+          "failures": [],
+          "visible": 71,
+          "tiers": {
+            "trafficProxy": 71
+          }
+        },
+        "cell": "outdoor",
+        "hidden": 0,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 2573.101296,
+        "calls": 272,
+        "triangles": 1082812,
+        "textures": 34,
+        "geometries": 180,
+        "period": 1,
+        "pose": [
+          -1,
+          11,
+          0,
+          170,
+          -0.095,
+          11.8
+        ],
+        "volumes": [
+          [
+            "driveGlass",
+            256,
+            1
+          ]
+        ],
+        "workshop": null,
+        "gallery": null,
+        "fleet": [],
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "t": 22105.299999999814,
+        "dtMs": 3870.7999999998137,
+        "cpuSubmitMs": 1047.7000000001863,
+        "passes": {
+          "main": {
+            "calls": 170,
+            "triangles": 716320
+          },
+          "shadow": {
+            "calls": 110,
+            "triangles": 468912
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 15,
+            "triangles": 2642
+          },
+          "cutout": {
+            "calls": 8,
+            "triangles": 86417
+          },
+          "instances": 347,
+          "linked": 5,
+          "linkMs": 0.10000000009313226,
+          "uploads": 3,
+          "uploadMs": 6.399999999906868
+        },
+        "memoryEstimate": {
+          "buffers": 28321120,
+          "mapBytes": 156558678,
+          "shadow": 134217728,
+          "sky": 25165824,
+          "probes": 11010048,
+          "framebuffer": 74649600,
+          "total": 429922998
+        },
+        "transport": {
+          "bytes": 0,
+          "limit": 100663296,
+          "peak": 0,
+          "downloaded": 0,
+          "decode": {},
+          "started": 0,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [],
+          "requested": [],
+          "pending": [],
+          "failures": [],
+          "visible": 71,
+          "tiers": {
+            "trafficProxy": 71
+          }
+        },
+        "cell": "outdoor",
+        "hidden": 0,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 2581.599352,
+        "calls": 280,
+        "triangles": 1185232,
+        "textures": 37,
+        "geometries": 184,
+        "period": 1,
+        "pose": [
+          -1,
+          11,
+          0,
+          170,
+          -0.095,
+          11.8
+        ],
+        "volumes": [
+          [
+            "driveGlass",
+            256,
+            1
+          ]
+        ],
+        "workshop": null,
+        "gallery": null,
+        "fleet": [],
+        "width": 1920,
+        "height": 1080
+      }
+    ],
+    "active": {
+      "main": {
+        "calls": 170,
+        "triangles": 716320
+      },
+      "shadow": {
+        "calls": 110,
+        "triangles": 468912
+      },
+      "reflection": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "transparent": {
+        "calls": 15,
+        "triangles": 2642
+      },
+      "cutout": {
+        "calls": 8,
+        "triangles": 86417
+      },
+      "instances": 347,
+      "linked": 5,
+      "linkMs": 0.10000000009313226,
+      "uploads": 3,
+      "uploadMs": 6.399999999906868
+    },
+    "zone": "outdoor"
+  },
+  "02": {
+    "time": 35503,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "surfaces": {
+      "blocks": [],
+      "webp": [
+        "forest-multiview",
+        "asphalt",
+        "alpine",
+        "turf",
+        "stone"
+      ]
+    },
+    "bytes": 24090395,
+    "lod": null,
+    "gallery": null,
+    "volumes": [
+      [
+        "driveGlass",
+        256,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "submitted": [
+      null,
+      null
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 56,
+    "calls": 285,
+    "triangles": 1205658,
+    "points": 0,
+    "lines": 0,
+    "geometries": 185,
+    "textures": 37,
+    "trace": [
+      {
+        "t": 26362,
+        "dtMs": 4256.700000000186,
+        "cpuSubmitMs": 9.799999999813735,
+        "passes": {
+          "main": {
+            "calls": 173,
+            "triangles": 727414
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 16,
+            "triangles": 2644
+          },
+          "cutout": {
+            "calls": 9,
+            "triangles": 89545
+          },
+          "instances": 356,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 28325728,
+          "mapBytes": 156558678,
+          "shadow": 134217728,
+          "sky": 25165824,
+          "probes": 11010048,
+          "framebuffer": 74649600,
+          "total": 429927606
+        },
+        "transport": {
+          "bytes": 0,
+          "limit": 100663296,
+          "peak": 0,
+          "downloaded": 0,
+          "decode": {},
+          "started": 0,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [],
+          "requested": [],
+          "pending": [],
+          "failures": [],
+          "visible": 72,
+          "tiers": {
+            "trafficProxy": 72
+          }
+        },
+        "cell": "outdoor",
+        "hidden": 0,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 2718.076979,
+        "calls": 173,
+        "triangles": 727414,
+        "textures": 37,
+        "geometries": 185,
+        "period": 1,
+        "pose": [
+          -1.4,
+          9.25,
+          -4,
+          182,
+          -0.216,
+          10.6
+        ],
+        "volumes": [
+          [
+            "driveGlass",
+            256,
+            1
+          ]
+        ],
+        "workshop": null,
+        "gallery": null,
+        "fleet": [],
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "t": 29200.299999999814,
+        "dtMs": 2838.2999999998137,
+        "cpuSubmitMs": 13.399999999906868,
+        "passes": {
+          "main": {
+            "calls": 173,
+            "triangles": 727414
+          },
+          "shadow": {
+            "calls": 112,
+            "triangles": 478244
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 16,
+            "triangles": 2644
+          },
+          "cutout": {
+            "calls": 9,
+            "triangles": 89545
+          },
+          "instances": 356,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 28325728,
+          "mapBytes": 156558678,
+          "shadow": 134217728,
+          "sky": 25165824,
+          "probes": 11010048,
+          "framebuffer": 74649600,
+          "total": 429927606
+        },
+        "transport": {
+          "bytes": 0,
+          "limit": 100663296,
+          "peak": 0,
+          "downloaded": 0,
+          "decode": {},
+          "started": 0,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [],
+          "requested": [],
+          "pending": [],
+          "failures": [],
+          "visible": 72,
+          "tiers": {
+            "trafficProxy": 72
+          }
+        },
+        "cell": "outdoor",
+        "hidden": 0,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 2884.223223,
+        "calls": 285,
+        "triangles": 1205658,
+        "textures": 37,
+        "geometries": 185,
+        "period": 1,
+        "pose": [
+          -1.4,
+          9.25,
+          -4,
+          182,
+          -0.216,
+          10.6
+        ],
+        "volumes": [
+          [
+            "driveGlass",
+            256,
+            1
+          ]
+        ],
+        "workshop": null,
+        "gallery": null,
+        "fleet": [],
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "t": 32134.19999999972,
+        "dtMs": 2933.899999999907,
+        "cpuSubmitMs": 11.399999999906868,
+        "passes": {
+          "main": {
+            "calls": 173,
+            "triangles": 727414
+          },
+          "shadow": {
+            "calls": 112,
+            "triangles": 478244
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 16,
+            "triangles": 2644
+          },
+          "cutout": {
+            "calls": 9,
+            "triangles": 89545
+          },
+          "instances": 356,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 28325728,
+          "mapBytes": 156558678,
+          "shadow": 134217728,
+          "sky": 25165824,
+          "probes": 11010048,
+          "framebuffer": 74649600,
+          "total": 429927606
+        },
+        "transport": {
+          "bytes": 0,
+          "limit": 100663296,
+          "peak": 0,
+          "downloaded": 0,
+          "decode": {},
+          "started": 0,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [],
+          "requested": [],
+          "pending": [],
+          "failures": [],
+          "visible": 72,
+          "tiers": {
+            "trafficProxy": 72
+          }
+        },
+        "cell": "outdoor",
+        "hidden": 0,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 2857.574918,
+        "calls": 285,
+        "triangles": 1205658,
+        "textures": 37,
+        "geometries": 185,
+        "period": 1,
+        "pose": [
+          -1.4,
+          9.25,
+          -4,
+          182,
+          -0.21600000000000003,
+          10.6
+        ],
+        "volumes": [
+          [
+            "driveGlass",
+            256,
+            1
+          ]
+        ],
+        "workshop": null,
+        "gallery": null,
+        "fleet": [],
+        "width": 1920,
+        "height": 1080
+      }
+    ],
+    "active": {
+      "main": {
+        "calls": 173,
+        "triangles": 727414
+      },
+      "shadow": {
+        "calls": 112,
+        "triangles": 478244
+      },
+      "reflection": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "transparent": {
+        "calls": 16,
+        "triangles": 2644
+      },
+      "cutout": {
+        "calls": 9,
+        "triangles": 89545
+      },
+      "instances": 356,
+      "linked": 0,
+      "linkMs": 0,
+      "uploads": 0,
+      "uploadMs": 0
+    },
+    "zone": "outdoor"
+  },
+  "18": {
+    "time": 43341.09999999963,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "surfaces": {
+      "blocks": [],
+      "webp": [
+        "forest-multiview",
+        "asphalt",
+        "alpine",
+        "turf",
+        "stone"
+      ]
+    },
+    "bytes": 36514463,
+    "lod": "coupe",
+    "gallery": null,
+    "volumes": [
+      [
+        "bay4",
+        256,
+        1
+      ],
+      [
+        "driveGlass",
+        256,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [],
+    "submitted": [
+      "coupe",
+      null
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 86,
+    "calls": 67,
+    "triangles": 1292727,
+    "points": 0,
+    "lines": 0,
+    "geometries": 229,
+    "textures": 66,
+    "trace": [
+      {
+        "t": 36131,
+        "dtMs": 3996.8000000002794,
+        "cpuSubmitMs": 11.799999999813735,
+        "passes": {
+          "main": {
+            "calls": 25,
+            "triangles": 45046
+          },
+          "shadow": {
+            "calls": 24,
+            "triangles": 35202
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 2,
+            "triangles": 54
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 34,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 28329568,
+          "mapBytes": 156558678,
+          "shadow": 134217728,
+          "sky": 25165824,
+          "probes": 11010048,
+          "framebuffer": 74649600,
+          "total": 429931446
+        },
+        "transport": {
+          "bytes": 0,
+          "limit": 100663296,
+          "peak": 0,
+          "downloaded": 0,
+          "decode": {},
+          "started": 1,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [],
+          "requested": [
+            "997-coupe"
+          ],
+          "pending": [
+            "997-coupe"
+          ],
+          "failures": [],
+          "visible": 0,
+          "tiers": {}
+        },
+        "cell": "bay4",
+        "hidden": 28,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 764.977516,
+        "calls": 49,
+        "triangles": 80248,
+        "textures": 37,
+        "geometries": 188,
+        "period": 1,
+        "pose": [
+          -44.72,
+          1.13,
+          28,
+          6.8,
+          -0.25,
+          4
+        ],
+        "volumes": [
+          [
+            "driveGlass",
+            256,
+            1
+          ]
+        ],
+        "workshop": null,
+        "gallery": null,
+        "fleet": [],
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "t": 36928.09999999963,
+        "dtMs": 797.0999999996275,
+        "cpuSubmitMs": 4252.4000000003725,
+        "passes": {
+          "main": {
+            "calls": 67,
+            "triangles": 1292727
+          },
+          "shadow": {
+            "calls": 29,
+            "triangles": 190305
+          },
+          "reflection": {
+            "calls": 309,
+            "triangles": 1119808
+          },
+          "transparent": {
+            "calls": 7,
+            "triangles": 61840
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 48,
+          "linked": 18,
+          "linkMs": 0.40000000037252903,
+          "uploads": 29,
+          "uploadMs": 329.29999999981374
+        },
+        "memoryEstimate": {
+          "buffers": 55678934,
+          "mapBytes": 313146027,
+          "shadow": 134217728,
+          "sky": 25165824,
+          "probes": 17301504,
+          "framebuffer": 74649600,
+          "total": 620159617
+        },
+        "transport": {
+          "bytes": 24070974,
+          "limit": 100663296,
+          "peak": 24070974,
+          "downloaded": 7230584,
+          "decode": {
+            "997-coupe": 93
+          },
+          "started": 1,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "997-coupe"
+          ],
+          "requested": [
+            "997-coupe"
+          ],
+          "pending": [],
+          "failures": [],
+          "visible": 1,
+          "tiers": {
+            "coupe": 1
+          }
+        },
+        "cell": "bay4",
+        "hidden": 28,
+        "capture": "bay4",
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 4325.687505,
+        "calls": 405,
+        "triangles": 2602840,
+        "textures": 66,
+        "geometries": 229,
+        "period": 1,
+        "pose": [
+          -44.72,
+          1.13,
+          28,
+          6.800000000000001,
+          -0.25,
+          4
+        ],
+        "volumes": [
+          [
+            "bay4",
+            256,
+            1
+          ],
+          [
+            "driveGlass",
+            256,
+            1
+          ]
+        ],
+        "workshop": "coupe",
+        "gallery": null,
+        "fleet": [],
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "t": 41338.59999999963,
+        "dtMs": 4410.5,
+        "cpuSubmitMs": 3.1000000000931323,
+        "passes": {
+          "main": {
+            "calls": 67,
+            "triangles": 1292727
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 7,
+            "triangles": 61840
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 48,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 55678934,
+          "mapBytes": 313146027,
+          "shadow": 134217728,
+          "sky": 25165824,
+          "probes": 17301504,
+          "framebuffer": 74649600,
+          "total": 620159617
+        },
+        "transport": {
+          "bytes": 24070974,
+          "limit": 100663296,
+          "peak": 24070974,
+          "downloaded": 7230584,
+          "decode": {
+            "997-coupe": 93
+          },
+          "started": 1,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "997-coupe"
+          ],
+          "requested": [
+            "997-coupe"
+          ],
+          "pending": [],
+          "failures": [],
+          "visible": 1,
+          "tiers": {
+            "coupe": 1
+          }
+        },
+        "cell": "bay4",
+        "hidden": 28,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 1381.721335,
+        "calls": 67,
+        "triangles": 1292727,
+        "textures": 66,
+        "geometries": 229,
+        "period": 1,
+        "pose": [
+          -44.72,
+          1.13,
+          28,
+          6.8,
+          -0.25,
+          4
+        ],
+        "volumes": [
+          [
+            "bay4",
+            256,
+            1
+          ],
+          [
+            "driveGlass",
+            256,
+            1
+          ]
+        ],
+        "workshop": "coupe",
+        "gallery": null,
+        "fleet": [],
+        "width": 1920,
+        "height": 1080
+      }
+    ],
+    "active": {
+      "main": {
+        "calls": 67,
+        "triangles": 1292727
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "reflection": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "transparent": {
+        "calls": 7,
+        "triangles": 61840
+      },
+      "cutout": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "instances": 48,
+      "linked": 0,
+      "linkMs": 0,
+      "uploads": 0,
+      "uploadMs": 0
+    },
+    "zone": "bay4"
+  },
+  "19": {
+    "time": 54743.89999999991,
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "surfaces": {
+      "blocks": [],
+      "webp": [
+        "forest-multiview",
+        "asphalt",
+        "alpine",
+        "turf",
+        "stone"
+      ]
+    },
+    "bytes": 39299839,
+    "lod": "coupe",
+    "gallery": "coupe",
+    "volumes": [
+      [
+        "salon",
+        256,
+        1
+      ],
+      [
+        "driveGlass",
+        256,
+        1
+      ]
+    ],
+    "baked": true,
+    "fleet": [
+      "ar-28",
+      "ar-46"
+    ],
+    "submitted": [
+      null,
+      "coupe"
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "frame": 116,
+    "calls": 291,
+    "triangles": 2744932,
+    "points": 0,
+    "lines": 0,
+    "geometries": 265,
+    "textures": 47,
+    "trace": [
+      {
+        "t": 43748.69999999972,
+        "dtMs": 2410.100000000093,
+        "cpuSubmitMs": 509.3000000002794,
+        "passes": {
+          "main": {
+            "calls": 135,
+            "triangles": 1518017
+          },
+          "shadow": {
+            "calls": 127,
+            "triangles": 453528
+          },
+          "reflection": {
+            "calls": 305,
+            "triangles": 1069896
+          },
+          "transparent": {
+            "calls": 10,
+            "triangles": 60622
+          },
+          "cutout": {
+            "calls": 23,
+            "triangles": 177149
+          },
+          "instances": 234,
+          "linked": 5,
+          "linkMs": 0,
+          "uploads": 10,
+          "uploadMs": 90.90000000037253
+        },
+        "memoryEstimate": {
+          "buffers": 52809502,
+          "mapBytes": 156558678,
+          "shadow": 134217728,
+          "sky": 25165824,
+          "probes": 17301504,
+          "framebuffer": 74649600,
+          "total": 460702836
+        },
+        "transport": {
+          "bytes": 24070974,
+          "limit": 100663296,
+          "peak": 24070974,
+          "downloaded": 7230584,
+          "decode": {
+            "997-coupe": 93
+          },
+          "started": 3,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "997-coupe"
+          ],
+          "requested": [
+            "ar-28-lod",
+            "ar-28",
+            "ar-46-lod",
+            "ar-46",
+            "ar-91-lod",
+            "997-coupe"
+          ],
+          "pending": [
+            "ar-46",
+            "ar-28"
+          ],
+          "failures": [],
+          "visible": 7,
+          "tiers": {
+            "trafficProxy": 6,
+            "coupe": 1
+          }
+        },
+        "cell": "salon",
+        "hidden": 0,
+        "capture": "salon",
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 3327.359505,
+        "calls": 567,
+        "triangles": 3041441,
+        "textures": 47,
+        "geometries": 246,
+        "period": 1,
+        "pose": [
+          40.7,
+          1.25,
+          44.16,
+          8.22,
+          -0.75,
+          4.7
+        ],
+        "volumes": [
+          [
+            "salon",
+            256,
+            1
+          ],
+          [
+            "driveGlass",
+            256,
+            1
+          ]
+        ],
+        "workshop": "coupe",
+        "gallery": "coupe",
+        "fleet": [],
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "t": 47223.59999999963,
+        "dtMs": 3474.899999999907,
+        "cpuSubmitMs": 3374.2000000001863,
+        "passes": {
+          "main": {
+            "calls": 155,
+            "triangles": 1993743
+          },
+          "shadow": {
+            "calls": 136,
+            "triangles": 751189
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 16,
+            "triangles": 64044
+          },
+          "cutout": {
+            "calls": 23,
+            "triangles": 177149
+          },
+          "instances": 259,
+          "linked": 12,
+          "linkMs": 0.19999999972060323,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 64145796,
+          "mapBytes": 156558678,
+          "shadow": 134217728,
+          "sky": 25165824,
+          "probes": 17301504,
+          "framebuffer": 74649600,
+          "total": 472039130
+        },
+        "transport": {
+          "bytes": 33286996,
+          "limit": 100663296,
+          "peak": 33286996,
+          "downloaded": 9594336,
+          "decode": {
+            "997-coupe": 93,
+            "ar-28": 4,
+            "ar-46": 5,
+            "ar-46-lod": 6,
+            "ar-28-lod": 3,
+            "ar-91-lod": 4
+          },
+          "started": 6,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "ar-28-lod",
+            "ar-28",
+            "ar-46",
+            "ar-46-lod",
+            "ar-91-lod",
+            "997-coupe"
+          ],
+          "requested": [
+            "ar-28-lod",
+            "ar-28",
+            "ar-46-lod",
+            "ar-46",
+            "ar-91-lod",
+            "997-coupe"
+          ],
+          "pending": [],
+          "failures": [],
+          "visible": 10,
+          "tiers": {
+            "medium": 6,
+            "full": 2,
+            "trafficProxy": 1,
+            "coupe": 1
+          }
+        },
+        "cell": "salon",
+        "hidden": 0,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 3519.589814,
+        "calls": 291,
+        "triangles": 2744932,
+        "textures": 47,
+        "geometries": 265,
+        "period": 1,
+        "pose": [
+          40.7,
+          1.25,
+          44.16,
+          8.22,
+          -0.75,
+          4.7
+        ],
+        "volumes": [
+          [
+            "salon",
+            256,
+            1
+          ],
+          [
+            "driveGlass",
+            256,
+            1
+          ]
+        ],
+        "workshop": "coupe",
+        "gallery": "coupe",
+        "fleet": [
+          "ar-28",
+          "ar-46"
+        ],
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "t": 50898,
+        "dtMs": 3674.4000000003725,
+        "cpuSubmitMs": 6.5,
+        "passes": {
+          "main": {
+            "calls": 155,
+            "triangles": 1993743
+          },
+          "shadow": {
+            "calls": 136,
+            "triangles": 751189
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 16,
+            "triangles": 64044
+          },
+          "cutout": {
+            "calls": 23,
+            "triangles": 177149
+          },
+          "instances": 259,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "memoryEstimate": {
+          "buffers": 64145796,
+          "mapBytes": 156558678,
+          "shadow": 134217728,
+          "sky": 25165824,
+          "probes": 17301504,
+          "framebuffer": 74649600,
+          "total": 472039130
+        },
+        "transport": {
+          "bytes": 33286996,
+          "limit": 100663296,
+          "peak": 33286996,
+          "downloaded": 9594336,
+          "decode": {
+            "997-coupe": 93,
+            "ar-28": 4,
+            "ar-46": 5,
+            "ar-46-lod": 6,
+            "ar-28-lod": 3,
+            "ar-91-lod": 4
+          },
+          "started": 6,
+          "cancelled": 0,
+          "evicted": 0,
+          "resident": [
+            "ar-28-lod",
+            "ar-28",
+            "ar-46",
+            "ar-46-lod",
+            "ar-91-lod",
+            "997-coupe"
+          ],
+          "requested": [
+            "ar-28-lod",
+            "ar-28",
+            "ar-46-lod",
+            "ar-46",
+            "ar-91-lod",
+            "997-coupe"
+          ],
+          "pending": [],
+          "failures": [],
+          "visible": 10,
+          "tiers": {
+            "medium": 6,
+            "full": 2,
+            "trafficProxy": 1,
+            "coupe": 1
+          }
+        },
+        "cell": "salon",
+        "hidden": 0,
+        "capture": null,
+        "scale": 1,
+        "idle": false,
+        "gpuMs": 3261.020476,
+        "calls": 291,
+        "triangles": 2744932,
+        "textures": 47,
+        "geometries": 265,
+        "period": 1,
+        "pose": [
+          40.7,
+          1.25,
+          44.16,
+          8.22,
+          -0.75,
+          4.7
+        ],
+        "volumes": [
+          [
+            "salon",
+            256,
+            1
+          ],
+          [
+            "driveGlass",
+            256,
+            1
+          ]
+        ],
+        "workshop": "coupe",
+        "gallery": "coupe",
+        "fleet": [
+          "ar-28",
+          "ar-46"
+        ],
+        "width": 1920,
+        "height": 1080
+      }
+    ],
+    "active": {
+      "main": {
+        "calls": 155,
+        "triangles": 1993743
+      },
+      "shadow": {
+        "calls": 136,
+        "triangles": 751189
+      },
+      "reflection": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "transparent": {
+        "calls": 16,
+        "triangles": 64044
+      },
+      "cutout": {
+        "calls": 23,
+        "triangles": 177149
+      },
+      "instances": 259,
+      "linked": 0,
+      "linkMs": 0,
+      "uploads": 0,
+      "uploadMs": 0
+    },
+    "zone": "salon"
+  }
+}
