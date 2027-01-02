@@ -1,0 +1,32 @@
+{
+  "auto": {
+    "time": 1798843642396,
+    "pixels": 2073600,
+    "memory": 8,
+    "texture": 16384,
+    "float": true,
+    "units": 32,
+    "samples": 2,
+    "medianMs": 32.79999999701977,
+    "p95Ms": 48.70000000298023,
+    "p99Ms": 48.70000000298023,
+    "low1Fps": 20.533880902234174,
+    "longFrames": 0,
+    "grade": -1
+  },
+  "settings": {
+    "time": 1,
+    "mode": "custom",
+    "quality": 0,
+    "eco": false,
+    "battery": true,
+    "dynamic": true,
+    "fps": 90,
+    "scale": 0.75,
+    "shadows": 512,
+    "fast": true
+  },
+  "parkDisposed": true,
+  "speed": "12",
+  "errors": []
+}

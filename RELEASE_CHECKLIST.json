@@ -2,18 +2,34 @@
   "rollback": "rollback/rc2-c4929ba",
   "status": {
     "build": "VERIFIED",
-    "test": "IN_PROGRESS",
-    "screens": "IN_PROGRESS",
-    "survey": "IN_PROGRESS",
-    "cold": "NOT_STARTED",
-    "warm": "NOT_STARTED",
-    "eco": "NOT_STARTED",
-    "low": "NOT_STARTED",
+    "test": "VERIFIED",
+    "screens": "VISUALLY_REVIEWED",
+    "survey": "VISUALLY_REVIEWED",
+    "cold": "VERIFIED",
+    "warm": "VERIFIED",
+    "eco": "VERIFIED",
+    "low": "VERIFIED",
     "loop20": "VERIFIED",
-    "solo": "NOT_STARTED",
-    "grid": "NOT_STARTED",
-    "raceRelease": "NOT_STARTED",
-    "assets": "NOT_STARTED",
-    "live": "NOT_STARTED"
-  }
+    "solo": "VERIFIED",
+    "grid": "VERIFIED",
+    "raceRelease": "VERIFIED",
+    "assets": "IN_PROGRESS",
+    "live": "IN_PROGRESS",
+    "framePacing": "HARDWARE_VALIDATION_REQUIRED",
+    "moza": "HARDWARE_VALIDATION_REQUIRED",
+    "mobile": "HARDWARE_VALIDATION_REQUIRED",
+    "artDirection": "IN_PROGRESS"
+  },
+  "source": "70ffa1a8b1e03dd952f7302aaa1d64f01974ebf4",
+  "receipts": [
+    "unit.log",
+    "cost.json",
+    "residency.json",
+    "return.json",
+    "handoff.json",
+    "candidate-grid.json",
+    "first.json",
+    "reload.json"
+  ],
+  "folder": "evidence/master/"
 }

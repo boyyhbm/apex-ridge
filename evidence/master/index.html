@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX RIDGE · RC.3 · Сравнение кадров</title>
+<style>
+*{box-sizing:border-box}
+@font-face{font-family:AR;src:url(../../assets/manrope-latin-wght-normal.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:AR;src:url(../../assets/manrope-cyrillic-wght-normal.woff2);unicode-range:U+0400-04FF;font-weight:200 800;font-display:swap}
+:root{color-scheme:dark;--warm:#f6f3eb;--red:#ff5939;--line:#39393a}
+body{margin:0;background:#111214;color:var(--warm);font:16px/1.5 AR,Arial,sans-serif}
+main{width:min(1540px,94%);margin:auto;padding:20px 0 8vh}
+header,nav,.line,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:14px}
+header b{font:bold italic 20px Arial;letter-spacing:1px;margin-right:auto}
+em{color:var(--red)}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:#8b8b8b}
+a:hover,a:focus-visible{color:var(--red)}
+button,select{background:#1b1d21;color:inherit;border:1px solid #525359;padding:10px;font:inherit;max-width:100%;cursor:pointer}
+button:hover,select:focus{background:var(--warm);color:#171717}
+[hidden]{display:none!important}
+nav{margin:18px 0 10px}
+#scene{flex:auto;font-weight:650}
+figure{margin:0;position:relative;background:#090909;aspect-ratio:16/9;overflow:hidden;--pct:44%;touch-action:pan-y}
+figure img,figure input{position:absolute;width:100%;height:100%;inset:0;margin:0}
+figure img{object-fit:contain;pointer-events:none}
+#past{clip-path:inset(0 calc(100% - var(--pct)) 0 0)}
+figure input{opacity:0;cursor:ew-resize}
+figure:focus-within{outline:2px solid white;outline-offset:3px}
+#bar{position:absolute;border-left:2px solid white;top:0;bottom:0;left:var(--pct);pointer-events:none;filter:drop-shadow(0 1px 3px #000b)}
+#bar:before{content:'‹  ›';position:absolute;top:50%;transform:translate(-50%,-50%);white-space:pre;background:#fff;color:black;font:bold 24px/42px Arial;width:42px;text-align:center;border-radius:50%}
+figure b{position:absolute;background:#111c;padding:5px 12px;left:12px;top:12px;font-size:13px;pointer-events:none}
+figure #right{right:12px;left:auto}
+.line{font-size:14px;margin:12px 0}
+#run{margin-left:auto}
+p{max-width:94ch;color:#c3c6c8}
+#notes{color:#f8f6ee;font-size:18px;border-left:3px solid var(--red);padding-left:12px}
+#numbers{font-variant-numeric:tabular-nums}
+section{margin-top:30px;border-top:1px solid var(--line)}
+h2{font-size:22px;font-weight:550;margin-bottom:8px}
+footer{padding-top:12px;font-size:14px}
+@media(min-width:900px){figure{max-width:calc((100dvh - 196px)*16/9);min-width:min(100%,800px);margin:auto}nav{gap:7px}}
+@media(max-width:680px){nav{gap:6px}header b{font-size:17px}body{font-size:14px}#scene{width:calc(100% - 104px)}button,select{padding:8px}#notes{font-size:16px}#run{margin-left:0}}
+</style></head>
+<body><main>
+<header><b><em>///</em> APEX RIDGE</b> <span>RC.3 &nbsp; / &nbsp; Визуальная проверка</span><a href="../../">В игру ↗</a></header>
+<nav aria-label="Просмотр">
+<button id="prev" aria-label="Предыдущий кадр">←</button><select id="scene" aria-label="Ракурс"></select><button id="next" aria-label="Следующий кадр">→</button>
+<select aria-label="Пресет RC.3" id="tier"></select>
+<button id="only">Только RC.3</button>
+</nav>
+<figure id="stage">
+<img id="now" alt="Новый кадр"><img id="past" alt="Контрольный кадр RC.2">
+<div id="bar"></div><b id="left">RC.2</b><b id="right">RC.3</b>
+<input type="range" min="0" max="100" value="44" id="split" aria-label="Доля старого кадра">
+</figure>
+<div class="line"><a id="old" target="_blank" rel="noopener">RC.2 в полном размере</a><a id="full" target="_blank" rel="noopener">RC.3 в полном размере</a><a id="photo" target="_blank" rel="noopener">Фото для сравнения ↗</a><a id="run">Открыть ракурс в игре ↗</a></div>
+<p id="notes"></p><p id="numbers"></p>
+<section><h2>Как читать сравнение</h2>
+<p>Потяните разделитель или используйте стрелки на клавиатуре. Клавиши [ и ] меняют кадр. Парк снят в Chromium на Mesa llvmpipe. Камеры 01, 02, 18 и 19 доступны на шести пресетах. Снимки High имеют размер 1920 × 1080. ECO и Low сняты в окне 1280 × 720. Внутреннее разрешение 3D указано отдельно. Для проверки композиции камера 01 изменилась, для сравнения панорамы выберите 02.</p>
+<p>Фотографии принадлежат авторам внешних источников, у них другие объективы и условия съёмки. Автомобиль 997 служит экспонатом. В заезде используются выбранная модель и её физика. На экранах сетевой игры показаны временные комнаты тестовых сессий.</p>
+<footer><a href="../rc2/">Предыдущая съёмка</a><a href="audit.md">Разбор и методика</a><a href="cost.json">Все измерения</a><a href="../../?meter">Диагностика на своём устройстве</a></footer>
+</section>
+<section><h2>От меню до финиша</h2>
+<p>Две записи одной сессии из независимых окон Chromium на одной машине. Для видеозаписи использован локальный сервер, в заезде окно уменьшено до 640 × 360. Отдельная проверка публичного WSS приведена в протоколе.</p>
+<footer><a href="journey.webm">Путь первого пилота</a><a href="guest.webm">Камера второго пилота</a><a href="candidate-grid.json">Два заезда через Cloudflare</a><a href="handoff.json">Одиночный старт</a><a href="return.json">Три возврата из заезда</a></footer>
+</section>
+<section><h2>Проверка ресурсов</h2>
+<p>Счётчики относятся к конкретному кадру. Обновление отражений и теней происходит по необходимости. Прозрачная геометрия входит в основной проход. Память рассчитана по буферам, текстурам с mip-уровнями и целям рендера. Кеши драйвера в расчёт не входят. Программный рендер не позволяет подтвердить частоту кадров на физической видеокарте.</p>
+<footer><a href="first.json">Холодная загрузка</a><a href="reload.json">Повторная загрузка</a><a href="residency.json">20 циклов переходов</a><a href="leak-before.json">До исправления утечки</a><a href="https://github.com/boyyhbm/apex-ridge/tree/main">Репозиторий ↗</a></footer>
+</section>
+</main><script src="review.js"></script></body></html>
