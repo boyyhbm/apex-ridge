@@ -1,0 +1,23 @@
+{
+  "before": {
+    "selected": null,
+    "drawn": null,
+    "frame": 53,
+    "triangles": 1298962
+  },
+  "decoded": {
+    "selected": "coupe",
+    "drawn": null,
+    "frame": 53,
+    "triangles": 1298962
+  },
+  "submitted": {
+    "selected": "coupe",
+    "drawn": "coupe",
+    "frame": 56,
+    "triangles": 2526688
+  },
+  "site": "http://127.0.0.1:3962/",
+  "original": false,
+  "release": "v2.0.0-rc.3 · 4257973"
+}
