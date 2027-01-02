@@ -14,7 +14,7 @@ export function visibility(c) {
   const hidden=[], restore=[], wide=panorama(c)
   let lastCell, lastSun=-10,oldDetail='',oldPeriod=-1
   const view=c.view={frustum,interior:null,cell:'',bay:null,culled:0}
-  const into=(key,v)=>v.applyMatrix4(c.spaces[key].group.matrixWorld.clone().invert())
+  const inverse=new T.Matrix4()
   function update(pose) {
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
     view.interior=null
@@ -26,19 +26,22 @@ export function visibility(c) {
       const studio=id==='studio'
       const building=c.spaces[id].group
       building.updateWorldMatrix(true,false)
-      into(id,eye.copy(camera.position))
-      if(Math.abs(eye.x)>(studio?16:21)||eye.z< -5||eye.z>(studio?10:5.5))continue
+      inverse.copy(building.matrixWorld).invert()
+      eye.copy(camera.position).applyMatrix4(inverse)
+      if(Math.abs(eye.x)>(studio?16:21)||eye.z< -5||eye.z>(studio?13.25:5.5))continue
       if(studio){
-        // Only close the exterior if all corners of the lens see the service
-        // wall. Off-axis views through the door still see the outside.
+        // The studio owns an opaque apron from z=-7.5 to 13.5, 34 m wide.
+        // A ray below the door sill hits this slab before the portal. A ray
+        // above the lintel or past either end can see the rest of the park.
+        if(eye.y<=.08)continue
         let sealed=true,low=Infinity,high=-Infinity
         for(const y of [-1,1]) for(const x of [-1,1]){
-          into(id,ray.set(x,y,.5).unproject(camera)).sub(eye)
+          ray.set(x,y,.5).unproject(camera).applyMatrix4(inverse).sub(eye)
           if(ray.z>=0)sealed=false
           const t=Math.max(0,eye.z-4.9)/Math.max(-ray.z,.001)
           low=Math.min(low,eye.x+t*ray.x)
           high=Math.max(high,eye.x+t*ray.x)
-          if(Math.abs(eye.x+t*ray.x)>15.8 || eye.y+t*ray.y>4.8 || eye.y+t*ray.y<.02)sealed=false
+          if(Math.abs(eye.x+t*ray.x)>15.8 || eye.y+t*ray.y>4.8)sealed=false
         }
         if(!sealed)continue
         view.bay=Math.min(6,Math.max(1,Math.floor((low+high)/10.8)+4))
@@ -55,7 +58,7 @@ export function visibility(c) {
   // as possible casters. Exterior and exhibition views share the larger map.
   function draw(t,period) {
     const sealed=view.interior==='studio'
-    const detail=[c.exhibit?.userData.lod,c.galleryCar?.userData.lod,c.loadingStudio,c.loadingTools,c.gates[3]?.scale.y.toFixed(1)].join('/')
+    const detail=[view.cell,view.singleBay,c.visibleBays,c.exhibit?.userData.lod,c.galleryCar?.userData.lod,c.loadingStudio,c.loadingTools,c.gates[3]?.scale.y.toFixed(1)].join('/')
     const cell=sealed?'service':view.interior||'park'
     const changed=cell!==lastCell||period!==oldPeriod
     const age=t-lastSun

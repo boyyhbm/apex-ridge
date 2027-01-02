@@ -117,7 +117,11 @@ export function volume(c) {
     for(const p of probes) {
       const d=c.camera.position.distanceTo(p.camera.position)
       if(p.rt && (d>p.range+(c.eco?14:46)||(!p.receivers.length&&d>21)))release(p)
-      if(c.view?.interior && p.id!==c.view.cell)continue
+      // A doorway can frame more than one bay. Cached off-camera materials
+      // must not request the rotunda when the lens only sees the workshop.
+      if(p.id.endsWith('Glass')) {
+        if(c.view?.interior)continue
+      } else if (c.visibleRooms && !c.visibleRooms.has(p))continue
       if(p.id.endsWith('Glass')&&c.camera.position.y<4&&c.camera.position.distanceTo(c.spaces.studio.group.position)<19)continue
       if(p.id==='rotunda'&&c.camera.position.y>16)continue
       if(p.id.endsWith('Glass')&&c.camera.position.y>70)continue
@@ -133,6 +137,7 @@ export function volume(c) {
     c.capture=next.id
     const hidden=[]
     const service=next.id.startsWith('bay')
+    const station=service ? 1 << garages.indexOf(next) : 0
     // Exclude other wings from a closed bay, retaining its full enclosure.
     if(service||next.id==='salon'){
       for(const [name,obj] of Object.entries(c.spaces)){
@@ -155,7 +160,10 @@ export function volume(c) {
       const subpixel=o.isInstancedMesh&&o.material.alphaTest&&o.count>(interior?180:490)
       const small=next.size<=128&&o.userData.cutoff===1
       const thinProfiles=o.material===m.profiles && o.parent.position.distanceTo(next.camera.position)>42
-      if(o===c.rows||thinProfiles||o.name==='Forest / distant canopy'||skip.has(o.material)||o.userData.car||o.material.transparent||small||subpixel||(service&&foliage)||
+      // The opaque partitions separate the work orders. The site's service
+      // meshes can span several bays when the eye is out on the apron.
+      const wrongBay=service && o.userData.stationMask && !(o.userData.stationMask & station)
+      if(wrongBay||o===c.rows||thinProfiles||o.name==='Forest / distant canopy'||skip.has(o.material)||o.userData.car||o.material.transparent||small||subpixel||(service&&foliage)||
         (o.isInstancedMesh && o.material.alphaTest && interior && o.count>360)||
         (o.isInstancedMesh && !o.material.alphaTest && o.userData.fleet)||
         (terrain && interior)) {

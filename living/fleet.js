@@ -135,6 +135,11 @@ export function fleet(c, parked) {
     candidates.sort((a,b)=>b.pixels-a.pixels)
     const cap=Math.min(candidates.length,[1,1,2,2,3][c.level])
     for(let i=0;i<cap;i++)candidates[i].promote=true
+    // A cached material may outlive its visible car. Only visible room
+    // receivers need a fresh cubemap when daylight changes.
+    c.visibleBays=0
+    c.visibleRooms??=new Set()
+    c.visibleRooms.clear()
     contact.count=0
     for(const {rows,inst,batches} of groups) {
       inst.count=0
@@ -144,6 +149,10 @@ export function fleet(c, parked) {
         if(row.lights)row.lights.visible=false
         if(pixels<2)continue
         if(!row.show && (d<29 || (pixels>=midSize && d<54)))drawn=batches.add(row)
+        if(drawn && row.room) {
+          c.visibleRooms.add(row.room)
+          if(row.room.id.startsWith('bay'))c.visibleBays|=1 << (+row.room.id.slice(3)-1)
+        }
         if(!drawn && d>=29) {
           inst.setMatrixAt(inst.count,row.pose)
           inst.setColorAt(inst.count++,row.color)
