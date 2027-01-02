@@ -61,3 +61,5 @@ https://polyhaven.com/a/tree_small_02 — derived medium crown from r2-tree_smal
 License https://polyhaven.com/license
 
 RC.3 — The traffic mesh fleet-eco.bin is a further reduced derivative of the same three credited CC BY models in licenses/cars.txt. Regenerate with meshoptimizer 1.3.0 and node living/fleet.mjs --eco. The multiview foliage atlas uses the credited CC0 tree sources in living/forest.md. Architecture, seating and Cycles light transfers generated from the site model by the scripts in scripts/studio/ROOMS.md.
+
+RC.3 valley delivery — KTX2-ETC1S derivatives of the previously credited asphalt, alpine, turf, stone and forest-multiview sources. The canopy and canopy-small maps use the same local multiview tree bakes. Rebuild with scripts/studio/encode-park.sh and Basis Universal 1.16.3. The transcoder is covered by fidelity/basis/LICENSE.txt.

@@ -56,14 +56,18 @@
       "visual": [
         "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [],
+      "functional": [
+        "Перепроверены полигоны насыпи, канав и основания деревьев между отметками 95 и 1368 м для ECO, Low и High."
+      ],
       "next": [
         "Проверить при движении на физическом GPU."
       ],
       "evidence": [
         "evidence/master/02.webp",
         "evidence/master/11.webp",
-        "evidence/master/12.webp"
+        "evidence/master/12.webp",
+        "test/drainage.test.js",
+        "evidence/master/medium-11.webp"
       ]
     },
     {
@@ -404,7 +408,8 @@
       "visual": [],
       "functional": [
         "20 циклов ECO без роста числа WebGL-текстур после прогрева.",
-        "После прогрева 233 геометрии, 23 / 22 / 23 текстуры для зала, панорамы и мастерской. ECO вышел из простоя после ввода."
+        "После прогрева 233 геометрии, 23 / 22 / 23 текстуры для зала, панорамы и мастерской. ECO вышел из простоя после ввода.",
+        "Панорама Low, основной проход 152 → 110 вызовов. Medium 159 → 123. На llvmpipe принудительно проверены BC7 и возврат к WebP. Ещё 20 циклов переходов ECO."
       ],
       "next": [
         "Физические GPU и длительные замеры частоты, нагрева, overdraw и памяти."
@@ -417,7 +422,9 @@
         "evidence/master/residency-portal.json",
         "evidence/master/pace.json",
         "evidence/master/first-low.json",
-        "evidence/master/reload-low.json"
+        "evidence/master/reload-low.json",
+        "evidence/master/residency-valley.json",
+        "evidence/master/surfaces.json"
       ]
     },
     {
@@ -449,7 +456,8 @@
       ],
       "visual": [],
       "functional": [
-        "Два клиента, WSS, два спринта, reconnect, выход владельца."
+        "Два клиента, WSS, два спринта, reconnect, выход владельца.",
+        "Два заезда кандидата на действующем публичном сервере из двух окон одной машины. Зафиксированы переподключение, сохранение результата при выходе организатора и повторный старт."
       ],
       "next": [
         "Повторить на независимых физических сетях."
@@ -471,14 +479,16 @@
       "issues": [],
       "visual": [],
       "functional": [
-        "Клавиатура и виртуальный DualSense."
+        "Клавиатура и виртуальный DualSense.",
+        "В Chromium проверены подписи и пиктограммы в 11 окнах, по пять точек на элемент. Реальные касания требуют проверки на устройстве."
       ],
       "next": [
         "Проверка MOZA R3, Xbox, DualSense и сенсорного ввода на устройствах."
       ],
       "evidence": [
         "evidence/master/handoff.json",
-        "evidence/master/unit.log"
+        "evidence/master/unit.log",
+        "evidence/master/pins.json"
       ]
     },
     {
@@ -493,11 +503,13 @@
       "issues": [],
       "visual": [],
       "functional": [
-        "173 теста без ошибок. Проверены границы боксов в обычном, широком и вертикальном поле зрения."
+        "173 теста без ошибок. Проверены границы боксов в обычном, широком и вертикальном поле зрения.",
+        "181 тест прошёл локально, в том числе проверка восстановления отдельных узлов после пакетной отрисовки."
       ],
       "next": [],
       "evidence": [
-        "evidence/master/unit.log"
+        "evidence/master/unit.log",
+        "test/park-portals.test.js"
       ]
     },
     {
@@ -513,7 +525,9 @@
       "visual": [
         "Сравнение с RC.2 в Chromium. Подробности и ограничения указаны в описаниях кадров."
       ],
-      "functional": [],
+      "functional": [
+        "Съёмка 5253047, 71 сочетание камеры и пресета, 12 поворотов камеры у бокса. Исходные PNG в ветке qa/rc3-valley."
+      ],
       "next": [
         "Владелец оценивает художественный результат."
       ],
@@ -522,7 +536,8 @@
         "evidence/master/02.webp",
         "evidence/master/18.webp",
         "evidence/master/19.webp",
-        "evidence/master/audit.md"
+        "evidence/master/audit.md",
+        "https://github.com/boyyhbm/apex-ridge/actions/runs/53299247279"
       ]
     },
     {
@@ -591,18 +606,30 @@
   "site": "https://boyyhbm.github.io/apex-ridge/",
   "releaseCandidate": {
     "rollbackBranch": "rollback/rc2-c4929ba",
-    "source": "49d028bb808f77a2c27bb1520db4f7453eff8480",
-    "build": "061b5bb93dcfb94fcebe61bb838a6e6619a5a477",
-    "survey": "https://github.com/boyyhbm/apex-ridge/actions/runs/53211443006",
-    "journey": "https://github.com/boyyhbm/apex-ridge/actions/runs/53262579060",
-    "verification": "https://github.com/boyyhbm/apex-ridge/actions/runs/53262556481",
+    "source": "0b2093eeb2ed9f625c9efeec2bfdc399e7106776",
+    "build": "52530479bce85fbbb7995bf9f56fc8c0a09b12de",
+    "survey": "https://github.com/boyyhbm/apex-ridge/actions/runs/53299247279",
+    "journey": "https://github.com/boyyhbm/apex-ridge/actions/runs/53299247279",
+    "verification": "https://github.com/boyyhbm/apex-ridge/actions/runs/53299622658",
     "firstPublished": "7142623dde4e4892b5d11c19479be6269dc79ea8",
     "firstLive": "https://github.com/boyyhbm/apex-ridge/actions/runs/53261119324",
     "touchPublished": "9b35454723133b452b253813ebc4f1d4506ad9ec",
     "touchLive": "https://github.com/boyyhbm/apex-ridge/actions/runs/53262165618",
     "delivery": "2cc7b95a6c463792c867e7fe0fce92502b8f5841",
     "live": "https://github.com/boyyhbm/apex-ridge/actions/runs/53263435733",
-    "pages": "https://github.com/boyyhbm/apex-ridge/actions/runs/53263263160"
+    "pages": "https://github.com/boyyhbm/apex-ridge/actions/runs/53263263160",
+    "previousDelivery": {
+      "source": "49d028bb808f77a2c27bb1520db4f7453eff8480",
+      "build": "061b5bb93dcfb94fcebe61bb838a6e6619a5a477",
+      "survey": "https://github.com/boyyhbm/apex-ridge/actions/runs/53211443006",
+      "journey": "https://github.com/boyyhbm/apex-ridge/actions/runs/53262579060",
+      "verification": "https://github.com/boyyhbm/apex-ridge/actions/runs/53262556481",
+      "delivery": "2cc7b95a6c463792c867e7fe0fce92502b8f5841",
+      "live": "https://github.com/boyyhbm/apex-ridge/actions/runs/53263435733",
+      "pages": "https://github.com/boyyhbm/apex-ridge/actions/runs/53263263160"
+    },
+    "accessRoad": "3d1a777ea39271ce6be4aa3bd7fe5f569d08457f",
+    "tests": "a67eda8be6854982993a9369c52d428dcf7ae318"
   },
   "target": "2.0.0-rc.3",
   "work": {
@@ -612,9 +639,9 @@
     "budgets": "PERFORMANCE_BUDGETS.json",
     "verification": "RELEASE_CHECKLIST.json",
     "visualAcceptance": "pending owner review",
-    "checkpoint": "061b5bb",
-    "phase": "RC.3 · WebGL / touch / service visibility",
-    "memory": "evidence/master/residency-portal.json",
+    "checkpoint": "a67eda8",
+    "phase": "RC.3 · access road / resident surfaces / panorama",
+    "memory": "evidence/master/residency-valley.json",
     "status": "IN_PROGRESS",
     "evidence": "evidence/master/"
   }

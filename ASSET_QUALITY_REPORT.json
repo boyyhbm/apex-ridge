@@ -148,6 +148,17 @@
         "evidence/master/11.webp",
         "evidence/master/13.webp"
       ]
+    },
+    {
+      "id": "coarse-blocks",
+      "classification": "REBUILD",
+      "views": "02 11 14 15",
+      "check": "Преобразование sRGB, непрозрачность ветвей, фильтрация при скользящем угле. Проверены WebP и BC7 на llvmpipe. ETC2 на физическом GPU требует отдельной проверки.",
+      "status": "HARDWARE_VALIDATION_REQUIRED",
+      "evidence": [
+        "scripts/studio/encode-park.sh",
+        "evidence/master/surfaces.json"
+      ]
     }
   ],
   "sources": [
