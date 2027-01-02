@@ -1,12 +1,13 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { Mesh } from 'three'
+import { Mesh, Vector3 } from 'three'
 
 // From the entrance overlook most of the campus lies inside the lens. On
 // integrated GPUs, submit the fixed, opaque finishes once per material. Do
 // not change the local geometry or visibility used by doors, probes or the
 // tighter cameras. Small batches retain identical normals, UVs and shadows.
 export function panorama(c) {
-  if (!c.eco) return null
+  if (c.level > 1) return null
+  const centre=new Vector3(1,4,0)
   const byMaterial = new Map(), bundles = []
   const {scene, m} = c
   const staticGroups = [
@@ -39,7 +40,7 @@ export function panorama(c) {
     bundles.push({merged,parts})
   }
   return (hide, restore) => {
-    if (c.camera.position.y<23 || c.view.interior) return
+    if (c.camera.position.y<23 || c.view.interior || c.view.frustum?.containsPoint(centre)===false) return
     for (const {merged,parts} of bundles) {
       if (!parts.every(o=>o.visible && o.parent.visible)) continue
       merged.visible=true

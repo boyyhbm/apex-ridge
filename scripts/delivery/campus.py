@@ -70,7 +70,7 @@ def run():
             stats=p.evaluate("""()=>{const {renderer:r,c}=parkSurvey.rig,gl=r.getContext()
             const ext=gl.getExtension('WEBGL_debug_renderer_info')
             return {time:performance.now(),renderer:ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
-             bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,0),lod:c.exhibit?.userData.lod,gallery:c.galleryCar?.userData.lod,volumes:c.probeState?.(),baked:!!c.studioLight,fleet:[...c.modelsLoaded||[]],
+             surfaces:c.surfaceState,bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,0),lod:c.exhibit?.userData.lod,gallery:c.galleryCar?.userData.lod,volumes:c.probeState?.(),baked:!!c.studioLight,fleet:[...c.modelsLoaded||[]],
              submitted:[c.exhibit,c.galleryCar].map(car=>car?.userData.drawnFrame===r.info.render.frame?car.userData.drawnLod:null),
              size:[gl.drawingBufferWidth,gl.drawingBufferHeight],...r.info.render,...r.info.memory}}""")
             trace=p.evaluate("""()=>{const c=parkSurvey.rig.c;return c.report?.frames.slice(-3)}""")
