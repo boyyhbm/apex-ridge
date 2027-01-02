@@ -1,0 +1,29 @@
+{
+  "peaks": {
+    "speed_kmh": 13.7006,
+    "rawSteer": 1.0,
+    "rawGas": 1.0,
+    "rawBrake": 1.0,
+    "road_angle_deg": 16.4238,
+    "brake_force_n": 17475.2688,
+    "frameMs": 2966.6,
+    "inputCpuMs": 0.6,
+    "eventAgeMs": 37501.6
+  },
+  "url": "https://boyyhbm.github.io/apex-ridge/",
+  "version": "v2.0.0-rc.3 · 70ffa1a",
+  "browser": "158.0.8127.88",
+  "software": true,
+  "elapsed_s": 64.32013324900001,
+  "actions": [
+    "menu",
+    "start",
+    "W > 9 km/h",
+    "D",
+    "S < 4 km/h",
+    "pause",
+    "CSV",
+    "exit"
+  ],
+  "errors": []
+}
