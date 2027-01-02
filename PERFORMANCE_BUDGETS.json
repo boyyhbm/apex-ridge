@@ -399,6 +399,29 @@
           "coupe"
         ],
         "estimateBytes": 394102000
+      },
+      "05": {
+        "size": [
+          1920,
+          1080
+        ],
+        "main": {
+          "calls": 81,
+          "triangles": 1486526
+        },
+        "shadow": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "capture": {
+          "calls": 0,
+          "triangles": 0
+        },
+        "submitted": [
+          "coupe",
+          null
+        ],
+        "estimateBytes": 475881737
       }
     },
     "eco": {
@@ -873,5 +896,42 @@
     }
   },
   "evidence": "evidence/master/cost.json",
-  "hardware": "HARDWARE_VALIDATION_REQUIRED"
+  "hardware": "HARDWARE_VALIDATION_REQUIRED",
+  "workshopTransition": {
+    "before": [
+      {
+        "capture": "bay4",
+        "calls": 609,
+        "triangles": 1951527
+      },
+      {
+        "capture": "bay3",
+        "calls": 645,
+        "triangles": 4165138
+      },
+      {
+        "capture": "rotunda",
+        "calls": 772,
+        "triangles": 4772537
+      }
+    ],
+    "after": [
+      {
+        "capture": "bay4",
+        "calls": 395,
+        "triangles": 846677
+      },
+      {
+        "capture": "bay3",
+        "calls": 411,
+        "triangles": 2325650
+      },
+      {
+        "capture": null,
+        "calls": 81,
+        "triangles": 1486526
+      }
+    ],
+    "source": "evidence/master/service-review.py"
+  }
 }

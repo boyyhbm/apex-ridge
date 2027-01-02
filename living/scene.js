@@ -1,3 +1,4 @@
+import { surfaces } from './surfaces.js'
 import { visibility } from './cells.js'
 import { governor, menuProfile } from './adaptive.js'
 import { studio } from './studio.js'
@@ -81,6 +82,7 @@ export async function parkScene(canvas, level, progress, signal, settings = menu
   }
   signal.addEventListener('abort', cleanup, { once: true })
   const tex = new T.TextureLoader()
+  const surface=surfaces(c,tex)
   c.library = {}
   c.reflect = []
   const models = ['fittings',level<2?'deciduous':'tree_small_02']
@@ -132,11 +134,12 @@ export async function parkScene(canvas, level, progress, signal, settings = menu
           true,
         ),
       ),
-      load(tex.loadAsync('living/media/forest-multiview.webp').then(t=>{
+      load(surface('forest-multiview').then(t=>{
         t.colorSpace=T.SRGBColorSpace
         c.tex.forestAtlas=t
         return t
       }).catch(async()=>{
+        signal.throwIfAborted()
         for(const k of ['oak','fir']){
           const t=await tex.loadAsync('living/media/'+k+'.webp')
           t.colorSpace=T.SRGBColorSpace
@@ -146,7 +149,7 @@ export async function parkScene(canvas, level, progress, signal, settings = menu
         return c.tex.oak
       }),()=>{}),
       ...['asphalt', 'alpine', 'turf', 'stone'].map((k) =>
-        load(tex.loadAsync('living/media/' + k + '.webp'), (t) => {
+        load(surface(k), (t) => {
           t.colorSpace = T.SRGBColorSpace
           c.tex[k] = t
         }),

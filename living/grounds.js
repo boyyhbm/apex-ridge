@@ -579,7 +579,7 @@ export function grounds(c) {
     const gap = smooth(Math.abs(channel(x,z)), 26, 107) * .87 + .13
     if (belt() > (.018 + canopy * .99) * (z < 0 ? gap + (1 - gap) * smooth(d, 260, 500) : 1)) continue
     const h = c.grade(x,z,height(x, z)),
-      slope = Math.hypot(height(x + 3, z) - h, height(x, z + 3) - h)
+      slope = Math.hypot(c.grade(x+3,z,height(x+3,z))-h, c.grade(x,z+3,height(x,z+3))-h)
     if (slope > 2.24 || h>83+16*belt()) continue
     const species = belt() > 0.65 + canopy * 0.19 + h * 0.003 ? 'oak' : 'fir'
     const size = (4.4 + canopy * 6.1 + belt() * 5.8)*(1-.32*smooth(h,47,94))

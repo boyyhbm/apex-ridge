@@ -25,7 +25,17 @@ with sync_playwright() as pw:
             else:
                 p.evaluate('i=>parkSurvey.shot(i)',i)
                 wait()
-            states.append(frame())
+            # A return flight can finish during the 3-frame survey. Reissue
+            # that camera once if its pose was superseded by the return.
+            cell={19:'salon',18:'bay4',1:'outdoor'}[i]
+            sample=frame()
+            if sample['zone']!=cell:
+                p.evaluate('i=>parkSurvey.shot(i)',i)
+                wait()
+                sample=frame()
+                sample['recued']=True
+            assert sample['zone']==cell,(cell,sample)
+            states.append(sample)
         print(visit,states,flush=True)
         p.wait_for_selector('#pin-drive:visible',timeout=45000)
         p.evaluate("contexts.push(parkSurvey.rig.c.renderer.getContext())")

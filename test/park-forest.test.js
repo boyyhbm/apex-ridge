@@ -80,7 +80,7 @@ test('Cube-capture relief shares vertex data but retains a closed horizon behind
   assert.equal(indices[indices.length-3],(rows-1)*cols)
 })
 
-test('ECO merges only exposed fixed meshes of matching finish for the wide lens',()=>{
+for (const [level,eco] of [[0,true],[0,false],[1,false]]) test('Overlook batches only visible fixed meshes on '+(eco?'ECO':['Low','Medium'][level]),()=>{
   const scene=new T.Scene(),roof=new T.MeshStandardMaterial(),camera=new T.PerspectiveCamera()
   const buildings=['a','b'].map((name,i)=>{
     const group=new T.Group()
@@ -91,11 +91,21 @@ test('ECO merges only exposed fixed meshes of matching finish for the wide lens'
     scene.add(group)
     return {group}
   })
-  const batch=panorama({scene, m:{roof},eco:true,spaces:buildings,camera,view:{}})
+  const view={frustum:new T.Frustum()}
+  const batch=panorama({scene, m:{roof},level,eco,spaces:buildings,camera,view})
   const hidden=[],restore=[],simulate=()=>batch(o=>hidden.push(o),restore)
   simulate()
   assert.equal(hidden.length,0)
   camera.position.y=35
+  camera.lookAt(0,35,-300)
+  camera.updateMatrixWorld()
+  const frustum=()=>view.frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  frustum()
+  simulate()
+  assert.equal(restore.length,0,'no campus-wide mesh when looking towards the valley')
+  camera.lookAt(1,4,0)
+  camera.updateMatrixWorld()
+  frustum()
   buildings[0].group.visible=false
   simulate()
   assert.equal(hidden.length,0)

@@ -1,0 +1,102 @@
+{
+  "duel.mp4": {
+    "size": 779891,
+    "sha256": "d3ff3cf00055073323a6c7cc101c678f8fea01e34a6eaea8e841785aca3a23d1",
+    "contentType": "video/mp4"
+  },
+  "guest.webm": {
+    "size": 2416053,
+    "sha256": "387e216b7f40f1718e42f9224b7bafd0f164a3968da7090ab0923a5bd8911157",
+    "contentType": "video/webm"
+  },
+  "journey.webm": {
+    "size": 13043539,
+    "sha256": "981b108d7d63d04f9a3b536461ea69af0e1e31c440e82a849da6c9f829f0844d",
+    "contentType": "video/webm"
+  },
+  "live-grid.json": {
+    "size": 1965,
+    "sha256": "06b38d5fbf679df1388f4385346f1480c0f7391cd1ee43004f52e0e7a8ce3810",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "touch-live.json": {
+    "size": 1921,
+    "sha256": "da71ab2c573925ca7254c2caef53f66ec7b2e85f18c795f9465cb54740a05172",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "touch-solo.json": {
+    "size": 557,
+    "sha256": "0825ef52a629d45dc9afaf633f259e26810a65eddbc303f412ce8e567c9c6609",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "entry.json": {
+    "size": 418,
+    "sha256": "b3360d4128953718affe978f8bded6b57bad0c862152354bd7502d931fac32f0",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "portal-grid.json": {
+    "size": 1906,
+    "sha256": "ce01aa48b4b1b6409dda083ef14c7cdd353d2afd2eabfe30abb604a58ef91209",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "orbit.json": {
+    "size": 11581,
+    "sha256": "c24eb8e24c84cc2edd5157da7b0d3832337c2fd8e53b7c2f8706d5b996b0d005",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "residency-portal.json": {
+    "size": 29262,
+    "sha256": "344eaf67074191bdaa1e820c9560c249721433ca967855e86333323f9474b34c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "return-20.json": {
+    "size": 23348,
+    "sha256": "15df2716e430cb10b04db926f974274ab756bc33b4f7dfb733a6e60aed2fbd88",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "service-before.json": {
+    "size": 46152,
+    "sha256": "4e98d49fcdd2b92b55409bf04e6a47a334828b37a8e0bcc59ea4c7c94262173e",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "service-after.json": {
+    "size": 46410,
+    "sha256": "ffb0d6a4b1db8f8f79a64d77d612848f812b013bc44d1c2bd17093665073f9ea",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "audit.md": {
+    "size": 21416,
+    "sha256": "131235ad58539b021793b4a1282b27dbd0e61bf0540d6c380d631994f45514e0",
+    "contentType": "text/markdown; charset=utf-8"
+  },
+  "pace.json": {
+    "size": 167364,
+    "sha256": "90e250c3f41320dc80774b9263c1b8b0f94b0eae789bec8dcf173f29f1397bce",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "unit.log": {
+    "size": 16225,
+    "sha256": "83d6fe80a0fd2b7bf9b96d4afa216c450ffb174899b0671a7842f423f90869be",
+    "contentType": "text/plain; charset=utf-8"
+  },
+  "portal.py": {
+    "size": 2208,
+    "sha256": "7b6290d29c1b106997cc24c1c73d25a956f33b9bed12ee0bc6d647d91b858a9f",
+    "contentType": "application/octet-stream"
+  },
+  "return-portal.json": {
+    "size": 3145,
+    "sha256": "4504a7c672e34c9395e642e4b29b36097d0946a06028bc993ec8191e2f2e91fe",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "first-low.json": {
+    "size": 7077,
+    "sha256": "11f379a9399f6d7d5ca985e066768280db9f457a5f0531e832a61317ab10c55e",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "reload-low.json": {
+    "size": 8062,
+    "sha256": "1b4850e39fed3657e388426e49a1d020112bc9547d539aba39d8edd03ef0f723",
+    "contentType": "application/json; charset=utf-8"
+  }
+}

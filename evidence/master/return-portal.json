@@ -1,0 +1,176 @@
+[
+  {
+    "width": 512,
+    "path": [
+      {
+        "zone": "salon",
+        "geometry": 159,
+        "textures": 23,
+        "calls": 78,
+        "vehicles": [
+          "ar-46",
+          "997-middle",
+          "ar-28-lod",
+          "ar-46-lod"
+        ]
+      },
+      {
+        "zone": "bay4",
+        "geometry": 200,
+        "textures": 23,
+        "calls": 57,
+        "vehicles": [
+          "ar-46",
+          "ar-28-lod",
+          "ar-46-lod",
+          "997-middle"
+        ]
+      },
+      {
+        "zone": "outdoor",
+        "geometry": 226,
+        "textures": 22,
+        "calls": 112,
+        "vehicles": [
+          "ar-46",
+          "ar-28-lod",
+          "ar-46-lod",
+          "997-middle"
+        ]
+      },
+      {
+        "zone": "outdoor",
+        "geometry": 115,
+        "textures": 17,
+        "calls": 112,
+        "vehicles": []
+      }
+    ],
+    "speedAbove9": true,
+    "handoff": {
+      "lost": [
+        true
+      ],
+      "canvases": 0,
+      "hasSurvey": false
+    },
+    "errors": []
+  },
+  {
+    "width": 512,
+    "path": [
+      {
+        "zone": "salon",
+        "geometry": 222,
+        "textures": 23,
+        "calls": 113,
+        "vehicles": [
+          "ar-28-lod",
+          "ar-46",
+          "ar-46-lod",
+          "997-middle"
+        ]
+      },
+      {
+        "zone": "bay4",
+        "geometry": 233,
+        "textures": 23,
+        "calls": 57,
+        "vehicles": [
+          "ar-28-lod",
+          "ar-46",
+          "ar-46-lod",
+          "997-middle"
+        ]
+      },
+      {
+        "zone": "outdoor",
+        "geometry": 233,
+        "textures": 22,
+        "calls": 112,
+        "vehicles": [
+          "ar-28-lod",
+          "ar-46",
+          "ar-46-lod",
+          "997-middle"
+        ]
+      },
+      {
+        "zone": "outdoor",
+        "geometry": 115,
+        "textures": 17,
+        "calls": 111,
+        "vehicles": []
+      }
+    ],
+    "speedAbove9": true,
+    "handoff": {
+      "lost": [
+        true,
+        true
+      ],
+      "canvases": 0,
+      "hasSurvey": false
+    },
+    "errors": []
+  },
+  {
+    "width": 512,
+    "path": [
+      {
+        "zone": "salon",
+        "geometry": 222,
+        "textures": 23,
+        "calls": 114,
+        "vehicles": [
+          "ar-28-lod",
+          "ar-46",
+          "ar-46-lod",
+          "997-middle"
+        ]
+      },
+      {
+        "zone": "bay4",
+        "geometry": 233,
+        "textures": 23,
+        "calls": 57,
+        "vehicles": [
+          "ar-28-lod",
+          "ar-46",
+          "ar-46-lod",
+          "997-middle"
+        ]
+      },
+      {
+        "zone": "outdoor",
+        "geometry": 233,
+        "textures": 22,
+        "calls": 111,
+        "vehicles": [
+          "ar-28-lod",
+          "ar-46",
+          "ar-46-lod",
+          "997-middle"
+        ]
+      },
+      {
+        "zone": "outdoor",
+        "geometry": 114,
+        "textures": 17,
+        "calls": 111,
+        "vehicles": []
+      }
+    ],
+    "speedAbove9": true,
+    "handoff": {
+      "lost": [
+        true,
+        true,
+        true
+      ],
+      "canvases": 0,
+      "hasSurvey": false
+    },
+    "errors": []
+  }
+]

@@ -18,26 +18,35 @@ export function approach(c) {
   const length=spine.getLength()
   const centres=spine.getSpacedPoints(Math.ceil(length/1.8))
   const grid=new Map()
-  // Keep the ground beneath the bridge on track datum. Sorted local
-  // neighbourhoods avoid a global nearest-spline search for every survey point.
-  const key=(x,z)=>Math.floor(x/20)+128*Math.floor(z/20)
+  // A 60 m halo contains the longest graded toe (56 m) plus half a
+  // coarse station interval. Search every fourth station, then refine at
+  // road-mesh resolution. Keep full precision for the tree exclusion line.
+  const key=(x,z)=>Math.floor(x/60)+128*Math.floor(z/60)
   centres.forEach((p,i)=>{
     const s=i*length/(centres.length-1)
     p.s=s
     const a=centres[Math.max(0,i-1)], b=centres[Math.min(centres.length-1,i+1)]
     const n=Math.hypot(b.x-a.x,b.z-a.z)
     p.at=(d,h=0)=>[p.x+d*(b.z-a.z)/n,p.y+h,p.z-d*(b.x-a.x)/n]
+    if(i%4 && i!==centres.length-1)return
     for(let dz=-1;dz<=1;dz++) for(let dx=-1;dx<=1;dx++){
       const k=key(p.x,p.z)+dx+dz*128
       if(!grid.has(k))grid.set(k,[])
-      grid.get(k).push(p)
+      grid.get(k).push(i)
     }
   })
   const closest=(x,z)=>{
     const segment=grid.get(key(x,z))
-    let point=null,best=441
-    if(segment)for(const p of segment){
-      const d=(p.x-x)**2+(p.z-z)**2
+    if(!segment)return null
+    let index=-1,best=60*60
+    for(const i of segment){
+      const p=centres[i],d=(p.x-x)**2+(p.z-z)**2
+      if(d<best){index=i;best=d}
+    }
+    if(index<0)return null
+    let point=centres[index]
+    for(let i=Math.max(0,index-3);i<=Math.min(centres.length-1,index+3);i++){
+      const p=centres[i],d=(p.x-x)**2+(p.z-z)**2
       if(d<best){point=p;best=d}
     }
     return point
@@ -46,15 +55,27 @@ export function approach(c) {
     const p=closest(x,z)
     return !!p&&((p.x-x)**2+(p.z-z)**2<(5.3+margin)**2)
   }
+  // Coarse far-field terrain triangles can straddle both sides of the
+  // cutting. Leave a wider bench there to keep the verge above the fill.
+  const farBench=c.eco?15:[12,8,5,3,2][c.level]??5
   c.grade=(x,z,y)=>{
     if(z>0||z>-31&&x<119)return y
     const p=closest(x,z)
     if(!p||p.s<74)return y
     const blend=T.MathUtils.smoothstep(p.s,74,96)*(1-T.MathUtils.smoothstep(p.s,length-46,length))
     const across=Math.hypot(p.x-x,p.z-z)
-    const cut=1-T.MathUtils.smoothstep(across,6+p.s*.0044,18+p.s*.002)
-    // Cut a ditch at the upper bank. The apron has its own profiled shoulders.
-    return T.MathUtils.lerp(y,p.y-.32-.00094*p.s-.54*Math.exp(-(((across-6)/1.63)**2)),blend*cut)
+    const bench=6+p.s*.0044+farBench*T.MathUtils.smoothstep(p.s,c.eco?610:690,960)
+    const bed=p.y-.32-.00094*p.s
+    // Size each side from its own cut/fill height. A high fill slopes
+    // into the valley over about 2.4 m per metre of rise. Preserve the
+    // sharper rock cuts and taper to the original ground at both toes.
+    const delta=bed-y
+    const width=Math.max(9,Math.abs(delta)*(delta>0?2.4:1.55))
+    const toe=Math.min(56,bench+width)
+    if(across>=toe)return y
+    const cut=1-T.MathUtils.smoothstep(across,bench,toe)
+    const ditch=across<11?.54*Math.exp(-(((across-6)/1.63)**2)):0
+    return y+(delta-ditch)*blend*cut
   }
   const w=new Workshop(c.scene,c.m)
   const flank=c.m.concrete.clone()

@@ -16,7 +16,7 @@ export function monitor(c) {
     last = 0,
     start
   const info = {
-    tier: c.q.label,
+    tier: c.q.label, surfaces:c.surfaceState,
     renderer: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
     timer: !!ext,
     readyMs: performance.now(),
