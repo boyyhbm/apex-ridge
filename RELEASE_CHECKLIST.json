@@ -21,9 +21,12 @@
     "artDirection": "IN_PROGRESS",
     "shortViewport": "VERIFIED",
     "repeatedRace": "VERIFIED",
-    "apron": "VISUALLY_REVIEWED"
+    "apron": "VISUALLY_REVIEWED",
+    "roadMesh": "VERIFIED",
+    "touchTargets": "VERIFIED",
+    "nativeTextureStorage": "HARDWARE_VALIDATION_REQUIRED"
   },
-  "source": "49d028bb808f77a2c27bb1520db4f7453eff8480",
+  "source": "0b2093eeb2ed9f625c9efeec2bfdc399e7106776",
   "receipts": [
     "unit.log",
     "cost.json",
@@ -53,7 +56,10 @@
     "production-solo.json",
     "production-cameras.json",
     "production-evidence.json",
-    "production-touch.json"
+    "production-touch.json",
+    "surfaces.json",
+    "residency-valley.json",
+    "pins.json"
   ],
   "folder": "evidence/master/",
   "verifiedRelease": "2cc7b95a6c463792c867e7fe0fce92502b8f5841"

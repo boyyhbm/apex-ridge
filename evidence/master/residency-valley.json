@@ -1,0 +1,1782 @@
+[
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 12,
+   "active": "middle",
+   "calls": 115,
+   "tris": 428182,
+   "drawCount": 217,
+   "geometry": 209,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 67247383
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 70,
+   "active": null,
+   "calls": 109,
+   "tris": 305323,
+   "drawCount": 172,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 75794530
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 78630730
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 10,
+   "active": "middle",
+   "calls": 113,
+   "tris": 424291,
+   "drawCount": 215,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 82254642
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 70,
+   "active": null,
+   "calls": 109,
+   "tris": 305323,
+   "drawCount": 172,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 83717790
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 86372746
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 10,
+   "active": "middle",
+   "calls": 113,
+   "tris": 424291,
+   "drawCount": 215,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 88070698
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 71,
+   "active": null,
+   "calls": 110,
+   "tris": 306662,
+   "drawCount": 173,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 88686194
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 90009746
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 10,
+   "active": "middle",
+   "calls": 113,
+   "tris": 424291,
+   "drawCount": 215,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 91664558
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 72,
+   "active": null,
+   "calls": 111,
+   "tris": 309214,
+   "drawCount": 174,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 92265762
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 93555762
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 10,
+   "active": "middle",
+   "calls": 113,
+   "tris": 424291,
+   "drawCount": 215,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 67841879
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 72,
+   "active": null,
+   "calls": 111,
+   "tris": 309214,
+   "drawCount": 174,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 68427963
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 69696999
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 10,
+   "active": "middle",
+   "calls": 113,
+   "tris": 424291,
+   "drawCount": 215,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 71274651
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 72,
+   "active": null,
+   "calls": 111,
+   "tris": 309214,
+   "drawCount": 174,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 71863975
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 73166283
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 10,
+   "active": "middle",
+   "calls": 113,
+   "tris": 424291,
+   "drawCount": 215,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 74750319
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 72,
+   "active": null,
+   "calls": 111,
+   "tris": 309214,
+   "drawCount": 174,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 75347503
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 52893860
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 12,
+   "active": "middle",
+   "calls": 115,
+   "tris": 426916,
+   "drawCount": 217,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 53102624
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 71,
+   "active": null,
+   "calls": 110,
+   "tris": 307928,
+   "drawCount": 173,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 54277796
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 54755296
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 11,
+   "active": "middle",
+   "calls": 114,
+   "tris": 426843,
+   "drawCount": 216,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 53581596
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 69,
+   "active": null,
+   "calls": 108,
+   "tris": 304037,
+   "drawCount": 171,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 54741552
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 53531136
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 10,
+   "active": "middle",
+   "calls": 113,
+   "tris": 424291,
+   "drawCount": 215,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 55084924
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 69,
+   "active": null,
+   "calls": 108,
+   "tris": 304037,
+   "drawCount": 171,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 53712648
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 54979344
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 10,
+   "active": "middle",
+   "calls": 113,
+   "tris": 424291,
+   "drawCount": 215,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 54652628
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 71,
+   "active": null,
+   "calls": 110,
+   "tris": 306662,
+   "drawCount": 173,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 55249016
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 54588916
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 10,
+   "active": "middle",
+   "calls": 113,
+   "tris": 424291,
+   "drawCount": 215,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 54385860
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 72,
+   "active": null,
+   "calls": 111,
+   "tris": 309214,
+   "drawCount": 174,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 54991000
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 54388964
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 10,
+   "active": "middle",
+   "calls": 113,
+   "tris": 424291,
+   "drawCount": 215,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 54171808
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 72,
+   "active": null,
+   "calls": 111,
+   "tris": 309214,
+   "drawCount": 174,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 54760596
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 54285392
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 10,
+   "active": "middle",
+   "calls": 113,
+   "tris": 424291,
+   "drawCount": 215,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 55840776
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 72,
+   "active": null,
+   "calls": 111,
+   "tris": 309214,
+   "drawCount": 174,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 54521808
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 55770180
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 10,
+   "active": "middle",
+   "calls": 113,
+   "tris": 424291,
+   "drawCount": 215,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 55409280
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 72,
+   "active": null,
+   "calls": 111,
+   "tris": 309214,
+   "drawCount": 174,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 56038328
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 55349744
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 10,
+   "active": "middle",
+   "calls": 113,
+   "tris": 424291,
+   "drawCount": 113,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 55098700
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 72,
+   "active": null,
+   "calls": 111,
+   "tris": 309214,
+   "drawCount": 174,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 55681848
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 55161844
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 11,
+   "active": "middle",
+   "calls": 114,
+   "tris": 425630,
+   "drawCount": 216,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 56690392
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 72,
+   "active": null,
+   "calls": 111,
+   "tris": 309214,
+   "drawCount": 174,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 57268484
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 55359692
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 11,
+   "active": "middle",
+   "calls": 114,
+   "tris": 425630,
+   "drawCount": 114,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 56872448
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 71,
+   "active": null,
+   "calls": 110,
+   "tris": 307875,
+   "drawCount": 173,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 57448664
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 55501680
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 11,
+   "active": "middle",
+   "calls": 114,
+   "tris": 426843,
+   "drawCount": 114,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 57051856
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 71,
+   "active": null,
+   "calls": 110,
+   "tris": 307875,
+   "drawCount": 173,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 57630672
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 55643324
+  }
+ ],
+ [
+  {
+   "id": 19,
+   "cell": "salon",
+   "visible": 11,
+   "active": "middle",
+   "calls": 114,
+   "tris": 426843,
+   "drawCount": 114,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 57188704
+  },
+  {
+   "id": 2,
+   "cell": "outdoor",
+   "visible": 70,
+   "active": null,
+   "calls": 109,
+   "tris": 305323,
+   "drawCount": 172,
+   "geometry": 233,
+   "textures": 22,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "studio",
+    "cars"
+   ],
+   "probes": 0,
+   "estimated": 108065095,
+   "jsHeap": 57764352
+  },
+  {
+   "id": 18,
+   "cell": "bay4",
+   "visible": 1,
+   "active": "middle",
+   "calls": 57,
+   "tris": 137660,
+   "drawCount": 57,
+   "geometry": 233,
+   "textures": 23,
+   "bytes": 5740682,
+   "limit": 25165824,
+   "studio": 2512816,
+   "studioLimit": 5242880,
+   "failure": [],
+   "resident": [
+    "ar-28-lod",
+    "ar-46",
+    "ar-46-lod",
+    "997-middle"
+   ],
+   "modules": [
+    "cars",
+    "studio"
+   ],
+   "probes": 1,
+   "estimated": 108409159,
+   "jsHeap": 55844172
+  }
+ ]
+]

@@ -64,13 +64,13 @@ const details=[
  'Один ракурс на двух версиях. Сравните границу крон, форму склонов и тени на дороге. Передний план по-прежнему геометрически регулярный.',
  'Внутренний двор и свет на дуге павильона. Кровля по-прежнему чище реальной металлической поверхности.',
  'Сервисный ряд из шести постов. Детали мастерской подгружаются при приближении. Удалённые фасады используют общую отделку.',
- 'Справа видны светильники и оборудование бокса, слева часть соседнего автомобиля. В финальном кадре 81 вызов. Во время расчёта отражений пиковая нагрузка составила 411 вызовов.',
+ 'Справа видны светильники и оборудование бокса, слева часть соседнего автомобиля. За проёмом важно видеть оба соседних бокса. В High основной проход занимает 81 вызов, тени и обновления отражений указаны отдельно.',
  'Тон щебня, дорожная кромка и накат на дуге. Проверьте разделительную линию в движении на своём дисплее.',
  'Проверьте проходы, опоры и кресла. Ряды остаются слишком регулярными для заполненной трибуны.',
  'В отражении башни используется окружение комплекса. Кубическая карта обновляется при смене среды. Отражение движущегося транспорта запаздывает.',
  'Снаружи видны выставочный зал и подиумы. Для проверки оптики вблизи выберите 19.',
  'При приближении меняются модели автомобилей. Вдали остаются упрощённые кузова. На парковке заметно повторение некоторых силуэтов.',
- 'Трасса проходит по склону, между группами деревьев открыт коридор. Выходы породы теперь отделены от тона почвы. Дальние гребни остаются сглаженными.',
+ 'Дорога идёт через выемки в склоне. Сравните откосы у дальней петли и группы камней. На Low меняется детализация крон. Дальние гребни остаются сглаженными.',
  'Вид сверху показывает транспортные связи. Центральная площадка и боксы остаются на одной высотной отметке.',
  'Боковой свет выявляет разницу между объёмными ветвями и дальними проекциями крон.',
  'Низкое солнце и запечённый свет помещений. Проверьте яркость белого металла и степень затемнения под навесом.',
@@ -119,8 +119,23 @@ const select=el('scene'), tier=el('tier'),split=el('split')
 const grades=['eco','low','medium','high','ultra','cinematic']
 let data,oldData
 function caption(){
+ const series=el('timing')
+ series.hidden=true
  const k=select.value, o=data?.[tier.value]?.[k], before=oldData?.[k]
  if(!o){el('numbers').textContent='';return}
+ const frames=o.trace
+ const peak=Math.max(...frames.map(f=>f.calls))
+ series.hidden=false
+ el('timing-head').textContent='Нагрузка при переходе · '+frames.length+' кадра · пик '+peak.toLocaleString('ru-RU')+' выз.'
+ el('timing-data').replaceChildren(...frames.map((f,i)=>{
+   const row=document.createElement('tr')
+   for(const v of [i+1, f.passes.main.calls, f.passes.shadow.calls, f.passes.reflection.calls, f.calls,f.triangles]){
+     const cell=document.createElement('td')
+     cell.textContent=v.toLocaleString('ru-RU')
+     row.append(cell)
+   }
+   return row
+ }))
  const q=o.active, n=v=>v.toLocaleString('ru-RU'), block=a=>n(a.calls)+' / '+n(a.triangles)
  el('numbers').textContent='Буфер '+o.size.join(' × ')+' · Вызовы отрисовки / треугольники. Основной проход '+block(q.main)+', тени '+block(q.shadow)+', отражения '+block(q.reflection)+'. Весь кадр '+block(o)+'. Оценка памяти '+Math.round(o.trace.at(-1).memoryEstimate.total/1048576)+' МиБ.'+(tier.value==='high'&&before?' В RC.2 весь кадр '+block(before)+'.':'')
 }
@@ -139,7 +154,7 @@ function render(){
  el('left').textContent=touch?'RC.3 · до':'RC.2'
  el('old').textContent=touch?'До адаптации':'RC.2 в полном размере'
  const has=['01','02','18','19'].includes(key)
- const presets=has?grades:key==='11'?['eco','high']:['high']
+ const presets=has?grades:key==='11'?['eco','low','medium','high']:['high']
  const grade=presets.includes(tier.value)?tier.value:'high'
  tier.replaceChildren(...presets.map(g=>new Option(g==='eco'?'ECO':g[0].toUpperCase()+g.slice(1),g)))
  tier.hidden=presets.length<2

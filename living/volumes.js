@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { captureFaces } from './cube-faces.js'
 
 // Oriented finite rooms. Intersect the actual reflected ray with the room in
 // metres before GGX filtering. Diffuse irradiance remains unprojected.
@@ -184,7 +185,7 @@ export function volume(c) {
       // the active camera's tightly clipped subset of individual buckets.
       if(benches)benches.visible=true
       if(terrain)terrain.basin.geometry=terrain.coarse
-      next.camera.update(renderer,scene)
+      captureFaces(scene,next,renderer)
       filter??=new T.PMREMGenerator(renderer)
       next.rt=filter.fromCubemap(scratch.texture,next.rt||null)
       next.period=period

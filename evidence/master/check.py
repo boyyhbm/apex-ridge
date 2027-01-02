@@ -11,6 +11,15 @@ with sync_playwright() as pw:
     p.on('response',lambda r: errors.append([r.status,r.url]) if r.status>=400 else None)
     p.goto(url+'evidence/master/',wait_until='networkidle')
     p.wait_for_function('document.getElementById("numbers").textContent.includes("МиБ")')
+    p.click('#timing-head')
+    p.select_option('#scene','11')
+    assert p.locator('#tier option').count()==4
+    p.select_option('#tier','low')
+    assert p.locator('#timing-data tr').count()==3
+    assert p.locator('#timing-data tr:last-child td').count()==6
+    p.select_option('#tier','high')
+    p.select_option('#scene','02')
+    p.click('#timing-head')
     p.screenshot(path=dest+'.png')
     n=0
     for key in p.locator('#scene option').evaluate_all('xs=>xs.map(x=>x.value)'):
