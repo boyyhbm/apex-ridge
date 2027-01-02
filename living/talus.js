@@ -38,11 +38,21 @@ export function talus(c) {
     const dx=c.forestFloor(x+3,z)-h,dz=c.forestFloor(x,z+3)-h
     const grade=Math.hypot(dx,dz)/3
     if(grade<.32||c.serviceLane(x,z,11))continue
-    const a=Math.atan2(dz,dx)+1.4
+    const a=Math.atan2(dz,dx)+Math.PI/2+.38*(rand()-.5)
+    const ca=Math.cos(a),sa=Math.sin(a)
     const r=.93+rand()*Math.min(3.1,grade*4.6)
-    for(let j=0;j<4;j++){
-      const u=x+Math.cos(a)*r*(j-1),v=z+Math.sin(a)*r*(j-1)
-      if(!c.serviceLane(u,v,6))station(u,v,r*(1-.18*j),a,r*(.15+.34*rand())*(1-.18*j))
+    // A fractured ledge has a shared strike. Joint spacing and the
+    // amount emerging from the soil vary independently along it.
+    const count=1+Math.floor(6*rand())
+    let along=-.48*r*(count-1)
+    for(let j=0;j<count;j++){
+      const across=r*(rand()-.5)*1.12
+      const u=x+ca*along-sa*across,v=z+sa*along+ca*across
+      const size=r*(.37+.73*rand())*(across>0?.77:1)
+      if(!c.serviceLane(u,v,6)){
+        station(u,v,size,a+.59*(rand()-.5),size*(.07+.45*rand()))
+      }
+      along+=r*(.58+.93*rand())
     }
   }
   if(!p.length)return
