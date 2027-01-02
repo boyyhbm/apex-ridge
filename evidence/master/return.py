@@ -1,11 +1,12 @@
 """PYTHONPATH=scripts/delivery LAB_MESA=1 python evidence/master/return.py URL output.json"""
 from campus import launch, context, sync_playwright
 from pathlib import Path
-import sys,json
+import sys,json,os
 url,dest=sys.argv[1:3]
 with sync_playwright() as pw:
     b=launch(pw)
-    p=context(b,960,540,0)
+    width=int(os.environ.get('W',960))
+    p=context(b,width,round(width*9/16),0)
     p.add_init_script('localStorage.setItem("apex.world",JSON.stringify({quality:0,mode:"eco",fast:true}))')
     p.goto(url+'?inspect&view=19',wait_until='domcontentloaded')
     def wait():
@@ -44,6 +45,6 @@ with sync_playwright() as pw:
         wait()
         states.append(frame())
         assert not p.errors,p.errors
-        records.append(dict(path=states,speedAbove9=True,handoff=released,errors=p.errors))
+        records.append(dict(width=width,path=states,speedAbove9=True,handoff=released,errors=p.errors))
         Path(dest).write_text(json.dumps(records,indent=2))
     b.close()

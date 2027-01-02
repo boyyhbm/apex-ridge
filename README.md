@@ -6,7 +6,13 @@
 
 Для сетевой игры откройте **APEX GRID** для подключения к общему серверу. Создайте комнату и передайте другу ссылку или шестисимвольный код. Для короткой проверки выберите спринт в Спа. Оба пилота нажимают кнопку готовности, затем ведущий даёт старт. Контакт между автомобилями отключён (Ghost). [Состояние сервера](https://apex-ridge.mazapoytt.workers.dev/health). Сохраняются одиночная игра, 3D-гараж, коллекция и выбор трассы. Сборка имеет статус **release candidate**. Производительность на физической видеокарте и реальные контроллеры требуют проверки.
 
-## Living World · 2.0.0-rc.2
+## Living World · 2.0.0-rc.3
+
+[Сравнение с RC.2](https://boyyhbm.github.io/apex-ridge/evidence/master/) · [Технический аудит](evidence/master/audit.md) · [Мастер помещений и запекание](scripts/studio/ROOMS.md) · [Растительность](living/forest.md)
+
+Нажмите M в парке для выбора AUTO, ECO, Low, Medium, High, Ultra, Cinematic или ручных параметров. В режиме экономии частота меню ограничена 30 кадрами в секунду. [Откройте диагностику](https://boyyhbm.github.io/apex-ridge/?meter) и нажмите на показания, чтобы сохранить JSON локально.
+
+### Архив RC.2
 
 [Сравнение RC.1 и RC.2](https://boyyhbm.github.io/apex-ridge/evidence/rc2/) · [Технический аудит](evidence/rc2/audit.md) · [Мастер Blender](scripts/studio/README.md) · [Прогресс](MASTER_PROGRESS.json)
 

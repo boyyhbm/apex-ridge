@@ -51,7 +51,13 @@ const shots=[
   ['solo','Стартовая решётка',null],
   ['pause','Пауза',null],
   ['results','Результаты',null],
-  ['graphics','Графика и энергосбережение',null]
+  ['graphics','Графика и энергосбережение',null],
+  ['cold','Галерея · отложенная загрузка 997',13],
+  ['touch-park','Касание · карта',null],
+  ['touch-drive','Касание · старт',null],
+  ['touch-grid','Касание · APEX GRID',null],
+  ['touch-code','Касание · ввод кода',null],
+  ['touch-create','Касание · комната',null]
 ]
 const details=[
  'Новая точка обзора показывает и подъездную дорогу, и дальний перевал. В режиме AUTO стартовый пресет зависит от измерений на устройстве.',
@@ -95,7 +101,13 @@ const details=[
  'Вид пилота. Сцена парка освобождается перед одиночным заездом.',
  'Пауза одиночной игры. Сетевая гонка не останавливается по команде одного клиента.',
  'Итог серверного спринта двух клиентов в сеансе записи.',
- 'Новый экран без прямого аналога в RC.2. Сохранено пользовательское ограничение 90 кадров/с, при энергосбережении действует потолок 30.'
+ 'Новый экран без прямого аналога в RC.2. Сохранено пользовательское ограничение 90 кадров/с, при энергосбережении действует потолок 30.',
+ 'В обоих кадрах загрузка кузова 997 намеренно задержана до третьего кадра. После декодирования в новом кадре отрисована сетка coupe. Проверку можно повторить через evidence/rc2/cold.py.',
+ 'Слева и справа две сборки RC.3. В новой раскладке карта показывает сенсорные подсказки сразу при входе.',
+ 'Сравнение на 844 × 390. В новой версии основной запуск и настройки помещаются на одном экране.',
+ 'Сетевая служба и действия по входу в комнату видны одновременно.',
+ 'Цифровая и буквенная клавиатура расположена справа. Кнопка входа остаётся рядом с полем кода.',
+ 'Название комнаты и кнопка создания слева, параметры справа. Проверены четыре горизонтальных размера окна Chromium.'
 ]
 const el=id=>document.getElementById(id)
 const select=el('scene'), tier=el('tier'),split=el('split')
@@ -117,7 +129,10 @@ function divider(){
 }
 function render(){
  const i=select.selectedIndex,[key,title,ref]=shots[i]
- const scene=i<20, isNew=key==='graphics'
+ const scene=i<20, isNew=key==='graphics', touch=key.startsWith('touch-')
+ el('stage').style.aspectRatio=touch?'844 / 390':'16 / 9'
+ el('left').textContent=touch?'RC.3 · до':'RC.2'
+ el('old').textContent=touch?'До адаптации':'RC.2 в полном размере'
  const has=['01','02','18','19'].includes(key)
  const presets=has?grades:key==='11'?['eco','high']:['high']
  const grade=presets.includes(tier.value)?tier.value:'high'
@@ -127,7 +142,7 @@ function render(){
  el('right').textContent='RC.3'+(scene?' · '+tier.selectedOptions[0].text:'')
  el('now').src=el('full').href=(grade==='high'?'':grade+'-')+key+'.webp'
  el('old').hidden=el('past').hidden=el('only').hidden=split.hidden=isNew
- if(!isNew)el('past').src=el('old').href='../rc2/'+key+(key==='997'?'.png':'.webp')
+ if(!isNew)el('past').src=el('old').href=touch?key+'-before.webp':key==='cold'?'../rc2/cold-new.webp':'../rc2/'+key+(key==='997'?'.png':'.webp')
  if(isNew)split.value=0
  if(!isNew&&el('stage').dataset.key==='graphics')split.value=44
  el('stage').dataset.key=key

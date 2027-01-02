@@ -19,7 +19,7 @@ with sync_playwright() as pw:
             if p.is_visible('#tier'):p.select_option('#tier',grade)
             check=p.evaluate("""async()=>{const imgs=[...document.querySelectorAll('figure img:not([hidden])')]
               await Promise.all(imgs.map(el=>el.decode()))
-              return imgs.every(el=>el.naturalWidth>=1280)&&!!document.getElementById('notes').textContent}""")
+              return imgs.every(el=>el.naturalWidth>=(document.getElementById('scene').value.startsWith('touch-')?844:1280))&&!!document.getElementById('notes').textContent}""")
             assert check,(key,grade)
             n+=1
     p.click('#next')
