@@ -3,13 +3,13 @@
     "selected": null,
     "drawn": null,
     "frame": 53,
-    "triangles": 1298962
+    "triangles": 2255084
   },
   "decoded": {
     "selected": "coupe",
     "drawn": null,
     "frame": 53,
-    "triangles": 1298962
+    "triangles": 2255084
   },
   "submitted": {
     "selected": "coupe",
@@ -19,5 +19,5 @@
   },
   "site": "http://127.0.0.1:3962/",
   "original": false,
-  "release": "v2.0.0-rc.3 · 4257973"
+  "release": "v2.0.0-rc.3 · 49d028b"
 }

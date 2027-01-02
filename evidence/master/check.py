@@ -32,6 +32,11 @@ with sync_playwright() as pw:
     p.set_viewport_size(dict(width=390,height=844))
     p.screenshot(path=dest+'-mobile.png')
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    for i in range(12):
+        p.locator('#orbit').fill(str(i))
+        p.locator('#angle').evaluate('el=>el.decode()')
+        assert p.locator('#angle').get_attribute('src')==f'angle-{i}.webp'
+        assert p.locator('#pose').inner_text()==f'{i+1:02} / 12'
     assert not errors,errors
-    print(n,'view/preset combinations, keyboard, 390px width OK')
+    print(n,'view/preset combinations, 12 off-axis frames, keyboard, 390px width OK')
     browser.close()

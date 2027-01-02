@@ -1,0 +1,575 @@
+[
+  {
+    "angle": 0,
+    "frames": [
+      {
+        "cell": "bay4",
+        "pass": {
+          "main": {
+            "calls": 81,
+            "triangles": 758065
+          },
+          "shadow": {
+            "calls": 31,
+            "triangles": 192871
+          },
+          "reflection": {
+            "calls": 309,
+            "triangles": 1023914
+          },
+          "transparent": {
+            "calls": 13,
+            "triangles": 19343
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 62,
+          "linked": 15,
+          "linkMs": 0.40000002086162567,
+          "uploads": 38,
+          "uploadMs": 518.8000000268221
+        },
+        "capture": "bay3",
+        "used": [
+          "bay3",
+          "bay4"
+        ]
+      },
+      {
+        "cell": "bay4",
+        "pass": {
+          "main": {
+            "calls": 81,
+            "triangles": 758065
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 13,
+            "triangles": 19343
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 62,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "capture": null,
+        "used": [
+          "bay3",
+          "bay4"
+        ]
+      }
+    ]
+  },
+  {
+    "angle": 0.27,
+    "frames": [
+      {
+        "cell": "bay4",
+        "pass": {
+          "main": {
+            "calls": 81,
+            "triangles": 767953
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 13,
+            "triangles": 19343
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 62,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "capture": null,
+        "used": [
+          "bay3",
+          "bay4"
+        ]
+      }
+    ]
+  },
+  {
+    "angle": 0.54,
+    "frames": [
+      {
+        "cell": "bay4",
+        "pass": {
+          "main": {
+            "calls": 67,
+            "triangles": 492194
+          },
+          "shadow": {
+            "calls": 30,
+            "triangles": 128456
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 9,
+            "triangles": 16081
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 40,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "capture": null,
+        "used": [
+          "bay4"
+        ]
+      }
+    ]
+  },
+  {
+    "angle": 0.92,
+    "frames": [
+      {
+        "cell": "bay5",
+        "pass": {
+          "main": {
+            "calls": 43,
+            "triangles": 91060
+          },
+          "shadow": {
+            "calls": 26,
+            "triangles": 73100
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 7,
+            "triangles": 422
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 37,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "capture": null,
+        "used": []
+      }
+    ]
+  },
+  {
+    "angle": 1.24,
+    "frames": [
+      {
+        "cell": "outdoor",
+        "pass": {
+          "main": {
+            "calls": 77,
+            "triangles": 362416
+          },
+          "shadow": {
+            "calls": 111,
+            "triangles": 245691
+          },
+          "reflection": {
+            "calls": 270,
+            "triangles": 562804
+          },
+          "transparent": {
+            "calls": 4,
+            "triangles": 240
+          },
+          "cutout": {
+            "calls": 13,
+            "triangles": 69578
+          },
+          "instances": 103,
+          "linked": 19,
+          "linkMs": 0.7000000029802322,
+          "uploads": 16,
+          "uploadMs": 555.3000000119209
+        },
+        "capture": "bay6",
+        "used": [
+          "bay6"
+        ]
+      },
+      {
+        "cell": "outdoor",
+        "pass": {
+          "main": {
+            "calls": 81,
+            "triangles": 461306
+          },
+          "shadow": {
+            "calls": 115,
+            "triangles": 363160
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 5,
+            "triangles": 563
+          },
+          "cutout": {
+            "calls": 13,
+            "triangles": 69578
+          },
+          "instances": 107,
+          "linked": 3,
+          "linkMs": 0.20000000298023224,
+          "uploads": 1,
+          "uploadMs": 40.29999999701977
+        },
+        "capture": null,
+        "used": [
+          "bay6"
+        ]
+      }
+    ]
+  },
+  {
+    "angle": 1.44,
+    "frames": [
+      {
+        "cell": "outdoor",
+        "pass": {
+          "main": {
+            "calls": 84,
+            "triangles": 526241
+          },
+          "shadow": {
+            "calls": 119,
+            "triangles": 437885
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 5,
+            "triangles": 563
+          },
+          "cutout": {
+            "calls": 15,
+            "triangles": 115527
+          },
+          "instances": 191,
+          "linked": 5,
+          "linkMs": 0.10000000894069672,
+          "uploads": 3,
+          "uploadMs": 20.900000005960464
+        },
+        "capture": null,
+        "used": [
+          "bay6"
+        ]
+      }
+    ]
+  },
+  {
+    "angle": 0.8,
+    "frames": [
+      {
+        "cell": "bay5",
+        "pass": {
+          "main": {
+            "calls": 40,
+            "triangles": 130968
+          },
+          "shadow": {
+            "calls": 26,
+            "triangles": 73100
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 6,
+            "triangles": 406
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 39,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "capture": null,
+        "used": []
+      }
+    ]
+  },
+  {
+    "angle": 0.42,
+    "frames": [
+      {
+        "cell": "bay4",
+        "pass": {
+          "main": {
+            "calls": 76,
+            "triangles": 685499
+          },
+          "shadow": {
+            "calls": 31,
+            "triangles": 163613
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 11,
+            "triangles": 17527
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 51,
+          "linked": 1,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "capture": null,
+        "used": [
+          "bay3",
+          "bay4"
+        ]
+      }
+    ]
+  },
+  {
+    "angle": 0,
+    "frames": [
+      {
+        "cell": "bay4",
+        "pass": {
+          "main": {
+            "calls": 81,
+            "triangles": 758065
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 13,
+            "triangles": 19343
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 62,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "capture": null,
+        "used": [
+          "bay3",
+          "bay4"
+        ]
+      }
+    ]
+  },
+  {
+    "angle": -0.5,
+    "frames": [
+      {
+        "cell": "bay4",
+        "pass": {
+          "main": {
+            "calls": 74,
+            "triangles": 602705
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 11,
+            "triangles": 18703
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 47,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "capture": null,
+        "used": [
+          "bay3",
+          "bay4"
+        ]
+      }
+    ]
+  },
+  {
+    "angle": -1.23,
+    "frames": [
+      {
+        "cell": "outdoor",
+        "pass": {
+          "main": {
+            "calls": 128,
+            "triangles": 556419
+          },
+          "shadow": {
+            "calls": 112,
+            "triangles": 505738
+          },
+          "reflection": {
+            "calls": 425,
+            "triangles": 1387579
+          },
+          "transparent": {
+            "calls": 15,
+            "triangles": 2883
+          },
+          "cutout": {
+            "calls": 8,
+            "triangles": 63637
+          },
+          "instances": 254,
+          "linked": 22,
+          "linkMs": 4.900000020861626,
+          "uploads": 1,
+          "uploadMs": 0
+        },
+        "capture": "rotunda",
+        "used": [
+          "rotunda"
+        ]
+      },
+      {
+        "cell": "outdoor",
+        "pass": {
+          "main": {
+            "calls": 131,
+            "triangles": 576178
+          },
+          "shadow": {
+            "calls": 114,
+            "triangles": 525229
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 16,
+            "triangles": 3151
+          },
+          "cutout": {
+            "calls": 8,
+            "triangles": 63637
+          },
+          "instances": 256,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "capture": null,
+        "used": [
+          "rotunda"
+        ]
+      }
+    ]
+  },
+  {
+    "angle": 0,
+    "frames": [
+      {
+        "cell": "bay4",
+        "pass": {
+          "main": {
+            "calls": 81,
+            "triangles": 758065
+          },
+          "shadow": {
+            "calls": 31,
+            "triangles": 192871
+          },
+          "reflection": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "transparent": {
+            "calls": 13,
+            "triangles": 19343
+          },
+          "cutout": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "instances": 62,
+          "linked": 0,
+          "linkMs": 0,
+          "uploads": 0,
+          "uploadMs": 0
+        },
+        "capture": null,
+        "used": [
+          "bay3",
+          "bay4"
+        ]
+      }
+    ]
+  }
+]

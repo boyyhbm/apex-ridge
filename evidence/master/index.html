@@ -37,6 +37,9 @@ p{max-width:94ch;color:#c3c6c8}
 #numbers{font-variant-numeric:tabular-nums}
 section{margin-top:30px;border-top:1px solid var(--line)}
 h2{font-size:22px;font-weight:550;margin-bottom:8px}
+#portal img{display:block;width:min(960px,100%);height:auto}
+#portal input{width:min(720px,92%);accent-color:var(--red)}
+#portal output{font-variant-numeric:tabular-nums}
 footer{padding-top:12px;font-size:14px}
 @media(min-width:900px){figure{max-width:calc((100dvh - 196px)*16/9);min-width:min(100%,800px);margin:auto}nav{gap:7px}}
 @media(max-width:680px){nav{gap:6px}header b{font-size:17px}body{font-size:14px}#scene{width:calc(100% - 104px)}button,select{padding:8px}#notes{font-size:16px}#run{margin-left:0}}
@@ -62,10 +65,18 @@ footer{padding-top:12px;font-size:14px}
 </section>
 <section><h2>От меню до финиша</h2>
 <p>Две записи одной сессии из независимых окон Chromium на одной машине. Для видеозаписи использован локальный сервер, в заезде окно уменьшено до 640 × 360. Отдельная проверка публичного WSS приведена в протоколе.</p>
-<footer><a href="duel.mp4">Оба пилота рядом · 12 с</a><a href="journey.webm">Путь первого пилота</a><a href="guest.webm">Камера второго пилота</a><a href="live-grid.json">Два заезда с основного сайта</a><a href="live-solo.json">Руль, газ и тормоз</a><a href="candidate-grid.json">Кандидат с Cloudflare</a><a href="handoff.json">Одиночный старт</a><a href="return.json">Три возврата из заезда</a></footer>
+<footer><a href="duel.mp4">Оба пилота рядом · 12 с</a><a href="journey.webm">Путь первого пилота</a><a href="guest.webm">Камера второго пилота</a><a href="live-grid.json">Два заезда с основного сайта</a><a href="live-solo.json">Руль, газ и тормоз</a><a href="candidate-grid.json">Кандидат с Cloudflare</a><a href="handoff.json">Одиночный старт</a><a href="return-20.json">20 возвратов с трассы</a><a href="touch-live.json">Повторная проверка с сайта</a></footer>
+</section>
+<section id="portal">
+<h2>Камера 05 · у ворот мастерской</h2>
+<p>Переместите ползунок, чтобы осмотреть границы соседних боксов. 12 отдельных кадров WebGL при 960 × 540. На крайних углах перегородки закрывают обзор. Полноразмерное сравнение доступно в основном списке.</p>
+<img id="angle" width="960" height="540" src="angle-0.webp" alt="Проезд вдоль открытых ворот">
+<div class="line"><input id="orbit" type="range" min="0" max="11" value="0" aria-label="Положение камеры у ворот"><output id="pose" for="orbit">01 / 12</output></div>
+<p>В трёх кадрах перехода High у ворот число вызовов отрисовки в самом тяжёлом кадре снизилось с 772 до 411. После расчёта отражений остаётся 81 вызов. Сравнение сделано при 1920 × 1080.</p>
+<footer><a href="service-before.webp">Ворота до оптимизации</a><a href="05.webp">Ворота после</a><a href="service-before.json">Замер до</a><a href="service-after.json">Замер после</a><a href="orbit.json">12 ракурсов</a></footer>
 </section>
 <section><h2>Проверка ресурсов</h2>
 <p>Счётчики относятся к конкретному кадру. Обновление отражений и теней происходит по необходимости. Прозрачная геометрия входит в основной проход. Память рассчитана по буферам, текстурам с mip-уровнями и целям рендера. Кеши драйвера в расчёт не входят. Программный рендер не позволяет подтвердить частоту кадров на физической видеокарте.</p>
-<footer><a href="first.json">Холодная загрузка</a><a href="reload.json">Повторная загрузка</a><a href="residency.json">20 циклов переходов</a><a href="pace.json">Нагрузка и простой</a><a href="touch.json">Сенсорный ввод</a><a href="entry.json">Задержка модели</a><a href="leak-before.json">До исправления утечки</a><a href="https://github.com/boyyhbm/apex-ridge/tree/main">Репозиторий ↗</a></footer>
+<footer><a href="first.json">Холодная загрузка</a><a href="reload.json">Повторная загрузка</a><a href="residency-portal.json">20 циклов переходов</a><a href="pace.json">Нагрузка и простой</a><a href="touch.json">Сенсорный ввод</a><a href="entry.json">Задержка модели</a><a href="leak-before.json">До исправления утечки</a><a href="https://github.com/boyyhbm/apex-ridge/tree/main">Репозиторий ↗</a></footer>
 </section>
 </main><script src="review.js"></script></body></html>
