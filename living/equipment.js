@@ -31,7 +31,8 @@ export function equipment(c) {
       batch.receiveShadow=true
       batch.castShadow=c.level>0 && !o.material.transparent
       batch.userData.equipment=true
-      batch.frustumCulled=false
+      // Each change of the active instance set recomputes its sphere below.
+      // Let the six probe cameras test it separately from the main camera.
       // Quantisation transforms are common to all copies of this component.
       batch.userData.poses=kit.entries.map(e => new T.Matrix4().multiplyMatrices(e.local,o.matrixWorld))
       group.add(batch)

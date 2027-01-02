@@ -111,6 +111,7 @@ function equip(group, source) {
       }
       if(batch.mask===mask)continue
       batch.mask=mask
+      parts.userData.stationMask=mask
       parts.count=0
       for (const { station, transform } of copies)
         if (mask & station) parts.setMatrixAt(parts.count++, transform)
